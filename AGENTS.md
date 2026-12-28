@@ -4,14 +4,25 @@
 - `main` is production: every commit on it is a tagged release. `develop` is where work is integrated.
 - Start every task from an up-to-date `origin/develop`, on its own branch (`feature/`, `fix/`, `chore/`, `docs/`…),
   in its own worktree when several agents work at once. The pull request's base is `develop`, never `main`.
-- Only `release/X.Y.Z` (cut from `develop`) and `hotfix/X.Y.Z` (cut from `main`) enter `main`. After the merge:
-  tag `vX.Y.Z`, then back-merge `main` into `develop` through `backmerge/X.Y.Z`.
+- Only `release/X.Y.Z` (cut from `develop`) and `hotfix/X.Y.Z` (cut from `main`) enter `main`. After the merge
+  GitHub tags and publishes `vX.Y.Z` by itself (check that it did), then back-merge `main` into `develop` through `backmerge/X.Y.Z`.
+- When the last issue planned for a version is on `develop`, check that it is ready (the `git-flow` skill,
+  `references/release-readiness.md`) and propose the release to the user: what is in, what is out, how each check
+  stands. No release branch, tag or merge into `main` before their yes.
+- To bring `develop` into your task's branch: rebase, then push with `--force-with-lease --force-if-includes`, if only
+  you work on it and its review has not started; otherwise merge `develop` into it. Never rebase any other kind of branch.
 - Merge commits only: no squash, no rebase merge, no force-push on a long-lived branch.
 - A fix needed on another line is moved with `git cherry-pick -x`, never by merging `develop` down.
 - A refusal from the gate, a hook or GitHub is answered by fixing the branch. No `--no-verify`, no `--admin`, no
   edit to `.github/git-flow/`, the workflow, the hooks or the rulesets: if a rule looks wrong, stop and ask the user.
 - Before merging any pull request: `python3 .github/git-flow/gitflow.py ready --repo <owner/name> --pr <n>`, and merge only when it
   exits 0, with the command it prints. Where GitHub enforces nothing, this is what stops a bad merge.
+- Merge ordinary work into `develop` yourself once `ready` exits 0, without asking, and say so in one line.
+  Ask first, in chat, when it changes money, personal data or access, the database or a rule of the product, and for
+  every release. `ready` stops on what it recognises by name; a product rule only you can recognise. In doubt, ask.
+- Right after the merge, delete the branch: `ready` also prints that command, or why the branch stays. `main`, `develop` and
+  `support/*` are never deleted; `release/*` and `hotfix/*` only once tagged and back-merged; a branch another open
+  pull request is based on only after that one points elsewhere.
 - Turning the rulesets on: the user does it.
 
 Procedures: the `git-flow` skill. The rules as code: `.github/git-flow/gitflow.py`.
