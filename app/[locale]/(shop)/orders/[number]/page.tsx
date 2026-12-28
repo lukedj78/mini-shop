@@ -70,9 +70,12 @@ export default async function OrderPage({ params, searchParams }: Props) {
         <SummaryPanel title={t('paidTitle')}>
           <TotalsList {...order} />
           <p className="text-sm text-muted-foreground">{t('filesNotice')}</p>
-          <div>
+          <div className="flex gap-row">
             <ButtonLink variant="link-ink" className="min-h-11" href={`/orders/${order.number}/receipt`}>
               {t('receipt')}
+            </ButtonLink>
+            <ButtonLink variant="link-ink" className="min-h-11" href={`/orders/${order.number}/sheet`} prefetch={false} download>
+              {t('sheet')}
             </ButtonLink>
           </div>
         </SummaryPanel>

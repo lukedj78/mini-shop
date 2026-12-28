@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { openDatabase, type Database } from '@/lib/db/open'
 import { discountCodes, orders, products } from '@/lib/db/schema'
 import { addToCart, applyCode, getCart, setCopies } from '@/lib/shop/cart'
-import { getOrder, getOrderFile, getReceipt, listOrders, placeOrder } from '@/lib/shop/orders'
+import { getOrder, getOrderFile, getOrderSheet, getReceipt, listOrders, placeOrder } from '@/lib/shop/orders'
 
 const CART = 'cart-1'
 const GEAR = 'ingranaggio-a-sedici-denti'
@@ -158,6 +158,12 @@ describe('the orders', () => {
   it('keep the names and prices of that day when the catalogue changes', () => {
     db.update(products).set({ priceCents: 999, nameIt: 'Altro' }).run()
     expect(getOrder(db, ADA, '1003', 'it')).toMatchObject({ totalCents: 135, lines: [{ name: 'Ingranaggio a sedici denti', unitPriceCents: 135 }] })
+  })
+
+  it('come out as a sheet, in the language asked for', () => {
+    expect(getOrderSheet(db, '1001', 'it')).toBe('"Razzo da scrivania",1,2.15,2.15\n"Totale",1,,2.15')
+    expect(getOrderSheet(db, '1002', 'en')).toBe('"Spiral vase",2,3.90,7.80\n"Total",2,,7.80')
+    expect(getOrderSheet(db, '9999', 'it')).toBeUndefined()
   })
 
   it('have a receipt with the name of who paid', () => {
