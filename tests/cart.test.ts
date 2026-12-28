@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { openDatabase, type Database } from '@/lib/db/open'
 import { discountCodes } from '@/lib/db/schema'
-import { addToCart, applyCode, getCart, removeCode, removeFromCart, setCopies } from '@/lib/shop/cart'
+import { addToCart, applyCode, cartStart, getCart, removeCode, removeFromCart, setCopies } from '@/lib/shop/cart'
 
 const CART = 'cart-1'
 const GEAR = 'ingranaggio-a-sedici-denti'
@@ -29,6 +29,13 @@ describe('the cart', () => {
     const now = new Date()
     for (const id of ['trottola', GEAR, KNOB]) addToCart(db, CART, id, now)
     expect(getCart(db, CART, 'it').lines.map(({ productId }) => productId)).toEqual(['trottola', GEAR, KNOB])
+  })
+
+  it('remembers the day it was started', () => {
+    const start = new Date('2026-12-28T10:00:00Z')
+    addToCart(db, CART, GEAR, start)
+    addToCart(db, CART, KNOB, new Date('2026-12-30T10:00:00Z'))
+    expect(cartStart(db, CART)).toEqual(start)
   })
 
   it('stops at 99 copies', () => {

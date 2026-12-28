@@ -3,6 +3,7 @@
 ## 1.1.0 — in preparazione
 
 - Ricerca dei progetti per nome nella pagina iniziale (#15).
+- Il carrello mostra il giorno in cui è stato iniziato.
 
 ## 1.0.1 — 28 dicembre 2026
 
