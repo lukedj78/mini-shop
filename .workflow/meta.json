@@ -2,8 +2,8 @@
   "project_slug": "mini-shop",
   "project_name": "Mini Shop",
   "created_at": "2026-12-28T10:27:11Z",
-  "updated_at": "2026-12-28T11:05:20Z",
-  "phase": "design_extracted",
+  "updated_at": "2026-12-28T11:14:05Z",
+  "phase": "scaffolded",
   "contract_version": 1,
   "stack": {
     "framework": "next",
@@ -29,7 +29,10 @@
       "namespace": "@ui-agent",
       "url": "https://ui-agent-lab.vercel.app/r/{name}.json",
       "ui_sdk_version": "0.1.0-beta.25"
-    }
+    },
+    "design_lint": "shadcn-lint",
+    "primitives_guard": "installed",
+    "registry_intake": "enforced"
   },
   "history": [
     {
@@ -123,11 +126,18 @@
       ],
       "phase_before": "design_extracted",
       "phase_after": null
+    },
+    {
+      "skill": "set-phase",
+      "action": "set-phase",
+      "ran_at": "2026-12-28T11:14:05Z",
+      "phase_before": "design_extracted",
+      "phase_after": "scaffolded"
     }
   ],
   "meta_digest": {
-    "sha256": "fb02f34f91e95d80",
-    "checked_phase": "design_extracted"
+    "sha256": "f167c43fd5ef5418",
+    "checked_phase": "scaffolded"
   },
   "inventory": {
     "verdict": "build",
@@ -263,5 +273,20 @@
       "S4": "severity: S4"
     },
     "bug_label": "bug"
+  },
+  "wireframes": {
+    "canvas_url": "https://claude.ai/artifact/Chtua1DCEFz8CQdwetQLqU",
+    "inventory": "docs/wireframes/screen-inventory.md",
+    "screens": 11,
+    "artboards": 50,
+    "approved_at": "2026-12-28T11:07:38Z",
+    "approved_by_user": true,
+    "approval_quote": "Approvazione dell'utente, 28 dicembre 2026 (sintesi): avanti con l'app, con accesso a codice e passkey",
+    "argument": "docs/wireframes/page-argument.md",
+    "ui_library": {
+      "ui": "ui-sdk",
+      "registry": "@ui-agent"
+    },
+    "screenshots_posted_at": null
   }
 }

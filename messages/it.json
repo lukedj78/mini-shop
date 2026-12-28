@@ -1,0 +1,24 @@
+{
+  "Meta": {
+    "title": "Mini Shop",
+    "description": "Progetti per stampanti 3D da scaricare. Un negozio dimostrativo: pagamenti, account e file sono finti."
+  },
+  "Nav": { "label": "Principale", "catalog": "Catalogo" },
+  "Footer": { "notice": "Negozio dimostrativo. Pagamenti, account e file sono finti.", "language": "Lingua" },
+  "Hero": {
+    "title": "Il progetto lo compri. L’oggetto lo stampi tu.",
+    "text": "Otto progetti per la tua stampante 3D. Scegli quante copie vuoi stampare e scarica i file dal tuo ordine.",
+    "artAlt": "Un vaso a spirale a metà stampa, con l’ultimo strato ancora incandescente"
+  },
+  "NotFound": {
+    "title": "Questa pagina non esiste",
+    "text": "L’indirizzo è sbagliato, oppure porta a qualcosa che non puoi vedere.",
+    "action": "Vai al catalogo"
+  },
+  "Error": {
+    "title": "Qualcosa non ha funzionato",
+    "text": "Non è colpa tua. Riprova tra un momento.",
+    "digest": "Codice dell’errore: {digest}",
+    "retry": "Riprova"
+  }
+}
