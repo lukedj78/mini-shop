@@ -1,0 +1,122 @@
+'use client'
+
+import { idle } from 'eve/events'
+import { useEveAgent } from 'eve/react'
+import { useLocale, useTranslations } from 'next-intl'
+import { useEffect, useRef, useState } from 'react'
+import { z } from 'zod'
+import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Bubble, BubbleContent } from '@/components/ui/bubble'
+import { Button } from '@/components/ui/button'
+import { Drawer, DrawerClose, DrawerContent, DrawerTitle, DrawerTrigger } from '@/components/ui/drawer'
+import { useShopForm } from '@/lib/forms'
+import { ensureVisitor } from '@/lib/server/assistant'
+import { Answer } from './answer'
+
+/** The way in, in the header, and the conversation. It lives as long as the header does, so changing page keeps it. */
+export function Assistant() {
+  const t = useTranslations('Assistant')
+  const locale = useLocale()
+  const [open, setOpen] = useState(false)
+  const agent = useEveAgent({
+    prepareSend: async (turn) => {
+      await ensureVisitor()
+      return { ...turn, clientContext: { locale } }
+    },
+    // Nobody else writes in this conversation, so between answers there is nothing to listen to.
+    followWhile: (view) => !idle(view),
+  })
+  const { messages, error, status } = agent
+  const waiting = status === 'busy' && !error
+
+  const end = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    void end.current?.scrollIntoView({ block: 'end' })
+  }, [messages, waiting, error, open])
+
+  const lastQuestion = messages.findLast(({ role }) => role === 'user')
+  const retry = () => {
+    const text = lastQuestion?.parts.map((part) => (part.type === 'text' ? part.text : '')).join('')
+    if (text) void agent.send(text).catch(() => {})
+  }
+  // A question that never left stays in the list only as long as its error does: asked again, it is a new one.
+  const shown = messages.filter((message) => message.metadata?.status !== 'failed' || (error && message === lastQuestion))
+
+  return (
+    <Drawer open={open} onOpenChange={setOpen} side="right">
+      <DrawerTrigger variant="bare" className="min-h-11">
+        <span className="caption-label text-foreground hover:underline">{t('open')}</span>
+      </DrawerTrigger>
+      {/* The theme again: the header it opens from is dark on the home page, and this is always paper. */}
+      <DrawerContent
+        data-theme="mini-shop"
+        padding="none"
+        className="data-[side=right]:w-full md:data-[side=right]:w-120"
+      >
+        <div className="flex items-center justify-between gap-item border-b border-border px-item py-tight md:px-panel md:py-snug">
+          <DrawerTitle>
+            <span className="text-heading leading-heading">{t('title')}</span>
+          </DrawerTitle>
+          <DrawerClose render={<Button variant="link-ink" className="min-h-11" />}>{t('close')}</DrawerClose>
+        </div>
+        <div className="flex min-h-0 flex-1 flex-col gap-row overflow-y-auto px-item py-row md:p-panel" aria-live="polite">
+          {shown.length === 0 && <p className="text-muted-foreground">{t('empty')}</p>}
+          {shown.map((message) =>
+            message.role === 'user' ? (
+              <Bubble key={message.id} variant="secondary" align="end" className="max-w-11/12">
+                <BubbleContent>
+                  <span className="sr-only">{t('you')} </span>
+                  {message.parts.map((part) => (part.type === 'text' ? part.text : null))}
+                </BubbleContent>
+              </Bubble>
+            ) : (
+              <Answer key={message.id} message={message} onLeave={() => setOpen(false)} />
+            ),
+          )}
+          {waiting && messages.at(-1)?.role === 'user' && <p className="text-muted-foreground">{t('thinking')}</p>}
+          {error && (
+            <Alert variant="destructive" appearance="outline-tone" inset role="alert">
+              <AlertTitle>{t('failed')}</AlertTitle>
+              <AlertDescription>
+                <span className="text-foreground">{t('failedText')}</span>
+              </AlertDescription>
+              <AlertAction placement="below">
+                <Button variant="link-ink" className="min-h-11" pending={status === 'busy'} onClick={retry}>
+                  {t('retry')}
+                </Button>
+              </AlertAction>
+            </Alert>
+          )}
+          <div ref={end} />
+        </div>
+        <div className="border-t border-border px-item py-item md:px-panel md:pt-row md:pb-panel">
+          <QuestionForm onAsk={(question) => void agent.send(question).catch(() => {})} />
+        </div>
+      </DrawerContent>
+    </Drawer>
+  )
+}
+
+function QuestionForm({ onAsk }: { onAsk: (question: string) => void }) {
+  const t = useTranslations('Assistant')
+  const form = useShopForm({
+    schema: z.object({ question: z.string().trim().min(1, t('questionMissing')).max(500, t('questionLong')) }),
+    defaultValues: { question: '' },
+    submit: async ({ question }) => onAsk(question.trim()),
+    resetAfterSubmit: true,
+  })
+  return (
+    <form.AppForm>
+      <form.Form className="flex flex-col gap-snug">
+        <div className="flex items-start gap-item">
+          <div className="flex-1">
+            <form.AppField name="question">{(field) => <field.TextField label={t('question')} autoComplete="off" />}</form.AppField>
+          </div>
+          {/* As far down as the label is tall, so the button lines up with the field. */}
+          <form.SubmitButton className="mt-7">{t('send')}</form.SubmitButton>
+        </div>
+        <p className="text-sm text-muted-foreground">{t('notice')}</p>
+      </form.Form>
+    </form.AppForm>
+  )
+}

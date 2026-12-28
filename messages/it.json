@@ -60,7 +60,8 @@
     "removeCode": "Togli il codice {code}",
     "missing": "Scrivi un codice.",
     "unknown": "Questo codice non esiste.",
-    "expired": "Questo codice è scaduto."
+    "expired": "Questo codice è scaduto.",
+    "checkout": "Vai al pagamento"
   },
   "Totals": {
     "title": "Riepilogo",
@@ -96,7 +97,7 @@
     "another": "Invia un altro codice",
     "anotherSent": "Il nuovo codice è nella casella di prova.",
     "changeEmail": "Cambia email",
-    "createConfirm": "Crea un account per {email}.",
+    "createConfirm": "Crea un account per {email}",
     "demoTitle": "Account di prova",
     "demoText": "Puoi entrare con questo, senza registrarti. Il codice compare in questa pagina.",
     "demoUse": "Usa questo",
@@ -118,8 +119,61 @@
     "failed": "La passkey non è stata creata.",
     "failedText": "Hai annullato o il dispositivo non la supporta. Puoi continuare a entrare con il codice."
   },
+  "Checkout": {
+    "title": "Pagamento",
+    "line": "{name} × {copies}",
+    "back": "Torna al carrello",
+    "card": "Numero della carta di prova",
+    "cardMissing": "Scrivi il numero di una carta di prova.",
+    "cardInvalid": "Questa carta non è valida. Usa una delle due carte di prova.",
+    "testCards": "Carte di prova",
+    "accepted": "Viene accettata",
+    "declined": "Viene rifiutata",
+    "use": "Usa",
+    "useCard": "Usa la carta {number}",
+    "notice": "Il pagamento è finto. Non scrivere il numero di una carta vera.",
+    "pay": "Paga {total}",
+    "agentConfirm": "Paga {total} con la carta di prova e conferma l’ordine",
+    "cardDeclined": "La carta è stata rifiutata.",
+    "cardDeclinedText": "Non hai pagato niente e il carrello è rimasto com’era. Prova con l’altra carta di prova.",
+    "totalChanged": "Il totale è cambiato: ora è {total}.",
+    "totalChangedText": "Non hai pagato niente. Controlla il riepilogo e conferma il nuovo totale."
+  },
   "Orders": {
     "title": "I miei ordini",
-    "signOut": "Esci"
+    "signOut": "Esci",
+    "emptyTitle": "Non hai ancora ordini",
+    "emptyText": "Quando compri un progetto, lo ritrovi qui con i suoi file.",
+    "emptyAction": "Vai al catalogo",
+    "order": "Ordine {number}",
+    "summary": "{date}, {projects, plural, one {# progetto} other {# progetti}}, {copies, plural, one {# copia} other {# copie}}",
+    "open": "Apri",
+    "openNamed": "Apri l’ordine {number}",
+    "all": "Tutti gli ordini",
+    "confirmed": "{date}, confermato",
+    "paid": "Pagamento riuscito. I file sono pronti da scaricare.",
+    "paidTitle": "Pagato",
+    "filesNotice": "I file sono dimostrativi e riportano il progetto, l’ordine e le copie consentite.",
+    "copiesAt": "{copies, plural, one {# copia} other {# copie}} da {price}",
+    "download": "Scarica",
+    "downloadNamed": "Scarica il file di {name}",
+    "file": "Mini Shop, file dimostrativo\n\nProgetto: {name}\nOrdine: {number}\nCopie consentite: {copies, number}\n"
+  },
+  "Assistant": {
+    "open": "Assistente",
+    "title": "Assistente",
+    "close": "Chiudi",
+    "empty": "Posso consigliarti un progetto da stampare o dirti dei tuoi ordini.",
+    "you": "Tu:",
+    "assistant": "Assistente:",
+    "thinking": "Sto cercando.",
+    "question": "La tua domanda",
+    "questionMissing": "Scrivi una domanda.",
+    "questionLong": "Scrivi una domanda più corta.",
+    "send": "Invia",
+    "notice": "Risponde un programma, che può sbagliare. Legge solo il catalogo e i tuoi ordini.",
+    "failed": "L’assistente non risponde in questo momento.",
+    "failedText": "Il resto del negozio funziona: puoi scegliere dal catalogo.",
+    "retry": "Riprova"
   }
 }
