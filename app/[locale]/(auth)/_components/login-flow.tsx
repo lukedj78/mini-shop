@@ -1,0 +1,116 @@
+'use client'
+
+import { useTranslations } from 'next-intl'
+import { useState, useTransition, type ReactNode } from 'react'
+import { z } from 'zod'
+import { ButtonLink } from '@/components/shop/button-link'
+import { FormColumns, PlatePanel } from '@/components/shop/form-page'
+import { PageTitle } from '@/components/shop/page-body'
+import { Alert, AlertTitle } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { useRouter } from '@/i18n/navigation'
+import { authClient } from '@/lib/auth/client'
+import { sendForm, useShopForm } from '@/lib/forms'
+import { requestCode, type AccessRequest } from '@/lib/server/access'
+import { CodeStep } from './code-step'
+
+const DEMO_EMAIL = 'ada@example.com'
+
+export function LoginFlow({ next, inbox }: { next: string; inbox: ReactNode }) {
+  const t = useTranslations('Access')
+  const [request, setRequest] = useState<AccessRequest | null>(null)
+  if (request) return <CodeStep request={request} next={next} inbox={inbox} onBack={() => setRequest(null)} />
+  return (
+    <>
+      <PageTitle>{t('loginTitle')}</PageTitle>
+      <EmailStep next={next} onSent={setRequest} />
+    </>
+  )
+}
+
+function EmailStep({ next, onSent }: { next: string; onSent: (request: AccessRequest) => void }) {
+  const t = useTranslations('Access')
+  const form = useShopForm({
+    schema: z.object({ email: z.string().trim().min(1, t('emailMissing')).pipe(z.email(t('emailInvalid'))) }),
+    defaultValues: { email: '' },
+    submit: async ({ email }) => {
+      const result = await requestCode({ email })
+      if (!result.ok) return { email: t(result.reason === 'emailUnknown' ? 'emailUnknown' : 'emailInvalid') }
+      onSent({ email: email.trim() })
+    },
+  })
+  return (
+    <FormColumns
+      form={
+        <>
+          <PasskeyButton next={next} />
+          <form.AppForm>
+            <form.Form className="flex flex-col gap-row">
+              <form.AppField name="email">
+                {(field) => <field.TextField label={t('email')} type="email" autoComplete="email" placeholder={t('emailExample')} />}
+              </form.AppField>
+              <form.SubmitButton className="w-full">{t('sendCode')}</form.SubmitButton>
+            </form.Form>
+          </form.AppForm>
+          <p className="flex flex-wrap items-center gap-tight">
+            {t('noAccount')}
+            <ButtonLink variant="link-ink" className="min-h-11" href={{ pathname: '/register', query: { next } }}>
+              {t('createOne')}
+            </ButtonLink>
+          </p>
+        </>
+      }
+      aside={
+        <PlatePanel title={t('demoTitle')} text={t('demoText')}>
+          <p className="flex flex-col">
+            <span className="caption-label text-muted-foreground">{t('email')}</span>
+            {DEMO_EMAIL}
+          </p>
+          <div>
+            <Button
+              variant="outline"
+              onClick={() => {
+                form.setFieldValue('email', DEMO_EMAIL)
+                sendForm(form)
+              }}
+            >
+              {t('demoUse')}
+            </Button>
+          </div>
+        </PlatePanel>
+      }
+    />
+  )
+}
+
+function PasskeyButton({ next }: { next: string }) {
+  const t = useTranslations('Access')
+  const router = useRouter()
+  const [failed, setFailed] = useState(false)
+  const [entering, start] = useTransition()
+  return (
+    <div className="flex flex-col gap-item">
+      {failed && (
+        <Alert role="status">
+          <AlertTitle>{t('noPasskey')}</AlertTitle>
+        </Alert>
+      )}
+      <Button
+        variant="outline"
+        className="w-full"
+        pending={entering}
+        onClick={() =>
+          start(async () => {
+            // The browser says only that it didn't work, not whether there was no passkey or the person said no.
+            const { error } = await authClient.signIn.passkey()
+            if (error) return setFailed(true)
+            router.replace(next)
+            router.refresh()
+          })
+        }
+      >
+        {t('withPasskey')}
+      </Button>
+    </div>
+  )
+}

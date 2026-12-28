@@ -1,0 +1,22 @@
+{
+  "units": [
+    {
+      "dir": ".",
+      "preset": "eslint.design-system.mjs",
+      "components": "components/ui",
+      "ignores": [
+        "components/ui/**",
+        "**/*.test.{tsx,jsx}",
+        "**/*.spec.{tsx,jsx}",
+        "**/*.stories.{tsx,jsx}",
+        "**/emails/**",
+        "app/**/showcase/**",
+        "src/app/**/showcase/**"
+      ],
+      "rules": {
+        "design/no-handmade-ui": "error",
+        "design/no-card-in-card": "error"
+      }
+    }
+  ]
+}

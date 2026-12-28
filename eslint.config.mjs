@@ -1,0 +1,22 @@
+import { defineConfig, globalIgnores } from "eslint/config";
+import nextVitals from "eslint-config-next/core-web-vitals";
+import nextTs from "eslint-config-next/typescript";
+import { designSystemConfig } from "./eslint.design-system.mjs"
+
+const eslintConfig = defineConfig([
+  ...nextVitals,
+  ...nextTs,
+  ...designSystemConfig,
+  // Override default ignores of eslint-config-next.
+  globalIgnores([
+    // Default ignores of eslint-config-next:
+    ".next/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+    ".eve/**",
+    ".output/**",
+  ]),
+]);
+
+export default eslintConfig;

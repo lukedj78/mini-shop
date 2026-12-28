@@ -1,0 +1,84 @@
+import { readFile } from 'node:fs/promises'
+import { expect, test, type Page } from '@playwright/test'
+import { price, register } from './helpers'
+
+async function fillCart(page: Page) {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Aggiungi Trottola' }).click()
+  await expect(page.getByRole('link', { name: 'Carrello 1' })).toBeVisible()
+  await page.getByRole('button', { name: 'Aggiungi Manopola zigrinata' }).click()
+  await expect(page.getByRole('link', { name: 'Carrello 2' })).toBeVisible()
+}
+
+const pay = (page: Page) => page.getByRole('button', { name: /^Paga / })
+
+test('from the cart to the files, through sign-up and a declined card', async ({ page }) => {
+  await fillCart(page)
+  await page.getByRole('link', { name: 'Carrello 2' }).click()
+  await page.getByRole('link', { name: 'Vai al pagamento' }).click()
+  await expect(page).toHaveURL('/login?next=%2Fcheckout')
+  await register(page, '/checkout')
+  await expect(page.getByRole('heading', { name: 'Pagamento' })).toBeVisible()
+
+  await pay(page).click()
+  await expect(page.locator('[data-slot="field-error"]')).toHaveText('Scrivi il numero di una carta di prova.')
+  await page.getByLabel('Numero della carta di prova').fill('5555 5555 5555 4444')
+  await expect(page.locator('[data-slot="field-error"]')).toHaveText('Questa carta non è valida. Usa una delle due carte di prova.')
+
+  await page.getByRole('button', { name: 'Usa la carta 4000 0000 0000 0002' }).click()
+  await pay(page).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'La carta è stata rifiutata.' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Carrello 2' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Usa la carta 4242 4242 4242 4242' }).click()
+  await pay(page).dblclick()
+  await expect(page.getByText('Pagamento riuscito. I file sono pronti da scaricare.')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Carrello', exact: true })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Pagato' })).toContainText(price('1,00'))
+
+  const heading = (await page.getByRole('heading', { level: 1 }).textContent()) ?? ''
+  const number = heading.replace('Ordine ', '')
+  const started = page.waitForEvent('download')
+  await page.getByRole('link', { name: 'Scarica il file di Trottola' }).click()
+  const file = await started
+  expect(file.suggestedFilename()).toBe(`${number}-trottola.txt`)
+  const text = await readFile(await file.path(), 'utf8')
+  expect(text).toContain('Progetto: Trottola')
+  expect(text).toContain(`Ordine: ${number}`)
+  expect(text).toContain('Copie consentite: 1')
+
+  await page.getByRole('link', { name: 'Tutti gli ordini' }).click()
+  await expect(page.getByRole('link', { name: /^Apri l’ordine/ })).toHaveCount(1)
+})
+
+test('a total that changed in another tab is shown before it is paid', async ({ page, context }) => {
+  await register(page)
+  await fillCart(page)
+  await page.goto('/checkout')
+  const other = await context.newPage()
+  await other.goto('/')
+  await other.getByRole('button', { name: 'Aggiungi Trottola' }).click()
+  await expect(other.getByRole('link', { name: 'Carrello 3' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Usa la carta 4242 4242 4242 4242' }).click()
+  await pay(page).click()
+  await expect(page.getByRole('alert').filter({ hasText: `Il totale è cambiato: ora è ${price('1,35')}.` })).toBeVisible()
+  await expect(pay(page)).toHaveText(`Paga ${price('1,35')}`)
+  await pay(page).click()
+  await expect(page.getByRole('region', { name: 'Pagato' })).toContainText(price('1,35'))
+
+  // The other tab still shows a cart that has been paid for.
+  await other.goto('/checkout')
+  await expect(other).toHaveURL('/cart')
+})
+
+test('an order of someone else, and its files, look like they do not exist', async ({ page, request }) => {
+  await register(page)
+  // 1001 belongs to the demo account.
+  for (const address of ['/orders/1001', '/orders/9999', '/orders/1001/files/razzo-da-scrivania', '/orders/9999/files/trottola']) {
+    expect((await page.request.get(address)).status(), address).toBe(404)
+  }
+  expect((await request.get('/orders/1001/files/razzo-da-scrivania')).status()).toBe(404)
+  await page.goto('/orders')
+  await expect(page.getByRole('heading', { name: 'Non hai ancora ordini' })).toBeVisible()
+})

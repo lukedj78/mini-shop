@@ -1,0 +1,111 @@
+import { eq } from 'drizzle-orm'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { openDatabase, type Database } from '@/lib/db/open'
+import { orders, products } from '@/lib/db/schema'
+import { addToCart, applyCode, getCart, setCopies } from '@/lib/shop/cart'
+import { getOrder, listOrders, placeOrder } from '@/lib/shop/orders'
+
+const CART = 'cart-1'
+const GEAR = 'ingranaggio-a-sedici-denti'
+const HOLDER = 'portapenne-esagonale'
+const KNOB = 'manopola-zigrinata'
+const ADA = 'demo-ada'
+const GRACE = 'demo-grace'
+const GOOD = '4242 4242 4242 4242'
+const DECLINED = '4000 0000 0000 0002'
+
+describe('paying', () => {
+  let db: Database
+  const pay = (changes: Partial<Parameters<typeof placeOrder>[1]> = {}) =>
+    placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 939, paymentKey: 'key-1', ...changes })
+  const orderCount = () => db.select().from(orders).all().length
+
+  beforeEach(() => {
+    db = openDatabase(':memory:')
+    for (const [id, copies] of [[GEAR, 3], [HOLDER, 1], [KNOB, 7]] as const) {
+      addToCart(db, CART, id)
+      setCopies(db, CART, id, copies)
+    }
+    applyCode(db, CART, 'MINI15')
+  })
+
+  it('makes an order for what was in the cart, and empties it', () => {
+    expect(pay()).toEqual({ ok: true, orderNumber: 1003 })
+    expect(getOrder(db, ADA, '1003', 'en')).toMatchObject({
+      subtotalCents: 1105,
+      discountPercent: 15,
+      discountCents: 166,
+      totalCents: 939,
+      copies: 11,
+      lines: [
+        { name: 'Sixteen-tooth gear', copies: 3, lineCents: 405 },
+        { name: 'Hexagonal pen holder', copies: 1, lineCents: 245 },
+        { name: 'Knurled knob', copies: 7, lineCents: 455 },
+      ],
+    })
+    expect(getCart(db, CART, 'it')).toMatchObject({ lines: [], discountCode: null })
+  })
+
+  it('takes the card number however it is spaced', () => {
+    expect(pay({ cardNumber: ' 4242-42424242 4242' }).ok).toBe(true)
+  })
+
+  it.each([
+    ['a declined card', { cardNumber: DECLINED }, 'cardDeclined'],
+    ['any other number', { cardNumber: '5555 5555 5555 4444' }, 'cardInvalid'],
+    ['no number', { cardNumber: '' }, 'cardInvalid'],
+    ['a total that is not the one shown', { expectedTotalCents: 938 }, 'totalChanged'],
+    ['an empty cart', { cartId: 'nobody' }, 'emptyCart'],
+  ] as const)('refuses %s, with no order and the cart as it was', (_case, changes, reason) => {
+    const before = getCart(db, CART, 'it')
+    expect(pay(changes)).toEqual({ ok: false, reason })
+    expect(orderCount()).toBe(2)
+    expect(getCart(db, CART, 'it')).toEqual(before)
+  })
+
+  it('refuses when a price changes after the page was shown', () => {
+    db.update(products).set({ priceCents: 295 }).where(eq(products.id, HOLDER)).run()
+    expect(pay()).toEqual({ ok: false, reason: 'totalChanged' })
+    expect(pay({ expectedTotalCents: 982 }).ok).toBe(true)
+  })
+
+  it('makes one order when the same payment arrives twice', () => {
+    expect(pay()).toEqual(pay())
+    expect(orderCount()).toBe(3)
+  })
+
+  it('makes one order when two tabs pay for the same cart', () => {
+    expect(pay().ok).toBe(true)
+    expect(pay({ paymentKey: 'key-2' })).toEqual({ ok: false, reason: 'emptyCart' })
+    expect(orderCount()).toBe(3)
+  })
+
+  it('does not take a payment of someone else for its own', () => {
+    pay()
+    expect(pay({ userId: GRACE })).toEqual({ ok: false, reason: 'emptyCart' })
+  })
+})
+
+describe('the orders', () => {
+  let db: Database
+  beforeEach(() => {
+    db = openDatabase(':memory:')
+    addToCart(db, CART, GEAR)
+    placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 135, paymentKey: 'key-1' }, new Date('2026-12-28'))
+  })
+
+  it('are listed from the newest, only those of the person', () => {
+    expect(listOrders(db, ADA, 'it').map(({ number }) => number)).toEqual([1003, 1001])
+    expect(listOrders(db, GRACE, 'it').map(({ number }) => number)).toEqual([1002])
+    expect(listOrders(db, 'nobody', 'it')).toEqual([])
+  })
+
+  it('keep the names and prices of that day when the catalogue changes', () => {
+    db.update(products).set({ priceCents: 999, nameIt: 'Altro' }).run()
+    expect(getOrder(db, ADA, '1003', 'it')).toMatchObject({ totalCents: 135, lines: [{ name: 'Ingranaggio a sedici denti', unitPriceCents: 135 }] })
+  })
+
+  it('answer the same for a number of someone else and one that does not exist', () => {
+    for (const number of ['1002', '9999', 'abc', '1003.0', '-1', '']) expect(getOrder(db, ADA, number, 'it'), number).toBeUndefined()
+  })
+})
