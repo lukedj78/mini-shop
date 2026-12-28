@@ -272,7 +272,7 @@
   },
   "artifacts": {
     ".workflow/DESIGN.md": {
-      "sha256": "781e2d0171ad81fa38b83a9a4fa4a8d944efbde6be138fe3d5f6989e57d7a3ed",
+      "sha256": "221605c06fbe77ab94d568e225f04ba7a386a36de13883a69acdcf8c7bb0ad29",
       "produced_by": "hand-written",
       "produced_at": "2026-12-28T11:05:20Z",
       "derived_from": [
