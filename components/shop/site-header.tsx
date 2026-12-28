@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server'
 import { Assistant } from '@/components/assistant/assistant'
+import { AccountWatch } from '@/components/shop/account-watch'
 import { HeaderSurface } from '@/components/shop/header-surface'
 import { NavLink } from '@/components/shop/nav-link'
 import { getUser } from '@/lib/queries/session'
@@ -9,6 +10,7 @@ export async function SiteHeader() {
   const [t, cart, user] = await Promise.all([getTranslations('Nav'), getCurrentCart(), getUser()])
   return (
     <HeaderSurface>
+      <AccountWatch account={user?.id ?? null} />
       <div className="flex min-h-16 items-center justify-between gap-item px-item md:px-panel">
         <NavLink href="/">Mini Shop</NavLink>
         <nav aria-label={t('label')} className="flex gap-item md:gap-panel">

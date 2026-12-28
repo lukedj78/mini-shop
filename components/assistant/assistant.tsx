@@ -13,6 +13,9 @@ import { useShopForm } from '@/lib/forms'
 import { ensureVisitor } from '@/lib/server/assistant'
 import { Answer } from './answer'
 
+/** How long an answer may stay silent before the assistant says that it is not coming. */
+const PATIENCE_MS = 20_000
+
 /** The way in, in the header, and the conversation. It lives as long as the header does, so changing page keeps it. */
 export function Assistant() {
   const t = useTranslations('Assistant')
@@ -26,8 +29,19 @@ export function Assistant() {
     // Nobody else writes in this conversation, so between answers there is nothing to listen to.
     followWhile: (view) => !idle(view),
   })
-  const { messages, error, status } = agent
-  const waiting = status === 'busy' && !error
+  const { messages, status } = agent
+  const busy = status === 'busy'
+  // How much had happened when it went silent: any news makes this out of date.
+  const news = `${messages.length}/${agent.events.length}`
+  const [silentAt, setSilentAt] = useState('')
+  useEffect(() => {
+    if (!busy) return
+    const timer = setTimeout(() => setSilentAt(news), PATIENCE_MS)
+    return () => clearTimeout(timer)
+  }, [busy, news])
+  const stuck = busy && silentAt === news
+  const error = Boolean(agent.error) || stuck
+  const waiting = busy && !error
 
   const end = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -37,6 +51,8 @@ export function Assistant() {
   const lastQuestion = messages.findLast(({ role }) => role === 'user')
   const retry = () => {
     const text = lastQuestion?.parts.map((part) => (part.type === 'text' ? part.text : '')).join('')
+    // A conversation that hangs takes no more questions: this one goes to a new one.
+    if (stuck) agent.newSession()
     if (text) void agent.send(text).catch(() => {})
   }
   // A question that never left stays in the list only as long as its error does: asked again, it is a new one.
@@ -81,7 +97,7 @@ export function Assistant() {
                 <span className="text-foreground">{t('failedText')}</span>
               </AlertDescription>
               <AlertAction placement="below">
-                <Button variant="link-ink" className="min-h-11" pending={status === 'busy'} onClick={retry}>
+                <Button variant="link-ink" className="min-h-11" onClick={retry}>
                   {t('retry')}
                 </Button>
               </AlertAction>

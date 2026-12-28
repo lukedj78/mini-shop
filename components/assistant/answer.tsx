@@ -9,7 +9,7 @@ import { buttonClass } from '@/components/ui/button'
 import { Link } from '@/i18n/navigation'
 
 const shownProject = z.object({
-  project: z.object({ id: z.string(), name: z.string(), printMinutes: z.number(), price: z.string(), path: z.string() }),
+  project: z.object({ id: z.string(), name: z.string(), printMinutes: z.number(), price: z.string() }),
 })
 
 type Leave = { onLeave: () => void }
@@ -34,7 +34,7 @@ export function Answer({ message, onLeave }: { message: EveMessage } & Leave) {
 function Words({ text, onLeave }: { text: string } & Leave) {
   return text.split(/\n{2,}/).map((paragraph, index) => (
     <p key={index}>
-      {paragraph.split(/(\[[^\]]+\]\(\/(?!\/)[^)\s]*\))/).map((piece, place) => {
+      {paragraph.split(/(\[[^\]]+\]\(\/(?![/\\])[^)\s\\]*\))/).map((piece, place) => {
         const [, label, path] = /^\[([^\]]+)\]\((.+)\)$/.exec(piece) ?? []
         return label && path ? (
           <Link key={place} href={path} onClick={onLeave} className={buttonClass({ variant: 'link-ink' })}>
@@ -48,10 +48,10 @@ function Words({ text, onLeave }: { text: string } & Leave) {
   ))
 }
 
-function ProjectCard({ id, name, printMinutes, price, path, onLeave }: z.infer<typeof shownProject>['project'] & Leave) {
+function ProjectCard({ id, name, printMinutes, price, onLeave }: z.infer<typeof shownProject>['project'] & Leave) {
   const t = useTranslations('Catalogue')
   return (
-    <Link href={path} onClick={onLeave} className="flex items-center gap-item border border-border pe-item text-foreground no-underline hover:underline">
+    <Link href={`/#${id}`} onClick={onLeave} className="flex items-center gap-item border border-border pe-item text-foreground no-underline hover:underline">
       <Thumbnail productId={id} className="size-21" />
       <span className="flex min-w-0 flex-1 flex-col">
         {name}
