@@ -2,13 +2,13 @@
   "project_slug": "mini-shop",
   "project_name": "Mini Shop",
   "created_at": "2026-12-28T10:27:11Z",
-  "updated_at": "2026-12-28T10:47:49Z",
+  "updated_at": "2026-12-28T11:05:20Z",
   "phase": "design_extracted",
   "contract_version": 1,
   "stack": {
     "framework": "next",
     "ui": "ui-sdk",
-    "auth": null,
+    "auth": "better-auth",
     "db": null,
     "payments": null,
     "deploy": null,
@@ -110,10 +110,23 @@
       ],
       "phase_before": "design_extracted",
       "phase_after": null
+    },
+    {
+      "skill": "scrum",
+      "ran_at": "2026-12-28T10:56:33Z",
+      "inputs": {
+        "action": "setup"
+      },
+      "outputs": [
+        "sprints.md",
+        "issue-bodies/"
+      ],
+      "phase_before": "design_extracted",
+      "phase_after": null
     }
   ],
   "meta_digest": {
-    "sha256": "f9f30a4f7195b3b1",
+    "sha256": "fb02f34f91e95d80",
     "checked_phase": "design_extracted"
   },
   "inventory": {
@@ -133,7 +146,28 @@
     "ran_at": "2026-12-28T10:28:21Z"
   },
   "tracker": {
-    "provider": "github"
+    "provider": "github",
+    "issue_map": {
+      "cc51c7bf9e49": "#2",
+      "66b46883980f": "#3",
+      "399bf840eedd": "#4",
+      "e69e63e7dd5f": "#5",
+      "e6aae2148435": "#6",
+      "cc28261811de": "#7",
+      "f53e312b213c": "#8",
+      "15a4812a0646": "#9",
+      "86c3508cbe03": "#10",
+      "be485830e0e1": "#11",
+      "6217c661fdd7": "#12",
+      "deac12791147": "#13",
+      "6951758ad3f5": "#14",
+      "46c31b620aa8": "#15"
+    },
+    "last_synced_at": "2026-12-28T10:56:13Z",
+    "project": {
+      "repo": "lukedj78/mini-shop"
+    },
+    "url": "https://github.com/lukedj78/mini-shop/issues"
   },
   "stack_config": {
     "git_flow": {
@@ -170,6 +204,16 @@
       "webmcp": "yes",
       "mcp": "catalogue only, proposed",
       "user_said": "Scelta dell'utente, 28 dicembre 2026 (sintesi)"
+    },
+    "auth_decision": {
+      "methods": [
+        "email-otp",
+        "passkey"
+      ],
+      "password": false,
+      "email_delivery": "demo inbox, no real email",
+      "user_said": "Scelta dell'utente, 28 dicembre 2026 (sintesi)",
+      "decided_at": "2026-12-28T11:02:40Z"
     }
   },
   "compliance": {
@@ -177,26 +221,47 @@
   },
   "artifacts": {
     ".workflow/DESIGN.md": {
-      "sha256": "191f8fbf7c27266e7f973b486f75feb88fcd545ab315cd228da7aa46448e4968",
+      "sha256": "781e2d0171ad81fa38b83a9a4fa4a8d944efbde6be138fe3d5f6989e57d7a3ed",
       "produced_by": "hand-written",
-      "produced_at": "2026-12-28T10:47:49Z",
+      "produced_at": "2026-12-28T11:05:20Z",
       "derived_from": [
         {
           "path": ".workflow/PRD.md",
-          "sha256": "6e692a9286f9b05fbaae51d072df47e47fa2923da5de157b435f085c89f7c583"
+          "sha256": "f06effd0586bec9f84ca174378b95d583c3f18b6b2553b5446d6aa43144324e7"
         }
       ]
     },
     "docs/wireframes/screen-inventory.md": {
-      "sha256": "97e66eaf701a2ee8aa97ef8fa974f7711ba18ac7fd7739f06bba633504396493",
+      "sha256": "896a5342ac6722d768220fc12487c45b387a04b73304ac96db81110cb1ffd7c0",
       "produced_by": "wireframe-canvas",
-      "produced_at": "2026-12-28T10:47:49Z",
+      "produced_at": "2026-12-28T11:05:20Z",
       "derived_from": [
         {
           "path": ".workflow/PRD.md",
-          "sha256": "6e692a9286f9b05fbaae51d072df47e47fa2923da5de157b435f085c89f7c583"
+          "sha256": "f06effd0586bec9f84ca174378b95d583c3f18b6b2553b5446d6aa43144324e7"
         }
       ]
     }
+  },
+  "scrum": {
+    "cadence_weeks": 2,
+    "estimate_scale": "fibonacci",
+    "velocity_target": null,
+    "states": {
+      "backlog": "Backlog",
+      "todo": "Todo",
+      "in_progress": "In Progress",
+      "in_review": "In Review",
+      "done": "Done",
+      "blocked_label": "blocked"
+    },
+    "labels": {},
+    "severity_labels": {
+      "S1": "severity: S1",
+      "S2": "severity: S2",
+      "S3": "severity: S3",
+      "S4": "severity: S4"
+    },
+    "bug_label": "bug"
   }
 }

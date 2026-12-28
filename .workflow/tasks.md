@@ -15,7 +15,7 @@
   - Estimated: 3h
   - Priority: P1
 - [ ] **Creare il database locale con i dati inventati** — Schema SQLite, progetti per stampanti 3D, codici sconto e account dimostrativi
-  - Acceptance: il primo avvio crea e riempie il database; i prezzi sono centesimi interi; le password sono salvate solo come hash
+  - Acceptance: il primo avvio crea e riempie il database; i prezzi sono centesimi interi; i codici di accesso sono salvati solo come hash
   - Files likely touched: `lib/db/`
   - Estimated: 3h
   - Priority: P1
@@ -48,17 +48,17 @@
 ### US-7: Come visitatore, voglio creare un account con dati inventati, così posso pagare senza usare quelli dimostrativi
 
 - [ ] **Creare un account con dati inventati** — Registrazione finta, senza email in partenza
-  - Acceptance: accetta solo indirizzi `@example.com`; rifiuta un'email già registrata; dopo la registrazione la persona è entrata e il carrello è rimasto
+  - Acceptance: accetta solo indirizzi `@example.com`; rifiuta un'email già registrata; chiede solo nome ed email, confermata con un codice; dopo la registrazione la persona è entrata e il carrello è rimasto
   - Files likely touched: `app/[locale]/(auth)/register/`, `lib/auth/`
   - Estimated: 4h
   - Priority: P1
 
 ### US-3: Come cliente, voglio entrare con il mio account, così posso pagare e ritrovare i miei ordini
 
-- [ ] **Aggiungere accesso e uscita** — Sessione in un cookie, account dimostrativi
-  - Acceptance: un solo messaggio per dati sbagliati; il carrello resta dopo l'accesso; l'uscita chiude la sessione
+- [ ] **Aggiungere accesso e uscita** — Codice di sei cifre e passkey, sessione in un cookie, casella di prova, account dimostrativi *(addressed by `module-add auth`)*
+  - Acceptance: il codice vale dieci minuti e una volta sola, con un solo messaggio se non va; si entra anche con una passkey, provata in CI con un autenticatore virtuale; il carrello resta dopo l'accesso; l'uscita chiude la sessione
   - Files likely touched: `app/[locale]/(auth)/login/`, `lib/auth/`
-  - Estimated: 5h
+  - Estimated: 8h
   - Priority: P1
 
 ### US-4: Come cliente, voglio pagare il carrello, così completo l'acquisto
@@ -87,7 +87,7 @@
   - Estimated: 8h
   - Priority: P1
 - [ ] **Aprire il negozio agli agenti esterni** — Bridge di UI SDK con WebMCP per l'agente del browser, e catalogo pubblico via MCP
-  - Acceptance: i permessi sono quelli di «Agent authority» nel PRD; password e carta non si leggono; via MCP si vede solo il catalogo
+  - Acceptance: i permessi sono quelli di «Agent authority» nel PRD; codice di accesso e carta non si leggono; via MCP si vede solo il catalogo
   - Files likely touched: `lib/agent-bridge.ts`, `agent/channels/mcp.ts`
   - Estimated: 5h
   - Priority: P2
@@ -114,6 +114,6 @@
 
 - Pagamenti veri, email, resi
 - Oggetti stampati, spedizioni, caricamento di progetti, anteprima 3D
-- Conferma dell'email e recupero della password
+- Password, email vere e recupero dell'account
 - Un assistente che compra o cambia il carrello
 - Pannello di amministrazione, magazzino, recensioni
