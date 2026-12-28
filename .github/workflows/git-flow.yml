@@ -1,15 +1,15 @@
 # Written by dev-flow's git-flow skill. The gate every pull request into a long-lived branch must pass.
 #
-# pull_request_target, not pull_request: GitHub then takes this file and gitflow.py from the DEFAULT branch, so a
-# pull request cannot rewrite the check that judges it. The pull request's commits are fetched as data and never
-# checked out or executed — keep it that way: this event must not run code from the branch under review.
+# pull_request, not pull_request_target: since 2 December 2026 GitHub blocks pull_request_target by default on public
+# repositories. gitflow.py and config.json still come from the DEFAULT branch, but this file comes from the pull
+# request, so review any change to it by hand. The pull request's commits are fetched as data and never executed.
 #
 # The job's name carries the base branch, and each ruleset requires its own name. A green result earned against
 # `develop` therefore says nothing about `main`, even for the same commit or after the pull request is retargeted.
 name: git-flow
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, synchronize, edited, ready_for_review]
   schedule:
     - cron: "17 5 * * *"
@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   gate:
-    if: github.event_name == 'pull_request_target'
+    if: github.event_name == 'pull_request'
     name: git-flow (${{ startsWith(github.base_ref, 'release/') && 'release' || startsWith(github.base_ref, 'support/') && 'support' || github.base_ref }})
     runs-on: ubuntu-latest
     timeout-minutes: 5
