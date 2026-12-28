@@ -201,6 +201,16 @@ describe('the orders', () => {
     expect(getOrderSheet(db, ADA, '9999', 'it')).toBeUndefined()
   })
 
+  it('come out as a sheet that ends with the total paid, after the discount', () => {
+    addToCart(db, CART, 'vaso-a-spirale')
+    setCopies(db, CART, 'vaso-a-spirale', 2)
+    addToCart(db, CART, 'trottola')
+    applyCode(db, CART, 'MINI15')
+    expect(placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 693, shownCode: 'MINI15', paymentKey: 'key-2' })).toEqual({ ok: true, orderNumber: 1004 })
+    expect(getOrderSheet(db, ADA, '1004', 'it')).toBe('"Vaso a spirale",2,3.90,7.80\n"Trottola",1,0.35,0.35\n"Totale",3,,6.93')
+    expect(getOrderSheet(db, ADA, '1004', 'en')).toBe('"Spiral vase",2,3.90,7.80\n"Spinning top",1,0.35,0.35\n"Total",3,,6.93')
+  })
+
   it('come out as a sheet only for who bought them', () => {
     expect(getOrderSheet(db, ADA, '1002', 'it')).toBeUndefined()
     expect(getOrderSheet(db, GRACE, '1001', 'it')).toBeUndefined()
