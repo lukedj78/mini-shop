@@ -163,6 +163,8 @@
     "open": "Apri",
     "openNamed": "Apri l’ordine {number}",
     "all": "Tutti gli ordini",
+    "pages": "Pagine degli ordini",
+    "page": "Pagina {page}",
     "receipt": "Ricevuta",
     "sheet": "Esporta in CSV",
     "receiptOf": "Ricevuta dell’ordine {number}",

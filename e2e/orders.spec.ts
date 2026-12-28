@@ -1,0 +1,48 @@
+import { expect, test, type Page } from '@playwright/test'
+import { addOrders, register } from './helpers'
+
+const numbers = async (page: Page) =>
+  (await page.getByRole('heading', { level: 2, name: /^(Ordine|Order) \d+$/ }).allTextContents()).map((title) => Number(title.replace(/\D/g, '')))
+
+for (const { prefix, pages, open } of [
+  { prefix: '', pages: 'Pagine degli ordini', open: 'Pagina' },
+  { prefix: '/en', pages: 'Pages of orders', open: 'Page' },
+]) {
+  test(`many orders come fifty at a time, from the newest, at ${prefix || '/'}`, async ({ page, browser }) => {
+    const email = await register(page)
+    const mine = addOrders(email, 120)
+    addOrders(await register(await browser.newPage()), 3)
+    await page.goto(`${prefix}/orders`)
+    const orders = page.getByRole('link', { name: /^(Apri l’ordine|Open order)/ })
+    await expect(orders).toHaveCount(50)
+    expect(await numbers(page)).toEqual(mine.slice(0, 50))
+
+    // By keyboard alone.
+    const links = page.getByRole('navigation', { name: pages })
+    await expect(links.getByRole('link', { name: `${open} 1`, exact: true })).toHaveAttribute('aria-current', 'page')
+    await links.getByRole('link', { name: `${open} 1`, exact: true }).focus()
+    await page.keyboard.press('Tab')
+    await expect(links.getByRole('link', { name: `${open} 2`, exact: true })).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL(`${prefix}/orders?page=2`)
+    await expect(links.getByRole('link', { name: `${open} 2`, exact: true })).toHaveAttribute('aria-current', 'page')
+    expect(await numbers(page)).toEqual(mine.slice(50, 100))
+    await links.getByRole('link', { name: `${open} 3`, exact: true }).click()
+    await expect(orders).toHaveCount(20)
+    expect(await numbers(page)).toEqual(mine.slice(100))
+
+    // An address that names no page.
+    for (const [asked, shown] of [['', '1'], ['0', '1'], ['-1', '1'], ['due', '1'], ['1.5', '1'], ['2&page=3', '1'], ['4', '3'], ['99999999999999999999', '3']] as const) {
+      await page.goto(`${prefix}/orders?page=${asked}`)
+      await expect(links.locator('[aria-current=page]'), asked).toHaveAccessibleName(`${open} ${shown}`)
+      expect(await numbers(page), asked).toEqual(mine.slice((Number(shown) - 1) * 50, Number(shown) * 50))
+    }
+  })
+}
+
+test('fifty orders fit in one page, with no links to others', async ({ page }) => {
+  const mine = addOrders(await register(page), 50)
+  await page.goto('/orders')
+  expect(await numbers(page)).toEqual(mine)
+  await expect(page.getByRole('navigation', { name: 'Pagine degli ordini' })).toHaveCount(0)
+})
