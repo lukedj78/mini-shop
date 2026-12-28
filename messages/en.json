@@ -70,6 +70,7 @@
     "missing": "Enter a code.",
     "unknown": "This code doesn’t exist.",
     "expired": "This code has expired.",
+    "noLongerValid": "The code {code} has expired: the discount no longer applies.",
     "checkout": "Go to payment"
   },
   "Totals": {

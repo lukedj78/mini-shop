@@ -84,14 +84,29 @@ describe('paying', () => {
     expect(payAgain(1).ok).toBe(true)
   })
 
-  it('keeps the discount of a code that expires after it was applied', () => {
+  it('keeps the discount of a code that expires while the payment is open, for half an hour', () => {
     const end = new Date('2026-02-01T00:00:00Z')
     db.insert(discountCodes).values({ code: 'GENNAIO', percent: 20, expiresAt: end }).run()
-    expect(applyCode(db, CART, 'GENNAIO', new Date(end.getTime() - 1))).toBeNull()
-    const { totalCents } = getCart(db, CART, 'it')
-    const paid = placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: totalCents, paymentKey: 'key-1' }, end)
+    const before = new Date(end.getTime() - 1)
+    expect(applyCode(db, CART, 'GENNAIO', before)).toBeNull()
+    // The page of the payment, opened just before.
+    expect(getCart(db, CART, 'it', before)).toMatchObject({ discountCode: 'GENNAIO', totalCents: 884 })
+    const late = (minutes: number, changes = {}) =>
+      placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 884, paymentKey: 'key-1', ...changes }, new Date(end.getTime() + minutes * 60_000))
+    expect(late(0, { cardNumber: DECLINED })).toEqual({ ok: false, reason: 'cardDeclined' })
+    expect(late(30)).toEqual({ ok: false, reason: 'totalChanged' })
+    const paid = late(29)
     expect(paid.ok).toBe(true)
     expect(getOrder(db, ADA, String(paid.ok && paid.orderNumber), 'it')).toMatchObject({ discountPercent: 20, discountCents: 221, totalCents: 884 })
+  })
+
+  it('does not count a code that expired in the cart before the payment was opened', () => {
+    const end = new Date('2026-02-01T00:00:00Z')
+    db.insert(discountCodes).values({ code: 'GENNAIO', percent: 20, expiresAt: end }).run()
+    applyCode(db, CART, 'GENNAIO', new Date(end.getTime() - 1))
+    expect(getCart(db, CART, 'it', end)).toMatchObject({ discountCode: null, expiredCode: 'GENNAIO', discountCents: 0, totalCents: 1105 })
+    const paid = placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 1105, paymentKey: 'key-1' }, end)
+    expect(getOrder(db, ADA, String(paid.ok && paid.orderNumber), 'it')).toMatchObject({ discountPercent: 0, totalCents: 1105 })
   })
 
   it('takes the card number however it is spaced', () => {

@@ -30,6 +30,20 @@ function newReference(db: Pick<Database, 'select'>) {
   }
 }
 
+/** Who had the payment page open when their code expired has this long to finish. */
+const LATE_PAYMENT_MS = 30 * 60 * 1000
+
+/**
+ * The cart as it is now. A total that only holds with a code that has just expired is the one of a page opened before,
+ * so that code still counts.
+ */
+function cartToPay(db: Pick<Database, 'select'>, cartId: string, expectedTotalCents: number, now: Date) {
+  const cart = readCart(db, cartId, now)
+  if (!cart.expiredCode || cart.totals.totalCents === expectedTotalCents) return cart
+  const before = readCart(db, cartId, new Date(now.getTime() - LATE_PAYMENT_MS))
+  return before.totals.totalCents === expectedTotalCents ? before : cart
+}
+
 /**
  * Pays and turns the cart into an order, or refuses and leaves the cart as it was. All in one transaction that takes
  * the write lock first, so two requests at the same moment go one after the other.
@@ -50,7 +64,7 @@ export function placeOrder(
 
       const card = testCard(cardNumber)
       if (!card) return { ok: false, reason: 'cardInvalid' }
-      const { lines, discountCode, totals } = readCart(tx, cartId)
+      const { lines, discountCode, totals } = cartToPay(tx, cartId, expectedTotalCents, now)
       if (lines.length === 0) return { ok: false, reason: 'emptyCart' }
       if (totals.totalCents !== expectedTotalCents) return { ok: false, reason: 'totalChanged' }
       if (!card.accepted) return { ok: false, reason: 'cardDeclined' }

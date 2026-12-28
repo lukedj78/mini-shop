@@ -8,13 +8,15 @@ import { totalsOf, type Totals } from './totals'
 export const MAX_COPIES = 99
 
 export type CartLine = { productId: string; name: string; unitPriceCents: number; copies: number; lineCents: number }
-export type Cart = Totals & { lines: CartLine[]; copies: number; discountCode: string | null }
+export type Cart = Totals & { lines: CartLine[]; copies: number; discountCode: string | null; expiredCode: string | null }
 
 // A transaction reads and writes like the database it belongs to.
 type Reader = Pick<Database, 'select'>
 
-/** The lines with today's prices, in the order they were added, and the discount in force. */
-export function readCart(db: Reader, cartId: string) {
+const isExpired = ({ expiresAt }: { expiresAt: Date | null }, now: Date) => expiresAt !== null && expiresAt <= now
+
+/** The lines with today's prices, in the order they were added, and the discount in force. A code that expired counts for nothing. */
+export function readCart(db: Reader, cartId: string, now: Date) {
   const lines = db
     .select({
       productId: products.id,
@@ -30,17 +32,23 @@ export function readCart(db: Reader, cartId: string) {
     .orderBy(asc(cartLines.addedAt), sql`${cartLines}.rowid`)
     .all()
   const discount = db
-    .select({ code: discountCodes.code, percent: discountCodes.percent })
+    .select({ code: discountCodes.code, percent: discountCodes.percent, expiresAt: discountCodes.expiresAt })
     .from(carts)
     .innerJoin(discountCodes, eq(discountCodes.code, carts.discountCode))
     .where(eq(carts.id, cartId))
     .get()
-  return { lines, discountCode: discount?.code ?? null, totals: totalsOf(lines, discount?.percent) }
+  const expired = discount !== undefined && isExpired(discount, now)
+  return {
+    lines,
+    discountCode: expired ? null : (discount?.code ?? null),
+    expiredCode: expired ? discount.code : null,
+    totals: totalsOf(lines, expired ? 0 : discount?.percent),
+  }
 }
 
-export function getCart(db: Database, cartId: string | undefined, locale: Locale): Cart {
-  if (!cartId) return { lines: [], copies: 0, discountCode: null, ...totalsOf([]) }
-  const { lines, discountCode, totals } = readCart(db, cartId)
+export function getCart(db: Database, cartId: string | undefined, locale: Locale, now = new Date()): Cart {
+  if (!cartId) return { lines: [], copies: 0, discountCode: null, expiredCode: null, ...totalsOf([]) }
+  const { lines, discountCode, expiredCode, totals } = readCart(db, cartId, now)
   return {
     lines: lines.map((line) => ({
       productId: line.productId,
@@ -51,6 +59,7 @@ export function getCart(db: Database, cartId: string | undefined, locale: Locale
     })),
     copies: lines.reduce((sum, line) => sum + line.copies, 0),
     discountCode,
+    expiredCode,
     ...totals,
   }
 }
@@ -96,7 +105,7 @@ export function applyCode(db: Database, cartId: string, input: string, now = new
   const code = input.trim().toUpperCase()
   const found = db.select().from(discountCodes).where(eq(discountCodes.code, code)).get()
   if (!found) return 'unknown'
-  if (found.expiresAt && found.expiresAt <= now) return 'expired'
+  if (isExpired(found, now)) return 'expired'
   db.update(carts).set({ discountCode: found.code }).where(eq(carts.id, cartId)).run()
   return null
 }

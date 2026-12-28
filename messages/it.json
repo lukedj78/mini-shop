@@ -70,6 +70,7 @@
     "missing": "Scrivi un codice.",
     "unknown": "Questo codice non esiste.",
     "expired": "Questo codice è scaduto.",
+    "noLongerValid": "Il codice {code} è scaduto: lo sconto non vale più.",
     "checkout": "Vai al pagamento"
   },
   "Totals": {
