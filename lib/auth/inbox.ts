@@ -8,8 +8,8 @@ const message = z.object({ email: z.string(), code: z.string().regex(/^\d{6}$/) 
 
 export type InboxMessage = z.infer<typeof message>
 
-// The demo inbox is a cookie of the browser that asked for the code. The database keeps only the code's hash, so no
-// other browser, and nobody who reads the database, can see it.
+// The demo inbox is a cookie of the browser that asked for the code. No other browser
+// can see it. The database keeps only the code's hash, which hides it at a glance: six digits are quick to try one by one.
 
 export async function leaveInInbox(content: InboxMessage) {
   ;(await cookies()).set(NAME, JSON.stringify(content), { httpOnly: true, sameSite: 'strict', path: '/', maxAge: CODE_MINUTES * 60 })

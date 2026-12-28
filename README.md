@@ -13,7 +13,9 @@ pnpm dev
 
 Il negozio si apre su http://localhost:3000 in italiano e su http://localhost:3000/en in inglese. La pagina `/showcase` mostra i componenti con lo stile del progetto.
 
-Il database è un file che l'app crea da sola in `data/`, con otto progetti, due codici sconto (`MINI15` e `ESTATE20`, che è scaduto) e l'account di prova `ada@example.com`. I codici per entrare non partono per email: compaiono nella pagina, nella casella dimostrativa. Le carte di prova sono nella pagina di pagamento.
+Il database è un file che l'app crea da sola in `data/`, con otto progetti, due codici sconto (`MINI15` e `ESTATE20`, che è scaduto) e l'account di prova `ada@example.com`. I codici per entrare non partono per email: compaiono nella pagina, nella casella dimostrativa. Le carte di prova sono nella pagina di pagamento. `pnpm db:reset` riporta tutto all'inizio, conversazioni con l'assistente comprese: va lanciato con l'app ferma.
+
+Il negozio risponde solo su questo computer. Chiunque lo apra può entrare in qualunque account, quindi non va messo in rete così com'è.
 
 ## L'assistente
 
