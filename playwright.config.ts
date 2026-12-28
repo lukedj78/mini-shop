@@ -4,6 +4,8 @@ import { defineConfig, devices } from '@playwright/test'
 
 const PORT = 3210
 const isCI = Boolean(process.env.CI)
+// A new shop for every run, away from the one used by hand. The tests read the same address, to make a code expire.
+const DATABASE_FILE = (process.env.E2E_DATABASE_FILE ??= path.join(tmpdir(), `mini-shop-e2e-${Date.now()}`, 'shop.db'))
 
 export default defineConfig({
   testDir: 'e2e',
@@ -22,7 +24,6 @@ export default defineConfig({
     command: `pnpm start --port ${PORT}`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: false,
-    // A new shop for every run, away from the one used by hand.
-    env: { APP_URL: `http://localhost:${PORT}`, DATABASE_FILE: path.join(tmpdir(), `mini-shop-e2e-${Date.now()}`, 'shop.db') },
+    env: { APP_URL: `http://localhost:${PORT}`, DATABASE_FILE },
   },
 })
