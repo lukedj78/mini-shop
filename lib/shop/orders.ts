@@ -159,5 +159,5 @@ export function getOrderSheet(db: Database, userId: string, number: string, loca
   const order = getOrder(db, userId, number, locale)
   if (!order) return undefined
   const rows = order.lines.map((line) => [cell(line.name), line.copies, amount(line.unitPriceCents), amount(line.lineCents)])
-  return [...rows, [cell(locale === 'it' ? 'Totale' : 'Total'), order.copies, '', amount(order.subtotalCents)]].map((row) => row.join(',')).join('\n')
+  return [...rows, [cell(locale === 'it' ? 'Totale' : 'Total'), order.copies, '', amount(order.totalCents)]].map((row) => row.join(',')).join('\n')
 }
