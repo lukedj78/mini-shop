@@ -172,13 +172,18 @@ export function getReceipt(db: Database, userId: string, number: string, locale:
   return found && order && { ...order, buyer: found.buyer, reference: found.order.reference }
 }
 
-const amount = (cents: number) => `${Math.floor(cents / 100)}.${String(cents % 100).padStart(2, '0')}`
+const amount = (cents: number, decimals: string) => `${Math.floor(cents / 100)}${decimals}${String(cents % 100).padStart(2, '0')}`
 const cell = (text: string) => `"${text.replaceAll('"', '""')}"`
 
-/** An order of this person as a sheet: a row for each project and one for the total. Amounts are in euros. Undefined as in `getOrder`. */
+/**
+ * An order of this person as a sheet: a row for each project and one for the total. Amounts are in euros, written as a
+ * spreadsheet in that language reads numbers: in Italian the comma is for the decimals, so columns end with a semicolon.
+ * Undefined as in `getOrder`.
+ */
 export function getOrderSheet(db: Database, userId: string, number: string, locale: Locale): string | undefined {
   const order = getOrder(db, userId, number, locale)
   if (!order) return undefined
-  const rows = order.lines.map((line) => [cell(line.name), line.copies, amount(line.unitPriceCents), amount(line.lineCents)])
-  return [...rows, [cell(locale === 'it' ? 'Totale' : 'Total'), order.copies, '', amount(order.totalCents)]].map((row) => row.join(',')).join('\n')
+  const [decimals, column] = locale === 'it' ? [',', ';'] : ['.', ',']
+  const rows = order.lines.map((line) => [cell(line.name), line.copies, amount(line.unitPriceCents, decimals), amount(line.lineCents, decimals)])
+  return [...rows, [cell(locale === 'it' ? 'Totale' : 'Total'), order.copies, '', amount(order.totalCents, decimals)]].map((row) => row.join(column)).join('\n')
 }
