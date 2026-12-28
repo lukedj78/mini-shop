@@ -24,6 +24,7 @@ L'interfaccia è in italiano e in inglese; la lingua predefinita è l'italiano.
 - **US-2.** Come visitatore, voglio applicare un codice sconto, così pago meno.
   - Acceptance: un codice valido mostra lo sconto e il nuovo totale; maiuscole e spazi attorno non contano.
   - Acceptance: un codice inesistente o già scaduto quando lo inserisco viene rifiutato con un messaggio.
+  - Acceptance: conta il momento in cui inserisco il codice: se scade dopo, mentre sto già pagando, lo sconto resta e il totale non cambia.
   - Acceptance: vale un solo codice alla volta, e si può togliere.
 - **US-3.** Come cliente, voglio entrare con il mio account, così posso pagare e ritrovare i miei ordini.
   - Acceptance: scrivo la mia email e ricevo un codice di sei cifre, che vale dieci minuti e una volta sola. Con il codice giusto entro; se è sbagliato, già usato o scaduto vedo un solo messaggio. Dopo cinque tentativi serve un codice nuovo.
