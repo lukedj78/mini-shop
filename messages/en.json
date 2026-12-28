@@ -60,7 +60,8 @@
     "removeCode": "Remove the code {code}",
     "missing": "Enter a code.",
     "unknown": "This code doesn’t exist.",
-    "expired": "This code has expired."
+    "expired": "This code has expired.",
+    "checkout": "Go to payment"
   },
   "Totals": {
     "title": "Summary",
@@ -118,8 +119,44 @@
     "failed": "The passkey wasn’t created.",
     "failedText": "You cancelled, or the device doesn’t support it. You can keep signing in with a code."
   },
+  "Checkout": {
+    "title": "Payment",
+    "line": "{name} × {copies}",
+    "back": "Back to the cart",
+    "card": "Test card number",
+    "cardMissing": "Enter the number of a test card.",
+    "cardInvalid": "This card isn’t valid. Use one of the two test cards.",
+    "testCards": "Test cards",
+    "accepted": "Gets accepted",
+    "declined": "Gets declined",
+    "use": "Use",
+    "useCard": "Use the card {number}",
+    "notice": "The payment isn’t real. Don’t enter the number of a real card.",
+    "pay": "Pay {total}",
+    "agentConfirm": "Pays {total} with the test card and confirms the order.",
+    "cardDeclined": "The card was declined.",
+    "cardDeclinedText": "You paid nothing and the cart is as it was. Try the other test card.",
+    "totalChanged": "The total has changed: it’s now {total}.",
+    "totalChangedText": "You paid nothing. Check the summary and confirm the new total."
+  },
   "Orders": {
     "title": "My orders",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "emptyTitle": "You have no orders yet",
+    "emptyText": "When you buy a project, you’ll find it here with its files.",
+    "emptyAction": "Go to the catalogue",
+    "order": "Order {number}",
+    "summary": "{date}, {projects, plural, one {# project} other {# projects}}, {copies, plural, one {# copy} other {# copies}}",
+    "open": "Open",
+    "openNamed": "Open order {number}",
+    "all": "All orders",
+    "confirmed": "{date}, confirmed",
+    "paid": "Payment successful. Your files are ready to download.",
+    "paidTitle": "Paid",
+    "filesNotice": "The files are samples and show the project, the order and the copies allowed.",
+    "copiesAt": "{copies, plural, one {# copy} other {# copies}} at {price}",
+    "download": "Download",
+    "downloadNamed": "Download the file of {name}",
+    "file": "Mini Shop, sample file\n\nProject: {name}\nOrder: {number}\nCopies allowed: {copies, number}\n"
   }
 }
