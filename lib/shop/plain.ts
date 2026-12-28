@@ -1,4 +1,4 @@
-import type { Locale } from '@/i18n/routing'
+import { routing, type Locale } from '@/i18n/routing'
 import type { Order } from './orders'
 import type { Cart } from './cart'
 import type { Product } from './catalogue'
@@ -14,7 +14,8 @@ export const plainProject = (locale: Locale, { id, name, description, printMinut
   description,
   printMinutes,
   price: price(locale, priceCents),
-  path: `/#${id}`,
+  // For programs outside the page, so it says the language.
+  path: `${locale === routing.defaultLocale ? '/' : `/${locale}`}#${id}`,
 })
 export type PlainProject = ReturnType<typeof plainProject>
 

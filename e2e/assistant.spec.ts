@@ -74,6 +74,8 @@ test('signing in starts a new conversation', async ({ page }) => {
   const email = await register(page)
   await page.goto('/orders')
   await page.getByRole('button', { name: 'Esci' }).click()
+  // Signing out starts one too: wait for it, or the panel closes again.
+  await expect(page.getByRole('link', { name: 'Entra' })).toBeVisible()
   await open(page)
   const panel = page.getByRole('dialog', { name: 'Assistente' })
   await ask(page, 'Cerco un regalo')
@@ -125,4 +127,42 @@ test('when it does not answer it says so, the shop goes on, and it can be asked 
   await panel.getByRole('button', { name: 'Chiudi' }).click()
   await page.getByRole('button', { name: 'Aggiungi Trottola' }).click()
   await expect(page.getByRole('link', { name: 'Carrello 1' })).toBeVisible()
+})
+
+test('a silent assistant says that it does not answer, and can be asked again', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('/')
+  let silent = true
+  await page.route('**/eve/v1/**', (route) => (silent ? undefined : route.continue()))
+  await open(page)
+  await ask(page, 'Cerco un regalo')
+  const panel = page.getByRole('dialog', { name: 'Assistente' })
+  await expect(panel.getByText('Sto cercando.')).toBeVisible()
+  await page.clock.runFor(21_000)
+  await expect(panel.getByText('L’assistente non risponde in questo momento.')).toBeVisible()
+  await expect(panel.getByText('Sto cercando.')).toBeHidden()
+  await panel.getByRole('button', { name: 'Riprova' }).click()
+  silent = false
+  await expect(panel.getByText('Ti consiglio')).toBeVisible()
+})
+
+test('signing out in another tab starts a new conversation in this one too', async ({ page, context }) => {
+  await register(page)
+  await open(page)
+  const panel = page.getByRole('dialog', { name: 'Assistente' })
+  await ask(page, 'Cerco un regalo')
+  await expect(panel.getByText('Ti consiglio')).toBeVisible()
+
+  const other = await context.newPage()
+  await other.goto('/orders')
+  await other.getByRole('button', { name: 'Esci' }).click()
+  await expect(other.getByRole('link', { name: 'Entra' })).toBeVisible()
+  // Tabs of a headless browser are always visible, so coming back to this one is said by hand.
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await expect(page.getByRole('link', { name: 'Entra' })).toBeAttached()
+  await expect(panel).toBeHidden()
+  await open(page)
+  await expect(panel.getByText('Posso consigliarti un progetto da stampare')).toBeVisible()
+  await ask(page, 'Cerco un regalo')
+  await expect(panel.getByText('Ti consiglio')).toBeVisible()
 })

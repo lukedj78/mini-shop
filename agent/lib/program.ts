@@ -5,19 +5,32 @@ import type { PlainOrder, PlainProject } from '@/lib/shop/plain'
 // The assistant's fixed answers. It works as a language model would: it reads the question, asks a tool, and writes
 // from what the tool returned. It never states a fact of its own about a project or an order.
 
+/** The words each project is asked for by, in both languages. */
+const NAMED: [RegExp, string][] = [
+  [/trottol|spinning top/, 'trottola'],
+  [/ingranagg|\bgears?\b/, 'ingranaggio-a-sedici-denti'],
+  [/paralum|lampshade/, 'paralume-a-coste'],
+  [/manopol|\bknobs?\b/, 'manopola-zigrinata'],
+  [/portapenn|pen holder/, 'portapenne-esagonale'],
+  [/\brazz[oi]\b|rocket/, 'razzo-da-scrivania'],
+  [/\btorr[ei]\b|scacch|\brooks?\b|chess/, 'torre-degli-scacchi'],
+  [/\bvas[oi]\b|\bvases?\b/, 'vaso-a-spirale'],
+]
+
 /** What each kind of person is usually happy with, the best first. Only ids the catalogue returns are ever proposed. */
-const TASTES: { words: RegExp; ids: string[] }[] = [
-  { words: /bambin|figli|gioc|regal|child|kid|toy|play|gift/, ids: ['trottola', 'razzo-da-scrivania', 'torre-degli-scacchi'] },
-  { words: /scrivania|ufficio|penn|studio|desk|office|pen\b|pens\b/, ids: ['portapenne-esagonale', 'razzo-da-scrivania', 'trottola'] },
-  { words: /casa|fior|piant|vaso|luce|lampad|home|house|flower|plant|light|lamp/, ids: ['vaso-a-spirale', 'paralume-a-coste'] },
-  { words: /ripar|ricambi|pezz|perno|mobil|repair|spare|part\b|parts\b|shaft/, ids: ['manopola-zigrinata', 'ingranaggio-a-sedici-denti'] },
-  { words: /piccol|veloc|consigli|suggeri|propon|cerco|stampar|small|quick|fast|recommend|suggest|looking for|print/, ids: ['trottola', 'manopola-zigrinata', 'torre-degli-scacchi'] },
+const TASTES: [RegExp, string[]][] = [
+  [/bambin|figli|gioc|regal|child|kid|toy|play|gift/, ['trottola', 'razzo-da-scrivania', 'torre-degli-scacchi']],
+  [/scrivania|ufficio|penn|studio|desk|office|\bpens?\b/, ['portapenne-esagonale', 'razzo-da-scrivania', 'trottola']],
+  [/casa|fior|piant|luce|lampad|home|house|flower|plant|light|lamp/, ['vaso-a-spirale', 'paralume-a-coste']],
+  [/ripar|ricambi|pezz|perno|mobil|repair|spare|\bparts?\b|shaft/, ['manopola-zigrinata', 'ingranaggio-a-sedici-denti']],
+  [/piccol|veloc|consigli|suggeri|propon|cerco|stampar|small|quick|fast|recommend|suggest|looking for|print/, ['trottola', 'manopola-zigrinata', 'torre-degli-scacchi']],
 ]
 
 const TEXT = {
   it: {
     hello: 'Posso consigliarti un progetto da stampare o dirti dei tuoi ordini. Che cosa cerchi?',
     recommend: ({ name, printMinutes, description }: PlainProject) => `Ti consiglio ${name}: si stampa in ${duration('it', printMinutes)}. ${description}`,
+    about: ({ name, price, printMinutes, description }: PlainProject) => `${name} costa ${price} a copia e si stampa in ${duration('it', printMinutes)}. ${description}`,
     howToGet: 'Per aggiungere un progetto usa il pulsante nel catalogo: io posso solo consigliare.',
     buy: 'Io posso solo consigliare: non compro e non cambio il carrello. Aggiungi i progetti dal [catalogo](/#progetti), poi trovi il codice sconto e il pagamento nel [carrello](/cart).',
     tooFast: (minutes: number) => `Nessun progetto si stampa in ${duration('it', minutes)} o meno.`,
@@ -33,6 +46,7 @@ const TEXT = {
   en: {
     hello: 'I can recommend a project to print or tell you about your orders. What are you looking for?',
     recommend: ({ name, printMinutes, description }: PlainProject) => `I recommend ${name}: it prints in ${duration('en', printMinutes)}. ${description}`,
+    about: ({ name, price, printMinutes, description }: PlainProject) => `${name} costs ${price} a copy and prints in ${duration('en', printMinutes)}. ${description}`,
     howToGet: 'To add a project, use the button in the catalogue: I can only recommend.',
     buy: 'I can only recommend: I don’t buy and I don’t change the cart. Add projects from the [catalogue](/#progetti), then find the discount code and the payment in the [cart](/cart).',
     tooFast: (minutes: number) => `No project prints in ${duration('en', minutes)} or less.`,
@@ -50,22 +64,30 @@ const TEXT = {
 function duration(locale: Locale, minutes: number) {
   const hours = Math.floor(minutes / 60)
   const rest = minutes % 60
-  const words = locale === 'it' ? { hour: 'ora', hours: 'ore', minutes: 'minuti', and: ' e ' } : { hour: 'hour', hours: 'hours', minutes: 'minutes', and: ' and ' }
-  return [hours > 0 && `${hours} ${hours === 1 ? words.hour : words.hours}`, rest > 0 && `${rest} ${words.minutes}`].filter(Boolean).join(words.and)
+  const words = locale === 'it' ? { hour: 'ora', hours: 'ore', minute: 'minuto', minutes: 'minuti', and: ' e ' } : { hour: 'hour', hours: 'hours', minute: 'minute', minutes: 'minutes', and: ' and ' }
+  return [hours > 0 && `${hours} ${hours === 1 ? words.hour : words.hours}`, rest > 0 && `${rest} ${rest === 1 ? words.minute : words.minutes}`].filter(Boolean).join(words.and)
 }
 
-/** "meno di un'ora", "in 40 minuti", "two hours" is beyond it: digits, or a single hour. */
+/** "meno di un'ora", "in 40 minuti": digits, or a single hour. Never under a minute, the least the catalogue can be asked for. */
 function timeLimit(question: string) {
   const [, count, unit] = /(\d+)\s*(or[ae]|h\b|hours?|min)/.exec(question) ?? []
-  if (count) return Number(count) * (unit === 'min' ? 1 : 60)
+  if (count) return Math.max(1, Number(count) * (unit === 'min' ? 1 : 60))
   if (/mezz.?ora|half an hour/.test(question)) return 30
   return /un.?ora\b|an hour|one hour/.test(question) ? 60 : undefined
 }
 
-const BUY = /compra|acquista\b|aggiung|metti|togli|carrello|sconto|codice|\bpaga(re)?\b|\bbuy\b|\badd\b|\bremove\b|\bcart\b|discount|\bcode\b|\bpay\b|(fai|fammi|place|make).*(ordine|order)/
-/** What was already done, whatever else the question names: "how much did I pay with the discount?" */
-const PAST = /speso|spent|pagat|\bpaid\b|comprat|acquistat|bought|\bdid i (buy|order|pay|spend)\b/
-const ORDERS = /ordin[ei]|\border(s|ed)?\b|acquisti\b|purchase/
+/** An order by its number: "l'ordine 1001", "order no. 1001". Any other number, such as a year, is not one. */
+const orderNumber = (question: string) => Number(/(?:ordine|order)\s+(?:(?:numero|number|n\.?|no\.?|#)\s*)?(\d{1,9})/.exec(question)?.[1]) || undefined
+
+/** What was already done: "how much did I pay with the discount?" */
+const PAST = /speso|spent|pagat|\bpaid\b|comprat|acquistat|ordinat|bought|\bordered\b|\bdid i (buy|order|pay|spend)\b/
+const ORDERS = /\bordin[ei]\b|\border(s|ed)?\b|\bacquist[oi]\b|purchase/
+const TELL = /ved|mostr|dimmi|dammi|saper|stato|dettagl|elenc|lista|total|quant|quali|\bshow\b|\bsee\b|\btell\b|\blist\b|status|detail|how much|which|what/
+const BUY = /compra|acquista\b|aggiung|metti|togli|carrello|sconto|codice|\bpaga(re)?\b|\bordina(mi|re)?\b|\bbuy\b|\badd\b|\bremove\b|\bcart\b|discount|\bcode\b|\bpay\b|(fai|fammi|place|make).*(ordine|order)/
+
+/** Whether the question is about orders already placed, and not about placing one. */
+const aboutOrders = (question: string) =>
+  PAST.test(question) || (ORDERS.test(question) && (orderNumber(question) !== undefined || TELL.test(question) || !BUY.test(question)))
 
 export function answer({ messages, lastUserMessage, toolResults }: MockModelRequest): MockModelResponse {
   const locale: Locale = messages.findLast(({ text }) => /"locale":\s*"(it|en)"/.test(text))?.text.match(/"locale":\s*"(it|en)"/)?.[1] === 'en' ? 'en' : 'it'
@@ -75,8 +97,8 @@ export function answer({ messages, lastUserMessage, toolResults }: MockModelRequ
   const asked = messages.findLastIndex(({ role }) => role === 'user')
   const result = messages.slice(asked + 1).some(({ role }) => role === 'tool') ? toolResults.at(-1) : undefined
 
-  if (PAST.test(question) || (ORDERS.test(question) && !BUY.test(question))) {
-    const number = Number(/\d{3,9}/.exec(question)?.[0]) || undefined
+  if (aboutOrders(question)) {
+    const number = orderNumber(question)
     if (!result) return { toolCalls: [{ name: 'read_orders', input: { locale, number } }] }
     const { signedIn, orders } = result.output as { signedIn: boolean; orders: PlainOrder[] }
     if (!signedIn) return { text: t.signIn }
@@ -88,15 +110,19 @@ export function answer({ messages, lastUserMessage, toolResults }: MockModelRequ
 
   if (BUY.test(question)) return { text: t.buy }
 
+  const named = NAMED.filter(([words]) => words.test(question)).map(([, id]) => id)
+  const wanted = TASTES.filter(([words]) => words.test(question)).flatMap(([, ids]) => ids)
   const limit = timeLimit(question)
   if (result?.name === 'show_project') return { text: t.howToGet }
   if (!result) {
-    const about = limit !== undefined || TASTES.some(({ words }) => words.test(question))
-    return about ? { toolCalls: [{ name: 'find_projects', input: { locale, maxPrintMinutes: limit } }] } : { text: t.hello }
+    if (named.length === 0 && wanted.length === 0 && limit === undefined) return { text: t.hello }
+    // Asked for by name, a project is found however long it takes to print: the reply says it.
+    return { toolCalls: [{ name: 'find_projects', input: { locale, maxPrintMinutes: named.length > 0 ? undefined : limit } }] }
   }
   const { projects } = result.output as { projects: PlainProject[] }
-  const wanted = TASTES.filter(({ words }) => words.test(question)).flatMap(({ ids }) => ids)
-  const best = wanted.map((id) => projects.find((project) => project.id === id)).find(Boolean) ?? projects[0]
-  if (!best) return { text: t.tooFast(limit ?? 0) }
-  return { text: t.recommend(best), toolCalls: [{ name: 'show_project', input: { locale, id: best.id } }] }
+  const first = (ids: string[]) => ids.map((id) => projects.find((project) => project.id === id)).find(Boolean)
+  const requested = first(named)
+  const best = requested ?? first(wanted) ?? projects[0]
+  if (!best) return { text: t.tooFast(limit ?? 1) }
+  return { text: requested ? t.about(best) : t.recommend(best), toolCalls: [{ name: 'show_project', input: { locale, id: best.id } }] }
 }
