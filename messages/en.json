@@ -163,6 +163,7 @@
     "openNamed": "Open order {number}",
     "all": "All orders",
     "receipt": "Receipt",
+    "sheet": "Export as CSV",
     "receiptOf": "Receipt for order {number}",
     "backToOrder": "Back to the order",
     "reference": "Payment reference: {reference}",

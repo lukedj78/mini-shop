@@ -163,6 +163,7 @@
     "openNamed": "Apri l’ordine {number}",
     "all": "Tutti gli ordini",
     "receipt": "Ricevuta",
+    "sheet": "Esporta in CSV",
     "receiptOf": "Ricevuta dell’ordine {number}",
     "backToOrder": "Torna all’ordine",
     "reference": "Riferimento del pagamento: {reference}",
