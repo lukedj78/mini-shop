@@ -25,10 +25,11 @@ type TextFieldProps = Omit<ComponentProps<typeof Input>, 'value' | 'onChange' | 
 function TextField({ label, description, ...props }: TextFieldProps) {
   const field = useFieldContext<string>()
   const message = useFieldMessage()
+  // No blur handler: leaving the field would take the server's answer away, and the page would move under the click.
   return (
     <Field name={field.name} invalid={Boolean(message)}>
       <FieldLabel>{label}</FieldLabel>
-      <Input value={field.state.value} onChange={(event) => field.handleChange(event.target.value)} onBlur={field.handleBlur} {...props} />
+      <Input value={field.state.value} onChange={(event) => field.handleChange(event.target.value)} {...props} />
       {description && <FieldDescription>{description}</FieldDescription>}
       {message && <FieldError match>{message}</FieldError>}
     </Field>

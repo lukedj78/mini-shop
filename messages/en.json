@@ -7,7 +7,9 @@
     "label": "Main",
     "catalog": "Catalogue",
     "cart": "Cart",
-    "cartCount": "Cart {count}"
+    "cartCount": "Cart {count}",
+    "login": "Sign in",
+    "orders": "Orders"
   },
   "Footer": {
     "notice": "A demo shop. Payments, accounts and files are made up.",
@@ -65,5 +67,59 @@
     "subtotal": "Subtotal",
     "discount": "{percent}% discount",
     "total": "Total"
+  },
+  "Access": {
+    "loginTitle": "Sign in",
+    "registerTitle": "Create an account",
+    "codeTitle": "Enter the code",
+    "withPasskey": "Sign in with a passkey",
+    "noPasskey": "We couldn’t sign you in with a passkey: this device may not have one. Sign in with a code, then you can create one.",
+    "name": "Name",
+    "email": "Email",
+    "emailExample": "name@example.com",
+    "sendCode": "Get a code",
+    "noAccount": "No account yet?",
+    "createOne": "Create one",
+    "haveAccount": "Already have an account?",
+    "goLogin": "Sign in",
+    "nameMissing": "Enter a name, a made-up one is fine.",
+    "nameLong": "Enter a shorter name.",
+    "emailMissing": "Enter your email.",
+    "emailDomain": "Use an address that ends with @example.com.",
+    "emailUnknown": "There’s no account with this email.",
+    "emailTaken": "This email already has an account. Sign in with it.",
+    "codeFor": "Enter the six digits for {email}.",
+    "code": "Code",
+    "codeWrong": "The code is wrong or no longer valid. Try again or get another one.",
+    "enter": "Sign in",
+    "confirm": "Confirm",
+    "another": "Send another code",
+    "anotherSent": "The new code is in the demo inbox.",
+    "changeEmail": "Change email",
+    "createConfirm": "Creates an account for {email}.",
+    "demoTitle": "Demo account",
+    "demoText": "You can sign in with this one, without registering. The code shows up on this page.",
+    "demoUse": "Use this one",
+    "madeUpTitle": "Use made-up details",
+    "madeUpText": "We only take @example.com addresses, which belong to nobody. We send no email: the code shows up on this page.",
+    "inboxTitle": "Demo inbox",
+    "inboxText": "It’s not real: the shop sends no email. Codes show up here.",
+    "inboxEmpty": "No messages.",
+    "inboxTo": "To: {email}",
+    "inboxCode": "Your code is",
+    "inboxValid": "It’s valid for ten minutes."
+  },
+  "Passkey": {
+    "title": "Want to sign in without a code?",
+    "text": "Create a passkey: next time you sign in with your fingerprint, your face or the device’s own code.",
+    "create": "Create a passkey",
+    "retry": "Try again",
+    "later": "Not now",
+    "failed": "The passkey wasn’t created.",
+    "failedText": "You cancelled, or the device doesn’t support it. You can keep signing in with a code."
+  },
+  "Orders": {
+    "title": "My orders",
+    "signOut": "Sign out"
   }
 }

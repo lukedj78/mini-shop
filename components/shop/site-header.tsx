@@ -1,10 +1,11 @@
 import { getTranslations } from 'next-intl/server'
 import { HeaderSurface } from '@/components/shop/header-surface'
 import { NavLink } from '@/components/shop/nav-link'
+import { getUser } from '@/lib/queries/session'
 import { getCurrentCart } from '@/lib/queries/shop'
 
 export async function SiteHeader() {
-  const [t, cart] = await Promise.all([getTranslations('Nav'), getCurrentCart()])
+  const [t, cart, user] = await Promise.all([getTranslations('Nav'), getCurrentCart(), getUser()])
   return (
     <HeaderSurface>
       <div className="flex min-h-16 items-center justify-between gap-item px-item md:px-panel">
@@ -14,6 +15,7 @@ export async function SiteHeader() {
             {t('catalog')}
           </NavLink>
           <NavLink href="/cart">{cart.copies > 0 ? t('cartCount', { count: cart.copies }) : t('cart')}</NavLink>
+          {user ? <NavLink href="/orders">{t('orders')}</NavLink> : <NavLink href="/login">{t('login')}</NavLink>}
         </nav>
       </div>
     </HeaderSurface>
