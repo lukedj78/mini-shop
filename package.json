@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -H localhost",
     "build": "eve build && next build",
-    "start": "next start",
+    "start": "next start -H localhost",
     "lint": "node scripts/lint-changed.mjs eslint --zero design/no-handmade-ui",
     "lint:debt": "node scripts/lint-debt.mjs eslint",
     "typecheck": "next typegen && tsc --noEmit",
@@ -14,7 +14,7 @@
     "test:e2e": "playwright test",
     "art": "node scripts/art.mjs",
     "db:generate": "drizzle-kit generate",
-    "db:reset": "node -e \"fs.rmSync('data', { recursive: true, force: true })\""
+    "db:reset": "node -e \"for (const each of ['data', '.eve/.workflow-data']) fs.rmSync(each, { recursive: true, force: true })\""
   },
   "dependencies": {
     "@better-auth/passkey": "1.7.32",

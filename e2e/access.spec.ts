@@ -135,3 +135,23 @@ test('codes cannot be asked for or used over HTTP', async ({ request }) => {
     expect(response.status(), path).toBeGreaterThanOrEqual(400)
   }
 })
+
+test('who shares an account cannot see or close the sessions of the others', async ({ page, browser }) => {
+  const email = await register(page)
+  const other = await (await browser.newContext()).newPage()
+  await other.goto('/login')
+  await other.getByLabel('Email').fill(email)
+  await other.getByRole('button', { name: 'Ricevi un codice' }).click()
+  await typeCode(other, await readCode(other))
+  await expect(other.getByRole('link', { name: 'Ordini' })).toBeVisible()
+
+  const headers = { origin: new URL(page.url()).origin }
+  expect((await other.request.get('/api/auth/list-sessions')).status()).toBe(404)
+  for (const path of ['revoke-other-sessions', 'revoke-sessions', 'revoke-session']) {
+    expect((await other.request.post(`/api/auth/${path}`, { headers, data: { token: 'x' } })).status(), path).toBe(404)
+  }
+  const { session } = (await (await other.request.get('/api/auth/get-session')).json()) as { session: object }
+  expect(session).toMatchObject({ ipAddress: null, userAgent: null })
+  await page.reload()
+  await expect(page.getByRole('link', { name: 'Ordini' })).toBeVisible()
+})

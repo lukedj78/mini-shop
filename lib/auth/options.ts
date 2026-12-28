@@ -28,7 +28,15 @@ export const authOptions = () => ({
     '/forget-password/email-otp',
     '/sign-in/email-otp',
     '/update-user',
+    // One account is shared by everyone who tries the shop: nobody may see or close the sessions of the others.
+    '/list-sessions',
+    '/revoke-session',
+    '/revoke-sessions',
+    '/revoke-other-sessions',
   ],
+  // The address and the browser of who signs in are real personal data, and the shop holds none.
+  advanced: { ipAddress: { disableIpTracking: true } },
+  databaseHooks: { session: { create: { before: async (session) => ({ data: { ...session, ipAddress: null, userAgent: null } }) } } },
   plugins: [
     emailOTP({
       otpLength: 6,
