@@ -7,7 +7,9 @@
     "label": "Principale",
     "catalog": "Catalogo",
     "cart": "Carrello",
-    "cartCount": "Carrello {count}"
+    "cartCount": "Carrello {count}",
+    "login": "Entra",
+    "orders": "Ordini"
   },
   "Footer": {
     "notice": "Negozio dimostrativo. Pagamenti, account e file sono finti.",
@@ -65,5 +67,59 @@
     "subtotal": "Subtotale",
     "discount": "Sconto del {percent}%",
     "total": "Totale"
+  },
+  "Access": {
+    "loginTitle": "Entra",
+    "registerTitle": "Crea un account",
+    "codeTitle": "Scrivi il codice",
+    "withPasskey": "Entra con una passkey",
+    "noPasskey": "Non siamo entrati con una passkey: forse su questo dispositivo non c’è. Entra con il codice, poi potrai crearne una.",
+    "name": "Nome",
+    "email": "Email",
+    "emailExample": "nome@example.com",
+    "sendCode": "Ricevi un codice",
+    "noAccount": "Non hai un account?",
+    "createOne": "Creane uno",
+    "haveAccount": "Hai già un account?",
+    "goLogin": "Entra",
+    "nameMissing": "Scrivi un nome, anche inventato.",
+    "nameLong": "Scrivi un nome più corto.",
+    "emailMissing": "Scrivi la tua email.",
+    "emailDomain": "Usa un indirizzo che finisce con @example.com.",
+    "emailUnknown": "Non c’è un account con questa email.",
+    "emailTaken": "Questa email ha già un account. Entra con quella.",
+    "codeFor": "Scrivi le sei cifre per {email}.",
+    "code": "Codice",
+    "codeWrong": "Il codice non è corretto o non vale più. Riprova o chiedine un altro.",
+    "enter": "Entra",
+    "confirm": "Conferma",
+    "another": "Invia un altro codice",
+    "anotherSent": "Il nuovo codice è nella casella di prova.",
+    "changeEmail": "Cambia email",
+    "createConfirm": "Crea un account per {email}.",
+    "demoTitle": "Account di prova",
+    "demoText": "Puoi entrare con questo, senza registrarti. Il codice compare in questa pagina.",
+    "demoUse": "Usa questo",
+    "madeUpTitle": "Usa dati inventati",
+    "madeUpText": "Accettiamo solo indirizzi @example.com, che non appartengono a nessuno. Non inviamo email: il codice compare in questa pagina.",
+    "inboxTitle": "Casella di prova",
+    "inboxText": "È finta: il negozio non invia email. I codici compaiono qui.",
+    "inboxEmpty": "Nessun messaggio.",
+    "inboxTo": "A: {email}",
+    "inboxCode": "Il tuo codice è",
+    "inboxValid": "Vale dieci minuti."
+  },
+  "Passkey": {
+    "title": "Vuoi entrare senza codice?",
+    "text": "Crea una passkey: la prossima volta entri con l’impronta, il volto o il codice del dispositivo.",
+    "create": "Crea una passkey",
+    "retry": "Riprova",
+    "later": "Non ora",
+    "failed": "La passkey non è stata creata.",
+    "failedText": "Hai annullato o il dispositivo non la supporta. Puoi continuare a entrare con il codice."
+  },
+  "Orders": {
+    "title": "I miei ordini",
+    "signOut": "Esci"
   }
 }

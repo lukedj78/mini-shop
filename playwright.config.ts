@@ -23,6 +23,6 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: false,
     // A new shop for every run, away from the one used by hand.
-    env: { DATABASE_FILE: path.join(tmpdir(), `mini-shop-e2e-${Date.now()}`, 'shop.db') },
+    env: { APP_URL: `http://localhost:${PORT}`, DATABASE_FILE: path.join(tmpdir(), `mini-shop-e2e-${Date.now()}`, 'shop.db') },
   },
 })

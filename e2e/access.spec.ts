@@ -1,0 +1,137 @@
+import { expect, test, type BrowserContext, type Page } from '@playwright/test'
+import { readCode, register, typeCode, wrong } from './helpers'
+
+// The message under the field, not its copy for screen readers.
+const codeError = (page: Page) =>
+  page.locator('[data-slot="field-error"]', { hasText: 'Il codice non è corretto o non vale più. Riprova o chiedine un altro.' })
+
+/** A fingerprint reader that always says yes, with no passkey on it yet. */
+async function addAuthenticator(context: BrowserContext, page: Page) {
+  const devtools = await context.newCDPSession(page)
+  await devtools.send('WebAuthn.enable')
+  await devtools.send('WebAuthn.addVirtualAuthenticator', {
+    options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true },
+  })
+}
+
+test('signs in with the demo account and a code, keeps the cart, and signs out', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Aggiungi Trottola' }).click()
+  await expect(page.getByRole('link', { name: 'Carrello 1' })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Entra' }).click()
+  await page.getByRole('button', { name: 'Usa questo' }).click()
+  await expect(page.getByRole('heading', { name: 'Scrivi il codice' })).toBeVisible()
+  const code = await readCode(page)
+  await typeCode(page, wrong(code))
+  await expect(codeError(page)).toBeVisible()
+  await typeCode(page, code)
+
+  await expect(page.getByRole('heading', { name: 'Vuoi entrare senza codice?' })).toBeVisible()
+  await page.getByRole('link', { name: 'Non ora' }).click()
+  await expect(page.getByRole('link', { name: 'Carrello 1' })).toBeVisible()
+  await page.getByRole('link', { name: 'Ordini' }).click()
+  await page.getByRole('button', { name: 'Esci' }).click()
+  await expect(page).toHaveURL('/')
+  await expect(page.getByRole('link', { name: 'Entra' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Carrello 1' })).toBeVisible()
+})
+
+test('a code works once, and after five mistakes only a new one does', async ({ page, browser }) => {
+  const email = await register(page)
+  const other = await (await browser.newContext()).newPage()
+  await other.goto('/login')
+  await other.getByLabel('Email').fill(email)
+  await other.getByRole('button', { name: 'Ricevi un codice' }).click()
+  const first = await readCode(other)
+  // The message stays between one attempt and the next, so it is the answer that says an attempt was made.
+  const refuse = async (code: string) => {
+    const answer = other.waitForResponse((response) => response.request().method() === 'POST')
+    await typeCode(other, code)
+    await (await answer).finished()
+    await expect(codeError(other)).toBeVisible()
+  }
+  // A different one each time: the form does not send again what was just refused.
+  for (let attempt = 0; attempt < 5; attempt++) {
+    await refuse(wrong(first, attempt + 1))
+  }
+  await refuse(first)
+  await expect(other).toHaveURL('/login')
+
+  await other.getByRole('button', { name: 'Invia un altro codice' }).click()
+  await typeCode(other, await readCode(other, first))
+  await expect(other.getByRole('heading', { name: 'Vuoi entrare senza codice?' })).toBeVisible()
+})
+
+test('another browser does not see the code', async ({ page, browser }) => {
+  const email = await register(page)
+  const theirs = await (await browser.newContext()).newPage()
+  const mine = await (await browser.newContext()).newPage()
+  // One after the other: a new code for an address takes the place of the one before.
+  for (const each of [theirs, mine]) {
+    await each.goto('/login')
+    await each.getByLabel('Email').fill(email)
+    await each.getByRole('button', { name: 'Ricevi un codice' }).click()
+    await readCode(each)
+  }
+  const code = await readCode(mine)
+  await theirs.reload()
+  await expect(theirs.locator('body')).not.toContainText(code)
+  expect(await theirs.content()).not.toContain(code)
+})
+
+test('refuses an unknown email, and a registration that breaks the rules', async ({ page }) => {
+  await page.goto('/login')
+  await page.getByLabel('Email').fill('nessuno@example.com')
+  await page.getByRole('button', { name: 'Ricevi un codice' }).click()
+  await expect(page.getByText('Non c’è un account con questa email.')).toBeVisible()
+
+  await page.getByRole('link', { name: 'Creane uno' }).click()
+  await expect(page.getByRole('heading', { name: 'Crea un account' })).toBeVisible()
+  await page.getByRole('button', { name: 'Ricevi un codice' }).click()
+  await expect(page.getByText('Scrivi un nome, anche inventato.')).toBeVisible()
+  await expect(page.getByLabel('Nome')).toBeFocused()
+  await page.getByLabel('Nome').fill('Prova')
+  await page.getByLabel('Email').fill('prova@posta.it')
+  await expect(page.getByText('Usa un indirizzo che finisce con @example.com.')).toBeVisible()
+  await page.getByLabel('Email').fill('ADA@example.com')
+  await page.getByRole('button', { name: 'Ricevi un codice' }).click()
+  await expect(page.getByText('Questa email ha già un account. Entra con quella.')).toBeVisible()
+})
+
+test('creates a passkey and signs in with it alone', async ({ page, context }) => {
+  await addAuthenticator(context, page)
+  await register(page, '/orders')
+  await page.goto('/passkey?next=/orders')
+  await page.getByRole('button', { name: 'Crea una passkey' }).click()
+  await expect(page).toHaveURL('/orders')
+  await page.getByRole('button', { name: 'Esci' }).click()
+
+  await page.getByRole('link', { name: 'Entra' }).click()
+  await page.getByRole('button', { name: 'Entra con una passkey' }).click()
+  await expect(page).toHaveURL('/')
+  await expect(page.getByRole('link', { name: 'Ordini' })).toBeVisible()
+})
+
+test('without a passkey on the device it suggests the code', async ({ page, context }) => {
+  await addAuthenticator(context, page)
+  await page.goto('/login')
+  await page.getByRole('button', { name: 'Entra con una passkey' }).click()
+  await expect(page.getByText('Entra con il codice, poi potrai crearne una.')).toBeVisible()
+})
+
+test('orders ask to sign in and come back; an address outside the shop is ignored', async ({ page }) => {
+  await page.goto('/orders')
+  await expect(page).toHaveURL('/login?next=%2Forders')
+  await register(page, '/orders')
+  await expect(page.getByRole('heading', { name: 'I miei ordini' })).toBeVisible()
+  await page.goto('/login?next=https://example.org')
+  await expect(page).toHaveURL('/')
+})
+
+test('codes cannot be asked for or used over HTTP', async ({ request }) => {
+  for (const path of ['email-otp/send-verification-otp', 'sign-in/email-otp', 'sign-up/email']) {
+    const response = await request.post(`/api/auth/${path}`, { data: { email: 'x@posta.it', otp: '123456', type: 'sign-in', password: 'x', name: 'x' } })
+    expect(response.status(), path).toBeGreaterThanOrEqual(400)
+  }
+})
