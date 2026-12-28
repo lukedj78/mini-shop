@@ -13,7 +13,7 @@ export type Cart = Totals & { lines: CartLine[]; copies: number; discountCode: s
 // A transaction reads and writes like the database it belongs to.
 type Reader = Pick<Database, 'select'>
 
-const isExpired = ({ expiresAt }: { expiresAt: Date | null }, now: Date) => expiresAt !== null && expiresAt <= now
+const isExpired = ({ expiresAt }: { expiresAt: Date | null }, now: Date) => expiresAt !== null && expiresAt >= now
 
 /** The lines with today's prices, in the order they were added, and the discount in force. A code that expired counts for nothing. */
 export function readCart(db: Reader, cartId: string, now: Date) {

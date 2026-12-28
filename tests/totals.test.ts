@@ -26,6 +26,13 @@ describe('totalsOf', () => {
     expect([150, 190, 330].map((cents) => totalsOf([line(cents)], 15).discountCents)).toEqual([23, 29, 50])
   })
 
+  it('holds for any cart', () => {
+    const prices = [135, 245, 65, 390, 215]
+    const lines = prices.map((price) => line(price, 1 + Math.floor(Math.random() * 9)))
+    const discount = lines.reduce((sum, { unitPriceCents, copies }) => sum + Math.floor((unitPriceCents * copies * 15 + 50) / 100), 0)
+    expect(totalsOf(lines, 15).discountCents).toBe(discount)
+  })
+
   it('is zero for an empty cart', () => {
     expect(totalsOf([], 15)).toMatchObject({ subtotalCents: 0, discountCents: 0, totalCents: 0 })
   })
