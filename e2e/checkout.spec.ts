@@ -17,7 +17,7 @@ test('from the cart to the files, through sign-up and a declined card', async ({
   await page.getByRole('link', { name: 'Carrello 2' }).click()
   await page.getByRole('link', { name: 'Vai al pagamento' }).click()
   await expect(page).toHaveURL('/login?next=%2Fcheckout')
-  await register(page, '/checkout')
+  const email = await register(page, '/checkout')
   await expect(page.getByRole('heading', { name: 'Pagamento' })).toBeVisible()
 
   await pay(page).click()
@@ -49,7 +49,7 @@ test('from the cart to the files, through sign-up and a declined card', async ({
 
   await page.getByRole('link', { name: 'Ricevuta' }).click()
   await expect(page.getByRole('heading', { name: `Ricevuta dell’ordine ${number}` })).toBeVisible()
-  await expect(page.getByText('Pagato da Prova')).toBeVisible()
+  await expect(page.getByText(`Pagato da Prova (${email})`)).toBeVisible()
   await expect(page.getByText(/^Riferimento del pagamento: \d{4}$/)).toBeVisible()
   await expect(page.getByRole('region', { name: 'Pagato' })).toContainText(price('1,00'))
   await page.getByRole('link', { name: 'Torna all’ordine' }).click()

@@ -122,19 +122,19 @@ export function getOrderFile(db: Database, userId: string, number: string, produ
   return line && { orderNumber: line.orderNumber, name: nameIn(locale, line), copies: line.copies }
 }
 
-export type Receipt = Order & { buyer: string; reference: number | null }
+export type Receipt = Order & { buyer: string; email: string; reference: number | null }
 
-/** An order of this person with their name on it. Undefined for a number that doesn't exist and for someone else's, as in `getOrder`. */
+/** An order of this person with their name and email on it. Undefined for a number that doesn't exist and for someone else's, as in `getOrder`. */
 export function getReceipt(db: Database, userId: string, number: string, locale: Locale): Receipt | undefined {
   if (!/^\d{1,9}$/.test(number)) return undefined
   const found = db
-    .select({ order: orders, buyer: user.name })
+    .select({ order: orders, buyer: user.name, email: user.email })
     .from(orders)
     .innerJoin(user, eq(user.id, orders.userId))
     .where(and(eq(orders.number, Number(number)), eq(orders.userId, userId)))
     .get()
   const [order] = found ? withLines(db, [found.order], locale) : []
-  return found && order && { ...order, buyer: found.buyer, reference: found.order.reference }
+  return found && order && { ...order, buyer: found.buyer, email: found.email, reference: found.order.reference }
 }
 
 const amount = (cents: number) => `${Math.floor(cents / 100)}.${String(cents % 100).padStart(2, '0')}`

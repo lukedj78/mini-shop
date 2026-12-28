@@ -29,7 +29,9 @@ export default async function ReceiptPage({ params }: Props) {
           {t('backToOrder')}
         </ButtonLink>
         <PageTitle>{t('receiptOf', { number: String(receipt.number) })}</PageTitle>
-        <p className="mt-tight text-muted-foreground">{t('paidBy', { name: receipt.buyer, date: format.dateTime(receipt.createdAt, 'day') })}</p>
+        <p className="mt-tight wrap-anywhere text-muted-foreground">
+          {t('paidBy', { name: receipt.buyer, email: receipt.email, date: format.dateTime(receipt.createdAt, 'day') })}
+        </p>
         {receipt.reference && <p className="text-muted-foreground">{t('reference', { reference: String(receipt.reference) })}</p>}
       </div>
       <SummaryPanel title={t('paidTitle')}>

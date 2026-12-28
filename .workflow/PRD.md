@@ -41,6 +41,7 @@ L'interfaccia è in italiano e in inglese; la lingua predefinita è l'italiano.
   - Acceptance: lo storico elenca tutti i miei ordini confermati, dal più recente.
   - Acceptance: il dettaglio mostra progetti, copie della licenza, prezzi pagati, sconto e totale, anche se il catalogo cambia dopo.
   - Acceptance: dal dettaglio scarico il file di ogni progetto comprato. Il file è dimostrativo e riporta progetto, ordine e copie consentite.
+  - Acceptance: la ricevuta di un ordine mostra il nome e l'email di chi ha pagato.
   - Acceptance: vedo solo i miei ordini e scarico solo i miei file; l'indirizzo dell'ordine di un'altra persona risponde come un ordine che non esiste.
 
 - **US-7.** Come visitatore, voglio creare un account con dati inventati, così posso pagare senza usare quelli dimostrativi.

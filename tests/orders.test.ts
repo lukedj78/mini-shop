@@ -166,15 +166,15 @@ describe('the orders', () => {
     expect(getOrderSheet(db, '9999', 'it')).toBeUndefined()
   })
 
-  it('have a receipt with the name of who paid', () => {
-    expect(getReceipt(db, ADA, '1003', 'it')).toMatchObject({ number: 1003, buyer: 'Ada', totalCents: 135, lines: [{ name: 'Ingranaggio a sedici denti', copies: 1 }] })
+  it('have a receipt with the name and email of who paid', () => {
+    expect(getReceipt(db, ADA, '1003', 'it')).toMatchObject({ number: 1003, buyer: 'Ada', email: 'ada@example.com', totalCents: 135, lines: [{ name: 'Ingranaggio a sedici denti', copies: 1 }] })
     expect(getReceipt(db, ADA, '9999', 'it')).toBeUndefined()
   })
 
   it('have a receipt only for who bought them, like the order itself', () => {
     expect(getReceipt(db, GRACE, '1003', 'it')).toBeUndefined()
     expect(getReceipt(db, ADA, '1002', 'it')).toBeUndefined()
-    expect(getReceipt(db, GRACE, '1002', 'it')).toMatchObject({ number: 1002, buyer: 'Grace' })
+    expect(getReceipt(db, GRACE, '1002', 'it')).toMatchObject({ number: 1002, buyer: 'Grace', email: 'grace@example.com' })
   })
 
   it('answer the same for a number of someone else and one that does not exist', () => {

@@ -166,7 +166,7 @@
     "receiptOf": "Ricevuta dell’ordine {number}",
     "backToOrder": "Torna all’ordine",
     "reference": "Riferimento del pagamento: {reference}",
-    "paidBy": "Pagato da {name} il {date}",
+    "paidBy": "Pagato da {name} ({email}) il {date}",
     "confirmed": "{date}, confermato",
     "paid": "Pagamento riuscito. I file sono pronti da scaricare.",
     "paidTitle": "Pagato",
