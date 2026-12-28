@@ -29,6 +29,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // Tailwind runs as a Turbopack loader, with no PostCSS config.
   turbopack: { rules: { '*.css': { loaders: ['@tailwindcss/turbopack'], as: '*.css' } } },
+  // Read from disk when the database opens, so the build has to be told to bring them along.
+  outputFileTracingIncludes: { '/**': ['./lib/db/migrations/**'] },
   headers: async () => [{ source: '/(.*)', headers: securityHeaders }],
 }
 
