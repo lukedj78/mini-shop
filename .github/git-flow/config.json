@@ -1,0 +1,35 @@
+{
+  "main": "main",
+  "develop": "develop",
+  "tag_prefix": "v",
+  "topic_prefixes": [
+    "feature/",
+    "fix/",
+    "chore/",
+    "docs/",
+    "refactor/",
+    "perf/",
+    "test/",
+    "ci/",
+    "build/",
+    "revert/",
+    "dependabot/",
+    "renovate/",
+    "claude/"
+  ],
+  "stabilise_prefixes": [
+    "fix/",
+    "chore/",
+    "docs/",
+    "test/",
+    "ci/",
+    "build/",
+    "revert/"
+  ],
+  "approvals": 0,
+  "stale_days": 30,
+  "required_checks": [
+    "ci"
+  ],
+  "user_said": "Scelta dell'utente, 28 dicembre 2026 (sintesi)"
+}
