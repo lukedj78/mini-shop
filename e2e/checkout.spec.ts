@@ -83,7 +83,7 @@ test('a total that changed in another tab is shown before it is paid', async ({ 
 test('an order of someone else, and its files, look like they do not exist', async ({ page, request }) => {
   await register(page)
   // 1001 belongs to the demo account.
-  for (const address of ['/orders/1001', '/orders/9999', '/orders/1001/files/razzo-da-scrivania', '/orders/9999/files/trottola']) {
+  for (const address of ['/orders/1001', '/orders/9999', '/orders/1001/receipt', '/en/orders/1001/receipt', '/orders/9999/receipt', '/orders/1001/files/razzo-da-scrivania', '/orders/9999/files/trottola']) {
     expect((await page.request.get(address)).status(), address).toBe(404)
   }
   expect((await request.get('/orders/1001/files/razzo-da-scrivania')).status()).toBe(404)

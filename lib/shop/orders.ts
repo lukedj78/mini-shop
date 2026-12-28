@@ -125,14 +125,14 @@ export function getOrderFile(db: Database, userId: string, number: string, produ
 
 export type Receipt = Order & { buyer: string; reference: number | null }
 
-/** An order with the name of who paid for it. */
-export function getReceipt(db: Database, number: string, locale: Locale): Receipt | undefined {
+/** An order of this person with their name on it. Undefined for a number that doesn't exist and for someone else's, as in `getOrder`. */
+export function getReceipt(db: Database, userId: string, number: string, locale: Locale): Receipt | undefined {
   if (!/^\d{1,9}$/.test(number)) return undefined
   const found = db
     .select({ order: orders, buyer: user.name })
     .from(orders)
     .innerJoin(user, eq(user.id, orders.userId))
-    .where(eq(orders.number, Number(number)))
+    .where(and(eq(orders.number, Number(number)), eq(orders.userId, userId)))
     .get()
   const [order] = found ? withLines(db, [found.order], locale) : []
   return found && order && { ...order, buyer: found.buyer, reference: found.order.reference }

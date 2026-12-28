@@ -11,8 +11,8 @@ type Props = PageProps<'/[locale]/orders/[number]/receipt'>
 
 async function findReceipt(params: Props['params']) {
   const { number } = await params
-  await requireUser(`/orders/${encodeURIComponent(number)}/receipt`)
-  return (await getReceiptOf(number)) ?? notFound()
+  const user = await requireUser(`/orders/${encodeURIComponent(number)}/receipt`)
+  return (await getReceiptOf(user.id, number)) ?? notFound()
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

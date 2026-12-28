@@ -8,4 +8,4 @@ export const getOrders = cache(async (userId: string) => listOrders(getDb(), use
 
 export const getOrderOf = cache(async (userId: string, number: string) => getOrder(getDb(), userId, number, await getLocale()))
 
-export const getReceiptOf = cache(async (number: string) => getReceipt(getDb(), number, await getLocale()))
+export const getReceiptOf = cache(async (userId: string, number: string) => getReceipt(getDb(), userId, number, await getLocale()))
