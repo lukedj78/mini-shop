@@ -76,6 +76,14 @@ describe('paying', () => {
     expect(getReceipt(db, ADA, String(paid.ok && paid.orderNumber), 'it')?.reference).toBe(4321)
   })
 
+  it('goes on with five digits when those of four are all taken', () => {
+    holdReferences(1000, 9999)
+    const paid = pay()
+    expect(paid.ok).toBe(true)
+    expect(String(getReceipt(db, ADA, String(paid.ok && paid.orderNumber), 'it')?.reference)).toMatch(/^\d{5}$/)
+    expect(payAgain(1).ok).toBe(true)
+  })
+
   it('takes the card number however it is spaced', () => {
     expect(pay({ cardNumber: ' 4242-42424242 4242' }).ok).toBe(true)
   })
