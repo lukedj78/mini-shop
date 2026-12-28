@@ -26,9 +26,11 @@ L'interfaccia è in italiano e in inglese; la lingua predefinita è l'italiano.
   - Acceptance: un codice inesistente o già scaduto quando lo inserisco viene rifiutato con un messaggio.
   - Acceptance: vale un solo codice alla volta, e si può togliere.
 - **US-3.** Come cliente, voglio entrare con il mio account, così posso pagare e ritrovare i miei ordini.
-  - Acceptance: con email e password giuste entro; con dati sbagliati vedo un solo messaggio, che non dice quale dei due è errato.
+  - Acceptance: scrivo la mia email e ricevo un codice di sei cifre, che vale dieci minuti e una volta sola. Con il codice giusto entro; se è sbagliato, già usato o scaduto vedo un solo messaggio. Dopo cinque tentativi serve un codice nuovo.
   - Acceptance: entrando non perdo il carrello.
   - Acceptance: posso uscire.
+  - Acceptance: posso creare una passkey dopo essere entrato, e la volta dopo entrare solo con quella. Se il dispositivo non ne ha una, il messaggio propone il codice.
+  - Acceptance: il codice non parte per email: compare in una «casella di prova» accanto al modulo, che dice di essere finta e mostra solo i codici chiesti da quel browser.
 - **US-4.** Come cliente, voglio pagare il carrello, così completo l'acquisto.
   - Acceptance: per pagare devo essere entrato; se non lo sono, passo dall'accesso e torno al pagamento.
   - Acceptance: la carta di prova `4242 4242 4242 4242` è accettata e crea un ordine; `4000 0000 0000 0002` è rifiutata e il carrello resta com'era; ogni altro numero non è valido.
@@ -41,10 +43,10 @@ L'interfaccia è in italiano e in inglese; la lingua predefinita è l'italiano.
   - Acceptance: vedo solo i miei ordini e scarico solo i miei file; l'indirizzo dell'ordine di un'altra persona risponde come un ordine che non esiste.
 
 - **US-7.** Come visitatore, voglio creare un account con dati inventati, così posso pagare senza usare quelli dimostrativi.
-  - Acceptance: servono nome, email e password di almeno 8 caratteri; se manca qualcosa, il messaggio sta accanto al campo.
+  - Acceptance: servono nome ed email, e non c'è nessuna password; se manca qualcosa, il messaggio sta accanto al campo.
   - Acceptance: l'email deve finire con `@example.com`, un dominio riservato agli esempi, così nessuno lascia un indirizzo vero. Non parte nessuna email.
   - Acceptance: un'email già registrata viene rifiutata.
-  - Acceptance: dopo la registrazione sono entrato e il carrello è rimasto com'era.
+  - Acceptance: confermo l'email con un codice, come per l'accesso; poi sono entrato e il carrello è rimasto com'era.
 - **US-8.** Come visitatore, voglio chiedere consiglio a un assistente, così trovo il progetto adatto.
   - Acceptance: l'assistente si apre da ogni pagina e propone solo progetti del catalogo, con nome, prezzo e collegamento.
   - Acceptance: non mette niente nel carrello, non applica codici e non paga; se glielo chiedo, dice dove farlo.
@@ -71,7 +73,7 @@ Gli agenti sono tre, con permessi diversi:
 | cambiare il carrello o il codice sconto (solo agente del browser) | alone | — |
 | pagare (solo agente del browser) | **ask first** | "Paga <totale> con la carta di prova e conferma l'ordine." |
 | creare un account (solo agente del browser) | **ask first** | "Crea un account per <email>." |
-| leggere password e numero di carta | **never** — nascosti all'agente | — |
+| leggere il codice di accesso e il numero di carta | **never** — nascosti all'agente | — |
 
 ## Regole sugli importi
 
@@ -89,7 +91,7 @@ Gli agenti sono tre, con permessi diversi:
 
 - Pagamenti veri, dati di carte vere, email, resi.
 - Oggetti stampati, spedizioni, caricamento di progetti da parte degli utenti, anteprima 3D.
-- Conferma dell'email e recupero della password.
+- Password, email vere e recupero dell'account.
 - Un assistente che compra, cambia il carrello o apre richieste di aiuto.
 - Gestione dei contenuti e misurazione dell'uso.
 - Pannello di amministrazione, magazzino, recensioni.
@@ -110,7 +112,11 @@ Gli agenti sono tre, con permessi diversi:
 - Componenti di ui-agent, basati su UI SDK e installati con la CLI di shadcn.
 - Next.js 16 con App Router, next-intl in italiano e inglese, moduli secondo la skill `forms`.
 
-> Assumed: SQLite locale, accesso e registrazione fatti in casa — perché il brief chiede qualcosa di semplice e senza servizi veri.
+- Accesso senza password, con codice e passkey (deciso il 28 dicembre 2026). Usa Better Auth, con i componenti `emailOTP` e `passkey`: nessun servizio esterno.
+- La casella di prova permette a chiunque di entrare in qualsiasi account: va bene solo perché tutti i dati sono inventati.
+- In CI le passkey si provano con l'autenticatore virtuale di Playwright, senza un dispositivo vero.
+
+> Assumed: SQLite locale — perché il brief chiede qualcosa di semplice e senza servizi veri.
 
 ## Open questions
 

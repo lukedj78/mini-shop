@@ -8,7 +8,7 @@
   "stack": {
     "framework": "next",
     "ui": "ui-sdk",
-    "auth": null,
+    "auth": "better-auth",
     "db": null,
     "payments": null,
     "deploy": null,
@@ -126,7 +126,7 @@
     }
   ],
   "meta_digest": {
-    "sha256": "90668c64a4637559",
+    "sha256": "63fee0b0afb32b13",
     "checked_phase": "design_extracted"
   },
   "inventory": {
@@ -204,6 +204,16 @@
       "webmcp": "yes",
       "mcp": "catalogue only, proposed",
       "user_said": "Scelta dell'utente, 28 dicembre 2026 (sintesi)"
+    },
+    "auth_decision": {
+      "methods": [
+        "email-otp",
+        "passkey"
+      ],
+      "password": false,
+      "email_delivery": "demo inbox, no real email",
+      "user_said": "Scelta dell'utente, 28 dicembre 2026 (sintesi)",
+      "decided_at": "2026-12-28T11:02:40Z"
     }
   },
   "compliance": {

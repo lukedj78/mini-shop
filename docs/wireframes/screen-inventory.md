@@ -16,6 +16,7 @@
 |---|---|---|---|---|---|
 | B1 | Accesso | `/login` | visitor | US-3 | Er |
 | B2 | Registrazione | `/register` | visitor | US-7 | Er |
+| B3 | Crea una passkey | `/passkey` | customer | US-3 | Er |
 
 ## C — Cliente
 
