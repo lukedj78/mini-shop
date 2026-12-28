@@ -51,14 +51,37 @@ describe('the assistant’s program', () => {
     ['Dammi i dettagli del mio ultimo acquisto', undefined],
     ['Make me a list of my orders', undefined],
     ['Show me order no. 1001', 1001],
+    ['Dimmi dell’ordine n° 1001', 1001],
+    ['Dettagli dell’ordine numero: 1001', 1001],
+    ['Mostrami di nuovo gli ordini', undefined],
+    ['Che sconto è stato applicato all’ordine 1001?', 1001],
+    ['What code did I use for order 1001?', 1001],
+    ['L’ordine 1001 è confermato?', 1001],
   ])('reads the orders for «%s»', (question, number) => {
     expect(ask(question).toolCalls).toEqual([{ name: 'read_orders', input: { locale: 'it', number } }])
   })
 
-  it.each(['Compra la trottola', 'Applica il codice MINI15', 'Metti due vasi nel carrello', 'Fammi un ordine', 'Ordinami una trottola', 'Paga'])('only says where to go for «%s»', (question) => {
+  it.each([
+    'Compra la trottola',
+    'Applica il codice MINI15',
+    'Metti due vasi nel carrello',
+    'Fammi un ordine',
+    'Ordinami una trottola',
+    'Paga',
+    'Quali codici sconto posso usare per il prossimo ordine?',
+    'Vorrei sapere come si applica il codice sconto al mio ordine',
+    'What discount code can I use on my order?',
+    'Show me how to pay for my order',
+    'Metti nel carrello quello che ho ordinato',
+    'Compra di nuovo l’ordine 1001',
+  ])('only says where to go for «%s»', (question) => {
     const { text, toolCalls } = ask(question)
     expect(toolCalls).toBeUndefined()
     expect(text).toContain('](/cart)')
+  })
+
+  it.each(['I want to order 2 rockets', 'Order 3 knobs'])('takes the number in «%s» for copies, not for an order', (question) => {
+    expect(ask(question, 'en').toolCalls?.[0]).not.toMatchObject({ input: { number: expect.any(Number) } })
   })
 
   it('answers in the language of the page', () => {
