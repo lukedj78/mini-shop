@@ -48,8 +48,8 @@ describe('paying', () => {
 
   it('gives the payment a reference of four digits', () => {
     pay()
-    expect(String(getReceipt(db, '1003', 'it')?.reference)).toMatch(/^\d{4}$/)
-    expect(getReceipt(db, '1001', 'it')?.reference).toBeNull()
+    expect(String(getReceipt(db, ADA, '1003', 'it')?.reference)).toMatch(/^\d{4}$/)
+    expect(getReceipt(db, ADA, '1001', 'it')?.reference).toBeNull()
   })
 
   // Orders that already hold a reference, as after a long time in business.
@@ -73,7 +73,7 @@ describe('paying', () => {
     holdReferences(1000, 4320)
     holdReferences(4322, 9999)
     const paid = pay()
-    expect(getReceipt(db, String(paid.ok && paid.orderNumber), 'it')?.reference).toBe(4321)
+    expect(getReceipt(db, ADA, String(paid.ok && paid.orderNumber), 'it')?.reference).toBe(4321)
   })
 
   it('takes the card number however it is spaced', () => {
@@ -143,8 +143,14 @@ describe('the orders', () => {
   })
 
   it('have a receipt with the name of who paid', () => {
-    expect(getReceipt(db, '1003', 'it')).toMatchObject({ number: 1003, buyer: 'Ada', totalCents: 135, lines: [{ name: 'Ingranaggio a sedici denti', copies: 1 }] })
-    expect(getReceipt(db, '9999', 'it')).toBeUndefined()
+    expect(getReceipt(db, ADA, '1003', 'it')).toMatchObject({ number: 1003, buyer: 'Ada', totalCents: 135, lines: [{ name: 'Ingranaggio a sedici denti', copies: 1 }] })
+    expect(getReceipt(db, ADA, '9999', 'it')).toBeUndefined()
+  })
+
+  it('have a receipt only for who bought them, like the order itself', () => {
+    expect(getReceipt(db, GRACE, '1003', 'it')).toBeUndefined()
+    expect(getReceipt(db, ADA, '1002', 'it')).toBeUndefined()
+    expect(getReceipt(db, GRACE, '1002', 'it')).toMatchObject({ number: 1002, buyer: 'Grace' })
   })
 
   it('answer the same for a number of someone else and one that does not exist', () => {
