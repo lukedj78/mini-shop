@@ -1,0 +1,26 @@
+# Screen inventory
+
+## A — Negozio
+
+| ID | Screen | Route | Roles | Stories | States |
+|---|---|---|---|---|---|
+| A1 | Catalogo | `/` | visitor | US-1 | — |
+| A2 | Carrello | `/cart` | visitor | US-1, US-2 | E, Er |
+| A3 | Pagina non trovata | `*` | visitor | US-5 | — |
+| A4 | Ricerca nel catalogo (1.1.0) | `/?q=` | visitor | US-6 | E |
+| A5 | Assistente | `/` | visitor | US-8, US-9 | Er |
+
+## B — Accesso
+
+| ID | Screen | Route | Roles | Stories | States |
+|---|---|---|---|---|---|
+| B1 | Accesso | `/login` | visitor | US-3 | Er |
+| B2 | Registrazione | `/register` | visitor | US-7 | Er |
+
+## C — Cliente
+
+| ID | Screen | Route | Roles | Stories | States |
+|---|---|---|---|---|---|
+| C1 | Pagamento | `/checkout` | customer | US-4 | Er |
+| C2 | I miei ordini | `/orders` | customer | US-5 | E |
+| C3 | Dettaglio dell'ordine | `/orders/[id]` | customer | US-4, US-5 | S |
