@@ -40,7 +40,7 @@ export default async function CheckoutPage() {
             </div>
           </SummaryPanel>
         </div>
-        <PaymentForm totalCents={cart.totalCents} paymentKey={crypto.randomUUID()} />
+        <PaymentForm totalCents={cart.totalCents} discountCode={cart.discountCode} paymentKey={crypto.randomUUID()} />
       </div>
     </PageBody>
   )

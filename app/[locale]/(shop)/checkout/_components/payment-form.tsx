@@ -9,7 +9,7 @@ import { useShopForm } from '@/lib/forms'
 import { pay } from '@/lib/server/checkout'
 import { TEST_CARDS, testCard } from '@/lib/shop/payment'
 
-export function PaymentForm({ totalCents, paymentKey }: { totalCents: number; paymentKey: string }) {
+export function PaymentForm({ totalCents, discountCode, paymentKey }: { totalCents: number; discountCode: string | null; paymentKey: string }) {
   const t = useTranslations('Checkout')
   const total = useFormatter().number(totalCents / 100, 'price')
   // The page makes a new key every time it is drawn again. This attempt keeps the one it started with.
@@ -22,7 +22,7 @@ export function PaymentForm({ totalCents, paymentKey }: { totalCents: number; pa
     submit: async ({ card }) => {
       setRefusal(null)
       // A payment that goes through never comes back here: the action moves on to the order.
-      const { reason } = await pay({ cardNumber: card, expectedTotalCents: totalCents, paymentKey: key })
+      const { reason } = await pay({ cardNumber: card, expectedTotalCents: totalCents, shownCode: discountCode, paymentKey: key })
       if (reason === 'cardInvalid') return { card: t('cardInvalid') }
       setRefusal(reason)
     },
