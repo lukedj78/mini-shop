@@ -21,16 +21,12 @@ type Payment = {
 
 export type PaymentRefusal = 'cardInvalid' | 'cardDeclined' | 'totalChanged' | 'emptyCart'
 
-const TRIES = 20
-
-/** Four digits, easy to read out loud, that no other order has. One digit more when free ones have become hard to find. */
+/** Four digits, easy to read out loud, that no other order has. */
 function newReference(db: Pick<Database, 'select'>) {
-  for (let least = 1000; ; least *= 10) {
-    for (let tried = 0; tried < TRIES; tried++) {
-      const reference = randomInt(least, least * 10)
-      if (!db.select({ number: orders.number }).from(orders).where(eq(orders.reference, reference)).get()) return reference
-    }
-  }
+  const taken = new Set(db.select({ reference: orders.reference }).from(orders).all().map(({ reference }) => reference))
+  const free = Array.from({ length: 9000 }, (_, index) => 1000 + index).filter((reference) => !taken.has(reference))
+  if (free.length === 0) throw new Error('Every payment reference is taken')
+  return free[randomInt(free.length)]
 }
 
 /**

@@ -69,11 +69,11 @@ describe('paying', () => {
     for (let attempt = 0; attempt < 40; attempt++) expect(payAgain(attempt).ok).toBe(true)
   })
 
-  it('goes through when every reference of four digits is taken', () => {
-    holdReferences(1000, 9999)
+  it('finds the last reference that is free', () => {
+    holdReferences(1000, 4320)
+    holdReferences(4322, 9999)
     const paid = pay()
-    expect(paid.ok).toBe(true)
-    expect(getReceipt(db, String(paid.ok && paid.orderNumber), 'it')?.reference).toBeGreaterThan(9999)
+    expect(getReceipt(db, String(paid.ok && paid.orderNumber), 'it')?.reference).toBe(4321)
   })
 
   it('takes the card number however it is spaced', () => {
