@@ -1,12 +1,19 @@
 import Image from 'next/image'
-import { getFormatter, getTranslations } from 'next-intl/server'
+import { getFormatter, getLocale, getTranslations } from 'next-intl/server'
+import { ReadTool } from '@/components/agent/read-tool'
 import { getProducts } from '@/lib/queries/shop'
+import { plainProject } from '@/lib/shop/plain'
 import { AddButton } from './add-button'
 
 export async function Catalogue() {
-  const [t, format, products] = await Promise.all([getTranslations('Catalogue'), getFormatter(), getProducts()])
+  const [t, format, locale, products] = await Promise.all([getTranslations('Catalogue'), getFormatter(), getLocale(), getProducts()])
   return (
     <>
+      <ReadTool
+        name="read_catalogue"
+        description="Reads every project on sale on this page, with price and print time. To add one to the cart, press its button."
+        data={products.map((product) => plainProject(locale, product))}
+      />
       <div id="progetti" className="flex scroll-mt-row flex-col justify-between gap-tight md:flex-row md:items-baseline">
         <h2 className="text-heading-lg leading-heading-lg font-light">{t('title', { count: products.length })}</h2>
         <p className="text-muted-foreground">{t('perCopy')}</p>

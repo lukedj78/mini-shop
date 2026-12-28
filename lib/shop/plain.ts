@@ -1,5 +1,6 @@
 import type { Locale } from '@/i18n/routing'
 import type { Order } from './orders'
+import type { Cart } from './cart'
 import type { Product } from './catalogue'
 
 // The shop as plain text and numbers, for programs: every amount and date is already written as the pages write it, so
@@ -27,3 +28,11 @@ export const plainOrder = (locale: Locale, order: Order) => ({
   path: `/orders/${order.number}`,
 })
 export type PlainOrder = ReturnType<typeof plainOrder>
+
+export const plainCart = (locale: Locale, cart: Cart) => ({
+  projects: cart.lines.map(({ name, copies, unitPriceCents }) => ({ name, copies, pricePerCopy: price(locale, unitPriceCents) })),
+  subtotal: price(locale, cart.subtotalCents),
+  discountCode: cart.discountCode,
+  discount: cart.discountCents > 0 ? price(locale, cart.discountCents) : null,
+  total: price(locale, cart.totalCents),
+})
