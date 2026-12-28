@@ -179,6 +179,6 @@
     "retry": "Try again"
   },
   "Form": {
-    "notSent": "Something went wrong and nothing was sent. Try again."
+    "notSent": "Something went wrong. Try again: nothing is done twice."
   }
 }

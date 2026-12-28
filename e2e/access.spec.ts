@@ -114,7 +114,7 @@ test('an email that was unknown is asked again once it has an account', async ({
   await expect(page.getByRole('heading', { name: 'Scrivi il codice' })).toBeVisible()
 })
 
-test('says that nothing was sent when the network is down, and sends it again', async ({ page }) => {
+test('says so when the network is down, and sends it again', async ({ page }) => {
   await page.goto('/login')
   await page.getByLabel('Email').fill('ada@example.com')
   await page.route('**/login', (route) => (route.request().method() === 'POST' ? route.abort() : route.continue()))
@@ -122,6 +122,11 @@ test('says that nothing was sent when the network is down, and sends it again', 
   await expect(page.getByRole('alert').filter({ hasText: 'Qualcosa non ha funzionato' })).toBeVisible()
   await page.unroute('**/login')
   await page.getByRole('button', { name: 'Ricevi un codice' }).click()
+  await expect(page.getByRole('heading', { name: 'Scrivi il codice' })).toBeVisible()
+
+  await page.route('**/login', (route) => (route.request().method() === 'POST' ? route.abort() : route.continue()))
+  await page.getByRole('button', { name: 'Invia un altro codice' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'Qualcosa non ha funzionato' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Scrivi il codice' })).toBeVisible()
 })
 
@@ -190,7 +195,7 @@ test('codes cannot be asked for or used over HTTP', async ({ request }) => {
   }
 })
 
-test('who shares an account cannot see or close the sessions of the others', async ({ page, browser }) => {
+test('who shares an account cannot touch the sessions or the passkeys of the others', async ({ page, browser }) => {
   const email = await register(page)
   const other = await (await browser.newContext()).newPage()
   await other.goto('/login')
@@ -203,6 +208,10 @@ test('who shares an account cannot see or close the sessions of the others', asy
   expect((await other.request.get('/api/auth/list-sessions')).status()).toBe(404)
   for (const path of ['revoke-other-sessions', 'revoke-sessions', 'revoke-session']) {
     expect((await other.request.post(`/api/auth/${path}`, { headers, data: { token: 'x' } })).status(), path).toBe(404)
+  }
+  expect((await other.request.get('/api/auth/passkey/list-user-passkeys')).status()).toBe(404)
+  for (const path of ['update-passkey', 'delete-passkey']) {
+    expect((await other.request.post(`/api/auth/passkey/${path}`, { headers, data: { id: 'x', name: 'x' } })).status(), path).toBe(404)
   }
   const { session } = (await (await other.request.get('/api/auth/get-session')).json()) as { session: object }
   expect(session).toMatchObject({ ipAddress: null, userAgent: null })

@@ -28,11 +28,14 @@ export const authOptions = () => ({
     '/forget-password/email-otp',
     '/sign-in/email-otp',
     '/update-user',
-    // One account is shared by everyone who tries the shop: nobody may see or close the sessions of the others.
+    // One account is shared by everyone who tries the shop: nobody may touch the sessions or the passkeys of the others.
     '/list-sessions',
     '/revoke-session',
     '/revoke-sessions',
     '/revoke-other-sessions',
+    '/passkey/list-user-passkeys',
+    '/passkey/update-passkey',
+    '/passkey/delete-passkey',
   ],
   // The address and the browser of who signs in are real personal data, and the shop holds none.
   advanced: { ipAddress: { disableIpTracking: true } },

@@ -179,6 +179,6 @@
     "retry": "Riprova"
   },
   "Form": {
-    "notSent": "Qualcosa non ha funzionato e non abbiamo ricevuto niente. Riprova."
+    "notSent": "Qualcosa non ha funzionato. Riprova: niente viene fatto due volte."
   }
 }
