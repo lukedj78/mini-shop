@@ -1,0 +1,31 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Until the app is scaffolded this only checks the project documents. The scaffold adds lint, types, tests and build here.
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Project documents
+        run: |
+          python3 -m json.tool .workflow/meta.json > /dev/null
+          for file in PROJECT PRD tasks DESIGN; do test -s ".workflow/$file.md"; done
+      - name: No app without its checks
+        run: |
+          if [ -f package.json ]; then
+            echo "::error::package.json exists but this workflow does not run its checks yet"
+            exit 1
+          fi

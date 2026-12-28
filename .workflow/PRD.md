@@ -1,0 +1,117 @@
+# Mini Shop — PRD
+
+## Problem
+
+Per provare il flusso dei bug serve un'applicazione che faccia promesse precise: senza una regola scritta non si può dire se un comportamento è sbagliato. Mini Shop scrive quelle regole per un negozio minimo.
+
+## Solution overview
+
+Mini Shop vende progetti per stampanti 3D: file da scaricare, non oggetti stampati. Ogni progetto si compra con una **licenza di stampa**: la quantità è il numero di copie che si possono stampare. Chi visita il sito sfoglia un catalogo di pochi progetti, li mette nel carrello e può applicare un codice sconto. Per pagare entra con un account dimostrativo o ne crea uno con dati inventati. Il pagamento è simulato: due numeri di carta di prova, uno accettato e uno rifiutato. L'ordine confermato resta nello storico della persona che l'ha fatto, e da lì si scaricano i file, anche questi dimostrativi.
+
+Un assistente, costruito con eve, aiuta a scegliere un progetto e risponde sui propri ordini. Legge soltanto: non paga e non cambia niente.
+
+L'interfaccia è in italiano e in inglese; la lingua predefinita è l'italiano.
+
+## User stories (MVP)
+
+> Assumed: la divisione in storie e i criteri di accettazione — il brief elenca le funzioni («catalogo, carrello, codici sconto, login, storico ordini e pagamento simulato»), i dettagli sono una proposta.
+
+- **US-1.** Come visitatore, voglio sfogliare il catalogo e riempire il carrello, così scelgo cosa comprare.
+  - Acceptance: il catalogo mostra nome, descrizione e prezzo di ogni progetto.
+  - Acceptance: dal catalogo aggiungo un progetto; aggiungerlo di nuovo aumenta di uno le copie della licenza.
+  - Acceptance: nel carrello cambio le copie della licenza (da 1 a 99) o tolgo un progetto, e i totali si aggiornano.
+  - Acceptance: il carrello vuoto mostra un messaggio e il collegamento al catalogo.
+- **US-2.** Come visitatore, voglio applicare un codice sconto, così pago meno.
+  - Acceptance: un codice valido mostra lo sconto e il nuovo totale; maiuscole e spazi attorno non contano.
+  - Acceptance: un codice inesistente o già scaduto quando lo inserisco viene rifiutato con un messaggio.
+  - Acceptance: vale un solo codice alla volta, e si può togliere.
+- **US-3.** Come cliente, voglio entrare con il mio account, così posso pagare e ritrovare i miei ordini.
+  - Acceptance: con email e password giuste entro; con dati sbagliati vedo un solo messaggio, che non dice quale dei due è errato.
+  - Acceptance: entrando non perdo il carrello.
+  - Acceptance: posso uscire.
+- **US-4.** Come cliente, voglio pagare il carrello, così completo l'acquisto.
+  - Acceptance: per pagare devo essere entrato; se non lo sono, passo dall'accesso e torno al pagamento.
+  - Acceptance: la carta di prova `4242 4242 4242 4242` è accettata e crea un ordine; `4000 0000 0000 0002` è rifiutata e il carrello resta com'era; ogni altro numero non è valido.
+  - Acceptance: l'importo addebitato è sempre quello mostrato nella pagina di pagamento. Se nel frattempo il totale è cambiato, l'ordine non parte e la pagina mostra il nuovo totale.
+  - Acceptance: dopo il pagamento il carrello è vuoto, e inviare due volte lo stesso pagamento crea un solo ordine.
+- **US-5.** Come cliente, voglio vedere i miei ordini, così controllo cosa ho comprato e scarico i file.
+  - Acceptance: lo storico elenca tutti i miei ordini confermati, dal più recente.
+  - Acceptance: il dettaglio mostra progetti, copie della licenza, prezzi pagati, sconto e totale, anche se il catalogo cambia dopo.
+  - Acceptance: dal dettaglio scarico il file di ogni progetto comprato. Il file è dimostrativo e riporta progetto, ordine e copie consentite.
+  - Acceptance: vedo solo i miei ordini e scarico solo i miei file; l'indirizzo dell'ordine di un'altra persona risponde come un ordine che non esiste.
+
+- **US-7.** Come visitatore, voglio creare un account con dati inventati, così posso pagare senza usare quelli dimostrativi.
+  - Acceptance: servono nome, email e password di almeno 8 caratteri; se manca qualcosa, il messaggio sta accanto al campo.
+  - Acceptance: l'email deve finire con `@example.com`, un dominio riservato agli esempi, così nessuno lascia un indirizzo vero. Non parte nessuna email.
+  - Acceptance: un'email già registrata viene rifiutata.
+  - Acceptance: dopo la registrazione sono entrato e il carrello è rimasto com'era.
+- **US-8.** Come visitatore, voglio chiedere consiglio a un assistente, così trovo il progetto adatto.
+  - Acceptance: l'assistente si apre da ogni pagina e propone solo progetti del catalogo, con nome, prezzo e collegamento.
+  - Acceptance: non mette niente nel carrello, non applica codici e non paga; se glielo chiedo, dice dove farlo.
+  - Acceptance: se il modello non è configurato o non risponde, l'assistente lo dice e il resto del negozio funziona.
+- **US-9.** Come cliente, voglio chiedere all'assistente dei miei ordini, così non devo cercarli.
+  - Acceptance: se sono entrato, risponde su stato, contenuto e totale dei miei ordini, con gli stessi importi della pagina dell'ordine.
+  - Acceptance: vede solo gli ordini di chi è entrato. Chi è lo stabilisce la sessione, mai il testo della conversazione; l'ordine di un'altra persona risponde come un ordine che non esiste.
+  - Acceptance: se non sono entrato, mi invita a entrare e non dice niente di nessun ordine.
+  - Acceptance: una conversazione la legge solo chi l'ha iniziata, e riparte da zero quando entro o esco.
+
+## Agent authority
+
+> Assumed: chi può fare cosa — è deciso che l'assistente del negozio non paga e non cambia niente; le righe sull'agente del browser sono una proposta.
+
+Gli agenti sono tre, con permessi diversi:
+
+- **L'assistente del negozio** (eve) ha solo strumenti di lettura: cercare progetti e leggere gli ordini di chi è entrato.
+- **L'agente del browser di chi visita** usa la pagina attraverso il bridge di UI SDK e WebMCP, con i permessi qui sotto. Oggi quasi nessun browser lo ha.
+- **Un agente esterno via MCP** (per esempio Claude Code) cerca solo nel catalogo, che è pubblico. Non vede ordini.
+
+| Action | An agent may | The sentence a person sees |
+|---|---|---|
+| cercare e leggere il catalogo | alone | — |
+| cambiare il carrello o il codice sconto (solo agente del browser) | alone | — |
+| pagare (solo agente del browser) | **ask first** | "Paga <totale> con la carta di prova e conferma l'ordine." |
+| creare un account (solo agente del browser) | **ask first** | "Crea un account per <email>." |
+| leggere password e numero di carta | **never** — nascosti all'agente | — |
+
+## Regole sugli importi
+
+- I prezzi sono in euro, IVA inclusa, e si conservano in centesimi interi.
+- Riga = prezzo di una copia × copie. Subtotale = somma delle righe.
+- Lo sconto è una percentuale del subtotale, arrotondata una volta sola al centesimo più vicino (il mezzo centesimo si arrotonda per eccesso).
+- Totale = subtotale − sconto. Non ci sono spese di spedizione, perché si comprano solo file.
+
+## Post-MVP
+
+- **US-6.** Come visitatore, voglio cercare un progetto per nome, così lo trovo subito. Prevista per la 1.1.0.
+  - Acceptance: la ricerca filtra il catalogo per nome, senza distinguere le maiuscole; senza risultati mostra un messaggio.
+
+## Non-goals
+
+- Pagamenti veri, dati di carte vere, email, resi.
+- Oggetti stampati, spedizioni, caricamento di progetti da parte degli utenti, anteprima 3D.
+- Conferma dell'email e recupero della password.
+- Un assistente che compra, cambia il carrello o apre richieste di aiuto.
+- Gestione dei contenuti e misurazione dell'uso.
+- Pannello di amministrazione, magazzino, recensioni.
+
+## Scope rules
+
+- **A new feature enters the MVP when**: una delle dieci casistiche del brief non si può provare senza (proposta)
+- **Not before launch, whatever the evidence**: un pagamento vero, dati di persone reali
+- **Who decides**: chi mantiene il progetto
+
+## Technical constraints
+
+- Git flow e GitHub come tracker; la CI esegue i test a ogni pull request (dal brief).
+- L'app si avvia con un comando, con il database in un file locale. L'unico servizio esterno possibile è il modello dell'assistente, e il negozio funziona anche senza.
+- L'assistente è un agente eve dentro la stessa app, non un'app a parte. Richiede Node 24 o successivo.
+- L'assistente usa un modello finto con risposte fisse, nell'app e in CI, mentre strumenti, permessi e dati sono quelli veri. Nessuna chiave.
+- Solo web, app singola (deciso il 28 dicembre 2026).
+- Componenti di ui-agent, basati su UI SDK e installati con la CLI di shadcn.
+- Next.js 16 con App Router, next-intl in italiano e inglese, moduli secondo la skill `forms`.
+
+> Assumed: SQLite locale, accesso e registrazione fatti in casa — perché il brief chiede qualcosa di semplice e senza servizi veri.
+
+## Open questions
+
+- Nessuna aperta sull'assistente: la prima versione usa un modello finto con risposte fisse, senza chiave né costi (deciso il 28 dicembre 2026). Un modello vero si collega più avanti; da quel momento i messaggi scritti all'assistente arrivano al suo fornitore.

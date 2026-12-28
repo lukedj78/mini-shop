@@ -1,0 +1,159 @@
+---
+version: alpha
+name: Mini Shop
+description: Un catalogo di progetti per la stampa 3D su carta calda, con gli oggetti fotografati al buio mentre lo strato in lavorazione è ancora incandescente.
+colors:
+  primary: "#141414"
+  on-primary: "#FFFFFF"
+  background: "#F6F4F2"
+  surface: "#F6F4F2"
+  surface-raised: "#FFFFFF"
+  on-surface: "#141414"
+  on-surface-muted: "#625F5C"
+  muted: "#E4E3E2"
+  outline: "#C9C6C3"
+  outline-strong: "#141414"
+  plate: "#141414"
+  on-plate: "#FFFFFF"
+  on-plate-muted: "#A3A09D"
+  ember: "#E66F27"
+  error: "#A3271C"
+  error-container: "#F6E4E0"
+  success: "#2B6243"
+typography:
+  display:
+    fontFamily: Barlow
+    fontSize: 88px
+    fontWeight: 300
+    lineHeight: 1
+    letterSpacing: 0.01em
+  heading-lg:
+    fontFamily: Barlow
+    fontSize: 44px
+    fontWeight: 300
+    lineHeight: 1.1
+    letterSpacing: 0em
+  heading:
+    fontFamily: Barlow
+    fontSize: 25px
+    fontWeight: 400
+    lineHeight: 1.2
+    letterSpacing: 0em
+  heading-sm:
+    fontFamily: Barlow
+    fontSize: 19px
+    fontWeight: 400
+    lineHeight: 1.3
+    letterSpacing: 0em
+  subheading:
+    fontFamily: Barlow
+    fontSize: 19px
+    fontWeight: 400
+    lineHeight: 1.45
+    letterSpacing: 0em
+  body:
+    fontFamily: Barlow
+    fontSize: 16px
+    fontWeight: 400
+    lineHeight: 1.5
+    letterSpacing: 0em
+  label:
+    fontFamily: Barlow Condensed
+    fontSize: 15px
+    fontWeight: 400
+    lineHeight: 1.33
+    letterSpacing: 0.08em
+  caption:
+    fontFamily: Barlow
+    fontSize: 15px
+    fontWeight: 400
+    lineHeight: 1.4
+rounded:
+  input: 3px
+  small: 3px
+  check: 3px
+  card: 0px
+  card-lg: 0px
+  pill: 15px
+spacing:
+  xs: 5px
+  sm: 8px
+  md: 15px
+  lg: 30px
+  xl: 60px
+  section-gap: 90px
+  card-padding: 30px
+  card-padding-sm: 19px
+components:
+  button-primary:
+    backgroundColor: transparent
+    textColor: "{colors.on-surface}"
+    typography: "{typography.label}"
+    rounded: "{rounded.small}"
+    height: 44px
+    padding: 0 19px
+  input:
+    backgroundColor: "{colors.surface-raised}"
+    textColor: "{colors.on-surface}"
+    typography: "{typography.body}"
+    rounded: "{rounded.input}"
+    height: 44px
+    padding: 0 12px
+  card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.on-surface}"
+    rounded: "{rounded.card}"
+    padding: 30px
+  plate:
+    backgroundColor: "{colors.plate}"
+    textColor: "{colors.on-plate}"
+    rounded: "{rounded.card}"
+---
+
+# Mini Shop
+
+## Overview
+
+Un catalogo che somiglia a un libro di disegno industriale: pagine color carta, tavole scure con un solo oggetto e didascalie strette in maiuscolo. L'interfaccia è quasi senza colore. L'unico accento, il brace, è lo strato appena depositato dalla stampante.
+
+Il punto di partenza è lo stile «Superlative» di Refero (https://styles.refero.design/style/10ab6120-3d03-48ff-aebe-0b4910edc046). Restano proporzioni, bordi sottili e gerarchia; nome, logo, foto e caratteri originali non si usano.
+
+## Colors
+
+- **Carta (#F6F4F2)** è lo sfondo, **velo (#E4E3E2)** una superficie appena più scura.
+- **Inchiostro (#141414)** è per testi, bordi e tavole scure.
+- **Testo secondario (#625F5C):** il grigio dello stile originale (#8C8C8C) sulla carta si legge male, quindi qui è più scuro. Sulle tavole scure si usa #A3A09D.
+- **Brace (#E66F27):** solo l'ultimo strato di un oggetto o il punto che segnala uno stato. Mai testo, pulsanti o sfondi.
+- **Error (#A3271C)** e **success (#2B6243):** solo messaggi di esito, sempre con un testo.
+
+Solo modalità chiara, con tavole scure dentro la pagina.
+
+## Typography
+
+Una famiglia in due larghezze, entrambe su Google Fonts: **Barlow** per titoli e testi, **Barlow Condensed** per le didascalie. I caratteri originali sono proprietari. I titoli grandi sono leggeri, mai in grassetto: contano la misura e lo spazio. Le didascalie sono in maiuscolo con spaziatura 0.08em e non superano poche parole. Gli importi usano cifre a larghezza fissa.
+
+## Layout
+
+La tavola di apertura occupa tutta la larghezza; il resto sta in 1200 px. Catalogo a quattro colonne da desktop, due su telefono. Carrello e pagamento hanno il riepilogo a destra da desktop, sotto su telefono. Spazio di base 15 px tra gli elementi, 90 px tra le sezioni.
+
+## Elevation & Depth
+
+Nessuna ombra e nessuna sfumatura nell'interfaccia: le superfici si separano con il colore e con bordi di 1 px.
+
+## Shapes
+
+Tutto ad angolo vivo. Pulsanti e campi 3 px. Solo i contrassegni sono arrotondati, 15 px.
+
+## Components
+
+- **Button:** contorno di 1 px, fondo trasparente, testo in didascalia, alto 44 px. Al passaggio il bordo diventa di 2 px. Le azioni secondarie sono testo sottolineato.
+- **Tavola:** fondo inchiostro, un oggetto solo, disegnato a strati visibili con l'ultimo in brace.
+- **Progetto:** tavola, didascalia con ore di stampa e pezzi, nome, descrizione, prezzo, pulsante.
+- **Assistente:** pannello a destra da desktop, tutta la pagina su telefono. Le sue risposte sono testo semplice, quelle di chi scrive hanno il fondo velo.
+
+## Do's and Don'ts
+
+- Usare il brace una volta sola per oggetto.
+- Non usare grassetti nei titoli.
+- Non scrivere paragrafi nel carattere stretto.
+- Non arrotondare tavole, riquadri e immagini.
