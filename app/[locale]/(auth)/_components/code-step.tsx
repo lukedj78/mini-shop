@@ -1,10 +1,11 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useTransition, type ReactNode } from 'react'
+import { useState, useTransition, type ReactNode } from 'react'
 import { z } from 'zod'
 import { FormColumns } from '@/components/shop/form-page'
 import { PageTitle } from '@/components/shop/page-body'
+import { Alert, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp'
@@ -19,6 +20,7 @@ type CodeStepProps = { request: AccessRequest; next: string; inbox: ReactNode; o
 export function CodeStep({ request, next, inbox, onBack }: CodeStepProps) {
   const t = useTranslations('Access')
   const [resending, startResending] = useTransition()
+  const [refusal, setRefusal] = useState<'emailTaken' | 'emailUnknown' | null>(null)
   const creating = request.name !== undefined
   const form = useShopForm({
     schema: z.object({ code: z.string().regex(/^\d{6}$/, t('codeWrong')) }),
@@ -37,6 +39,11 @@ export function CodeStep({ request, next, inbox, onBack }: CodeStepProps) {
         form={
           <form.AppForm>
             <form.Form className="flex flex-col gap-row">
+              {refusal && (
+                <Alert variant="destructive" role="alert">
+                  <AlertTitle>{t(refusal)}</AlertTitle>
+                </Alert>
+              )}
               <p>{t('codeFor', { email: request.email })}</p>
               <form.AppField name="code">{() => <CodeField label={t('code')} />}</form.AppField>
               <form.SubmitButton className="w-full" data-agent-confirm={creating ? t('createConfirm', { email: request.email }) : undefined}>
@@ -50,7 +57,8 @@ export function CodeStep({ request, next, inbox, onBack }: CodeStepProps) {
                   onClick={() =>
                     startResending(async () => {
                       const result = await requestCode(request)
-                      if (!result.ok) return onBack()
+                      if (!result.ok) return setRefusal(result.reason === 'emailTaken' ? 'emailTaken' : 'emailUnknown')
+                      setRefusal(null)
                       form.reset()
                       announce(t('anotherSent'))
                     })

@@ -10,7 +10,7 @@ import { Alert, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { useRouter } from '@/i18n/navigation'
 import { authClient } from '@/lib/auth/client'
-import { useShopForm } from '@/lib/forms'
+import { sendForm, useShopForm } from '@/lib/forms'
 import { requestCode, type AccessRequest } from '@/lib/server/access'
 import { CodeStep } from './code-step'
 
@@ -31,11 +31,11 @@ export function LoginFlow({ next, inbox }: { next: string; inbox: ReactNode }) {
 function EmailStep({ next, onSent }: { next: string; onSent: (request: AccessRequest) => void }) {
   const t = useTranslations('Access')
   const form = useShopForm({
-    schema: z.object({ email: z.string().trim().pipe(z.email(t('emailMissing'))) }),
+    schema: z.object({ email: z.string().trim().min(1, t('emailMissing')).pipe(z.email(t('emailInvalid'))) }),
     defaultValues: { email: '' },
     submit: async ({ email }) => {
       const result = await requestCode({ email })
-      if (!result.ok) return { email: t(result.reason === 'emailUnknown' ? 'emailUnknown' : 'emailMissing') }
+      if (!result.ok) return { email: t(result.reason === 'emailUnknown' ? 'emailUnknown' : 'emailInvalid') }
       onSent({ email: email.trim() })
     },
   })
@@ -71,7 +71,7 @@ function EmailStep({ next, onSent }: { next: string; onSent: (request: AccessReq
               variant="outline"
               onClick={() => {
                 form.setFieldValue('email', DEMO_EMAIL)
-                void form.handleSubmit()
+                sendForm(form)
               }}
             >
               {t('demoUse')}

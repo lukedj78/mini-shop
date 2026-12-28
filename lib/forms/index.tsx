@@ -1,8 +1,11 @@
 'use client'
 
 import { createFormHook, createFormHookContexts, revalidateLogic } from '@tanstack/react-form'
+import { unstable_rethrow } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import { useEffect, useRef, type ComponentProps, type ReactNode } from 'react'
 import type { z } from 'zod'
+import { Alert, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -36,7 +39,26 @@ function TextField({ label, description, ...props }: TextFieldProps) {
   )
 }
 
+type Sendable = {
+  state: { fieldMeta: object }
+  setFieldMeta: (name: never, update: (meta: { errorMap: object }) => never) => void
+  handleSubmit: () => Promise<void>
+}
+
+/** Sends the form. What the server refused last time may be fine by now, so its answers are dropped and it is asked again. */
+export function sendForm(form: unknown) {
+  const { state, setFieldMeta, handleSubmit } = form as Sendable
+  for (const name of Object.keys(state.fieldMeta)) {
+    setFieldMeta(name as never, (meta) => ({ ...meta, errorMap: { ...meta.errorMap, onSubmit: undefined } }) as never)
+  }
+  void handleSubmit()
+}
+
+/** Stands for a request that broke on the way: no network, or a fault of the server. */
+const NOT_SENT = 'not-sent'
+
 function Form({ children, className }: { children: ReactNode; className?: string }) {
+  const t = useTranslations('Form')
   const form = useFormContext()
   const ref = useRef<HTMLFormElement>(null)
   return (
@@ -46,9 +68,18 @@ function Form({ children, className }: { children: ReactNode; className?: string
       className={className}
       onSubmit={(event) => {
         event.preventDefault()
-        void form.handleSubmit()
+        sendForm(form)
       }}
     >
+      <form.Subscribe selector={(state) => !state.isSubmitting && state.errorMap.onSubmit === NOT_SENT}>
+        {(notSent) =>
+          notSent && (
+            <Alert variant="destructive" role="alert">
+              <AlertTitle>{t('notSent')}</AlertTitle>
+            </Alert>
+          )
+        }
+      </form.Subscribe>
       {children}
       <form.Subscribe selector={(state) => (state.isSubmitting || state.isValid ? 0 : state.submissionAttempts)}>
         {(refused) => <FocusFirstInvalid attempt={refused} form={ref} />}
@@ -103,8 +134,15 @@ export function useShopForm<Values>({ schema, defaultValues, submit, resetAfterS
     validators: {
       onDynamic: schema,
       onSubmitAsync: async ({ value }) => {
-        const refusals = await submit(value)
-        return refusals ? { fields: refusals } : undefined
+        try {
+          const refusals = await submit(value)
+          return refusals ? { fields: refusals } : undefined
+        } catch (error) {
+          // A redirect from the action arrives as an error too, and Next needs it back.
+          unstable_rethrow(error)
+          console.error(error)
+          return { form: NOT_SENT, fields: {} }
+        }
       },
     },
   })

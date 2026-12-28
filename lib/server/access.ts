@@ -56,7 +56,11 @@ export async function enterWithCode(request: AccessRequest & { code: string; nex
     const { user: signedIn } = await auth.api.signInEmailOTP({ body: { ...parsed.data, otp: code.data }, headers: await headers() })
     userId = signedIn.id
   } catch (error) {
-    if (error instanceof APIError && error.statusCode < 500) return { ok: false, reason: 'codeWrong' }
+    if (error instanceof APIError && error.statusCode < 500) {
+      // Another tab may have asked for a newer code: the inbox on this page then shows it.
+      refresh()
+      return { ok: false, reason: 'codeWrong' }
+    }
     throw error
   }
 
