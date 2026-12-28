@@ -1,5 +1,9 @@
 # Versioni
 
+## 1.1.0 — in preparazione
+
+- Ricerca dei progetti per nome nella pagina iniziale (#15).
+
 ## 1.0.0 — 28 dicembre 2026
 
 La prima versione: un negozio completo, dal catalogo all'ordine.
