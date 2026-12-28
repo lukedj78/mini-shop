@@ -6,8 +6,8 @@ const schema = z.object({
   /** Where the shop is opened. Passkeys are tied to this address. By default this machine, on the port in use. */
   APP_URL: z.url().optional(),
   PORT: z.coerce.number().int().default(3000),
-  /** Signs the sessions. By default one is made and kept beside the database. */
-  AUTH_SECRET: z.string().min(32).optional(),
+  /** Signs the sessions. The same everywhere by default, so a person stays signed in when the shop moves to another machine. */
+  AUTH_SECRET: z.string().min(32).default('mini-shop-signs-its-sessions-with-this-key'),
 })
 
 // Everything has a default, so the shop starts with one command and no .env file.
