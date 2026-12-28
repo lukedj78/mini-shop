@@ -1,9 +1,12 @@
 import { eq } from 'drizzle-orm'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { openDatabase, type Database } from '@/lib/db/open'
 import { discountCodes, orders, products } from '@/lib/db/schema'
 import { addToCart, applyCode, getCart, setCopies } from '@/lib/shop/cart'
-import { getOrder, getOrderFile, getOrderSheet, getReceipt, justPaid, listOrders, placeOrder } from '@/lib/shop/orders'
+import { getOrder, getOrderFile, getOrderSheet, getReceipt, justPaid, listOrders, placeOrder, sealPage } from '@/lib/shop/orders'
+
+// The real one is a file beside the database, and the one of the tests is in memory.
+vi.mock('@/lib/auth/secret', () => ({ authSecret: () => 'the secret of the tests' }))
 
 const CART = 'cart-1'
 const GEAR = 'ingranaggio-a-sedici-denti'
@@ -96,9 +99,11 @@ describe('paying', () => {
     const before = new Date(end.getTime() - 1)
     expect(applyCode(db, CART, 'GENNAIO', before)).toBeNull()
     // The page of the payment, opened just before.
-    expect(getCart(db, CART, 'it', before)).toMatchObject({ discountCode: 'GENNAIO', totalCents: 884 })
+    const shown = getCart(db, CART, 'it', before)
+    expect(shown).toMatchObject({ discountCode: 'GENNAIO', totalCents: 884 })
+    const pageSeal = sealPage(CART, shown)
     const late = (minutes: number, changes = {}) =>
-      placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 884, shownCode: 'GENNAIO', paymentKey: 'key-1', ...changes }, new Date(end.getTime() + minutes * 60_000))
+      placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 884, shownCode: 'GENNAIO', pageSeal, paymentKey: 'key-1', ...changes }, new Date(end.getTime() + minutes * 60_000))
     expect(late(0, { cardNumber: DECLINED })).toEqual({ ok: false, reason: 'cardDeclined' })
     expect(late(30)).toEqual({ ok: false, reason: 'totalChanged' })
     const paid = late(29)
@@ -113,6 +118,29 @@ describe('paying', () => {
     expect(getCart(db, CART, 'it', end)).toMatchObject({ discountCode: null, expiredCode: 'GENNAIO', discountCents: 0, totalCents: 1105 })
     const paid = placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 1105, shownCode: null, paymentKey: 'key-1' }, end)
     expect(getOrder(db, ADA, String(paid.ok && paid.orderNumber), 'it')).toMatchObject({ discountPercent: 0, totalCents: 1105 })
+  })
+
+  it('asks the full price for an expired code when the payment was not opened in time', () => {
+    const end = new Date('2026-02-01T00:00:00Z')
+    db.insert(discountCodes).values({ code: 'GENNAIO', percent: 20, expiresAt: end }).run()
+    applyCode(db, CART, 'GENNAIO', new Date(end.getTime() - 1))
+    const opened = getCart(db, CART, 'it', end)
+    const paid = placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 884, shownCode: 'GENNAIO', paymentKey: 'key-1' }, end)
+    expect(paid).toEqual({ ok: false, reason: 'totalChanged' })
+    expect(orderCount()).toBe(2)
+    expect(sealPage(CART, opened)).toBeNull()
+  })
+
+  it('keeps the discount only for the cart, the code and the total of the page that was opened', () => {
+    const end = new Date('2026-02-01T00:00:00Z')
+    db.insert(discountCodes).values({ code: 'GENNAIO', percent: 20, expiresAt: end }).run()
+    applyCode(db, CART, 'GENNAIO', new Date(end.getTime() - 1))
+    const shown = { discountCode: 'GENNAIO', totalCents: 884 }
+    const late = (pageSeal: string | null) =>
+      placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 884, shownCode: 'GENNAIO', pageSeal, paymentKey: 'key-1' }, end)
+    const others = [sealPage('cart-2', shown), sealPage(CART, { ...shown, discountCode: 'MINI15' }), sealPage(CART, { ...shown, totalCents: 939 }), null, '', 'è'.repeat(64)]
+    for (const seal of others) expect(late(seal)).toEqual({ ok: false, reason: 'totalChanged' })
+    expect(late(sealPage(CART, shown)).ok).toBe(true)
   })
 
   it('does not take a full price for a discounted one when a changed cart happens to cost the same', () => {

@@ -14,6 +14,7 @@ const payment = z.object({
   // No highest amount: `placeOrder` accepts only the total of the cart.
   expectedTotalCents: z.number().int().nonnegative(),
   shownCode: z.string().max(40).nullable(),
+  pageSeal: z.string().max(64).nullable(),
   paymentKey: z.uuid(),
 })
 
