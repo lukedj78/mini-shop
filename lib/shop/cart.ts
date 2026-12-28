@@ -26,7 +26,8 @@ export function readCart(db: Reader, cartId: string) {
     .from(cartLines)
     .innerJoin(products, eq(products.id, cartLines.productId))
     .where(eq(cartLines.cartId, cartId))
-    .orderBy(asc(cartLines.addedAt), asc(products.position))
+    // Two added in the same millisecond keep the order they arrived in.
+    .orderBy(asc(cartLines.addedAt), sql`${cartLines}.rowid`)
     .all()
   const discount = db
     .select({ code: discountCodes.code, percent: discountCodes.percent })

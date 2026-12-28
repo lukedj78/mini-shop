@@ -25,6 +25,12 @@ describe('the cart', () => {
     expect(cart).toMatchObject({ copies: 3, subtotalCents: 335, totalCents: 335 })
   })
 
+  it('keeps the order of arrival, even within the same millisecond', () => {
+    const now = new Date()
+    for (const id of ['trottola', GEAR, KNOB]) addToCart(db, CART, id, now)
+    expect(getCart(db, CART, 'it').lines.map(({ productId }) => productId)).toEqual(['trottola', GEAR, KNOB])
+  })
+
   it('stops at 99 copies', () => {
     addToCart(db, CART, GEAR)
     setCopies(db, CART, GEAR, 99)

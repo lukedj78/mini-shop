@@ -13,15 +13,25 @@ export function CartLineRow({ line }: { line: CartLine }) {
   const t = useTranslations('Cart')
   const format = useFormatter()
   const [removing, startRemoving] = useTransition()
-  const [, startSaving] = useTransition()
+  const [saving, startSaving] = useTransition()
   // What is being typed. An empty field is allowed while typing and goes back to the saved number on leaving it.
   const [typed, setTyped] = useState<number | null>(line.copies)
-  const [saved, setSaved] = useState(line.copies)
-  if (saved !== line.copies) {
-    setSaved(line.copies)
+  // The last number sent. While it is on its way the page may still say an older one, which must not come back.
+  const [sent, setSent] = useState(line.copies)
+  const [shown, setShown] = useState(line.copies)
+  if (shown !== line.copies && !saving) {
+    setShown(line.copies)
+    setSent(line.copies)
     setTyped(line.copies)
   }
   const { name, productId } = line
+
+  const save = (copies: number | null) => {
+    if (copies === null) return setTyped(sent)
+    if (copies === sent) return
+    setSent(copies)
+    startSaving(async () => void (await changeCopies(productId, copies)))
+  }
 
   return (
     <li className="flex flex-col gap-item border-t border-border py-row md:flex-row md:items-center md:gap-panel">
@@ -42,10 +52,7 @@ export function CartLineRow({ line }: { line: CartLine }) {
             max={99}
             value={typed}
             onValueChange={setTyped}
-            onValueCommit={(copies) => {
-              if (copies === null) setTyped(line.copies)
-              else if (copies !== line.copies) startSaving(async () => void (await changeCopies(productId, copies)))
-            }}
+            onValueCommit={save}
           >
             <NumberInputGroup className="w-32">
               <NumberInputDecrement aria-label={t('fewer', { name })} />

@@ -63,3 +63,27 @@ test('an empty number goes back to the saved copies', async ({ page }) => {
   await expect(copies).toHaveValue('99')
   await expect(page.getByRole('link', { name: 'Carrello 99' })).toBeVisible()
 })
+
+test('a number corrected before the first one is saved is the one that stays', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Aggiungi Trottola' }).click()
+  await page.getByRole('link', { name: 'Carrello 1' }).click()
+  const copies = page.getByRole('textbox', { name: 'Copie di Trottola' })
+  await expect(copies).toHaveValue('1')
+  let sent = 0
+  await page.route('**/cart', async (route) => {
+    if (route.request().method() !== 'POST') return route.continue()
+    sent += 1
+    await new Promise((resolve) => setTimeout(resolve, 600))
+    await route.continue()
+  })
+  await page.getByRole('button', { name: 'Una copia in più di Trottola' }).click()
+  await page.getByRole('button', { name: 'Una copia in meno di Trottola' }).click()
+  await expect(copies).toHaveValue('1')
+  await expect.poll(() => sent).toBe(2)
+  await page.waitForLoadState('networkidle')
+  await expect(copies).toHaveValue('1')
+  await expect(page.getByRole('link', { name: 'Carrello 1' })).toBeVisible()
+  await page.reload()
+  await expect(copies).toHaveValue('1')
+})
