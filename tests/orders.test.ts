@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { openDatabase, type Database } from '@/lib/db/open'
 import { orders, products } from '@/lib/db/schema'
 import { addToCart, applyCode, getCart, setCopies } from '@/lib/shop/cart'
-import { getOrder, getOrderFile, listOrders, placeOrder } from '@/lib/shop/orders'
+import { getOrder, getOrderFile, getReceipt, listOrders, placeOrder } from '@/lib/shop/orders'
 
 const CART = 'cart-1'
 const GEAR = 'ingranaggio-a-sedici-denti'
@@ -103,6 +103,11 @@ describe('the orders', () => {
   it('keep the names and prices of that day when the catalogue changes', () => {
     db.update(products).set({ priceCents: 999, nameIt: 'Altro' }).run()
     expect(getOrder(db, ADA, '1003', 'it')).toMatchObject({ totalCents: 135, lines: [{ name: 'Ingranaggio a sedici denti', unitPriceCents: 135 }] })
+  })
+
+  it('have a receipt with the name of who paid', () => {
+    expect(getReceipt(db, '1003', 'it')).toMatchObject({ number: 1003, buyer: 'Ada', totalCents: 135, lines: [{ name: 'Ingranaggio a sedici denti', copies: 1 }] })
+    expect(getReceipt(db, '9999', 'it')).toBeUndefined()
   })
 
   it('answer the same for a number of someone else and one that does not exist', () => {

@@ -4,6 +4,7 @@
 
 - Ricerca dei progetti per nome nella pagina iniziale (#15).
 - Il carrello mostra il giorno in cui è stato iniziato.
+- Ogni ordine ha una ricevuta, con il nome di chi ha pagato.
 
 ## 1.0.1 — 28 dicembre 2026
 
