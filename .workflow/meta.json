@@ -2,7 +2,7 @@
   "project_slug": "mini-shop",
   "project_name": "Mini Shop",
   "created_at": "2026-12-28T10:27:11Z",
-  "updated_at": "2026-12-28T11:47:17Z",
+  "updated_at": "2026-12-28T12:21:39Z",
   "phase": "scaffolded",
   "contract_version": 1,
   "stack": {
@@ -167,6 +167,38 @@
       ],
       "phase_before": "scaffolded",
       "phase_after": null
+    },
+    {
+      "skill": "spec-review",
+      "ran_at": "2026-12-28T12:21:38Z",
+      "inputs": {},
+      "outputs": [],
+      "phase_before": "scaffolded",
+      "phase_after": null
+    },
+    {
+      "skill": "app-security",
+      "ran_at": "2026-12-28T12:21:38Z",
+      "inputs": {},
+      "outputs": [],
+      "phase_before": "scaffolded",
+      "phase_after": null
+    },
+    {
+      "skill": "shadscan",
+      "ran_at": "2026-12-28T12:21:39Z",
+      "inputs": {},
+      "outputs": [],
+      "phase_before": "scaffolded",
+      "phase_after": null
+    },
+    {
+      "skill": "app-verification",
+      "ran_at": "2026-12-28T12:21:39Z",
+      "inputs": {},
+      "outputs": [],
+      "phase_before": "scaffolded",
+      "phase_after": null
     }
   ],
   "meta_digest": {
@@ -268,7 +300,11 @@
     "agent_model": "fixed answers, no key"
   },
   "compliance": {
-    "data_categories": []
+    "data_categories": [],
+    "scan": {
+      "ran_at": "2026-12-28T12:26:00Z",
+      "outcome": "Not applicable now: invented data, localhost only, never deployed, no language model. Before any publication run the full compliance-audit."
+    }
   },
   "artifacts": {
     ".workflow/DESIGN.md": {
@@ -329,5 +365,106 @@
       "registry": "@ui-agent"
     },
     "screenshots_posted_at": null
+  },
+  "verification": {
+    "skill": ".claude/skills/verify-web",
+    "features": 9,
+    "source": "stories",
+    "proven_at": "2026-12-28T12:17:56Z",
+    "proven_feature": "US-9",
+    "evidence": ".verification/evidence/2026-12-28T12-17-56-711Z-us-9/",
+    "maintained_at": null,
+    "maintain_outcome": null
+  },
+  "spec_review": {
+    "last_run_at": "2026-12-28T12:30:00Z",
+    "fixed_point": "main",
+    "axes_not_run": [],
+    "spec_sources": [
+      "PRD.md",
+      "tasks.md",
+      "DESIGN.md"
+    ],
+    "standards_findings": {
+      "hard": 3
+    },
+    "risk": {
+      "one_way_doors": [
+        "tag v1.0.0",
+        "first database migration",
+        "passkeys tied to localhost",
+        "MCP address and tool name"
+      ]
+    },
+    "fixed_in": [
+      "PR 27",
+      "PR 28",
+      "PR 29",
+      "PR 30",
+      "PR 31",
+      "PR 32",
+      "PR 33"
+    ],
+    "left_open": [
+      "shared demo account: one sign-in code per email",
+      "passkey error never says why it failed",
+      "two processes can migrate the database together",
+      "no rate limits",
+      "the agent's port 4274 busy stops the shop",
+      "registry parts for empty states and price summary not used",
+      "assistant sentences not in messages/",
+      "a copy count being typed can be overwritten by the save before it",
+      "unknown addresses with a file ending show the plain 404",
+      "the test for the secret file does not cover two processes starting together"
+    ],
+    "iteration": 2
+  },
+  "security": {
+    "last_run_at": "2026-12-28T12:20:00Z",
+    "tools": {
+      "deps": "pnpm audit",
+      "secrets": "not-run",
+      "static": "not-run"
+    },
+    "findings": {
+      "open": 0,
+      "fixed": 1,
+      "accepted": [
+        {
+          "check": "esbuild via drizzle-kit",
+          "reason": "development tool; its dev server is never started"
+        }
+      ]
+    },
+    "dynamic": null
+  },
+  "shadscan": {
+    "last_run_at": "2026-12-28T12:20:00Z",
+    "engine_version": "0.9.0",
+    "ruleset_version": "2026.07.41",
+    "coverage": "complete",
+    "score": 42,
+    "grade": "F",
+    "categories": {
+      "foundation": 77,
+      "interaction": 26,
+      "states": 22,
+      "accessibility": 70,
+      "forms": 0,
+      "production-polish": 29
+    },
+    "fixed": [],
+    "decisions_open": [
+      "theme-provider-configured",
+      "toast-provider-present",
+      "command-menu-present"
+    ],
+    "not_needed": {
+      "social-preview-present": "the site is noindex"
+    }
+  },
+  "gates_not_run": {
+    "vercel-doctor": "no deployment",
+    "launch-audit": "no public site"
   }
 }
