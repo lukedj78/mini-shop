@@ -30,6 +30,7 @@ export default async function ReceiptPage({ params }: Props) {
         </ButtonLink>
         <PageTitle>{t('receiptOf', { number: String(receipt.number) })}</PageTitle>
         <p className="mt-tight text-muted-foreground">{t('paidBy', { name: receipt.buyer, date: format.dateTime(receipt.createdAt, 'day') })}</p>
+        {receipt.reference && <p className="text-muted-foreground">{t('reference', { reference: String(receipt.reference) })}</p>}
       </div>
       <SummaryPanel title={t('paidTitle')}>
         <dl className="flex flex-col gap-item border-b border-border pb-item">
