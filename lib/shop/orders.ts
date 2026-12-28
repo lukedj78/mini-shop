@@ -15,6 +15,8 @@ type Payment = {
   cardNumber: string
   /** The total the person saw when they pressed the button. */
   expectedTotalCents: number
+  /** The discount code on that page. */
+  shownCode: string | null
   /** Names this attempt: sent twice, it still makes one order. */
   paymentKey: string
 }
@@ -33,15 +35,10 @@ function newReference(db: Pick<Database, 'select'>) {
 /** Who had the payment page open when their code expired has this long to finish. */
 const LATE_PAYMENT_MS = 30 * 60 * 1000
 
-/**
- * The cart as it is now. A total that only holds with a code that has just expired is the one of a page opened before,
- * so that code still counts.
- */
-function cartToPay(db: Pick<Database, 'select'>, cartId: string, expectedTotalCents: number, now: Date) {
+/** The cart as it is now. A code that has just expired still counts when it is the one the payment page was showing. */
+function cartToPay(db: Pick<Database, 'select'>, cartId: string, shownCode: string | null, now: Date) {
   const cart = readCart(db, cartId, now)
-  if (!cart.expiredCode || cart.totals.totalCents === expectedTotalCents) return cart
-  const before = readCart(db, cartId, new Date(now.getTime() - LATE_PAYMENT_MS))
-  return before.totals.totalCents === expectedTotalCents ? before : cart
+  return cart.expiredCode && cart.expiredCode === shownCode ? readCart(db, cartId, new Date(now.getTime() - LATE_PAYMENT_MS)) : cart
 }
 
 /**
@@ -50,7 +47,7 @@ function cartToPay(db: Pick<Database, 'select'>, cartId: string, expectedTotalCe
  */
 export function placeOrder(
   db: Database,
-  { userId, cartId, cardNumber, expectedTotalCents, paymentKey }: Payment,
+  { userId, cartId, cardNumber, expectedTotalCents, shownCode, paymentKey }: Payment,
   now = new Date(),
 ): { ok: true; orderNumber: number } | { ok: false; reason: PaymentRefusal } {
   return db.transaction(
@@ -64,7 +61,7 @@ export function placeOrder(
 
       const card = testCard(cardNumber)
       if (!card) return { ok: false, reason: 'cardInvalid' }
-      const { lines, discountCode, totals } = cartToPay(tx, cartId, expectedTotalCents, now)
+      const { lines, discountCode, totals } = cartToPay(tx, cartId, shownCode, now)
       if (lines.length === 0) return { ok: false, reason: 'emptyCart' }
       if (totals.totalCents !== expectedTotalCents) return { ok: false, reason: 'totalChanged' }
       if (!card.accepted) return { ok: false, reason: 'cardDeclined' }

@@ -12,6 +12,7 @@ import { readCartId } from './cart-cookie'
 const payment = z.object({
   cardNumber: z.string().max(40),
   expectedTotalCents: z.number().int().nonnegative(),
+  shownCode: z.string().max(40).nullable(),
   paymentKey: z.uuid(),
 })
 

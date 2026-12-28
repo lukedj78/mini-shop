@@ -17,7 +17,7 @@ const DECLINED = '4000 0000 0000 0002'
 describe('paying', () => {
   let db: Database
   const pay = (changes: Partial<Parameters<typeof placeOrder>[1]> = {}) =>
-    placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 939, paymentKey: 'key-1', ...changes })
+    placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 939, shownCode: 'MINI15', paymentKey: 'key-1', ...changes })
   const orderCount = () => db.select().from(orders).all().length
 
   beforeEach(() => {
@@ -92,7 +92,7 @@ describe('paying', () => {
     // The page of the payment, opened just before.
     expect(getCart(db, CART, 'it', before)).toMatchObject({ discountCode: 'GENNAIO', totalCents: 884 })
     const late = (minutes: number, changes = {}) =>
-      placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 884, paymentKey: 'key-1', ...changes }, new Date(end.getTime() + minutes * 60_000))
+      placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 884, shownCode: 'GENNAIO', paymentKey: 'key-1', ...changes }, new Date(end.getTime() + minutes * 60_000))
     expect(late(0, { cardNumber: DECLINED })).toEqual({ ok: false, reason: 'cardDeclined' })
     expect(late(30)).toEqual({ ok: false, reason: 'totalChanged' })
     const paid = late(29)
@@ -105,8 +105,22 @@ describe('paying', () => {
     db.insert(discountCodes).values({ code: 'GENNAIO', percent: 20, expiresAt: end }).run()
     applyCode(db, CART, 'GENNAIO', new Date(end.getTime() - 1))
     expect(getCart(db, CART, 'it', end)).toMatchObject({ discountCode: null, expiredCode: 'GENNAIO', discountCents: 0, totalCents: 1105 })
-    const paid = placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 1105, paymentKey: 'key-1' }, end)
+    const paid = placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 1105, shownCode: null, paymentKey: 'key-1' }, end)
     expect(getOrder(db, ADA, String(paid.ok && paid.orderNumber), 'it')).toMatchObject({ discountPercent: 0, totalCents: 1105 })
+  })
+
+  it('does not take a full price for a discounted one when a changed cart happens to cost the same', () => {
+    const end = new Date('2026-02-01T00:00:00Z')
+    db.insert(discountCodes).values({ code: 'GENNAIO', percent: 20, expiresAt: end }).run()
+    const cartId = 'cart-2'
+    addToCart(db, cartId, GEAR)
+    setCopies(db, cartId, GEAR, 4)
+    applyCode(db, cartId, 'GENNAIO', new Date(end.getTime() - 1))
+    const { totalCents } = getCart(db, cartId, 'it', end)
+    // In another tab. Five with the discount cost as much as four without.
+    setCopies(db, cartId, GEAR, 5)
+    const paid = placeOrder(db, { userId: ADA, cartId, cardNumber: GOOD, expectedTotalCents: totalCents, shownCode: null, paymentKey: 'key-1' }, end)
+    expect(paid).toEqual({ ok: false, reason: 'totalChanged' })
   })
 
   it('takes the card number however it is spaced', () => {
@@ -154,7 +168,7 @@ describe('the orders', () => {
   beforeEach(() => {
     db = openDatabase(':memory:')
     addToCart(db, CART, GEAR)
-    placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 135, paymentKey: 'key-1' }, new Date('2026-12-28'))
+    placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 135, shownCode: null, paymentKey: 'key-1' }, new Date('2026-12-28'))
   })
 
   it('are listed from the newest, only those of the person', () => {
@@ -201,7 +215,7 @@ describe('the orders', () => {
     addToCart(db, CART, KNOB)
     setCopies(db, CART, KNOB, 7)
     addToCart(db, CART, HOLDER)
-    expect(placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 835, paymentKey: 'key-2' })).toEqual({ ok: true, orderNumber: 1004 })
+    expect(placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 835, shownCode: null, paymentKey: 'key-2' })).toEqual({ ok: true, orderNumber: 1004 })
     expect(getOrderFile(db, ADA, '1004', GEAR, 'it')).toEqual({ orderNumber: 1004, name: 'Ingranaggio a sedici denti', copies: 1 })
     expect(getOrderFile(db, ADA, '1004', KNOB, 'it')).toEqual({ orderNumber: 1004, name: 'Manopola zigrinata', copies: 7 })
     expect(getOrderFile(db, ADA, '1004', HOLDER, 'en')).toEqual({ orderNumber: 1004, name: 'Hexagonal pen holder', copies: 1 })
