@@ -13,12 +13,19 @@ pnpm dev
 
 Il negozio si apre su http://localhost:3000 in italiano e su http://localhost:3000/en in inglese. La pagina `/showcase` mostra i componenti con lo stile del progetto.
 
+Il database è un file che l'app crea da sola in `data/`, con otto progetti, due codici sconto (`MINI15` e `ESTATE20`, che è scaduto) e l'account di prova `ada@example.com`. I codici per entrare non partono per email: compaiono nella pagina, nella casella dimostrativa. Le carte di prova sono nella pagina di pagamento.
+
+## L'assistente
+
+Il pulsante «Assistente» apre un agente [eve](https://eve.dev) che consiglia i progetti e legge gli ordini di chi ha fatto l'accesso. Può solo leggere. Le risposte sono fisse (`agent/lib/program.ts`), quindi non serve una chiave: per usare un modello vero si cambia `model` in `agent/agent.ts`.
+
 ## Controlli
 
 ```bash
 pnpm typecheck
 pnpm lint
 pnpm test
+pnpm test:agent
 pnpm build && pnpm test:e2e
 ```
 

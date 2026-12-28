@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next'
+import { withEve } from 'eve/next'
 import createNextIntlPlugin from 'next-intl/plugin'
 
 const isDev = process.env.NODE_ENV === 'development'
@@ -34,4 +35,5 @@ const nextConfig: NextConfig = {
   headers: async () => [{ source: '/(.*)', headers: securityHeaders }],
 }
 
-export default createNextIntlPlugin()(nextConfig)
+// The assistant runs beside Next in its own process, and `/eve/*` is forwarded to it.
+export default withEve(createNextIntlPlugin()(nextConfig))

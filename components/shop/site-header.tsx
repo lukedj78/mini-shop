@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server'
+import { Assistant } from '@/components/assistant/assistant'
 import { HeaderSurface } from '@/components/shop/header-surface'
 import { NavLink } from '@/components/shop/nav-link'
 import { getUser } from '@/lib/queries/session'
@@ -14,6 +15,8 @@ export async function SiteHeader() {
           <NavLink href="/" className="max-md:hidden">
             {t('catalog')}
           </NavLink>
+          {/* A new account, or none, is a new conversation: the key throws the old one away. */}
+          <Assistant key={user?.id ?? 'visitor'} />
           <NavLink href="/cart">{cart.copies > 0 ? t('cartCount', { count: cart.copies }) : t('cart')}</NavLink>
           {user ? <NavLink href="/orders">{t('orders')}</NavLink> : <NavLink href="/login">{t('login')}</NavLink>}
         </nav>

@@ -158,5 +158,22 @@
     "download": "Scarica",
     "downloadNamed": "Scarica il file di {name}",
     "file": "Mini Shop, file dimostrativo\n\nProgetto: {name}\nOrdine: {number}\nCopie consentite: {copies, number}\n"
+  },
+  "Assistant": {
+    "open": "Assistente",
+    "title": "Assistente",
+    "close": "Chiudi",
+    "empty": "Posso consigliarti un progetto da stampare o dirti dei tuoi ordini.",
+    "you": "Tu:",
+    "assistant": "Assistente:",
+    "thinking": "Sto cercando.",
+    "question": "La tua domanda",
+    "questionMissing": "Scrivi una domanda.",
+    "questionLong": "Scrivi una domanda più corta.",
+    "send": "Invia",
+    "notice": "Risponde un programma, che può sbagliare. Legge solo il catalogo e i tuoi ordini.",
+    "failed": "L’assistente non risponde in questo momento.",
+    "failedText": "Il resto del negozio funziona: puoi scegliere dal catalogo.",
+    "retry": "Riprova"
   }
 }
