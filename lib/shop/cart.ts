@@ -69,11 +69,15 @@ export function cartStart(db: Database, cartId: string) {
   return db.select({ createdAt: carts.createdAt }).from(carts).where(eq(carts.id, cartId)).get()?.createdAt
 }
 
-/** One more copy of the product, up to the limit. False when there is no such product. */
-export function addToCart(db: Database, cartId: string, productId: string, now = new Date()): boolean {
+export type AddRefusal = 'unknown' | 'full'
+
+/** One more copy of the product. Null when it is added, otherwise why it isn't: no such product, or as many copies as a cart can hold. */
+export function addToCart(db: Database, cartId: string, productId: string, now = new Date()): AddRefusal | null {
   return db.transaction(
     (tx) => {
-      if (!tx.select({ id: products.id }).from(products).where(eq(products.id, productId)).get()) return false
+      if (!tx.select({ id: products.id }).from(products).where(eq(products.id, productId)).get()) return 'unknown'
+      const line = tx.select({ copies: cartLines.copies }).from(cartLines).where(lineIs(cartId, productId)).get()
+      if (line && line.copies >= MAX_COPIES) return 'full'
       // An emptied cart keeps its row, and the code on it: it starts again now.
       const linesInCart = tx.select({ id: cartLines.productId }).from(cartLines).where(eq(cartLines.cartId, cartId))
       tx.insert(carts)
@@ -84,10 +88,10 @@ export function addToCart(db: Database, cartId: string, productId: string, now =
         .values({ cartId, productId, copies: 1, addedAt: now })
         .onConflictDoUpdate({
           target: [cartLines.cartId, cartLines.productId],
-          set: { copies: sql`min(${cartLines.copies} + 1, ${MAX_COPIES})` },
+          set: { copies: sql`${cartLines.copies} + 1` },
         })
         .run()
-      return true
+      return null
     },
     { behavior: 'immediate' },
   )

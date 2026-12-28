@@ -39,6 +39,7 @@
     "add": "Aggiungi",
     "addNamed": "Aggiungi {name}",
     "added": "{name} è nel carrello.",
+    "full": "{name} è già a 99 copie, il massimo: non ne è stata aggiunta un’altra.",
     "gone": "{name} non è più in vendita."
   },
   "Search": {
