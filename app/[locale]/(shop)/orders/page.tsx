@@ -19,7 +19,7 @@ export default async function OrdersPage() {
     return (
       <PageBody>
         <div className="flex justify-end">
-          <SignOutButton />
+          <AccountActions />
         </div>
         <EmptyPlate title={t('emptyTitle')} text={t('emptyText')} action={t('emptyAction')} />
       </PageBody>
@@ -27,9 +27,9 @@ export default async function OrdersPage() {
   }
   return (
     <PageBody>
-      <div className="flex items-center justify-between gap-item">
+      <div className="flex flex-wrap items-center justify-between gap-x-item">
         <PageTitle>{t('title')}</PageTitle>
-        <SignOutButton />
+        <AccountActions />
       </div>
       <ul className="border-b border-border">
         {orders.map((order) => (
@@ -60,5 +60,17 @@ export default async function OrdersPage() {
         ))}
       </ul>
     </PageBody>
+  )
+}
+
+async function AccountActions() {
+  const t = await getTranslations('Orders')
+  return (
+    <div className="flex gap-row">
+      <ButtonLink variant="link-ink" className="min-h-11" href={{ pathname: '/passkey', query: { next: '/orders' } }}>
+        {t('addPasskey')}
+      </ButtonLink>
+      <SignOutButton />
+    </div>
   )
 }

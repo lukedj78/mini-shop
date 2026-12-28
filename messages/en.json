@@ -74,7 +74,7 @@
     "registerTitle": "Create an account",
     "codeTitle": "Enter the code",
     "withPasskey": "Sign in with a passkey",
-    "noPasskey": "We couldn’t sign you in with a passkey: this device may not have one. Sign in with a code, then you can create one.",
+    "noPasskey": "We couldn’t sign you in with a passkey: this device may not have one. Sign in with a code, then you can create one from the orders page.",
     "name": "Name",
     "email": "Email",
     "emailExample": "name@example.com",
@@ -86,6 +86,7 @@
     "nameMissing": "Enter a name, a made-up one is fine.",
     "nameLong": "Enter a shorter name.",
     "emailMissing": "Enter your email.",
+    "emailInvalid": "Check the address: it should look like name@example.com.",
     "emailDomain": "Use an address that ends with @example.com.",
     "emailUnknown": "There’s no account with this email.",
     "emailTaken": "This email already has an account. Sign in with it.",
@@ -142,6 +143,7 @@
   "Orders": {
     "title": "My orders",
     "signOut": "Sign out",
+    "addPasskey": "Create a passkey",
     "emptyTitle": "You have no orders yet",
     "emptyText": "When you buy a project, you’ll find it here with its files.",
     "emptyAction": "Go to the catalogue",
@@ -175,5 +177,8 @@
     "failed": "The assistant isn’t answering right now.",
     "failedText": "The rest of the shop works: you can choose from the catalogue.",
     "retry": "Try again"
+  },
+  "Form": {
+    "notSent": "Something went wrong and nothing was sent. Try again."
   }
 }

@@ -74,7 +74,7 @@
     "registerTitle": "Crea un account",
     "codeTitle": "Scrivi il codice",
     "withPasskey": "Entra con una passkey",
-    "noPasskey": "Non siamo entrati con una passkey: forse su questo dispositivo non c’è. Entra con il codice, poi potrai crearne una.",
+    "noPasskey": "Non siamo entrati con una passkey: forse su questo dispositivo non c’è. Entra con il codice, poi potrai crearne una dalla pagina degli ordini.",
     "name": "Nome",
     "email": "Email",
     "emailExample": "nome@example.com",
@@ -86,6 +86,7 @@
     "nameMissing": "Scrivi un nome, anche inventato.",
     "nameLong": "Scrivi un nome più corto.",
     "emailMissing": "Scrivi la tua email.",
+    "emailInvalid": "Controlla l’indirizzo: deve essere come nome@example.com.",
     "emailDomain": "Usa un indirizzo che finisce con @example.com.",
     "emailUnknown": "Non c’è un account con questa email.",
     "emailTaken": "Questa email ha già un account. Entra con quella.",
@@ -142,6 +143,7 @@
   "Orders": {
     "title": "I miei ordini",
     "signOut": "Esci",
+    "addPasskey": "Crea una passkey",
     "emptyTitle": "Non hai ancora ordini",
     "emptyText": "Quando compri un progetto, lo ritrovi qui con i suoi file.",
     "emptyAction": "Vai al catalogo",
@@ -175,5 +177,8 @@
     "failed": "L’assistente non risponde in questo momento.",
     "failedText": "Il resto del negozio funziona: puoi scegliere dal catalogo.",
     "retry": "Riprova"
+  },
+  "Form": {
+    "notSent": "Qualcosa non ha funzionato e non abbiamo ricevuto niente. Riprova."
   }
 }

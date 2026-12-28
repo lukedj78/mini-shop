@@ -51,10 +51,8 @@ test('a code works once, and after five mistakes only a new one does', async ({ 
     await (await answer).finished()
     await expect(codeError(other)).toBeVisible()
   }
-  // A different one each time: the form does not send again what was just refused.
-  for (let attempt = 0; attempt < 5; attempt++) {
-    await refuse(wrong(first, attempt + 1))
-  }
+  // The same one each time: a refused value is asked again.
+  for (let attempt = 0; attempt < 5; attempt++) await refuse(wrong(first))
   await refuse(first)
   await expect(other).toHaveURL('/login')
 
@@ -99,10 +97,66 @@ test('refuses an unknown email, and a registration that breaks the rules', async
   await expect(page.getByText('Questa email ha già un account. Entra con quella.')).toBeVisible()
 })
 
+test('an email that was unknown is asked again once it has an account', async ({ page, browser }) => {
+  const email = `dopo-${crypto.randomUUID()}@example.com`
+  const send = page.getByRole('button', { name: 'Ricevi un codice' })
+  await page.goto('/login')
+  await page.getByLabel('Email').fill('ada')
+  await send.click()
+  await expect(page.getByText('Controlla l’indirizzo: deve essere come nome@example.com.')).toBeVisible()
+  await page.getByLabel('Email').fill(email)
+  await send.click()
+  await expect(page.getByText('Non c’è un account con questa email.')).toBeVisible()
+
+  const other = await (await browser.newContext()).newPage()
+  await register(other, '/', email)
+  await send.click()
+  await expect(page.getByRole('heading', { name: 'Scrivi il codice' })).toBeVisible()
+})
+
+test('says that nothing was sent when the network is down, and sends it again', async ({ page }) => {
+  await page.goto('/login')
+  await page.getByLabel('Email').fill('ada@example.com')
+  await page.route('**/login', (route) => (route.request().method() === 'POST' ? route.abort() : route.continue()))
+  await page.getByRole('button', { name: 'Ricevi un codice' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'Qualcosa non ha funzionato' })).toBeVisible()
+  await page.unroute('**/login')
+  await page.getByRole('button', { name: 'Ricevi un codice' }).click()
+  await expect(page.getByRole('heading', { name: 'Scrivi il codice' })).toBeVisible()
+})
+
+test('if the email is taken while the code is being typed, asking for another says so', async ({ page, browser }) => {
+  const email = `presa-${crypto.randomUUID()}@example.com`
+  await page.goto('/register')
+  await page.getByLabel('Nome').fill('Prova')
+  await page.getByLabel('Email').fill(email)
+  await page.getByRole('button', { name: 'Ricevi un codice' }).click()
+  await readCode(page)
+  await register(await (await browser.newContext()).newPage(), '/', email)
+  await page.getByRole('button', { name: 'Invia un altro codice' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'Questa email ha già un account.' })).toBeVisible()
+})
+
+test('changing language on the way to pay still goes back to the payment', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Aggiungi Trottola' }).click()
+  await expect(page.getByRole('link', { name: 'Carrello 1' })).toBeVisible()
+  await page.goto('/register?next=/checkout')
+  await page.getByRole('link', { name: 'English' }).click()
+  await expect(page).toHaveURL('/en/register?next=%2Fcheckout')
+  await page.getByLabel('Name').fill('Test')
+  await page.getByLabel('Email').fill(`test-${crypto.randomUUID()}@example.com`)
+  await page.getByRole('button', { name: 'Get a code' }).click()
+  await page.getByRole('textbox', { name: 'Code' }).fill(await readCode(page))
+  await page.getByRole('button', { name: 'Confirm' }).click()
+  await page.getByRole('link', { name: 'Not now' }).click()
+  await expect(page).toHaveURL('/en/checkout')
+})
+
 test('creates a passkey and signs in with it alone', async ({ page, context }) => {
   await addAuthenticator(context, page)
   await register(page, '/orders')
-  await page.goto('/passkey?next=/orders')
+  await page.getByRole('link', { name: 'Crea una passkey' }).click()
   await page.getByRole('button', { name: 'Crea una passkey' }).click()
   await expect(page).toHaveURL('/orders')
   await page.getByRole('button', { name: 'Esci' }).click()
@@ -117,7 +171,7 @@ test('without a passkey on the device it suggests the code', async ({ page, cont
   await addAuthenticator(context, page)
   await page.goto('/login')
   await page.getByRole('button', { name: 'Entra con una passkey' }).click()
-  await expect(page.getByText('Entra con il codice, poi potrai crearne una.')).toBeVisible()
+  await expect(page.getByText('Entra con il codice, poi potrai crearne una dalla pagina degli ordini.')).toBeVisible()
 })
 
 test('orders ask to sign in and come back; an address outside the shop is ignored', async ({ page }) => {
