@@ -1,4 +1,4 @@
-import { and, asc, eq, sql } from 'drizzle-orm'
+import { and, asc, eq, notExists, sql } from 'drizzle-orm'
 import type { Locale } from '@/i18n/routing'
 import type { Database } from '@/lib/db/open'
 import { cartLines, carts, discountCodes, products } from '@/lib/db/schema'
@@ -74,7 +74,12 @@ export function addToCart(db: Database, cartId: string, productId: string, now =
   return db.transaction(
     (tx) => {
       if (!tx.select({ id: products.id }).from(products).where(eq(products.id, productId)).get()) return false
-      tx.insert(carts).values({ id: cartId, createdAt: now }).onConflictDoNothing().run()
+      // An emptied cart keeps its row, and the code on it: it starts again now.
+      const linesInCart = tx.select({ id: cartLines.productId }).from(cartLines).where(eq(cartLines.cartId, cartId))
+      tx.insert(carts)
+        .values({ id: cartId, createdAt: now })
+        .onConflictDoUpdate({ target: carts.id, set: { createdAt: now }, setWhere: notExists(linesInCart) })
+        .run()
       tx.insert(cartLines)
         .values({ cartId, productId, copies: 1, addedAt: now })
         .onConflictDoUpdate({
