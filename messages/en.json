@@ -70,6 +70,7 @@
     "missing": "Enter a code.",
     "unknown": "This code doesn’t exist.",
     "expired": "This code has expired.",
+    "noLongerValid": "The code {code} has expired: the discount no longer applies.",
     "checkout": "Go to payment"
   },
   "Totals": {
@@ -162,6 +163,7 @@
     "openNamed": "Open order {number}",
     "all": "All orders",
     "receipt": "Receipt",
+    "sheet": "Export as CSV",
     "receiptOf": "Receipt for order {number}",
     "backToOrder": "Back to the order",
     "reference": "Payment reference: {reference}",

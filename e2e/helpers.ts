@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test'
+import Sqlite from 'better-sqlite3'
 
 /** An amount as the Italian pages write it: the space before the euro sign is a non-breaking one. */
 export const price = (amount: string) => `${amount}\u00a0€`
@@ -29,4 +30,11 @@ export async function register(page: Page, next = '/', email = `prova-${crypto.r
   await page.getByRole('link', { name: 'Non ora' }).click()
   await expect(page).toHaveURL(next)
   return email
+}
+
+/** Writes a discount of 20% in the shop of this run, or changes when it expires. */
+export function setDiscount(code: string, expiresAt: Date) {
+  const db = new Sqlite(process.env.E2E_DATABASE_FILE, { timeout: 5000 })
+  db.prepare('insert into discount_codes (code, percent, expires_at) values (?, 20, ?) on conflict (code) do update set expires_at = excluded.expires_at').run(code, expiresAt.getTime())
+  db.close()
 }

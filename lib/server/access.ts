@@ -7,6 +7,7 @@ import { headers } from 'next/headers'
 import { getLocale } from 'next-intl/server'
 import { z } from 'zod'
 import { redirect } from '@/i18n/navigation'
+import { routing } from '@/i18n/routing'
 import { getAuth } from '@/lib/auth'
 import { safeDestination } from '@/lib/auth/destination'
 import { emptyInbox, leaveInInbox } from '@/lib/auth/inbox'
@@ -72,5 +73,5 @@ export async function enterWithCode(request: AccessRequest & { code: string; nex
 
 export async function signOut(): Promise<void> {
   await getAuth().api.signOut({ headers: await headers() })
-  redirect({ href: '/', locale: await getLocale() })
+  redirect({ href: '/', locale: routing.defaultLocale })
 }

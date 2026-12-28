@@ -70,6 +70,7 @@
     "missing": "Scrivi un codice.",
     "unknown": "Questo codice non esiste.",
     "expired": "Questo codice è scaduto.",
+    "noLongerValid": "Il codice {code} è scaduto: lo sconto non vale più.",
     "checkout": "Vai al pagamento"
   },
   "Totals": {
@@ -162,6 +163,7 @@
     "openNamed": "Apri l’ordine {number}",
     "all": "Tutti gli ordini",
     "receipt": "Ricevuta",
+    "sheet": "Esporta in CSV",
     "receiptOf": "Ricevuta dell’ordine {number}",
     "backToOrder": "Torna all’ordine",
     "reference": "Riferimento del pagamento: {reference}",
