@@ -41,6 +41,14 @@
     "added": "{name} è nel carrello.",
     "gone": "{name} non è più in vendita."
   },
+  "Search": {
+    "label": "Cerca per nome",
+    "submit": "Cerca",
+    "title": "Catalogo",
+    "found": "{count, plural, one {Un progetto} other {# progetti}} con «{name}» nel nome.",
+    "none": "Nessun progetto si chiama «{name}».",
+    "all": "Vedi tutti i progetti"
+  },
   "Cart": {
     "title": "Carrello",
     "emptyTitle": "Il carrello è vuoto",

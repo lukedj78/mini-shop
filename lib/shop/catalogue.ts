@@ -22,3 +22,9 @@ export function listProducts(db: Database, locale: Locale): Product[] {
       priceCents: row.priceCents,
     }))
 }
+
+/** The projects with these letters in their name, capitals or not. */
+export function findByName(all: Product[], text: string): Product[] {
+  const wanted = text.trim().toLowerCase()
+  return all.filter(({ name }) => name.toLowerCase().includes(wanted))
+}

@@ -41,6 +41,14 @@
     "added": "{name} is in the cart.",
     "gone": "{name} is no longer for sale."
   },
+  "Search": {
+    "label": "Search by name",
+    "submit": "Search",
+    "title": "Catalogue",
+    "found": "{count, plural, one {One design} other {# designs}} with “{name}” in the name.",
+    "none": "No design is called “{name}”.",
+    "all": "See all designs"
+  },
   "Cart": {
     "title": "Cart",
     "emptyTitle": "The cart is empty",
