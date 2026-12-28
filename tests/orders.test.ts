@@ -107,10 +107,8 @@ describe('the orders', () => {
   })
 
   it('are all listed, however many they are', () => {
-    for (let count = 1; count <= 25; count++) {
-      addToCart(db, CART, GEAR)
-      placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 135, paymentKey: `more-${count}` }, new Date('2026-12-28'))
-    }
+    const paid = { userId: ADA, subtotalCents: 135, discountPercent: 0, discountCents: 0, totalCents: 135, createdAt: new Date('2026-12-28') }
+    db.insert(orders).values(Array.from({ length: 25 }, (_, index) => ({ ...paid, paymentKey: `more-${index}` }))).run()
     const numbers = listOrders(db, ADA, 'it').map(({ number }) => number)
     expect(numbers).toEqual([...Array.from({ length: 26 }, (_, index) => 1028 - index), 1001])
   })
