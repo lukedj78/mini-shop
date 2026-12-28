@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { openDatabase, type Database } from '@/lib/db/open'
-import { orders, products } from '@/lib/db/schema'
+import { discountCodes, orders, products } from '@/lib/db/schema'
 import { addToCart, applyCode, getCart, setCopies } from '@/lib/shop/cart'
 import { getOrder, getOrderFile, getReceipt, listOrders, placeOrder } from '@/lib/shop/orders'
 
@@ -82,6 +82,16 @@ describe('paying', () => {
     expect(paid.ok).toBe(true)
     expect(String(getReceipt(db, ADA, String(paid.ok && paid.orderNumber), 'it')?.reference)).toMatch(/^\d{5}$/)
     expect(payAgain(1).ok).toBe(true)
+  })
+
+  it('keeps the discount of a code that expires after it was applied', () => {
+    const end = new Date('2027-02-01T00:00:00Z')
+    db.insert(discountCodes).values({ code: 'GENNAIO', percent: 20, expiresAt: end }).run()
+    expect(applyCode(db, CART, 'GENNAIO', new Date(end.getTime() - 1))).toBeNull()
+    const { totalCents } = getCart(db, CART, 'it')
+    const paid = placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: totalCents, paymentKey: 'key-1' }, end)
+    expect(paid.ok).toBe(true)
+    expect(getOrder(db, ADA, String(paid.ok && paid.orderNumber), 'it')).toMatchObject({ discountPercent: 20, discountCents: 221, totalCents: 884 })
   })
 
   it('takes the card number however it is spaced', () => {
