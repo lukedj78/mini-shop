@@ -1,0 +1,24 @@
+{
+  "Meta": {
+    "title": "Mini Shop",
+    "description": "3D printing designs to download. A demo shop: payments, accounts and files are made up."
+  },
+  "Nav": { "label": "Main", "catalog": "Catalogue" },
+  "Footer": { "notice": "A demo shop. Payments, accounts and files are made up.", "language": "Language" },
+  "Hero": {
+    "title": "You buy the design. You print the object.",
+    "text": "Eight designs for your 3D printer. Choose how many copies you want to print and download the files from your order.",
+    "artAlt": "A spiral vase halfway through printing, its last layer still glowing"
+  },
+  "NotFound": {
+    "title": "This page doesn’t exist",
+    "text": "The address is wrong, or it leads to something you can’t see.",
+    "action": "Go to the catalogue"
+  },
+  "Error": {
+    "title": "Something went wrong",
+    "text": "It’s not your fault. Try again in a moment.",
+    "digest": "Error code: {digest}",
+    "retry": "Try again"
+  }
+}
