@@ -54,6 +54,7 @@
     "emptyTitle": "The cart is empty",
     "emptyText": "There’s only the first layer here. Choose a design to carry on printing.",
     "emptyAction": "Go to the catalogue",
+    "started": "Started on {date}",
     "each": "{price} a copy",
     "copies": "Copies",
     "copiesOf": "Copies of {name}",

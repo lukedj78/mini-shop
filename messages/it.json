@@ -54,6 +54,7 @@
     "emptyTitle": "Il carrello è vuoto",
     "emptyText": "Qui c’è solo il primo strato. Scegli un progetto per continuare la stampa.",
     "emptyAction": "Vai al catalogo",
+    "started": "Iniziato il {date}",
     "each": "{price} a copia",
     "copies": "Copie",
     "copiesOf": "Copie di {name}",
