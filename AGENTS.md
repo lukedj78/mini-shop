@@ -10,6 +10,9 @@
 - A fix needed on another line is moved with `git cherry-pick -x`, never by merging `develop` down.
 - A refusal from the gate, a hook or GitHub is answered by fixing the branch. No `--no-verify`, no `--admin`, no
   edit to `.github/git-flow/`, the workflow, the hooks or the rulesets: if a rule looks wrong, stop and ask the user.
+- Before merging any pull request: `python3 .github/git-flow/gitflow.py ready --repo <owner/name> --pr <n>`, and merge only when it
+  exits 0, with the command it prints. Where GitHub enforces nothing, this is what stops a bad merge.
+- Turning the rulesets on: the user does it.
 
 Procedures: the `git-flow` skill. The rules as code: `.github/git-flow/gitflow.py`.
 <!-- END:git-flow -->

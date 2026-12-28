@@ -2,7 +2,7 @@
   "project_slug": "mini-shop",
   "project_name": "Mini Shop",
   "created_at": "2026-12-28T10:27:11Z",
-  "updated_at": "2026-12-28T11:14:05Z",
+  "updated_at": "2026-12-28T11:32:30Z",
   "phase": "scaffolded",
   "contract_version": 1,
   "stack": {
@@ -136,7 +136,7 @@
     }
   ],
   "meta_digest": {
-    "sha256": "f167c43fd5ef5418",
+    "sha256": "c83de3f01a9da2fb",
     "checked_phase": "scaffolded"
   },
   "inventory": {
@@ -185,7 +185,12 @@
       "main": "main",
       "develop": "develop",
       "user_said": "Scelta dell'utente, 28 dicembre 2026 (sintesi)",
-      "decided_at": "2026-12-28T10:28:21Z"
+      "decided_at": "2026-12-28T10:28:21Z",
+      "protections": {
+        "by": "user",
+        "user_said": "Scelta dell'utente, 28 dicembre 2026 (sintesi): le protezioni le ha attivate di persona",
+        "decided_at": "2026-12-28T11:32:30Z"
+      }
     },
     "data_residency_answers": {
       "eu_subjects": false,
