@@ -40,6 +40,14 @@ test('from the catalogue to a cart with a discount', async ({ page }) => {
   await expect(summary).toContainText(`Totale${price('11,70')}`)
 })
 
+test('the cart opens before anything was chosen', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Carrello', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Il carrello è vuoto' })).toBeVisible()
+  await page.getByRole('link', { name: 'Vai al catalogo' }).click()
+  await expect(page.getByRole('heading', { name: 'Otto progetti' })).toBeVisible()
+})
+
 test('emptying the cart leads back to the catalogue', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Aggiungi Trottola' }).click()

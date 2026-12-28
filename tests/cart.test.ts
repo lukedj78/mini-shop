@@ -38,6 +38,10 @@ describe('the cart', () => {
     expect(cartStart(db, CART)).toEqual(start)
   })
 
+  it('has no starting day before anything is in it', () => {
+    expect(cartStart(db, CART)).toBeUndefined()
+  })
+
   it('stops at 99 copies', () => {
     addToCart(db, CART, GEAR)
     setCopies(db, CART, GEAR, 99)

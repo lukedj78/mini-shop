@@ -77,6 +77,7 @@ test('a total that changed in another tab is shown before it is paid', async ({ 
   // The other tab still shows a cart that has been paid for.
   await other.goto('/checkout')
   await expect(other).toHaveURL('/cart')
+  await expect(other.getByRole('heading', { name: 'Il carrello è vuoto' })).toBeVisible()
 })
 
 test('an order of someone else, and its files, look like they do not exist', async ({ page, request }) => {

@@ -55,11 +55,9 @@ export function getCart(db: Database, cartId: string | undefined, locale: Locale
   }
 }
 
-/** The day the cart was started. */
+/** The day the cart was started. Undefined before the first project goes in, and after the cart is paid for. */
 export function cartStart(db: Database, cartId: string) {
-  const cart = db.select({ createdAt: carts.createdAt }).from(carts).where(eq(carts.id, cartId)).get()
-  if (!cart) throw new Error(`No cart ${cartId}`)
-  return cart.createdAt
+  return db.select({ createdAt: carts.createdAt }).from(carts).where(eq(carts.id, cartId)).get()?.createdAt
 }
 
 /** One more copy of the product, up to the limit. False when there is no such product. */

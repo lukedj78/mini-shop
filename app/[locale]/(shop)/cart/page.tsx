@@ -35,7 +35,7 @@ export default async function CartPage() {
       <ReadTool name="read_cart" description="Reads the cart: projects, copies, discount and total." data={plainCart(locale, cart)} />
       <div>
         <PageTitle>{t('title')}</PageTitle>
-        <p className="mt-tight text-muted-foreground">{t('started', { date: format.dateTime(start, 'day') })}</p>
+        {start && <p className="mt-tight text-muted-foreground">{t('started', { date: format.dateTime(start, 'day') })}</p>}
       </div>
       <div className="grid items-start gap-panel lg:grid-cols-[minmax(0,1fr)_390px] lg:gap-section">
         <ul className="border-b border-border">
