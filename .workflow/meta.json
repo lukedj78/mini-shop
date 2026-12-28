@@ -300,7 +300,11 @@
     "agent_model": "fixed answers, no key"
   },
   "compliance": {
-    "data_categories": []
+    "data_categories": [],
+    "scan": {
+      "ran_at": "2026-12-28T12:26:00Z",
+      "outcome": "Not applicable now: invented data, localhost only, never deployed, no language model. Before any publication run the full compliance-audit."
+    }
   },
   "artifacts": {
     ".workflow/DESIGN.md": {
@@ -373,7 +377,7 @@
     "maintain_outcome": null
   },
   "spec_review": {
-    "last_run_at": "2026-12-28T12:20:00Z",
+    "last_run_at": "2026-12-28T12:30:00Z",
     "fixed_point": "main",
     "axes_not_run": [],
     "spec_sources": [
@@ -397,7 +401,9 @@
       "PR 28",
       "PR 29",
       "PR 30",
-      "PR 31"
+      "PR 31",
+      "PR 32",
+      "PR 33"
     ],
     "left_open": [
       "shared demo account: one sign-in code per email",
@@ -406,8 +412,12 @@
       "no rate limits",
       "the agent's port 4274 busy stops the shop",
       "registry parts for empty states and price summary not used",
-      "assistant sentences not in messages/"
-    ]
+      "assistant sentences not in messages/",
+      "a copy count being typed can be overwritten by the save before it",
+      "unknown addresses with a file ending show the plain 404",
+      "the test for the secret file does not cover two processes starting together"
+    ],
+    "iteration": 2
   },
   "security": {
     "last_run_at": "2026-12-28T12:20:00Z",
@@ -452,5 +462,9 @@
     "not_needed": {
       "social-preview-present": "the site is noindex"
     }
+  },
+  "gates_not_run": {
+    "vercel-doctor": "no deployment",
+    "launch-audit": "no public site"
   }
 }
