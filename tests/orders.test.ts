@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { openDatabase, type Database } from '@/lib/db/open'
 import { orders, products } from '@/lib/db/schema'
 import { addToCart, applyCode, getCart, setCopies } from '@/lib/shop/cart'
-import { getOrder, listOrders, placeOrder } from '@/lib/shop/orders'
+import { getOrder, getOrderFile, listOrders, placeOrder } from '@/lib/shop/orders'
 
 const CART = 'cart-1'
 const GEAR = 'ingranaggio-a-sedici-denti'
@@ -107,5 +107,11 @@ describe('the orders', () => {
 
   it('answer the same for a number of someone else and one that does not exist', () => {
     for (const number of ['1002', '9999', 'abc', '1003.0', '-1', '']) expect(getOrder(db, ADA, number, 'it'), number).toBeUndefined()
+  })
+
+  it('give the file of a bought project only to who bought it', () => {
+    expect(getOrderFile(db, ADA, '1003', GEAR, 'it')).toEqual({ orderNumber: 1003, name: 'Ingranaggio a sedici denti', copies: 1 })
+    expect(getOrderFile(db, ADA, '1003', KNOB, 'it')).toBeUndefined()
+    expect(getOrderFile(db, GRACE, '1003', GEAR, 'it')).toBeUndefined()
   })
 })
