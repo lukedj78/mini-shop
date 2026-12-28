@@ -19,8 +19,9 @@ type CodeStepProps = { request: AccessRequest; next: string; inbox: ReactNode; o
 
 export function CodeStep({ request, next, inbox, onBack }: CodeStepProps) {
   const t = useTranslations('Access')
+  const tForm = useTranslations('Form')
   const [resending, startResending] = useTransition()
-  const [refusal, setRefusal] = useState<'emailTaken' | 'emailUnknown' | null>(null)
+  const [refusal, setRefusal] = useState<'emailTaken' | 'emailUnknown' | 'notSent' | null>(null)
   const creating = request.name !== undefined
   const form = useShopForm({
     schema: z.object({ code: z.string().regex(/^\d{6}$/, t('codeWrong')) }),
@@ -41,7 +42,7 @@ export function CodeStep({ request, next, inbox, onBack }: CodeStepProps) {
             <form.Form className="flex flex-col gap-row">
               {refusal && (
                 <Alert variant="destructive" role="alert">
-                  <AlertTitle>{t(refusal)}</AlertTitle>
+                  <AlertTitle>{refusal === 'notSent' ? tForm(refusal) : t(refusal)}</AlertTitle>
                 </Alert>
               )}
               <p>{t('codeFor', { email: request.email })}</p>
@@ -56,7 +57,8 @@ export function CodeStep({ request, next, inbox, onBack }: CodeStepProps) {
                   pending={resending}
                   onClick={() =>
                     startResending(async () => {
-                      const result = await requestCode(request)
+                      const result = await requestCode(request).catch(() => null)
+                      if (!result) return setRefusal('notSent')
                       if (!result.ok) return setRefusal(result.reason === 'emailTaken' ? 'emailTaken' : 'emailUnknown')
                       setRefusal(null)
                       form.reset()
