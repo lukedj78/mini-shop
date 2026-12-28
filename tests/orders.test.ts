@@ -114,4 +114,15 @@ describe('the orders', () => {
     expect(getOrderFile(db, ADA, '1003', KNOB, 'it')).toBeUndefined()
     expect(getOrderFile(db, GRACE, '1003', GEAR, 'it')).toBeUndefined()
   })
+
+  it('give the file of every project bought together', () => {
+    addToCart(db, CART, GEAR)
+    addToCart(db, CART, KNOB)
+    setCopies(db, CART, KNOB, 7)
+    addToCart(db, CART, HOLDER)
+    expect(placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 835, paymentKey: 'key-2' })).toEqual({ ok: true, orderNumber: 1004 })
+    expect(getOrderFile(db, ADA, '1004', GEAR, 'it')).toEqual({ orderNumber: 1004, name: 'Ingranaggio a sedici denti', copies: 1 })
+    expect(getOrderFile(db, ADA, '1004', KNOB, 'it')).toEqual({ orderNumber: 1004, name: 'Manopola zigrinata', copies: 7 })
+    expect(getOrderFile(db, ADA, '1004', HOLDER, 'en')).toEqual({ orderNumber: 1004, name: 'Hexagonal pen holder', copies: 1 })
+  })
 })

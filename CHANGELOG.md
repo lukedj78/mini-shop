@@ -1,5 +1,9 @@
 # Versioni
 
+## 1.0.2 — 28 dicembre 2026
+
+- Da un ordine con più progetti si scaricano di nuovo tutti i file, non solo il primo (#53).
+
 ## 1.0.1 — 28 dicembre 2026
 
 - Lo scaricamento di un file non carica più tutto l’ordine.
