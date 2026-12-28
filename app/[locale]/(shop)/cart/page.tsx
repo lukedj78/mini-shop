@@ -1,0 +1,39 @@
+import type { Metadata } from 'next'
+import { getTranslations } from 'next-intl/server'
+import { EmptyPlate } from '@/components/shop/empty-plate'
+import { PageBody, PageTitle } from '@/components/shop/page-body'
+import { SummaryPanel, TotalsList } from '@/components/shop/totals'
+import { getCurrentCart } from '@/lib/queries/shop'
+import { CartLineRow } from './_components/cart-line-row'
+import { DiscountCode } from './_components/discount-code'
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations('Cart'))('title') }
+}
+
+export default async function CartPage() {
+  const [t, tTotals, cart] = await Promise.all([getTranslations('Cart'), getTranslations('Totals'), getCurrentCart()])
+  if (cart.lines.length === 0) {
+    return (
+      <PageBody>
+        <EmptyPlate title={t('emptyTitle')} text={t('emptyText')} action={t('emptyAction')} />
+      </PageBody>
+    )
+  }
+  return (
+    <PageBody>
+      <PageTitle>{t('title')}</PageTitle>
+      <div className="grid items-start gap-panel lg:grid-cols-[minmax(0,1fr)_390px] lg:gap-section">
+        <ul className="border-b border-border">
+          {cart.lines.map((line) => (
+            <CartLineRow key={line.productId} line={line} />
+          ))}
+        </ul>
+        <SummaryPanel title={tTotals('title')}>
+          <DiscountCode applied={cart.discountCode} />
+          <TotalsList {...cart} />
+        </SummaryPanel>
+      </div>
+    </PageBody>
+  )
+}
