@@ -25,4 +25,9 @@ test('an unknown address answers 404 with a way back', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Questa pagina non esiste' })).toBeVisible()
   await page.getByRole('link', { name: 'Vai al catalogo' }).click()
   await expect(page).toHaveURL('/')
+  // Addresses that only look like those of the server, or of a file.
+  for (const address of ['/eventi', '/apiario', '/listino.html']) {
+    expect((await page.goto(address))?.status(), address).toBe(404)
+    await expect(page.getByRole('heading', { name: 'Questa pagina non esiste' })).toBeVisible()
+  }
 })
