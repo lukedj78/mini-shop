@@ -85,7 +85,7 @@ describe('paying', () => {
   })
 
   it('keeps the discount of a code that expires after it was applied', () => {
-    const end = new Date('2027-02-01T00:00:00Z')
+    const end = new Date('2026-02-01T00:00:00Z')
     db.insert(discountCodes).values({ code: 'GENNAIO', percent: 20, expiresAt: end }).run()
     expect(applyCode(db, CART, 'GENNAIO', new Date(end.getTime() - 1))).toBeNull()
     const { totalCents } = getCart(db, CART, 'it')
