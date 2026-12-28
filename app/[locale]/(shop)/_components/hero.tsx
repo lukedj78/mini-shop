@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
+import { ButtonLink } from '@/components/shop/button-link'
 
 export function Hero() {
   const t = useTranslations('Hero')
@@ -9,12 +10,13 @@ export function Hero() {
         <div className="flex flex-col items-start gap-panel">
           <h1 className="text-display leading-display font-light tracking-display text-balance">{t('title')}</h1>
           <p className="max-w-[40ch] text-subheading leading-subheading text-muted-foreground">{t('text')}</p>
+          <ButtonLink href="#progetti">{t('action')}</ButtonLink>
         </div>
         <Image
           src="/art/hero.svg"
           alt={t('artAlt')}
-          width={409}
-          height={516}
+          width={416}
+          height={420}
           priority
           unoptimized
           className="h-75 w-auto justify-self-center md:h-130"

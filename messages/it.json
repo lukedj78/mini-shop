@@ -3,12 +3,21 @@
     "title": "Mini Shop",
     "description": "Progetti per stampanti 3D da scaricare. Un negozio dimostrativo: pagamenti, account e file sono finti."
   },
-  "Nav": { "label": "Principale", "catalog": "Catalogo" },
-  "Footer": { "notice": "Negozio dimostrativo. Pagamenti, account e file sono finti.", "language": "Lingua" },
+  "Nav": {
+    "label": "Principale",
+    "catalog": "Catalogo",
+    "cart": "Carrello",
+    "cartCount": "Carrello {count}"
+  },
+  "Footer": {
+    "notice": "Negozio dimostrativo. Pagamenti, account e file sono finti.",
+    "language": "Lingua"
+  },
   "Hero": {
     "title": "Il progetto lo compri. L’oggetto lo stampi tu.",
     "text": "Otto progetti per la tua stampante 3D. Scegli quante copie vuoi stampare e scarica i file dal tuo ordine.",
-    "artAlt": "Un vaso a spirale a metà stampa, con l’ultimo strato ancora incandescente"
+    "artAlt": "Un vaso a spirale a metà stampa, con l’ultimo strato ancora incandescente",
+    "action": "Vedi i progetti"
   },
   "NotFound": {
     "title": "Questa pagina non esiste",
@@ -20,5 +29,41 @@
     "text": "Non è colpa tua. Riprova tra un momento.",
     "digest": "Codice dell’errore: {digest}",
     "retry": "Riprova"
+  },
+  "Catalogue": {
+    "title": "{count, plural, =8 {Otto progetti} one {Un progetto} other {# progetti}}",
+    "perCopy": "Il prezzo vale per una copia da stampare.",
+    "printTime": "{hours, plural, =0 {} other {# h }}{minutes, plural, =0 {} other {# min }}di stampa",
+    "add": "Aggiungi",
+    "addNamed": "Aggiungi {name}",
+    "added": "{name} è nel carrello.",
+    "gone": "{name} non è più in vendita."
+  },
+  "Cart": {
+    "title": "Carrello",
+    "emptyTitle": "Il carrello è vuoto",
+    "emptyText": "Qui c’è solo il primo strato. Scegli un progetto per continuare la stampa.",
+    "emptyAction": "Vai al catalogo",
+    "each": "{price} a copia",
+    "copies": "Copie",
+    "copiesOf": "Copie di {name}",
+    "fewer": "Una copia in meno di {name}",
+    "more": "Una copia in più di {name}",
+    "remove": "Togli",
+    "removeNamed": "Togli {name}",
+    "total": "Totale del carrello: {total}",
+    "codeLabel": "Codice sconto",
+    "apply": "Applica",
+    "applied": "Codice {code} applicato",
+    "removeCode": "Togli il codice {code}",
+    "missing": "Scrivi un codice.",
+    "unknown": "Questo codice non esiste.",
+    "expired": "Questo codice è scaduto."
+  },
+  "Totals": {
+    "title": "Riepilogo",
+    "subtotal": "Subtotale",
+    "discount": "Sconto del {percent}%",
+    "total": "Totale"
   }
 }

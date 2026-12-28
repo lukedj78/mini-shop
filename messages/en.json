@@ -3,12 +3,21 @@
     "title": "Mini Shop",
     "description": "3D printing designs to download. A demo shop: payments, accounts and files are made up."
   },
-  "Nav": { "label": "Main", "catalog": "Catalogue" },
-  "Footer": { "notice": "A demo shop. Payments, accounts and files are made up.", "language": "Language" },
+  "Nav": {
+    "label": "Main",
+    "catalog": "Catalogue",
+    "cart": "Cart",
+    "cartCount": "Cart {count}"
+  },
+  "Footer": {
+    "notice": "A demo shop. Payments, accounts and files are made up.",
+    "language": "Language"
+  },
   "Hero": {
     "title": "You buy the design. You print the object.",
     "text": "Eight designs for your 3D printer. Choose how many copies you want to print and download the files from your order.",
-    "artAlt": "A spiral vase halfway through printing, its last layer still glowing"
+    "artAlt": "A spiral vase halfway through printing, its last layer still glowing",
+    "action": "See the designs"
   },
   "NotFound": {
     "title": "This page doesn’t exist",
@@ -20,5 +29,41 @@
     "text": "It’s not your fault. Try again in a moment.",
     "digest": "Error code: {digest}",
     "retry": "Try again"
+  },
+  "Catalogue": {
+    "title": "{count, plural, =8 {Eight designs} one {One design} other {# designs}}",
+    "perCopy": "The price is for one printed copy.",
+    "printTime": "{hours, plural, =0 {} other {# h }}{minutes, plural, =0 {} other {# min }}to print",
+    "add": "Add",
+    "addNamed": "Add {name}",
+    "added": "{name} is in the cart.",
+    "gone": "{name} is no longer for sale."
+  },
+  "Cart": {
+    "title": "Cart",
+    "emptyTitle": "The cart is empty",
+    "emptyText": "There’s only the first layer here. Choose a design to carry on printing.",
+    "emptyAction": "Go to the catalogue",
+    "each": "{price} a copy",
+    "copies": "Copies",
+    "copiesOf": "Copies of {name}",
+    "fewer": "One copy fewer of {name}",
+    "more": "One copy more of {name}",
+    "remove": "Remove",
+    "removeNamed": "Remove {name}",
+    "total": "Cart total: {total}",
+    "codeLabel": "Discount code",
+    "apply": "Apply",
+    "applied": "Code {code} applied",
+    "removeCode": "Remove the code {code}",
+    "missing": "Enter a code.",
+    "unknown": "This code doesn’t exist.",
+    "expired": "This code has expired."
+  },
+  "Totals": {
+    "title": "Summary",
+    "subtotal": "Subtotal",
+    "discount": "{percent}% discount",
+    "total": "Total"
   }
 }
