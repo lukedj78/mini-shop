@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { openDatabase, type Database } from '@/lib/db/open'
 import { discountCodes, orders, products } from '@/lib/db/schema'
 import { addToCart, applyCode, getCart, setCopies } from '@/lib/shop/cart'
-import { getOrder, getOrderFile, getOrderSheet, getReceipt, listOrders, placeOrder } from '@/lib/shop/orders'
+import { getOrder, getOrderFile, getOrderSheet, getReceipt, justPaid, listOrders, placeOrder } from '@/lib/shop/orders'
 
 const CART = 'cart-1'
 const GEAR = 'ingranaggio-a-sedici-denti'
@@ -44,6 +44,12 @@ describe('paying', () => {
       ],
     })
     expect(getCart(db, CART, 'it')).toMatchObject({ lines: [], discountCode: null })
+  })
+
+  it('is announced only in the first two minutes', () => {
+    const createdAt = new Date('2026-12-28T10:00:00Z')
+    expect(justPaid({ createdAt }, new Date('2026-12-28T10:01:00Z'))).toBe(true)
+    expect(justPaid({ createdAt }, new Date('2026-12-28T10:02:00Z'))).toBe(false)
   })
 
   it('gives the payment a reference of four digits', () => {

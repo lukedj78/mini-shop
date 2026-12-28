@@ -73,6 +73,9 @@ export function placeOrder(
 
 export type Order = Totals & { number: number; createdAt: Date; lines: CartLine[]; copies: number }
 
+/** Whether an order was paid a moment ago: the page says so once, not every time its address is opened again. */
+export const justPaid = ({ createdAt }: Pick<Order, 'createdAt'>, now = new Date()) => now.getTime() - createdAt.getTime() < 2 * 60_000
+
 function withLines(db: Database, found: (typeof orders.$inferSelect)[], locale: Locale): Order[] {
   const numbers = found.map(({ number }) => number)
   const lines = db.select().from(orderLines).where(inArray(orderLines.orderNumber, numbers)).orderBy(asc(orderLines.position)).all()
