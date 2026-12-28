@@ -1,0 +1,17 @@
+# Versioni
+
+## 1.0.0 — 28 dicembre 2026
+
+La prima versione: un negozio completo, dal catalogo all'ordine.
+
+- Catalogo di otto progetti da stampare, in italiano e in inglese.
+- Carrello con quantità, totali e un codice sconto alla volta.
+- Registrazione e accesso con un codice o una passkey, senza password. I codici compaiono nella pagina: nessuna email parte davvero.
+- Pagamento simulato con carte di prova, accettate o rifiutate.
+- Storico degli ordini e file dei progetti comprati.
+- Un assistente che consiglia i progetti e risponde sui propri ordini, con risposte fisse e senza chiavi.
+- Catalogo leggibile da altri agenti via MCP, e pagine usabili dall'agente del browser.
+
+Tutti i dati sono inventati. Il negozio va usato solo sul proprio computer.
+
+La ricerca per nome (#15) arriva con la 1.1.0.
