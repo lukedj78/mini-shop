@@ -188,6 +188,13 @@ test('orders ask to sign in and come back; an address outside the shop is ignore
   await expect(page).toHaveURL('/')
 })
 
+test('a receipt asks to sign in and comes back', async ({ page }) => {
+  await page.goto('/orders/1001/receipt')
+  await expect(page).toHaveURL('/login?next=%2Forders%2F1001%2Freceipt')
+  // Someone else's, so what opens is a page that does not exist: here it is the address that counts.
+  await register(page, '/orders/1001/receipt')
+})
+
 test('codes cannot be asked for or used over HTTP', async ({ request }) => {
   for (const path of ['email-otp/send-verification-otp', 'sign-in/email-otp', 'sign-up/email']) {
     const response = await request.post(`/api/auth/${path}`, { data: { email: 'x@posta.it', otp: '123456', type: 'sign-in', password: 'x', name: 'x' } })
