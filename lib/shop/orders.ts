@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, inArray } from 'drizzle-orm'
 import type { Locale } from '@/i18n/routing'
 import type { Database } from '@/lib/db/open'
+import { user } from '@/lib/db/auth-schema'
 import { carts, orderLines, orders } from '@/lib/db/schema'
 import { readCart, type CartLine } from './cart'
 import { nameIn } from './catalogue'
@@ -110,4 +111,19 @@ export function getOrderFile(db: Database, userId: string, number: string, produ
     .get()
   if (line?.productId !== productId) return undefined
   return { orderNumber: line.orderNumber, name: nameIn(locale, line), copies: line.copies }
+}
+
+export type Receipt = Order & { buyer: string }
+
+/** An order with the name of who paid for it. */
+export function getReceipt(db: Database, number: string, locale: Locale): Receipt | undefined {
+  if (!/^\d{1,9}$/.test(number)) return undefined
+  const found = db
+    .select({ order: orders, buyer: user.name })
+    .from(orders)
+    .innerJoin(user, eq(user.id, orders.userId))
+    .where(eq(orders.number, Number(number)))
+    .get()
+  const [order] = found ? withLines(db, [found.order], locale) : []
+  return found && order && { ...order, buyer: found.buyer }
 }
