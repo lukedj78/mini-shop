@@ -52,6 +52,30 @@ describe('paying', () => {
     expect(getReceipt(db, '1001', 'it')?.reference).toBeNull()
   })
 
+  // Orders that already hold a reference, as after a long time in business.
+  const holdReferences = (first: number, last: number) =>
+    db.transaction((tx) => {
+      const paid = { userId: GRACE, subtotalCents: 0, discountPercent: 0, discountCents: 0, totalCents: 0, createdAt: new Date() }
+      for (let reference = first; reference <= last; reference++) tx.insert(orders).values({ ...paid, paymentKey: `old-${reference}`, reference }).run()
+    })
+  const payAgain = (attempt: number) => {
+    addToCart(db, CART, GEAR)
+    return pay({ expectedTotalCents: 135, paymentKey: `again-${attempt}` })
+  }
+
+  it('goes through when many references are already taken', () => {
+    holdReferences(1000, 5499)
+    expect(pay().ok).toBe(true)
+    for (let attempt = 0; attempt < 40; attempt++) expect(payAgain(attempt).ok).toBe(true)
+  })
+
+  it('goes through when every reference of four digits is taken', () => {
+    holdReferences(1000, 9999)
+    const paid = pay()
+    expect(paid.ok).toBe(true)
+    expect(getReceipt(db, String(paid.ok && paid.orderNumber), 'it')?.reference).toBeGreaterThan(9999)
+  })
+
   it('takes the card number however it is spaced', () => {
     expect(pay({ cardNumber: ' 4242-42424242 4242' }).ok).toBe(true)
   })

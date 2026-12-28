@@ -21,8 +21,17 @@ type Payment = {
 
 export type PaymentRefusal = 'cardInvalid' | 'cardDeclined' | 'totalChanged' | 'emptyCart'
 
-/** Four digits, easy to read out loud. */
-const newReference = () => randomInt(1000, 10_000)
+const TRIES = 20
+
+/** Four digits, easy to read out loud, that no other order has. One digit more when free ones have become hard to find. */
+function newReference(db: Pick<Database, 'select'>) {
+  for (let least = 1000; ; least *= 10) {
+    for (let tried = 0; tried < TRIES; tried++) {
+      const reference = randomInt(least, least * 10)
+      if (!db.select({ number: orders.number }).from(orders).where(eq(orders.reference, reference)).get()) return reference
+    }
+  }
+}
 
 /**
  * Pays and turns the cart into an order, or refuses and leaves the cart as it was. All in one transaction that takes
@@ -51,7 +60,7 @@ export function placeOrder(
 
       const { number } = tx
         .insert(orders)
-        .values({ userId, paymentKey, reference: newReference(), discountCode, ...totals, createdAt: now })
+        .values({ userId, paymentKey, reference: newReference(tx), discountCode, ...totals, createdAt: now })
         .returning({ number: orders.number })
         .get()
       tx.insert(orderLines)
