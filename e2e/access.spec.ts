@@ -14,7 +14,7 @@ async function addAuthenticator(context: BrowserContext, page: Page) {
   })
 }
 
-test('signs in with the demo account and a code, keeps the cart, and signs out', async ({ page }) => {
+test('signs in with the demo account and a code, keeps the cart, and leaves it empty when signing out', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Aggiungi Trottola' }).click()
   await expect(page.getByRole('link', { name: 'Carrello 1' })).toBeVisible()
@@ -34,7 +34,10 @@ test('signs in with the demo account and a code, keeps the cart, and signs out',
   await page.getByRole('button', { name: 'Esci' }).click()
   await expect(page).toHaveURL('/')
   await expect(page.getByRole('link', { name: 'Entra' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Carrello 1' })).toBeVisible()
+  // PRD, US-3: «Uscendo, il carrello su quel browser si svuota.»
+  await expect(page.getByRole('link', { name: /^Carrello/ })).toHaveText('Carrello')
+  await page.goto('/cart')
+  await expect(page.getByRole('heading', { name: 'Il carrello è vuoto' })).toBeVisible()
 })
 
 test('signing out of the English site stays in English', async ({ page }) => {

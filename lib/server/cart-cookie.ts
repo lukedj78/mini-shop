@@ -15,3 +15,8 @@ export async function ensureCartId() {
   jar.set(NAME, id, { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 30 })
   return id
 }
+
+/** This browser starts again with an empty cart, in every tab. Only in an action or a route handler. */
+export async function forgetCart() {
+  ;(await cookies()).delete(NAME)
+}
