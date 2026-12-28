@@ -29,6 +29,8 @@
   "approvals": 0,
   "stale_days": 30,
   "protections": "user",
+  "merges": "agent",
+  "publish": true,
   "required_checks": [
     "ci"
   ],

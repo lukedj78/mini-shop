@@ -2,7 +2,7 @@
   "project_slug": "mini-shop",
   "project_name": "Mini Shop",
   "created_at": "2026-12-28T10:27:11Z",
-  "updated_at": "2026-12-28T12:21:39Z",
+  "updated_at": "2026-12-28T14:46:19Z",
   "phase": "scaffolded",
   "contract_version": 1,
   "stack": {
@@ -199,10 +199,25 @@
       "outputs": [],
       "phase_before": "scaffolded",
       "phase_after": null
+    },
+    {
+      "skill": "git-flow",
+      "ran_at": "2026-12-28T14:46:19Z",
+      "inputs": {
+        "update": true
+      },
+      "outputs": [
+        ".github/git-flow/gitflow.py",
+        ".github/git-flow/config.json",
+        ".github/workflows/git-flow.yml",
+        "AGENTS.md"
+      ],
+      "phase_before": "scaffolded",
+      "phase_after": null
     }
   ],
   "meta_digest": {
-    "sha256": "c83de3f01a9da2fb",
+    "sha256": "4ef0d5aa94b3a76f",
     "checked_phase": "scaffolded"
   },
   "inventory": {
