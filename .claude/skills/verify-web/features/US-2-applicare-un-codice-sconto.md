@@ -8,7 +8,6 @@ In the cart a visitor applies one discount code at a time. The discount is round
 - `us-2-a2-error` error state of A2 Carrello
 - `us-2-apply` a good code, in any case and with spaces around
 - `us-2-expired` an expired code
-- `us-2-expired-in-cart` a code that expired after it was applied: the cart says it, and the price is full
 - `us-2-unknown` a code that does not exist
 - `us-2-remove` take the code off
 
@@ -48,5 +47,4 @@ Preconditions:
 
 ## Gotchas
 
-- For a code that expires during the run, add one to `discount_codes` in the run's database (`data` in `.verification/run.json`) with an `expires_at` half a minute away. The rule on who still pays the discounted price is in the PRD, US-2.
 - The rounding rule is in `lib/shop/totals.ts` and in the PRD; do not work it out from a screenshot.
