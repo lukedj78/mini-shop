@@ -37,6 +37,14 @@ test('signs in with the demo account and a code, keeps the cart, and signs out',
   await expect(page.getByRole('link', { name: 'Carrello 1' })).toBeVisible()
 })
 
+test('signing out of the English site stays in English', async ({ page }) => {
+  await register(page)
+  await page.goto('/en/orders')
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await expect(page.getByRole('link', { name: /^(Entra|Sign in)$/ })).toBeVisible()
+  await expect(page).toHaveURL('/en')
+})
+
 test('a code works once, and after five mistakes only a new one does', async ({ page, browser }) => {
   const email = await register(page)
   const other = await (await browser.newContext()).newPage()
