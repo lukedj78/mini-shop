@@ -4,6 +4,10 @@
 
 - Ricerca dei progetti per nome nella pagina iniziale (#15).
 
+## 1.0.1 — 28 dicembre 2026
+
+- Lo scaricamento di un file non carica più tutto l’ordine.
+
 ## 1.0.0 — 28 dicembre 2026
 
 La prima versione: un negozio completo, dal catalogo all'ordine.
