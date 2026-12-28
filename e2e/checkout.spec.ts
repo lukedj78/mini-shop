@@ -110,18 +110,27 @@ for (const { card, answer } of [
   { card: '4242 4242 4242 4242', answer: 'Pagamento riuscito. I file sono pronti da scaricare.' },
   { card: '4000 0000 0000 0002', answer: 'La carta è stata rifiutata.' },
 ]) {
-  test(`a cart of 117 euro gets the answer of the card ${card}`, async ({ page }) => {
+  test(`the largest cart gets the answer of the card ${card}`, async ({ page }) => {
     await register(page)
-    await page.getByRole('button', { name: 'Aggiungi Vaso a spirale' }).click()
-    await expect(page.getByRole('link', { name: 'Carrello 1' })).toBeVisible()
+    const add = page.getByRole('button', { name: /^Aggiungi / })
+    const projects = 8
+    await expect(add).toHaveCount(projects)
+    for (let index = 0; index < projects; index++) {
+      await add.nth(index).click()
+      await expect(page.getByRole('link', { name: `Carrello ${index + 1}`, exact: true })).toBeVisible()
+    }
     await page.goto('/cart')
-    const copies = page.getByRole('textbox', { name: 'Copie di Vaso a spirale' })
-    await copies.fill('30')
-    await copies.press('Enter')
-    await expect(page.getByRole('region', { name: 'Riepilogo' })).toContainText(`Totale${price('117,00')}`)
+    const copies = page.getByRole('textbox', { name: /^Copie di / })
+    await expect(copies).toHaveCount(projects)
+    for (let index = 0; index < projects; index++) {
+      await copies.nth(index).fill('99')
+      await copies.nth(index).press('Enter')
+      // Saved: 98 copies more for every project done so far.
+      await expect(page.getByRole('link', { name: `Carrello ${projects + 98 * (index + 1)}`, exact: true })).toBeVisible()
+    }
     await page.goto('/checkout')
+    await expect(pay(page)).toHaveText(`Paga ${price('1584,00')}`)
     await page.getByRole('button', { name: `Usa la carta ${card}` }).click()
-    await expect(pay(page)).toHaveText(`Paga ${price('117,00')}`)
     await pay(page).click()
     await expect(page.getByRole('main')).toContainText(answer)
   })
