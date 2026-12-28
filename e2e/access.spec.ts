@@ -166,6 +166,21 @@ test('changing language on the way to pay still goes back to the payment', async
   await expect(page).toHaveURL('/en/checkout')
 })
 
+test('creating an account on the way to pay goes back to the payment', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Aggiungi Trottola' }).click()
+  await page.getByRole('link', { name: 'Carrello 1' }).click()
+  await page.getByRole('link', { name: 'Vai al pagamento' }).click()
+  await expect(page).toHaveURL('/login?next=%2Fcheckout')
+  await page.getByRole('link', { name: 'Creane uno' }).click()
+  await page.getByLabel('Nome').fill('Prova')
+  await page.getByLabel('Email').fill(`prova-${crypto.randomUUID()}@example.com`)
+  await page.getByRole('button', { name: 'Ricevi un codice' }).click()
+  await typeCode(page, await readCode(page))
+  await page.getByRole('link', { name: 'Non ora' }).click()
+  await expect(page).toHaveURL('/checkout')
+})
+
 test('creates a passkey and signs in with it alone', async ({ page, context }) => {
   await addAuthenticator(context, page)
   await register(page, '/orders')
