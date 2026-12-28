@@ -141,6 +141,13 @@ test('a silent assistant says that it does not answer, and can be asked again', 
   await page.clock.runFor(21_000)
   await expect(panel.getByText('L’assistente non risponde in questo momento.')).toBeVisible()
   await expect(panel.getByText('Sto cercando.')).toBeHidden()
+
+  // Asked again it waits again, and says so again if nothing comes.
+  await panel.getByRole('button', { name: 'Riprova' }).click()
+  await expect(panel.getByText('Sto cercando.')).toBeVisible()
+  await expect(panel.getByText('L’assistente non risponde in questo momento.')).toBeHidden()
+  await page.clock.runFor(21_000)
+  await expect(panel.getByText('L’assistente non risponde in questo momento.')).toBeVisible()
   await panel.getByRole('button', { name: 'Riprova' }).click()
   silent = false
   await expect(panel.getByText('Ti consiglio')).toBeVisible()

@@ -31,8 +31,9 @@ export function Assistant() {
   })
   const { messages, status } = agent
   const busy = status === 'busy'
-  // How much had happened when it went silent: any news makes this out of date.
-  const news = `${messages.length}/${agent.events.length}`
+  // How much had happened when it went silent: any news makes this out of date, and so does asking again.
+  const [asked, setAsked] = useState(0)
+  const news = `${asked}/${messages.length}/${agent.events.length}`
   const [silentAt, setSilentAt] = useState('')
   useEffect(() => {
     if (!busy) return
@@ -49,11 +50,15 @@ export function Assistant() {
   }, [messages, waiting, error, open])
 
   const lastQuestion = messages.findLast(({ role }) => role === 'user')
-  const retry = () => {
-    const text = lastQuestion?.parts.map((part) => (part.type === 'text' ? part.text : '')).join('')
+  const ask = (question: string) => {
     // A conversation that hangs takes no more questions: this one goes to a new one.
     if (stuck) agent.newSession()
-    if (text) void agent.send(text).catch(() => {})
+    setAsked((times) => times + 1)
+    void agent.send(question).catch(() => {})
+  }
+  const retry = () => {
+    const text = lastQuestion?.parts.map((part) => (part.type === 'text' ? part.text : '')).join('')
+    if (text) ask(text)
   }
   // A question that never left stays in the list only as long as its error does: asked again, it is a new one.
   const shown = messages.filter((message) => message.metadata?.status !== 'failed' || (error && message === lastQuestion))
@@ -106,7 +111,7 @@ export function Assistant() {
           <div ref={end} />
         </div>
         <div className="border-t border-border px-item py-item md:px-panel md:pt-row md:pb-panel">
-          <QuestionForm onAsk={(question) => void agent.send(question).catch(() => {})} />
+          <QuestionForm onAsk={ask} />
         </div>
       </DrawerContent>
     </Drawer>

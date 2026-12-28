@@ -76,18 +76,28 @@ function timeLimit(question: string) {
   return /un.?ora\b|an hour|one hour/.test(question) ? 60 : undefined
 }
 
-/** An order by its number: "l'ordine 1001", "order no. 1001". Any other number, such as a year, is not one. */
-const orderNumber = (question: string) => Number(/(?:ordine|order)\s+(?:(?:numero|number|n\.?|no\.?|#)\s*)?(\d{1,9})/.exec(question)?.[1]) || undefined
+/**
+ * An order by its number: "l'ordine 1001", "order no. 1001", "ordine n° 1001". Any other number, such as a year, is not
+ * one, and neither is a number of copies: "order 2 rockets".
+ */
+function orderNumber(question: string) {
+  const [, number] = /(?:ordin[ei]|\borders?)\s+(?:(?:numero|number|nr|no|n)?[.°:#]*\s*)(\d{3,9}\b|\d{1,2}\b(?!\s+\p{L}))/u.exec(question) ?? []
+  return Number(number) || undefined
+}
 
 /** What was already done: "how much did I pay with the discount?" */
-const PAST = /speso|spent|pagat|\bpaid\b|comprat|acquistat|ordinat|bought|\bordered\b|\bdid i (buy|order|pay|spend)\b/
+const PAST = /speso|spent|pagat|\bpaid\b|comprat|acquistat|ordinat|bought|\bordered\b|\bdid i (buy|order|pay|spend|use)\b/
 const ORDERS = /\bordin[ei]\b|\border(s|ed)?\b|\bacquist[oi]\b|purchase/
 const TELL = /ved|mostr|dimmi|dammi|saper|stato|dettagl|elenc|lista|total|quant|quali|\bshow\b|\bsee\b|\btell\b|\blist\b|status|detail|how much|which|what/
 const BUY = /compra|acquista\b|aggiung|metti|togli|carrello|sconto|codice|\bpaga(re)?\b|\bordina(mi|re)?\b|\bbuy\b|\badd\b|\bremove\b|\bcart\b|discount|\bcode\b|\bpay\b|(fai|fammi|place|make).*(ordine|order)/
 
+/** What is still to be done, whatever else the question names: "what code can I use on my order?" */
+const AHEAD = /metti|aggiung|togli|carrello|\bcart\b|\badd\b|\bremove\b|applic(?!at)|\bapply\b|prossim|\bnext\b|(posso|can i) us|come (si|posso|faccio a|devo) (pag|compr|ordin)|how (to|do i|can i|should i) (pay|buy|order)|compra.*(di nuovo|ancora)|(buy|order)\b.*\bagain\b/
+
 /** Whether the question is about orders already placed, and not about placing one. */
 const aboutOrders = (question: string) =>
-  PAST.test(question) || (ORDERS.test(question) && (orderNumber(question) !== undefined || TELL.test(question) || !BUY.test(question)))
+  !AHEAD.test(question) &&
+  (PAST.test(question) || (ORDERS.test(question) && (orderNumber(question) !== undefined || TELL.test(question) || !BUY.test(question))))
 
 export function answer({ messages, lastUserMessage, toolResults }: MockModelRequest): MockModelResponse {
   const locale: Locale = messages.findLast(({ text }) => /"locale":\s*"(it|en)"/.test(text))?.text.match(/"locale":\s*"(it|en)"/)?.[1] === 'en' ? 'en' : 'it'
@@ -108,7 +118,7 @@ export function answer({ messages, lastUserMessage, toolResults }: MockModelRequ
     return { text: [`${t.order(order, number === undefined)} ${t.contents(list)}`, t.open(order.number, order.path)].join('\n\n') }
   }
 
-  if (BUY.test(question)) return { text: t.buy }
+  if (BUY.test(question) || (AHEAD.test(question) && ORDERS.test(question))) return { text: t.buy }
 
   const named = NAMED.filter(([words]) => words.test(question)).map(([, id]) => id)
   const wanted = TASTES.filter(([words]) => words.test(question)).flatMap(([, ids]) => ids)
