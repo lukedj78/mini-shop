@@ -131,7 +131,7 @@ in every sprint. The rest runs at every release.
 - **Steps:**
   1. Chiedere un codice e scriverne uno sbagliato
   2. Entrare con quello giusto, uscire
-  3. Riprovare con il codice già usato
+  3. Chiedere un codice nuovo per lo stesso indirizzo e, al suo posto, scrivere quello già usato
 - **Expected:** il messaggio è lo stesso nei due casi e non dice quale dei due sia; con il codice già usato non si entra
 
 ### accesso-cinque-tentativi — dopo cinque errori serve un codice nuovo
@@ -284,7 +284,7 @@ in every sprint. The rest runs at every release.
   1. Aprire `/orders/1002`, che è di Grace
   2. Aprire `/orders/999999`
   3. Scaricare dall'indirizzo di un proprio file mettendo 1002 al posto del proprio numero
-- **Expected:** nei tre casi la stessa risposta di una pagina che non esiste, senza nessun dato di Grace
+- **Expected:** 1002 e 999999 rispondono allo stesso modo, senza nessun dato di Grace: per gli ordini la pagina «Questa pagina non esiste»; per il file basta un 404 vuoto, uguale a quello di un numero che non esiste
 
 ### ordini-vuoto — chi non ha ordini
 
