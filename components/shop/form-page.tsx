@@ -1,7 +1,7 @@
 /** A form with a panel beside it, under it on a phone. */
 export function FormColumns({ form, aside }: { form: React.ReactNode; aside: React.ReactNode }) {
   return (
-    <div className="grid items-start gap-panel lg:grid-cols-[minmax(0,1fr)_390px] lg:gap-page">
+    <div className="grid grid-cols-1 items-start gap-panel lg:grid-cols-[minmax(0,1fr)_390px] lg:gap-page">
       <div className="flex w-full max-w-120 flex-col gap-panel">{form}</div>
       {aside}
     </div>
