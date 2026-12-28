@@ -5,6 +5,7 @@
 - Ricerca dei progetti per nome nella pagina iniziale (#15).
 - Il carrello mostra il giorno in cui è stato iniziato.
 - Ogni ordine ha una ricevuta, con il nome di chi ha pagato e un riferimento del pagamento.
+- Il piè di pagina dice che nessun pagamento è reale.
 
 ## 1.0.2 — 28 dicembre 2026
 

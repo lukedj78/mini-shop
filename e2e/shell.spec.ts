@@ -31,3 +31,10 @@ test('an unknown address answers 404 with a way back', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'Questa pagina non esiste' })).toBeVisible()
   }
 })
+
+test('the footer says in both languages that no payment is real', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('contentinfo')).toContainText('nessun pagamento è reale')
+  await page.goto('/en')
+  await expect(page.getByRole('contentinfo')).toContainText('no payment is real')
+})
