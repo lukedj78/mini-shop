@@ -1,10 +1,11 @@
-import { randomInt } from 'node:crypto'
+import { createHmac, randomInt, timingSafeEqual } from 'node:crypto'
 import { and, asc, desc, eq, inArray } from 'drizzle-orm'
 import type { Locale } from '@/i18n/routing'
+import { authSecret } from '@/lib/auth/secret'
 import type { Database } from '@/lib/db/open'
 import { user } from '@/lib/db/auth-schema'
 import { carts, orderLines, orders } from '@/lib/db/schema'
-import { readCart, type CartLine } from './cart'
+import { readCart, type Cart, type CartLine } from './cart'
 import { nameIn } from './catalogue'
 import { testCard } from './payment'
 import type { Totals } from './totals'
@@ -17,6 +18,8 @@ type Payment = {
   expectedTotalCents: number
   /** The discount code on that page. */
   shownCode: string | null
+  /** What `sealPage` gave that page. Without it a code that has expired counts for nothing. */
+  pageSeal?: string | null
   /** Names this attempt: sent twice, it still makes one order. */
   paymentKey: string
 }
@@ -35,10 +38,27 @@ function newReference(db: Pick<Database, 'select'>) {
 /** Who had the payment page open when their code expired has this long to finish. */
 const LATE_PAYMENT_MS = 30 * 60 * 1000
 
-/** The cart as it is now. A code that has just expired still counts when it is the one the payment page was showing. */
-function cartToPay(db: Pick<Database, 'select'>, cartId: string, shownCode: string | null, now: Date) {
+/**
+ * Goes out with the payment page and comes back with the payment: it says that the shop showed this total, with this code
+ * still in force. Null without a code, so a page opened after the code expired has none.
+ */
+export function sealPage(cartId: string, { discountCode, totalCents }: Pick<Cart, 'discountCode' | 'totalCents'>) {
+  if (!discountCode) return null
+  // The first word keeps it apart from anything else signed with the same secret.
+  return createHmac('sha256', authSecret()).update(JSON.stringify(['payment-page', cartId, discountCode, totalCents])).digest('hex')
+}
+
+function isSealed(seal: string | null | undefined, expected: string | null) {
+  if (!seal || !expected) return false
+  const [given, own] = [Buffer.from(seal), Buffer.from(expected)]
+  return given.length === own.length && timingSafeEqual(given, own)
+}
+
+/** The cart as it is now. A code that has just expired still counts when the payment page was opened, and showed it, before. */
+function cartToPay(db: Pick<Database, 'select'>, { cartId, expectedTotalCents, shownCode, pageSeal }: Payment, now: Date) {
   const cart = readCart(db, cartId, now)
-  return cart.expiredCode && cart.expiredCode === shownCode ? readCart(db, cartId, new Date(now.getTime() - LATE_PAYMENT_MS)) : cart
+  const wasOpen = cart.expiredCode === shownCode && isSealed(pageSeal, sealPage(cartId, { discountCode: shownCode, totalCents: expectedTotalCents }))
+  return wasOpen ? readCart(db, cartId, new Date(now.getTime() - LATE_PAYMENT_MS)) : cart
 }
 
 /**
@@ -47,9 +67,10 @@ function cartToPay(db: Pick<Database, 'select'>, cartId: string, shownCode: stri
  */
 export function placeOrder(
   db: Database,
-  { userId, cartId, cardNumber, expectedTotalCents, shownCode, paymentKey }: Payment,
+  payment: Payment,
   now = new Date(),
 ): { ok: true; orderNumber: number } | { ok: false; reason: PaymentRefusal } {
+  const { userId, cartId, cardNumber, expectedTotalCents, paymentKey } = payment
   return db.transaction(
     (tx) => {
       const done = tx
@@ -61,7 +82,7 @@ export function placeOrder(
 
       const card = testCard(cardNumber)
       if (!card) return { ok: false, reason: 'cardInvalid' }
-      const { lines, discountCode, totals } = cartToPay(tx, cartId, shownCode, now)
+      const { lines, discountCode, totals } = cartToPay(tx, payment, now)
       if (lines.length === 0) return { ok: false, reason: 'emptyCart' }
       if (totals.totalCents !== expectedTotalCents) return { ok: false, reason: 'totalChanged' }
       if (!card.accepted) return { ok: false, reason: 'cardDeclined' }
