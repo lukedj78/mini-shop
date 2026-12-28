@@ -158,5 +158,22 @@
     "download": "Download",
     "downloadNamed": "Download the file of {name}",
     "file": "Mini Shop, sample file\n\nProject: {name}\nOrder: {number}\nCopies allowed: {copies, number}\n"
+  },
+  "Assistant": {
+    "open": "Assistant",
+    "title": "Assistant",
+    "close": "Close",
+    "empty": "I can recommend a project to print or tell you about your orders.",
+    "you": "You:",
+    "assistant": "Assistant:",
+    "thinking": "Looking.",
+    "question": "Your question",
+    "questionMissing": "Write a question.",
+    "questionLong": "Write a shorter question.",
+    "send": "Send",
+    "notice": "A program answers, and it can be wrong. It reads only the catalogue and your orders.",
+    "failed": "The assistant isn’t answering right now.",
+    "failedText": "The rest of the shop works: you can choose from the catalogue.",
+    "retry": "Try again"
   }
 }

@@ -12,6 +12,9 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  EVE_TELEMETRY_DISABLED: 1
+
 jobs:
   # The rulesets require this job by its name: renaming it blocks every merge.
   ci:
@@ -34,6 +37,8 @@ jobs:
         run: pnpm lint
       - name: Unit tests
         run: pnpm test
+      - name: Assistant
+        run: pnpm test:agent
       - name: Build
         run: pnpm build
       - name: Browser

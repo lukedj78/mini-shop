@@ -1,8 +1,7 @@
 import 'server-only'
 import { cookies } from 'next/headers'
 import { z } from 'zod'
-
-export const CODE_MINUTES = 10
+import { CODE_MINUTES } from './options'
 
 const NAME = 'mini-shop-inbox'
 const message = z.object({ email: z.string(), code: z.string().regex(/^\d{6}$/) })

@@ -1630,5 +1630,14 @@
 }
 /* What the visitor writes sits on the veil; the assistant's words are plain text (DESIGN.md, Assistente). */
 [data-theme="mini-shop"] [data-slot="bubble"][data-variant="secondary"] > [data-slot="bubble-content"] {
+  border-radius: 0;
   background: var(--veil);
+  padding: var(--spacing-snug) var(--spacing-item);
+  font-size: var(--text-body);
+}
+/* The assistant: a sheet of paper the height of the screen, with an ink edge towards the page. */
+[data-theme="mini-shop"].c-drawer[data-side="right"] {
+  border-color: var(--border);
+  border-radius: 0;
+  box-shadow: none;
 }

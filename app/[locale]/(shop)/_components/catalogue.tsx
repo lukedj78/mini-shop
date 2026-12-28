@@ -13,7 +13,7 @@ export async function Catalogue() {
       </div>
       <ul className="grid grid-cols-2 gap-x-item gap-y-panel md:gap-x-panel md:gap-y-section lg:grid-cols-4">
         {products.map((product) => (
-          <li key={product.id} className="flex flex-col gap-snug md:gap-item">
+          <li key={product.id} id={product.id} className="flex scroll-mt-row flex-col gap-snug md:gap-item">
             <div data-surface="plate" className="grid h-45 place-items-center overflow-hidden md:h-71">
               <Image src={`/art/${product.id}.svg`} alt="" width={400} height={400} unoptimized className="h-2/3 w-auto max-w-7/8 object-contain" />
             </div>

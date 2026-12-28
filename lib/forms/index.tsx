@@ -88,13 +88,18 @@ type ShopFormOptions<Values> = {
   defaultValues: Values
   /** Sends the values. Returns nothing when all went well, or a message for each field that didn't. */
   submit: (values: Values) => Promise<Refusals<Values> | void>
+  /** Empties the form once the values are sent, for one that is used again and again. */
+  resetAfterSubmit?: boolean
 }
 
-export function useShopForm<Values>({ schema, defaultValues, submit }: ShopFormOptions<Values>) {
+export function useShopForm<Values>({ schema, defaultValues, submit, resetAfterSubmit = false }: ShopFormOptions<Values>) {
   return useAppForm({
     defaultValues,
     validationLogic: revalidateLogic(),
     canSubmitWhenInvalid: true,
+    onSubmit: ({ formApi }) => {
+      if (resetAfterSubmit) formApi.reset()
+    },
     validators: {
       onDynamic: schema,
       onSubmitAsync: async ({ value }) => {
