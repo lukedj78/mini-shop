@@ -74,6 +74,8 @@ test('signing in starts a new conversation', async ({ page }) => {
   const email = await register(page)
   await page.goto('/orders')
   await page.getByRole('button', { name: 'Esci' }).click()
+  // Signing out starts one too: wait for it, or the panel closes again.
+  await expect(page.getByRole('link', { name: 'Entra' })).toBeVisible()
   await open(page)
   const panel = page.getByRole('dialog', { name: 'Assistente' })
   await ask(page, 'Cerco un regalo')
