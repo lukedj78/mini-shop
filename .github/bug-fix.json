@@ -1,0 +1,10 @@
+{
+  "auto_merge": true,
+  "user_said": "Scelta delegata agli agenti per questo progetto di prova, 28 dicembre 2026 (sintesi)",
+  "checks": [
+    "ci"
+  ],
+  "max_logic_lines": 120,
+  "delicate": [],
+  "method": "merge"
+}
