@@ -9,9 +9,12 @@ import { requireUser } from '@/lib/queries/session'
 import { placeOrder, type PaymentRefusal } from '@/lib/shop/orders'
 import { readCartId } from './cart-cookie'
 
+/** Far above any order of the shop: what comes from the browser has a limit. */
+const MOST_CENTS = 100_00
+
 const payment = z.object({
-  cardNumber: z.string().max(40),
-  expectedTotalCents: z.number().int().nonnegative(),
+  cardNumber: z.string().trim().min(1).max(40),
+  expectedTotalCents: z.number().int().nonnegative().max(MOST_CENTS),
   paymentKey: z.uuid(),
 })
 
