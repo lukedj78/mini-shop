@@ -96,11 +96,9 @@ function withLines(db: Database, found: (typeof orders.$inferSelect)[], locale: 
   })
 }
 
-const PAGE = 10
-
-/** What the person has bought, the newest first. */
+/** Everything the person has bought, the newest first. */
 export function listOrders(db: Database, userId: string, locale: Locale): Order[] {
-  const found = db.select().from(orders).where(eq(orders.userId, userId)).orderBy(desc(orders.createdAt), desc(orders.number)).limit(PAGE).all()
+  const found = db.select().from(orders).where(eq(orders.userId, userId)).orderBy(desc(orders.createdAt), desc(orders.number)).all()
   return withLines(db, found, locale)
 }
 

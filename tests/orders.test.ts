@@ -130,6 +130,13 @@ describe('the orders', () => {
     expect(listOrders(db, 'nobody', 'it')).toEqual([])
   })
 
+  it('are all listed, however many they are', () => {
+    const paid = { userId: ADA, subtotalCents: 135, discountPercent: 0, discountCents: 0, totalCents: 135, createdAt: new Date('2026-12-28') }
+    db.insert(orders).values(Array.from({ length: 25 }, (_, index) => ({ ...paid, paymentKey: `more-${index}` }))).run()
+    const numbers = listOrders(db, ADA, 'it').map(({ number }) => number)
+    expect(numbers).toEqual([...Array.from({ length: 26 }, (_, index) => 1028 - index), 1001])
+  })
+
   it('keep the names and prices of that day when the catalogue changes', () => {
     db.update(products).set({ priceCents: 999, nameIt: 'Altro' }).run()
     expect(getOrder(db, ADA, '1003', 'it')).toMatchObject({ totalCents: 135, lines: [{ name: 'Ingranaggio a sedici denti', unitPriceCents: 135 }] })
