@@ -29,7 +29,7 @@ L'interfaccia è in italiano e in inglese; la lingua predefinita è l'italiano.
 - **US-3.** Come cliente, voglio entrare con il mio account, così posso pagare e ritrovare i miei ordini.
   - Acceptance: scrivo la mia email e ricevo un codice di sei cifre, che vale dieci minuti e una volta sola. Con il codice giusto entro; se è sbagliato, già usato o scaduto vedo un solo messaggio. Dopo cinque tentativi serve un codice nuovo.
   - Acceptance: entrando non perdo il carrello.
-  - Acceptance: posso uscire.
+  - Acceptance: posso uscire. Uscendo, il carrello su quel browser si svuota. (Deciso il 28 dicembre 2026, #96: su un computer condiviso chi arriva dopo non deve vedere che cosa si stava per comprare.)
   - Acceptance: posso creare una passkey dopo essere entrato, e la volta dopo entrare solo con quella. Se il dispositivo non ne ha una, il messaggio propone il codice.
   - Acceptance: il codice non parte per email: compare in una «casella di prova» accanto al modulo, che dice di essere finta e mostra solo i codici chiesti da quel browser.
 - **US-4.** Come cliente, voglio pagare il carrello, così completo l'acquisto.
@@ -87,6 +87,7 @@ Gli agenti sono tre, con permessi diversi:
 
 - **US-6.** Come visitatore, voglio cercare un progetto per nome, così lo trovo subito. Prevista per la 1.1.0.
   - Acceptance: la ricerca filtra il catalogo per nome, senza distinguere le maiuscole; senza risultati mostra un messaggio.
+  - Acceptance: cambiando lingua con una ricerca aperta ritrovo gli stessi progetti: la ricerca guarda i nomi in italiano e in inglese. (Deciso il 28 dicembre 2026, #105.)
 
 ## Non-goals
 
