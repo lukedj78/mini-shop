@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { openDatabase, type Database } from '@/lib/db/open'
 import { discountCodes } from '@/lib/db/schema'
-import { addToCart, applyCode, cartStart, getCart, removeCode, removeFromCart, setCopies } from '@/lib/shop/cart'
+import { addOrderToCart, addToCart, applyCode, cartStart, getCart, removeCode, removeFromCart, setCopies } from '@/lib/shop/cart'
 
 const CART = 'cart-1'
 const GEAR = 'ingranaggio-a-sedici-denti'
@@ -93,5 +93,14 @@ describe('the cart', () => {
     applyCode(db, CART, 'MINI15')
     applyCode(db, CART, 'DIECI')
     expect(getCart(db, CART, 'it')).toMatchObject({ discountCode: 'DIECI', discountPercent: 10 })
+  })
+
+  it('takes a past order back, on top of what is there', () => {
+    addOrderToCart(db, CART, 1001)
+    const once = getCart(db, CART, 'it')
+    expect(once.copies).toBeGreaterThan(0)
+    expect(addOrderToCart(db, CART, 1001)).toBe(once.lines.length)
+    expect(getCart(db, CART, 'it').copies).toBe(once.copies * 2)
+    expect(addOrderToCart(db, CART, 9999)).toBe(0)
   })
 })

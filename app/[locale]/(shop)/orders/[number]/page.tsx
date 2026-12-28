@@ -8,6 +8,7 @@ import { SummaryPanel, TotalsList } from '@/components/shop/totals'
 import { Alert, AlertTitle } from '@/components/ui/alert'
 import { getOrderOf } from '@/lib/queries/orders'
 import { requireUser } from '@/lib/queries/session'
+import { BuyAgainButton } from '../_components/buy-again-button'
 
 type Props = PageProps<'/[locale]/orders/[number]'>
 
@@ -75,6 +76,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
               {t('receipt')}
             </ButtonLink>
           </div>
+          <BuyAgainButton number={order.number} />
         </SummaryPanel>
       </div>
     </PageBody>

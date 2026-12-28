@@ -1,7 +1,7 @@
 import { and, asc, eq, sql } from 'drizzle-orm'
 import type { Locale } from '@/i18n/routing'
 import type { Database } from '@/lib/db/open'
-import { cartLines, carts, discountCodes, products } from '@/lib/db/schema'
+import { cartLines, carts, discountCodes, orderLines, products } from '@/lib/db/schema'
 import { nameIn } from './catalogue'
 import { totalsOf, type Totals } from './totals'
 
@@ -74,6 +74,34 @@ export function addToCart(db: Database, cartId: string, productId: string, now =
         })
         .run()
       return true
+    },
+    { behavior: 'immediate' },
+  )
+}
+
+/** Puts the projects of a past order back in the cart, with the same copies. What is no longer on sale is left out. */
+export function addOrderToCart(db: Database, cartId: string, orderNumber: number, now = new Date()): number {
+  return db.transaction(
+    (tx) => {
+      const lines = tx
+        .select({ productId: products.id, copies: orderLines.copies })
+        .from(orderLines)
+        .innerJoin(products, eq(products.id, orderLines.productId))
+        .where(eq(orderLines.orderNumber, orderNumber))
+        .orderBy(asc(orderLines.position))
+        .all()
+      if (lines.length === 0) return 0
+      tx.insert(carts).values({ id: cartId, createdAt: now }).onConflictDoNothing().run()
+      for (const line of lines) {
+        tx.insert(cartLines)
+          .values({ cartId, ...line, addedAt: now })
+          .onConflictDoUpdate({
+            target: [cartLines.cartId, cartLines.productId],
+            set: { copies: sql`min(${cartLines.copies} + ${line.copies}, ${MAX_COPIES})` },
+          })
+          .run()
+      }
+      return lines.length
     },
     { behavior: 'immediate' },
   )
