@@ -46,3 +46,6 @@ next-env.d.ts
 .output/
 /test-results/
 /playwright-report/
+
+# proof of features on the running app
+/.verification/

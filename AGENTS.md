@@ -98,3 +98,9 @@ report, and let the **user** run the install. `registry_intake.py skill-approve 
 then records who reviewed it and the sha256 of the text that landed, and `check` reports it if that
 text later changes.
 <!-- END:registry-intake -->
+
+<!-- app-verification:start -->
+## Proving a feature (app-verification)
+
+Before saying a feature works, prove it on the running app with this project's verification manual: `.claude/skills/verify-web/`, `.claude/skills/verify-agent/`. Follow its Launch, Doctor, Drive, Evidence and Cleanup, then report what you did and where the evidence is. A journey that cannot be driven is reported as such, with the reason, never proven through a neighbouring one. Never drive or stop an instance you did not start.
+<!-- app-verification:end -->
