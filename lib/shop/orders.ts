@@ -154,10 +154,9 @@ export function getReceipt(db: Database, userId: string, number: string, locale:
 const amount = (cents: number) => `${Math.floor(cents / 100)}.${String(cents % 100).padStart(2, '0')}`
 const cell = (text: string) => `"${text.replaceAll('"', '""')}"`
 
-/** One order as a sheet: a row for each project and one for the total. Amounts are in euros. */
-export function getOrderSheet(db: Database, number: string, locale: Locale): string | undefined {
-  if (!/^\d{1,9}$/.test(number)) return undefined
-  const [order] = withLines(db, db.select().from(orders).where(eq(orders.number, Number(number))).all(), locale)
+/** An order of this person as a sheet: a row for each project and one for the total. Amounts are in euros. Undefined as in `getOrder`. */
+export function getOrderSheet(db: Database, userId: string, number: string, locale: Locale): string | undefined {
+  const order = getOrder(db, userId, number, locale)
   if (!order) return undefined
   const rows = order.lines.map((line) => [cell(line.name), line.copies, amount(line.unitPriceCents), amount(line.lineCents)])
   return [...rows, [cell(locale === 'it' ? 'Totale' : 'Total'), order.copies, '', amount(order.subtotalCents)]].map((row) => row.join(',')).join('\n')

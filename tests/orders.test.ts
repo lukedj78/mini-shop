@@ -196,9 +196,14 @@ describe('the orders', () => {
   })
 
   it('come out as a sheet, in the language asked for', () => {
-    expect(getOrderSheet(db, '1001', 'it')).toBe('"Razzo da scrivania",1,2.15,2.15\n"Totale",1,,2.15')
-    expect(getOrderSheet(db, '1002', 'en')).toBe('"Spiral vase",2,3.90,7.80\n"Total",2,,7.80')
-    expect(getOrderSheet(db, '9999', 'it')).toBeUndefined()
+    expect(getOrderSheet(db, ADA, '1001', 'it')).toBe('"Razzo da scrivania",1,2.15,2.15\n"Totale",1,,2.15')
+    expect(getOrderSheet(db, GRACE, '1002', 'en')).toBe('"Spiral vase",2,3.90,7.80\n"Total",2,,7.80')
+    expect(getOrderSheet(db, ADA, '9999', 'it')).toBeUndefined()
+  })
+
+  it('come out as a sheet only for who bought them', () => {
+    expect(getOrderSheet(db, ADA, '1002', 'it')).toBeUndefined()
+    expect(getOrderSheet(db, GRACE, '1001', 'it')).toBeUndefined()
   })
 
   it('have a receipt with the name of who paid', () => {
