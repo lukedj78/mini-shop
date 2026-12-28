@@ -55,6 +55,8 @@ export const orders = sqliteTable(
       .references(() => user.id),
     /** Names one payment attempt, so sending it twice makes one order. */
     paymentKey: text().notNull(),
+    /** The short number a person quotes for this payment. Null for the orders made before it existed. */
+    reference: integer(),
     subtotalCents: integer().notNull(),
     discountCode: text(),
     discountPercent: integer().notNull(),
@@ -62,7 +64,11 @@ export const orders = sqliteTable(
     totalCents: integer().notNull(),
     createdAt: integer({ mode: 'timestamp_ms' }).notNull(),
   },
-  (table) => [uniqueIndex('orders_user_payment_key').on(table.userId, table.paymentKey), index('orders_user_created').on(table.userId, table.createdAt)],
+  (table) => [
+    uniqueIndex('orders_user_payment_key').on(table.userId, table.paymentKey),
+    uniqueIndex('orders_reference').on(table.reference),
+    index('orders_user_created').on(table.userId, table.createdAt),
+  ],
 )
 
 /** A copy of what was bought, with the names and prices of that day: the catalogue can change after. */

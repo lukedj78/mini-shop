@@ -164,6 +164,7 @@
     "receipt": "Receipt",
     "receiptOf": "Receipt for order {number}",
     "backToOrder": "Back to the order",
+    "reference": "Payment reference: {reference}",
     "paidBy": "Paid by {name} on {date}",
     "confirmed": "{date}, confirmed",
     "paid": "Payment successful. Your files are ready to download.",

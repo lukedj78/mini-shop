@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto'
 import { and, asc, desc, eq, inArray } from 'drizzle-orm'
 import type { Locale } from '@/i18n/routing'
 import type { Database } from '@/lib/db/open'
@@ -19,6 +20,9 @@ type Payment = {
 }
 
 export type PaymentRefusal = 'cardInvalid' | 'cardDeclined' | 'totalChanged' | 'emptyCart'
+
+/** Four digits, easy to read out loud. */
+const newReference = () => randomInt(1000, 10_000)
 
 /**
  * Pays and turns the cart into an order, or refuses and leaves the cart as it was. All in one transaction that takes
@@ -47,7 +51,7 @@ export function placeOrder(
 
       const { number } = tx
         .insert(orders)
-        .values({ userId, paymentKey, discountCode, ...totals, createdAt: now })
+        .values({ userId, paymentKey, reference: newReference(), discountCode, ...totals, createdAt: now })
         .returning({ number: orders.number })
         .get()
       tx.insert(orderLines)
@@ -113,7 +117,7 @@ export function getOrderFile(db: Database, userId: string, number: string, produ
   return { orderNumber: line.orderNumber, name: nameIn(locale, line), copies: line.copies }
 }
 
-export type Receipt = Order & { buyer: string }
+export type Receipt = Order & { buyer: string; reference: number | null }
 
 /** An order with the name of who paid for it. */
 export function getReceipt(db: Database, number: string, locale: Locale): Receipt | undefined {
@@ -125,5 +129,5 @@ export function getReceipt(db: Database, number: string, locale: Locale): Receip
     .where(eq(orders.number, Number(number)))
     .get()
   const [order] = found ? withLines(db, [found.order], locale) : []
-  return found && order && { ...order, buyer: found.buyer }
+  return found && order && { ...order, buyer: found.buyer, reference: found.order.reference }
 }

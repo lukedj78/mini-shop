@@ -46,6 +46,12 @@ describe('paying', () => {
     expect(getCart(db, CART, 'it')).toMatchObject({ lines: [], discountCode: null })
   })
 
+  it('gives the payment a reference of four digits', () => {
+    pay()
+    expect(String(getReceipt(db, '1003', 'it')?.reference)).toMatch(/^\d{4}$/)
+    expect(getReceipt(db, '1001', 'it')?.reference).toBeNull()
+  })
+
   it('takes the card number however it is spaced', () => {
     expect(pay({ cardNumber: ' 4242-42424242 4242' }).ok).toBe(true)
   })
