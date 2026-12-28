@@ -86,9 +86,12 @@ function withLines(db: Database, found: (typeof orders.$inferSelect)[], locale: 
   })
 }
 
-/** Everything the person has bought, the newest first. */
+const PAGE = 10
+
+/** What the person has bought, the newest first. */
 export function listOrders(db: Database, userId: string, locale: Locale): Order[] {
-  return withLines(db, db.select().from(orders).where(eq(orders.userId, userId)).orderBy(desc(orders.createdAt), desc(orders.number)).all(), locale)
+  const found = db.select().from(orders).where(eq(orders.userId, userId)).orderBy(desc(orders.createdAt), desc(orders.number)).limit(PAGE).all()
+  return withLines(db, found, locale)
 }
 
 /** One order of this person. Undefined for a number that doesn't exist and for someone else's, with no way to tell them apart. */
