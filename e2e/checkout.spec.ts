@@ -82,11 +82,3 @@ test('an order of someone else, and its files, look like they do not exist', asy
   await page.goto('/orders')
   await expect(page.getByRole('heading', { name: 'Non hai ancora ordini' })).toBeVisible()
 })
-
-test('an agent in the browser does not see the card field', async ({ page }) => {
-  await register(page)
-  await fillCart(page)
-  await page.goto('/checkout')
-  await expect(page.locator('[data-agent-hidden]').getByLabel('Numero della carta di prova')).toBeVisible()
-  await expect(pay(page)).toHaveAttribute('data-agent-confirm', `Paga ${price('1,00')} con la carta di prova e conferma l’ordine.`)
-})

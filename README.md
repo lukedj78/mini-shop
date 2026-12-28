@@ -19,6 +19,11 @@ Il database è un file che l'app crea da sola in `data/`, con otto progetti, due
 
 Il pulsante «Assistente» apre un agente [eve](https://eve.dev) che consiglia i progetti e legge gli ordini di chi ha fatto l'accesso. Può solo leggere. Le risposte sono fisse (`agent/lib/program.ts`), quindi non serve una chiave: per usare un modello vero si cambia `model` in `agent/agent.ts`.
 
+## Altri agenti
+
+- **Via MCP** un agente esterno cerca nel catalogo, e solo lì: `claude mcp add --transport http mini-shop http://localhost:3000/eve/v1/mcp`.
+- **L'agente del browser** (WebMCP) usa i comandi della pagina. Carrello e codice sconto li cambia da solo; per pagare o creare un account chiede il permesso alla persona. La carta e il codice di accesso non li vede.
+
 ## Controlli
 
 ```bash

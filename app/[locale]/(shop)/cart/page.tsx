@@ -1,10 +1,12 @@
 import type { Metadata } from 'next'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
+import { ReadTool } from '@/components/agent/read-tool'
 import { ButtonLink } from '@/components/shop/button-link'
 import { EmptyPlate } from '@/components/shop/empty-plate'
 import { PageBody, PageTitle } from '@/components/shop/page-body'
 import { SummaryPanel, TotalsList } from '@/components/shop/totals'
 import { getCurrentCart } from '@/lib/queries/shop'
+import { plainCart } from '@/lib/shop/plain'
 import { CartLineRow } from './_components/cart-line-row'
 import { DiscountCode } from './_components/discount-code'
 
@@ -13,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function CartPage() {
-  const [t, tTotals, cart] = await Promise.all([getTranslations('Cart'), getTranslations('Totals'), getCurrentCart()])
+  const [t, tTotals, locale, cart] = await Promise.all([getTranslations('Cart'), getTranslations('Totals'), getLocale(), getCurrentCart()])
   if (cart.lines.length === 0) {
     return (
       <PageBody>
@@ -23,6 +25,7 @@ export default async function CartPage() {
   }
   return (
     <PageBody>
+      <ReadTool name="read_cart" description="Reads the cart: projects, copies, discount and total." data={plainCart(locale, cart)} />
       <PageTitle>{t('title')}</PageTitle>
       <div className="grid items-start gap-panel lg:grid-cols-[minmax(0,1fr)_390px] lg:gap-section">
         <ul className="border-b border-border">

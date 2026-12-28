@@ -42,7 +42,7 @@ export function PaymentForm({ totalCents, paymentKey }: { totalCents: number; pa
             {(field) => <field.TextField label={t('card')} inputMode="numeric" autoComplete="off" className="tabular-nums" />}
           </form.AppField>
         </div>
-        <section aria-label={t('testCards')}>
+        <section aria-label={t('testCards')} data-agent-hidden>
           <h2 className="caption-label text-muted-foreground">{t('testCards')}</h2>
           <ul>
             {TEST_CARDS.map(({ number, accepted }) => (
