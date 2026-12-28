@@ -18,7 +18,7 @@ export function AddButton({ productId, name }: { productId: string; name: string
       onClick={() =>
         start(async () => {
           const result = await addProduct(productId)
-          announce(result.ok ? t('added', { name }) : t('gone', { name }))
+          announce(t(result.ok ? 'added' : result.reason === 'full' ? 'full' : 'gone', { name }))
         })
       }
     >

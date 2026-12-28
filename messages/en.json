@@ -39,6 +39,7 @@
     "add": "Add",
     "addNamed": "Add {name}",
     "added": "{name} is in the cart.",
+    "full": "{name} is already at 99 copies, the maximum: no copy was added.",
     "gone": "{name} is no longer for sale."
   },
   "Search": {

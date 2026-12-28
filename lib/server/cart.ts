@@ -3,7 +3,7 @@
 import { refresh } from 'next/cache'
 import { z } from 'zod'
 import { getDb } from '@/lib/db'
-import { addToCart, applyCode, MAX_COPIES, removeCode, removeFromCart, setCopies, type CodeRefusal } from '@/lib/shop/cart'
+import { addToCart, applyCode, MAX_COPIES, removeCode, removeFromCart, setCopies, type AddRefusal, type CodeRefusal } from '@/lib/shop/cart'
 import { ensureCartId, readCartId } from './cart-cookie'
 import type { ActionResult } from './result'
 
@@ -11,11 +11,13 @@ const productId = z.string().min(1).max(80)
 const copies = z.number().int().min(1).max(MAX_COPIES)
 const code = z.string().trim().min(1).max(40)
 
-export async function addProduct(id: string): Promise<ActionResult<'unknown'>> {
+export async function addProduct(id: string): Promise<ActionResult<AddRefusal>> {
   const parsed = productId.safeParse(id)
-  if (!parsed.success || !addToCart(getDb(), await ensureCartId(), parsed.data)) return { ok: false, reason: 'unknown' }
+  const refusal = parsed.success ? addToCart(getDb(), await ensureCartId(), parsed.data) : 'unknown'
+  if (refusal === 'unknown') return { ok: false, reason: refusal }
+  // At the limit too: the copies may have been changed in another tab, and the header still shows the old number.
   refresh()
-  return { ok: true }
+  return refusal ? { ok: false, reason: refusal } : { ok: true }
 }
 
 export async function changeCopies(id: string, count: number): Promise<ActionResult<'invalid'>> {

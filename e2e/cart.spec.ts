@@ -58,6 +58,27 @@ test('emptying the cart leads back to the catalogue', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Otto progetti' })).toBeVisible()
 })
 
+for (const [address, add, added, full] of [
+  ['/', 'Aggiungi Trottola', 'Trottola è nel carrello.', 'Trottola è già a 99 copie, il massimo: non ne è stata aggiunta un’altra.'],
+  ['/en', 'Add Spinning top', 'Spinning top is in the cart.', 'Spinning top is already at 99 copies, the maximum: no copy was added.'],
+] as const) {
+  test(`a copy over the limit is not announced as added, from ${address}`, async ({ page }) => {
+    await page.goto(address)
+    const said = page.getByRole('status')
+    await page.getByRole('button', { name: add }).click()
+    await expect(said).toContainText(added)
+    await page.goto('/cart')
+    const copies = page.getByRole('textbox', { name: 'Copie di Trottola' })
+    await copies.fill('99')
+    await copies.blur()
+    await expect(page.getByRole('link', { name: 'Carrello 99' })).toBeVisible()
+    await page.goto(address)
+    await page.getByRole('button', { name: add }).click()
+    await expect(said).toContainText(full)
+    await expect(page.getByRole('link', { name: /^(Carrello|Cart) 99$/ })).toBeVisible()
+  })
+}
+
 test('an empty number goes back to the saved copies', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Aggiungi Trottola' }).click()

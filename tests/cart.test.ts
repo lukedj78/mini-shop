@@ -14,7 +14,7 @@ describe('the cart', () => {
   })
 
   it('adds a product, and once more adds one copy', () => {
-    expect(addToCart(db, CART, GEAR)).toBe(true)
+    expect(addToCart(db, CART, GEAR)).toBeNull()
     addToCart(db, CART, KNOB)
     addToCart(db, CART, GEAR)
     const cart = getCart(db, CART, 'it')
@@ -62,16 +62,17 @@ describe('the cart', () => {
     expect(cartStart(db, CART)).toBeUndefined()
   })
 
-  it('stops at 99 copies', () => {
+  it('stops at 99 copies, and says so', () => {
     addToCart(db, CART, GEAR)
-    setCopies(db, CART, GEAR, 99)
-    addToCart(db, CART, GEAR)
+    setCopies(db, CART, GEAR, 98)
+    expect(addToCart(db, CART, GEAR)).not.toBe('full')
+    expect(addToCart(db, CART, GEAR)).toBe('full')
     expect(getCart(db, CART, 'it').copies).toBe(99)
     expect(() => setCopies(db, CART, GEAR, 100)).toThrow()
   })
 
   it('refuses a product that is not in the catalogue', () => {
-    expect(addToCart(db, CART, 'drago')).toBe(false)
+    expect(addToCart(db, CART, 'drago')).toBe('unknown')
     expect(getCart(db, CART, 'it').lines).toEqual([])
   })
 
