@@ -106,6 +106,27 @@ test('a discount that expires while paying stays after a declined card, and goes
   await expect(page.getByRole('region', { name: 'Pagato' })).toContainText(price('0,80'))
 })
 
+for (const { card, answer } of [
+  { card: '4242 4242 4242 4242', answer: 'Pagamento riuscito. I file sono pronti da scaricare.' },
+  { card: '4000 0000 0000 0002', answer: 'La carta è stata rifiutata.' },
+]) {
+  test(`a cart of 117 euro gets the answer of the card ${card}`, async ({ page }) => {
+    await register(page)
+    await page.getByRole('button', { name: 'Aggiungi Vaso a spirale' }).click()
+    await expect(page.getByRole('link', { name: 'Carrello 1' })).toBeVisible()
+    await page.goto('/cart')
+    const copies = page.getByRole('textbox', { name: 'Copie di Vaso a spirale' })
+    await copies.fill('30')
+    await copies.press('Enter')
+    await expect(page.getByRole('region', { name: 'Riepilogo' })).toContainText(`Totale${price('117,00')}`)
+    await page.goto('/checkout')
+    await page.getByRole('button', { name: `Usa la carta ${card}` }).click()
+    await expect(pay(page)).toHaveText(`Paga ${price('117,00')}`)
+    await pay(page).click()
+    await expect(page.getByRole('main')).toContainText(answer)
+  })
+}
+
 test('an order of someone else, and its files, look like they do not exist', async ({ page, request }) => {
   await register(page)
   // 1001 belongs to the demo account.
