@@ -44,7 +44,7 @@ export default async function CartPage() {
           ))}
         </ul>
         <SummaryPanel title={tTotals('title')}>
-          <DiscountCode applied={cart.discountCode} />
+          <DiscountCode applied={cart.discountCode} expired={cart.expiredCode} />
           <TotalsList {...cart} />
           <ButtonLink href="/checkout" className="w-full">
             {t('checkout')}

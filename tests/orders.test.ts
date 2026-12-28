@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { openDatabase, type Database } from '@/lib/db/open'
 import { discountCodes, orders, products } from '@/lib/db/schema'
 import { addToCart, applyCode, getCart, setCopies } from '@/lib/shop/cart'
-import { getOrder, getOrderFile, getOrderSheet, getReceipt, listOrders, placeOrder } from '@/lib/shop/orders'
+import { getOrder, getOrderFile, getOrderSheet, getReceipt, justPaid, listOrders, placeOrder } from '@/lib/shop/orders'
 
 const CART = 'cart-1'
 const GEAR = 'ingranaggio-a-sedici-denti'
@@ -17,7 +17,7 @@ const DECLINED = '4000 0000 0000 0002'
 describe('paying', () => {
   let db: Database
   const pay = (changes: Partial<Parameters<typeof placeOrder>[1]> = {}) =>
-    placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 939, paymentKey: 'key-1', ...changes })
+    placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 939, shownCode: 'MINI15', paymentKey: 'key-1', ...changes })
   const orderCount = () => db.select().from(orders).all().length
 
   beforeEach(() => {
@@ -44,6 +44,12 @@ describe('paying', () => {
       ],
     })
     expect(getCart(db, CART, 'it')).toMatchObject({ lines: [], discountCode: null })
+  })
+
+  it('is announced only in the first two minutes', () => {
+    const createdAt = new Date('2026-12-28T10:00:00Z')
+    expect(justPaid({ createdAt }, new Date('2026-12-28T10:01:00Z'))).toBe(true)
+    expect(justPaid({ createdAt }, new Date('2026-12-28T10:02:00Z'))).toBe(false)
   })
 
   it('gives the payment a reference of four digits', () => {
@@ -84,14 +90,43 @@ describe('paying', () => {
     expect(payAgain(1).ok).toBe(true)
   })
 
-  it('keeps the discount of a code that expires after it was applied', () => {
+  it('keeps the discount of a code that expires while the payment is open, for half an hour', () => {
     const end = new Date('2026-02-01T00:00:00Z')
     db.insert(discountCodes).values({ code: 'GENNAIO', percent: 20, expiresAt: end }).run()
-    expect(applyCode(db, CART, 'GENNAIO', new Date(end.getTime() - 1))).toBeNull()
-    const { totalCents } = getCart(db, CART, 'it')
-    const paid = placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: totalCents, paymentKey: 'key-1' }, end)
+    const before = new Date(end.getTime() - 1)
+    expect(applyCode(db, CART, 'GENNAIO', before)).toBeNull()
+    // The page of the payment, opened just before.
+    expect(getCart(db, CART, 'it', before)).toMatchObject({ discountCode: 'GENNAIO', totalCents: 884 })
+    const late = (minutes: number, changes = {}) =>
+      placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 884, shownCode: 'GENNAIO', paymentKey: 'key-1', ...changes }, new Date(end.getTime() + minutes * 60_000))
+    expect(late(0, { cardNumber: DECLINED })).toEqual({ ok: false, reason: 'cardDeclined' })
+    expect(late(30)).toEqual({ ok: false, reason: 'totalChanged' })
+    const paid = late(29)
     expect(paid.ok).toBe(true)
     expect(getOrder(db, ADA, String(paid.ok && paid.orderNumber), 'it')).toMatchObject({ discountPercent: 20, discountCents: 221, totalCents: 884 })
+  })
+
+  it('does not count a code that expired in the cart before the payment was opened', () => {
+    const end = new Date('2026-02-01T00:00:00Z')
+    db.insert(discountCodes).values({ code: 'GENNAIO', percent: 20, expiresAt: end }).run()
+    applyCode(db, CART, 'GENNAIO', new Date(end.getTime() - 1))
+    expect(getCart(db, CART, 'it', end)).toMatchObject({ discountCode: null, expiredCode: 'GENNAIO', discountCents: 0, totalCents: 1105 })
+    const paid = placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 1105, shownCode: null, paymentKey: 'key-1' }, end)
+    expect(getOrder(db, ADA, String(paid.ok && paid.orderNumber), 'it')).toMatchObject({ discountPercent: 0, totalCents: 1105 })
+  })
+
+  it('does not take a full price for a discounted one when a changed cart happens to cost the same', () => {
+    const end = new Date('2026-02-01T00:00:00Z')
+    db.insert(discountCodes).values({ code: 'GENNAIO', percent: 20, expiresAt: end }).run()
+    const cartId = 'cart-2'
+    addToCart(db, cartId, GEAR)
+    setCopies(db, cartId, GEAR, 4)
+    applyCode(db, cartId, 'GENNAIO', new Date(end.getTime() - 1))
+    const { totalCents } = getCart(db, cartId, 'it', end)
+    // In another tab. Five with the discount cost as much as four without.
+    setCopies(db, cartId, GEAR, 5)
+    const paid = placeOrder(db, { userId: ADA, cartId, cardNumber: GOOD, expectedTotalCents: totalCents, shownCode: null, paymentKey: 'key-1' }, end)
+    expect(paid).toEqual({ ok: false, reason: 'totalChanged' })
   })
 
   it('takes the card number however it is spaced', () => {
@@ -139,7 +174,7 @@ describe('the orders', () => {
   beforeEach(() => {
     db = openDatabase(':memory:')
     addToCart(db, CART, GEAR)
-    placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 135, paymentKey: 'key-1' }, new Date('2026-12-28'))
+    placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 135, shownCode: null, paymentKey: 'key-1' }, new Date('2026-12-28'))
   })
 
   it('are listed from the newest, only those of the person', () => {
@@ -192,7 +227,7 @@ describe('the orders', () => {
     addToCart(db, CART, KNOB)
     setCopies(db, CART, KNOB, 7)
     addToCart(db, CART, HOLDER)
-    expect(placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 835, paymentKey: 'key-2' })).toEqual({ ok: true, orderNumber: 1004 })
+    expect(placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 835, shownCode: null, paymentKey: 'key-2' })).toEqual({ ok: true, orderNumber: 1004 })
     expect(getOrderFile(db, ADA, '1004', GEAR, 'it')).toEqual({ orderNumber: 1004, name: 'Ingranaggio a sedici denti', copies: 1 })
     expect(getOrderFile(db, ADA, '1004', KNOB, 'it')).toEqual({ orderNumber: 1004, name: 'Manopola zigrinata', copies: 7 })
     expect(getOrderFile(db, ADA, '1004', HOLDER, 'en')).toEqual({ orderNumber: 1004, name: 'Hexagonal pen holder', copies: 1 })

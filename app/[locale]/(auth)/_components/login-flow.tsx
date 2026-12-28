@@ -54,7 +54,7 @@ function EmailStep({ next, onSent }: { next: string; onSent: (request: AccessReq
           </form.AppForm>
           <p className="flex flex-wrap items-center gap-tight">
             {t('noAccount')}
-            <ButtonLink variant="link-ink" className="min-h-11" href={{ pathname: '/register', query: { next } }}>
+            <ButtonLink variant="link-ink" className="min-h-11" href="/register">
               {t('createOne')}
             </ButtonLink>
           </p>

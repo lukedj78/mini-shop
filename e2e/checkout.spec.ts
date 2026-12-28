@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
-import { price, register } from './helpers'
+import { price, register, setDiscount } from './helpers'
 
 async function fillCart(page: Page) {
   await page.goto('/')
@@ -78,6 +78,32 @@ test('a total that changed in another tab is shown before it is paid', async ({ 
   await other.goto('/checkout')
   await expect(other).toHaveURL('/cart')
   await expect(other.getByRole('heading', { name: 'Il carrello è vuoto' })).toBeVisible()
+})
+
+test('a discount that expires while paying stays after a declined card, and goes when the page is opened again', async ({ page }) => {
+  setDiscount('FINESTRA', new Date(Date.now() + 60 * 60_000))
+  await register(page)
+  await fillCart(page)
+  await page.goto('/cart')
+  await page.getByRole('textbox', { name: 'Codice sconto' }).fill('finestra')
+  await page.getByRole('button', { name: 'Applica' }).click()
+  await expect(page.getByText(price('0,80'))).toBeVisible()
+  await page.goto('/checkout')
+  await expect(pay(page)).toHaveText(`Paga ${price('0,80')}`)
+
+  setDiscount('FINESTRA', new Date(Date.now() - 1000))
+  await page.getByRole('button', { name: 'Usa la carta 4000 0000 0000 0002' }).click()
+  await pay(page).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'La carta è stata rifiutata.' })).toBeVisible()
+  await expect(pay(page)).toHaveText(`Paga ${price('0,80')}`)
+
+  const again = await page.context().newPage()
+  await again.goto('/checkout')
+  await expect(pay(again)).toHaveText(`Paga ${price('1,00')}`)
+
+  await page.getByRole('button', { name: 'Usa la carta 4242 4242 4242 4242' }).click()
+  await pay(page).click()
+  await expect(page.getByRole('region', { name: 'Pagato' })).toContainText(price('0,80'))
 })
 
 test('an order of someone else, and its files, look like they do not exist', async ({ page, request }) => {
