@@ -113,14 +113,12 @@ export function getOrder(db: Database, userId: string, number: string, locale: L
 export function getOrderFile(db: Database, userId: string, number: string, productId: string, locale: Locale) {
   if (!/^\d{1,9}$/.test(number)) return undefined
   const line = db
-    .select({ orderNumber: orders.number, productId: orderLines.productId, nameIt: orderLines.nameIt, nameEn: orderLines.nameEn, copies: orderLines.copies })
+    .select({ orderNumber: orders.number, nameIt: orderLines.nameIt, nameEn: orderLines.nameEn, copies: orderLines.copies })
     .from(orders)
     .innerJoin(orderLines, eq(orderLines.orderNumber, orders.number))
-    .where(and(eq(orders.number, Number(number)), eq(orders.userId, userId)))
-    .orderBy(asc(orderLines.position))
+    .where(and(eq(orders.number, Number(number)), eq(orders.userId, userId), eq(orderLines.productId, productId)))
     .get()
-  if (line?.productId !== productId) return undefined
-  return { orderNumber: line.orderNumber, name: nameIn(locale, line), copies: line.copies }
+  return line && { orderNumber: line.orderNumber, name: nameIn(locale, line), copies: line.copies }
 }
 
 export type Receipt = Order & { buyer: string; reference: number | null }
