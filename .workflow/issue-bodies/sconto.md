@@ -1,15 +1,15 @@
 Sprint 1 — Prima versione · P1 · Epic «Scegliere cosa comprare» · US-2. Cambia l'importo da pagare, quindi va calcolato in un punto solo.
 
 **Cosa fare:** accettare un codice sconto alla volta, con messaggi chiari quando non vale.
-Riferimento: [tasks.md](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/tasks.md#L40)
+Riferimento: [tasks.md](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/tasks.md#L40)
 
 ## Cosa è stato deciso
 
-- **Codice valido** — mostra lo sconto e il nuovo totale ([PRD.md#L25](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L25)).
-- **Scrittura** — maiuscole e spazi attorno non contano ([PRD.md#L25](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L25)).
-- **Rifiuto** — inesistente o già scaduto quando viene inserito ([PRD.md#L26](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L26)).
-- **Quanti** — uno solo alla volta, e si può togliere ([PRD.md#L27](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L27)).
-- **Calcolo** — percentuale del subtotale, arrotondata una volta sola ([PRD.md#L80](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L80)).
+- **Codice valido** — mostra lo sconto e il nuovo totale ([PRD.md#L25](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L25)).
+- **Scrittura** — maiuscole e spazi attorno non contano ([PRD.md#L25](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L25)).
+- **Rifiuto** — inesistente o già scaduto quando viene inserito ([PRD.md#L26](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L26)).
+- **Quanti** — uno solo alla volta, e si può togliere ([PRD.md#L27](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L27)).
+- **Calcolo** — percentuale del subtotale, arrotondata una volta sola ([PRD.md#L82](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L82)).
 
 ## Criteri di accettazione
 

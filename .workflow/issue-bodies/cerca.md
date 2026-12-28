@@ -1,15 +1,15 @@
 Fuori dallo Sprint 1, prevista per la 1.1.0 · P3 · Epic «Dopo la prima versione» · US-6. Con il catalogo che cresce, sfogliare non basta più.
 
 **Cosa fare:** aggiungere alla pagina iniziale un campo che filtra i progetti per nome.
-Riferimento: [tasks.md](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/tasks.md#L107)
+Riferimento: [tasks.md](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/tasks.md#L107)
 
 ## Cosa è stato deciso
 
-- **Quando** — versione 1.1.0, dopo la prima pubblicazione ([PRD.md#L85](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L85)).
-- **Filtro** — per nome, senza distinguere le maiuscole ([PRD.md#L86](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L86)).
-- **Nessun risultato** — un messaggio ([PRD.md#L86](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L86)).
-- **Dove** — nella pagina iniziale, con `?q=` ([screen-inventory.md#L10](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/docs/wireframes/screen-inventory.md#L10)).
-- **Lingue** — italiano e inglese ([PRD.md#L13](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L13)).
+- **Quando** — versione 1.1.0, dopo la prima pubblicazione ([PRD.md#L87](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L87)).
+- **Filtro** — per nome, senza distinguere le maiuscole ([PRD.md#L88](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L88)).
+- **Nessun risultato** — un messaggio ([PRD.md#L88](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L88)).
+- **Dove** — nella pagina iniziale, con `?q=` ([screen-inventory.md#L10](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/docs/wireframes/screen-inventory.md#L10)).
+- **Lingue** — italiano e inglese ([PRD.md#L13](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L13)).
 
 ## Criteri di accettazione
 

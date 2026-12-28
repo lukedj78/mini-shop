@@ -1,22 +1,29 @@
 Sprint 1 — Prima versione · P1 · Epic «Comprare» · US-3. Serve per pagare e per proteggere gli ordini di ciascuno.
 
-**Cosa fare:** aggiungere accesso e uscita, con la sessione in un cookie.
-Riferimento: [tasks.md](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/tasks.md#L58)
+**Cosa fare:** aggiungere l'accesso senza password, con codice o passkey, e l'uscita.
+Riferimento: [tasks.md](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/tasks.md#L58)
 
 ## Cosa è stato deciso
 
-- **Accesso** — con email e password ([PRD.md#L29](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L29)).
-- **Dati sbagliati** — un solo messaggio, che non dice quale dei due è errato ([PRD.md#L29](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L29)).
-- **Carrello** — resta com'era dopo l'accesso ([PRD.md#L30](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L30)).
-- **Uscita** — sempre possibile ([PRD.md#L31](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L31)).
-- **Ritorno al pagamento** — chi arriva da lì ci torna dopo l'accesso ([PRD.md#L33](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L33)).
-- **Realizzazione** — fatta in casa, senza servizi esterni ([PRD.md#L113](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L113)).
-- **Agenti** — la password è nascosta all'agente del browser ([PRD.md#L74](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L74)).
+- **Metodo** — codice di sei cifre e passkey, nessuna password ([PRD.md#L115](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L115)).
+- **Codice** — vale dieci minuti e una volta sola; dopo cinque tentativi ne serve uno nuovo ([PRD.md#L29](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L29)).
+- **Codice non valido** — un solo messaggio, che sia sbagliato, usato o scaduto ([PRD.md#L29](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L29)).
+- **Casella di prova** — il codice compare accanto al modulo, dichiarato finto, solo nel browser che l'ha chiesto ([PRD.md#L33](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L33), [PRD.md#L116](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L116)).
+- **Passkey** — si crea dopo l'accesso; se il dispositivo non ne ha, si propone il codice ([PRD.md#L32](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L32)).
+- **Prove in CI** — autenticatore virtuale di Playwright ([PRD.md#L117](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L117)).
+- **Carrello** — resta com'era dopo l'accesso ([PRD.md#L30](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L30)).
+- **Ritorno al pagamento** — chi arriva da lì ci torna dopo l'accesso ([PRD.md#L35](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L35)).
+- **Realizzazione** — Better Auth, con `emailOTP` e `passkey` ([PRD.md#L115](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L115)).
+- **Agenti** — il codice è nascosto all'agente del browser ([PRD.md#L76](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L76)).
 
 ## Criteri di accettazione
 
-- [ ] Con i dati giusti si entra
-- [ ] Email o password sbagliata danno lo stesso messaggio
+- [ ] Con il codice giusto si entra
+- [ ] Un codice sbagliato, usato o scaduto dà lo stesso messaggio
+- [ ] Dopo cinque tentativi il codice non vale più
+- [ ] Si crea una passkey e si entra solo con quella
+- [ ] Senza passkey sul dispositivo si propone il codice
+- [ ] La casella mostra solo i codici chiesti da quel browser
 - [ ] Il carrello resta dopo l'accesso
 - [ ] L'uscita chiude la sessione
 
@@ -30,17 +37,18 @@ Prima: #4 «Creare il database locale con i dati inventati». Dopo: #8 «Creare 
 
 ## Schermate coinvolte
 
-B1 Accesso, area Accesso
+B1 Accesso, B3 Crea una passkey, area Accesso
 
 ## Fatto per la verifica
 
 - [ ] Criteri verificati e test verdi in CI
 - [ ] Revisione indipendente del diff
+- [ ] Passkey provata in CI con l'autenticatore virtuale
 - [ ] Schermata approvata prima del codice
 - [ ] Testi in italiano e in inglese
-- [ ] Skill: `forms`
+- [ ] Skill: `module-add auth`, `forms`
 
-Stima: 5 h, 3 punti. Fonti: PRD.md, tasks.md.
+Stima: 8 h, 3 punti. Fonti: PRD.md, tasks.md.
 
 ---
 _Generated by [Claude Code](https://claude.ai/code)_

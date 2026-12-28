@@ -1,17 +1,17 @@
 Sprint 1 — Prima versione · P1 · Preparazione. È la base su cui si appoggia tutto il resto.
 
 **Cosa fare:** creare l'app Next.js con i token di DESIGN.md, i componenti di ui-agent e le due lingue.
-Riferimento: [tasks.md](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/tasks.md#L7)
+Riferimento: [tasks.md](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/tasks.md#L7)
 
 ## Cosa è stato deciso
 
-- **Struttura** — una sola app, solo web ([PRD.md#L109](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L109)).
-- **Base** — Next.js 16 con App Router e next-intl; i moduli seguono la skill `forms` ([PRD.md#L111](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L111)).
-- **Componenti** — quelli gratuiti di ui-agent, basati su UI SDK, installati con la CLI di shadcn ([PRD.md#L110](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L110)).
-- **Lingue** — italiano predefinito e inglese ([PRD.md#L13](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L13)).
-- **Node** — 24 o successivo, perché lo richiede eve ([PRD.md#L107](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L107)).
-- **Avvio** — un solo comando, senza servizi esterni ([PRD.md#L106](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L106)).
-- **Aspetto** — colori, caratteri e forme vengono da DESIGN.md ([DESIGN.md#L121](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/DESIGN.md#L121), [DESIGN.md#L131](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/DESIGN.md#L131)).
+- **Struttura** — una sola app, solo web ([PRD.md#L111](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L111)).
+- **Base** — Next.js 16 con App Router e next-intl; i moduli seguono la skill `forms` ([PRD.md#L113](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L113)).
+- **Componenti** — quelli gratuiti di ui-agent, basati su UI SDK, installati con la CLI di shadcn ([PRD.md#L112](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L112)).
+- **Lingue** — italiano predefinito e inglese ([PRD.md#L13](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L13)).
+- **Node** — 24 o successivo, perché lo richiede eve ([PRD.md#L109](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L109)).
+- **Avvio** — un solo comando, senza servizi esterni ([PRD.md#L108](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L108)).
+- **Aspetto** — colori, caratteri e forme vengono da DESIGN.md ([DESIGN.md#L121](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/DESIGN.md#L121), [DESIGN.md#L131](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/DESIGN.md#L131)).
 
 ## Criteri di accettazione
 

@@ -1,15 +1,15 @@
 Sprint 1 — Prima versione · P1 · Epic «Comprare» · US-5. Chi ha comprato deve ritrovare l'ordine e i suoi file, e nessun altro deve vederli.
 
 **Cosa fare:** mostrare storico e dettaglio degli ordini e far scaricare i file comprati.
-Riferimento: [tasks.md](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/tasks.md#L74)
+Riferimento: [tasks.md](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/tasks.md#L74)
 
 ## Cosa è stato deciso
 
-- **Storico** — tutti gli ordini confermati, dal più recente ([PRD.md#L38](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L38)).
-- **Dettaglio** — progetti, copie, prezzi pagati, sconto e totale, anche se il catalogo cambia ([PRD.md#L39](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L39)).
-- **File** — dimostrativo, con progetto, ordine e copie consentite ([PRD.md#L40](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L40)).
-- **Ordini altrui** — ordine e file rispondono come se non esistessero ([PRD.md#L41](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L41)).
-- **Fuori** — niente resi e niente email ([PRD.md#L90](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L90)).
+- **Storico** — tutti gli ordini confermati, dal più recente ([PRD.md#L40](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L40)).
+- **Dettaglio** — progetti, copie, prezzi pagati, sconto e totale, anche se il catalogo cambia ([PRD.md#L41](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L41)).
+- **File** — dimostrativo, con progetto, ordine e copie consentite ([PRD.md#L42](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L42)).
+- **Ordini altrui** — ordine e file rispondono come se non esistessero ([PRD.md#L43](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L43)).
+- **Fuori** — niente resi e niente email ([PRD.md#L92](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L92)).
 
 ## Criteri di accettazione
 

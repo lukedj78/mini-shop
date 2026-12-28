@@ -1,17 +1,17 @@
 Sprint 1 — Prima versione · P1 · Epic «Chiedere all'assistente» · US-9. È il punto più delicato dell'assistente, perché qui legge dati di una persona.
 
 **Cosa fare:** dare all'assistente uno strumento che legge gli ordini di chi è entrato, e legare ogni conversazione a chi l'ha iniziata.
-Riferimento: [tasks.md](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/tasks.md#L97)
+Riferimento: [tasks.md](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/tasks.md#L97)
 
 ## Cosa è stato deciso
 
-- **Dati visibili** — solo gli ordini di chi è entrato; quello di un'altra persona risponde come un ordine che non esiste ([PRD.md#L54](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L54)).
-- **Chi sta chiedendo** — lo stabilisce la sessione, mai il testo della conversazione ([PRD.md#L54](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L54)).
-- **Risposte** — stato, contenuto e totale, con gli stessi importi della pagina dell'ordine ([PRD.md#L53](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L53)).
-- **Chi non è entrato** — viene invitato a entrare e non riceve dati ([PRD.md#L55](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L55)).
-- **Conversazioni** — le legge solo chi le ha iniziate; ripartono da zero quando si entra o si esce ([PRD.md#L56](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L56)).
-- **Permessi** — solo lettura: l'assistente non compra e non cambia il carrello ([PRD.md#L64](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L64), [PRD.md#L93](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L93)).
-- **Modello** — finto, con risposte fisse e nessuna chiave; strumento, sessione e database sono quelli veri ([PRD.md#L108](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L108)).
+- **Dati visibili** — solo gli ordini di chi è entrato; quello di un'altra persona risponde come un ordine che non esiste ([PRD.md#L56](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L56)).
+- **Chi sta chiedendo** — lo stabilisce la sessione, mai il testo della conversazione ([PRD.md#L56](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L56)).
+- **Risposte** — stato, contenuto e totale, con gli stessi importi della pagina dell'ordine ([PRD.md#L55](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L55)).
+- **Chi non è entrato** — viene invitato a entrare e non riceve dati ([PRD.md#L57](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L57)).
+- **Conversazioni** — le legge solo chi le ha iniziate; ripartono da zero quando si entra o si esce ([PRD.md#L58](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L58)).
+- **Permessi** — solo lettura: l'assistente non compra e non cambia il carrello ([PRD.md#L66](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L66), [PRD.md#L95](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L95)).
+- **Modello** — finto, con risposte fisse e nessuna chiave; strumento, sessione e database sono quelli veri ([PRD.md#L110](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L110)).
 
 ## Criteri di accettazione
 

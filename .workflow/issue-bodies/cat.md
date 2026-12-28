@@ -1,16 +1,16 @@
 Sprint 1 — Prima versione · P1 · Epic «Scegliere cosa comprare» · US-1. È la prima cosa che vede chi visita il negozio.
 
 **Cosa fare:** costruire la pagina iniziale con i progetti e il pulsante che li mette nel carrello.
-Riferimento: [tasks.md](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/tasks.md#L27)
+Riferimento: [tasks.md](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/tasks.md#L27)
 
 ## Cosa è stato deciso
 
-- **Catalogo** — nome, descrizione e prezzo di ogni progetto ([PRD.md#L20](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L20)).
-- **Aggiunta** — ripetere l'aggiunta aumenta di uno le copie della licenza ([PRD.md#L21](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L21)).
-- **Quantità** — è il numero di copie che si possono stampare ([PRD.md#L9](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L9)).
-- **Prezzi** — in euro, IVA inclusa ([PRD.md#L78](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L78)).
-- **Accesso** — non serve per sfogliare e riempire il carrello ([screen-inventory.md#L7](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/docs/wireframes/screen-inventory.md#L7)).
-- **Fuori** — niente anteprima 3D e niente recensioni ([PRD.md#L91](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L91), [PRD.md#L95](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L95)).
+- **Catalogo** — nome, descrizione e prezzo di ogni progetto ([PRD.md#L20](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L20)).
+- **Aggiunta** — ripetere l'aggiunta aumenta di uno le copie della licenza ([PRD.md#L21](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L21)).
+- **Quantità** — è il numero di copie che si possono stampare ([PRD.md#L9](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L9)).
+- **Prezzi** — in euro, IVA inclusa ([PRD.md#L80](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L80)).
+- **Accesso** — non serve per sfogliare e riempire il carrello ([screen-inventory.md#L7](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/docs/wireframes/screen-inventory.md#L7)).
+- **Fuori** — niente anteprima 3D e niente recensioni ([PRD.md#L93](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L93), [PRD.md#L97](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L97)).
 
 ## Criteri di accettazione
 

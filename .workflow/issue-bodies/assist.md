@@ -1,17 +1,17 @@
 Sprint 1 — Prima versione · P1 · Epic «Chiedere all'assistente» · US-8. Aiuta a scegliere senza cercare progetto per progetto.
 
 **Cosa fare:** aggiungere un agente eve dentro l'app che consiglia i progetti leggendo solo il catalogo.
-Riferimento: [tasks.md](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/tasks.md#L84)
+Riferimento: [tasks.md](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/tasks.md#L84)
 
 ## Cosa è stato deciso
 
-- **Dove** — si apre da ogni pagina ([PRD.md#L49](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L49)).
-- **Proposte** — solo progetti del catalogo, con nome, prezzo e collegamento ([PRD.md#L49](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L49)).
-- **Limiti** — non tocca il carrello, i codici o il pagamento: dice dove farlo ([PRD.md#L50](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L50)).
-- **Senza modello** — lo dice, e il negozio funziona ([PRD.md#L51](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L51)).
-- **Struttura** — agente eve nella stessa app, Node 24 o successivo ([PRD.md#L107](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L107)).
-- **Modello** — finto, con risposte fisse, nell'app e in CI ([PRD.md#L108](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L108)).
-- **Permessi** — solo strumenti di lettura ([PRD.md#L64](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L64)).
+- **Dove** — si apre da ogni pagina ([PRD.md#L51](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L51)).
+- **Proposte** — solo progetti del catalogo, con nome, prezzo e collegamento ([PRD.md#L51](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L51)).
+- **Limiti** — non tocca il carrello, i codici o il pagamento: dice dove farlo ([PRD.md#L52](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L52)).
+- **Senza modello** — lo dice, e il negozio funziona ([PRD.md#L53](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L53)).
+- **Struttura** — agente eve nella stessa app, Node 24 o successivo ([PRD.md#L109](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L109)).
+- **Modello** — finto, con risposte fisse, nell'app e in CI ([PRD.md#L110](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L110)).
+- **Permessi** — solo strumenti di lettura ([PRD.md#L66](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L66)).
 
 ## Criteri di accettazione
 

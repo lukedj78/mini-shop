@@ -2,7 +2,7 @@
   "project_slug": "mini-shop",
   "project_name": "Mini Shop",
   "created_at": "2026-12-28T10:27:11Z",
-  "updated_at": "2026-12-28T10:56:33Z",
+  "updated_at": "2026-12-28T11:05:20Z",
   "phase": "design_extracted",
   "contract_version": 1,
   "stack": {
@@ -126,7 +126,7 @@
     }
   ],
   "meta_digest": {
-    "sha256": "63fee0b0afb32b13",
+    "sha256": "fb02f34f91e95d80",
     "checked_phase": "design_extracted"
   },
   "inventory": {
@@ -221,24 +221,24 @@
   },
   "artifacts": {
     ".workflow/DESIGN.md": {
-      "sha256": "191f8fbf7c27266e7f973b486f75feb88fcd545ab315cd228da7aa46448e4968",
+      "sha256": "781e2d0171ad81fa38b83a9a4fa4a8d944efbde6be138fe3d5f6989e57d7a3ed",
       "produced_by": "hand-written",
-      "produced_at": "2026-12-28T10:47:49Z",
+      "produced_at": "2026-12-28T11:05:20Z",
       "derived_from": [
         {
           "path": ".workflow/PRD.md",
-          "sha256": "6e692a9286f9b05fbaae51d072df47e47fa2923da5de157b435f085c89f7c583"
+          "sha256": "f06effd0586bec9f84ca174378b95d583c3f18b6b2553b5446d6aa43144324e7"
         }
       ]
     },
     "docs/wireframes/screen-inventory.md": {
-      "sha256": "97e66eaf701a2ee8aa97ef8fa974f7711ba18ac7fd7739f06bba633504396493",
+      "sha256": "896a5342ac6722d768220fc12487c45b387a04b73304ac96db81110cb1ffd7c0",
       "produced_by": "wireframe-canvas",
-      "produced_at": "2026-12-28T10:47:49Z",
+      "produced_at": "2026-12-28T11:05:20Z",
       "derived_from": [
         {
           "path": ".workflow/PRD.md",
-          "sha256": "6e692a9286f9b05fbaae51d072df47e47fa2923da5de157b435f085c89f7c583"
+          "sha256": "f06effd0586bec9f84ca174378b95d583c3f18b6b2553b5446d6aa43144324e7"
         }
       ]
     }

@@ -1,21 +1,21 @@
 Sprint 1 — Prima versione · P2 · Epic «Chiedere all'assistente» · US-8. Prova il negozio con agenti diversi dal nostro, senza dare loro più permessi del dovuto.
 
 **Cosa fare:** collegare il bridge di UI SDK a WebMCP ed esporre il catalogo pubblico via MCP.
-Riferimento: [tasks.md](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/tasks.md#L89)
+Riferimento: [tasks.md](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/tasks.md#L89)
 
 ## Cosa è stato deciso
 
-- **Agente del browser** — usa la pagina con il bridge e WebMCP ([PRD.md#L65](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L65)).
-- **Agente via MCP** — cerca solo nel catalogo e non vede ordini ([PRD.md#L66](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L66)).
-- **Carrello e codice** — l'agente del browser li cambia da solo ([PRD.md#L71](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L71)).
-- **Pagare e registrarsi** — solo dopo la conferma della persona ([PRD.md#L72](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L72), [PRD.md#L73](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L73)).
-- **Password e carta** — mai leggibili ([PRD.md#L74](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L74)).
+- **Agente del browser** — usa la pagina con il bridge e WebMCP ([PRD.md#L67](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L67)).
+- **Agente via MCP** — cerca solo nel catalogo e non vede ordini ([PRD.md#L68](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L68)).
+- **Carrello e codice** — l'agente del browser li cambia da solo ([PRD.md#L73](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L73)).
+- **Pagare e registrarsi** — solo dopo la conferma della persona ([PRD.md#L74](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L74), [PRD.md#L75](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L75)).
+- **Codice di accesso e carta** — mai leggibili ([PRD.md#L76](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L76)).
 
 ## Criteri di accettazione
 
 - [ ] I permessi sono quelli di «Agent authority»
 - [ ] Pagamento e registrazione chiedono conferma
-- [ ] Password e carta non si leggono
+- [ ] Codice di accesso e carta non si leggono
 - [ ] Via MCP si vede solo il catalogo
 
 ## File probabilmente coinvolti

@@ -1,17 +1,17 @@
 Sprint 1 — Prima versione · P1 · Epic «Comprare» · US-4. È il passaggio che trasforma il carrello in un ordine.
 
 **Cosa fare:** simulare il pagamento e creare un solo ordine per ogni pagamento riuscito.
-Riferimento: [tasks.md](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/tasks.md#L66)
+Riferimento: [tasks.md](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/tasks.md#L66)
 
 ## Cosa è stato deciso
 
-- **Accesso** — serve per pagare; dopo si torna al pagamento ([PRD.md#L33](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L33)).
-- **Carte di prova** — una accettata, una rifiutata che lascia il carrello com'era, ogni altra non valida ([PRD.md#L34](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L34)).
-- **Importo** — quello addebitato è sempre quello mostrato; se il totale è cambiato, l'ordine non parte ([PRD.md#L35](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L35)).
-- **Doppio invio** — crea un solo ordine ([PRD.md#L36](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L36)).
-- **Dopo** — il carrello è vuoto ([PRD.md#L36](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L36)).
-- **Pagamenti veri** — esclusi, come i dati di carte vere ([PRD.md#L90](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L90)).
-- **Agenti** — l'agente del browser chiede conferma e non legge la carta ([PRD.md#L72](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L72), [PRD.md#L74](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L74)).
+- **Accesso** — serve per pagare; dopo si torna al pagamento ([PRD.md#L35](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L35)).
+- **Carte di prova** — una accettata, una rifiutata che lascia il carrello com'era, ogni altra non valida ([PRD.md#L36](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L36)).
+- **Importo** — quello addebitato è sempre quello mostrato; se il totale è cambiato, l'ordine non parte ([PRD.md#L37](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L37)).
+- **Doppio invio** — crea un solo ordine ([PRD.md#L38](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L38)).
+- **Dopo** — il carrello è vuoto ([PRD.md#L38](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L38)).
+- **Pagamenti veri** — esclusi, come i dati di carte vere ([PRD.md#L92](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L92)).
+- **Agenti** — l'agente del browser chiede conferma e non legge la carta ([PRD.md#L74](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L74), [PRD.md#L76](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L76)).
 
 ## Criteri di accettazione
 

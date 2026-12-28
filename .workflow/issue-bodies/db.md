@@ -1,22 +1,22 @@
 Sprint 1 — Prima versione · P1 · Preparazione. Dà al negozio progetti, codici e account senza usare dati veri.
 
 **Cosa fare:** creare lo schema SQLite e riempirlo al primo avvio con dati inventati.
-Riferimento: [tasks.md](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/tasks.md#L17)
+Riferimento: [tasks.md](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/tasks.md#L17)
 
 ## Cosa è stato deciso
 
-- **Archivio** — SQLite in un file locale, nessun servizio esterno ([PRD.md#L106](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L106), [PRD.md#L113](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L113)).
-- **Prezzi** — in euro, IVA inclusa, conservati in centesimi interi ([PRD.md#L78](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L78)).
-- **Cosa si vende** — file per stampanti 3D con licenza di stampa, non oggetti ([PRD.md#L9](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L9)).
-- **Ordini** — conservano i prezzi pagati, anche se il catalogo cambia dopo ([PRD.md#L39](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L39)).
-- **Dati personali** — nessuno vero; gli account usano `@example.com` ([PRD.md#L45](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L45), [PRD.md#L100](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L100)).
-- **Fuori** — niente magazzino e niente pannello di amministrazione ([PRD.md#L95](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L95)).
+- **Archivio** — SQLite in un file locale, nessun servizio esterno ([PRD.md#L108](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L108), [PRD.md#L119](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L119)).
+- **Prezzi** — in euro, IVA inclusa, conservati in centesimi interi ([PRD.md#L80](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L80)).
+- **Cosa si vende** — file per stampanti 3D con licenza di stampa, non oggetti ([PRD.md#L9](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L9)).
+- **Ordini** — conservano i prezzi pagati, anche se il catalogo cambia dopo ([PRD.md#L41](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L41)).
+- **Dati personali** — nessuno vero; gli account usano `@example.com` ([PRD.md#L47](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L47), [PRD.md#L102](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L102)).
+- **Fuori** — niente magazzino e niente pannello di amministrazione ([PRD.md#L97](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L97)).
 
 ## Criteri di accettazione
 
 - [ ] Il primo avvio crea e riempie il database
 - [ ] I prezzi sono centesimi interi
-- [ ] Le password sono salvate solo come hash
+- [ ] I codici di accesso sono salvati solo come hash
 - [ ] Riavviare l'app non duplica i dati
 
 ## File probabilmente coinvolti

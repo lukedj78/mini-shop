@@ -1,16 +1,16 @@
 Sprint 1 — Prima versione · P1 · Epic «Scegliere cosa comprare» · US-1. Qui nascono gli importi che poi si pagano.
 
 **Cosa fare:** permettere di cambiare le copie, togliere un progetto e vedere i totali giusti.
-Riferimento: [tasks.md](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/tasks.md#L32)
+Riferimento: [tasks.md](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/tasks.md#L32)
 
 ## Cosa è stato deciso
 
-- **Copie** — da 1 a 99 per progetto ([PRD.md#L22](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L22)).
-- **Carrello vuoto** — un messaggio e il collegamento al catalogo ([PRD.md#L23](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L23)).
-- **Riga e subtotale** — prezzo di una copia per copie, poi somma delle righe ([PRD.md#L79](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L79)).
-- **Sconto** — arrotondato una volta sola sul subtotale, mezzo centesimo per eccesso ([PRD.md#L80](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L80)).
-- **Totale** — subtotale meno sconto, senza spedizione ([PRD.md#L81](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L81)).
-- **Calcolo** — sempre in centesimi interi ([PRD.md#L78](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L78)).
+- **Copie** — da 1 a 99 per progetto ([PRD.md#L22](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L22)).
+- **Carrello vuoto** — un messaggio e il collegamento al catalogo ([PRD.md#L23](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L23)).
+- **Riga e subtotale** — prezzo di una copia per copie, poi somma delle righe ([PRD.md#L81](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L81)).
+- **Sconto** — arrotondato una volta sola sul subtotale, mezzo centesimo per eccesso ([PRD.md#L82](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L82)).
+- **Totale** — subtotale meno sconto, senza spedizione ([PRD.md#L83](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L83)).
+- **Calcolo** — sempre in centesimi interi ([PRD.md#L80](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L80)).
 
 ## Criteri di accettazione
 

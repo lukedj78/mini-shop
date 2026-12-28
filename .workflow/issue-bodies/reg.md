@@ -1,22 +1,24 @@
 Sprint 1 — Prima versione · P1 · Epic «Comprare» · US-7. Permette di provare l'acquisto senza usare gli account dimostrativi.
 
 **Cosa fare:** aggiungere una registrazione che accetta solo dati inventati.
-Riferimento: [tasks.md](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/tasks.md#L50)
+Riferimento: [tasks.md](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/tasks.md#L50)
 
 ## Cosa è stato deciso
 
-- **Campi** — nome, email e password di almeno 8 caratteri ([PRD.md#L44](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L44)).
-- **Errori** — accanto al campo a cui si riferiscono ([PRD.md#L44](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L44)).
-- **Email** — solo `@example.com`, e non parte nessun messaggio ([PRD.md#L45](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L45)).
-- **Email già registrata** — viene rifiutata ([PRD.md#L46](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L46)).
-- **Dopo** — si è già entrati e il carrello è rimasto ([PRD.md#L47](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L47)).
-- **Fuori** — niente conferma dell'email né recupero della password ([PRD.md#L92](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L92)).
+- **Campi** — nome ed email, senza password ([PRD.md#L46](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L46)).
+- **Errori** — accanto al campo a cui si riferiscono ([PRD.md#L46](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L46)).
+- **Email** — solo `@example.com`, e non parte nessun messaggio ([PRD.md#L47](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L47)).
+- **Email già registrata** — viene rifiutata ([PRD.md#L48](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L48)).
+- **Conferma** — con un codice, come per l'accesso ([PRD.md#L49](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L49)).
+- **Dopo** — si è già entrati e il carrello è rimasto ([PRD.md#L49](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L49)).
+- **Fuori** — niente password, email vere o recupero dell'account ([PRD.md#L94](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L94)).
 
 ## Criteri di accettazione
 
 - [ ] Accetta solo indirizzi `@example.com`
 - [ ] Rifiuta un'email già registrata
 - [ ] Ogni errore sta accanto al suo campo
+- [ ] L'account esiste solo dopo il codice giusto
 - [ ] Dopo la registrazione la persona è entrata e il carrello è rimasto
 
 ## File probabilmente coinvolti

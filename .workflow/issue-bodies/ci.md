@@ -1,15 +1,15 @@
 Sprint 1 — Prima versione · P1 · Preparazione. Senza controlli automatici non si può dire che una versione funziona.
 
 **Cosa fare:** far girare i controlli veri a ogni pull request e completare le regole sui rami.
-Riferimento: [tasks.md](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/tasks.md#L12)
+Riferimento: [tasks.md](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/tasks.md#L12)
 
 ## Cosa è stato deciso
 
-- **Rami** — Git flow, con GitHub come tracker ([PRD.md#L105](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L105)).
-- **Test** — la CI li esegue a ogni pull request ([PRD.md#L105](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L105)).
-- **Modello** — in CI l'assistente usa quello finto, senza chiave ([PRD.md#L108](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L108)).
-- **Node** — 24 o successivo ([PRD.md#L107](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.workflow/PRD.md#L107)).
-- **Stato di partenza** — i controlli sui rami sono già installati; la CI per ora verifica solo i documenti ([ci.yml](https://github.com/lukedj78/mini-shop/blob/c470bcda0a01d8484e7e57ae83d4014ca41a8f08/.github/workflows/ci.yml)).
+- **Rami** — Git flow, con GitHub come tracker ([PRD.md#L107](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L107)).
+- **Test** — la CI li esegue a ogni pull request ([PRD.md#L107](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L107)).
+- **Modello** — in CI l'assistente usa quello finto, senza chiave ([PRD.md#L110](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L110)).
+- **Node** — 24 o successivo ([PRD.md#L109](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.workflow/PRD.md#L109)).
+- **Stato di partenza** — i controlli sui rami sono già installati; la CI per ora verifica solo i documenti ([ci.yml](https://github.com/lukedj78/mini-shop/blob/9e529188596e6bdf10c2e3afd7c918d6013c0497/.github/workflows/ci.yml)).
 
 ## Criteri di accettazione
 
