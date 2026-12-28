@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
+import { ButtonLink } from '@/components/shop/button-link'
 import { EmptyPlate } from '@/components/shop/empty-plate'
 import { PageBody, PageTitle } from '@/components/shop/page-body'
 import { SummaryPanel, TotalsList } from '@/components/shop/totals'
@@ -32,6 +33,9 @@ export default async function CartPage() {
         <SummaryPanel title={tTotals('title')}>
           <DiscountCode applied={cart.discountCode} />
           <TotalsList {...cart} />
+          <ButtonLink href="/checkout" className="w-full">
+            {t('checkout')}
+          </ButtonLink>
         </SummaryPanel>
       </div>
     </PageBody>

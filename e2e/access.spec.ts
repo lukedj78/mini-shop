@@ -124,7 +124,7 @@ test('orders ask to sign in and come back; an address outside the shop is ignore
   await page.goto('/orders')
   await expect(page).toHaveURL('/login?next=%2Forders')
   await register(page, '/orders')
-  await expect(page.getByRole('heading', { name: 'I miei ordini' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Non hai ancora ordini' })).toBeVisible()
   await page.goto('/login?next=https://example.org')
   await expect(page).toHaveURL('/')
 })
