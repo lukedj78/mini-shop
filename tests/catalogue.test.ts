@@ -10,9 +10,16 @@ describe('searching the catalogue by name', () => {
     expect(names('it', ' TORRE ')).toEqual(['Torre degli scacchi'])
   })
 
-  it('looks at names only, in the language of the page', () => {
+  it('looks at names only', () => {
     expect(names('it', 'sabbia')).toEqual([])
-    expect(names('en', 'torre')).toEqual([])
+    expect(names('en', 'sand')).toEqual([])
+  })
+
+  it('finds the same projects when the language of the page changes', () => {
+    expect(names('it', 'vaso')).toEqual(['Vaso a spirale'])
+    expect(names('en', 'vaso')).toEqual(['Spiral vase'])
+    expect(names('en', 'rook')).toEqual(['Chess rook'])
+    expect(names('it', 'rook')).toEqual(['Torre degli scacchi'])
   })
 
   it('finds nothing for a name nobody has, and takes the text as it is', () => {
