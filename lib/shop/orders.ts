@@ -97,3 +97,17 @@ export function getOrder(db: Database, userId: string, number: string, locale: L
   const found = db.select().from(orders).where(and(eq(orders.number, Number(number)), eq(orders.userId, userId))).all()
   return withLines(db, found, locale)[0]
 }
+
+/** What the sample file of one bought project says, read without the rest of the order. Undefined when there is none for this person. */
+export function getOrderFile(db: Database, userId: string, number: string, productId: string, locale: Locale) {
+  if (!/^\d{1,9}$/.test(number)) return undefined
+  const line = db
+    .select({ orderNumber: orders.number, productId: orderLines.productId, nameIt: orderLines.nameIt, nameEn: orderLines.nameEn, copies: orderLines.copies })
+    .from(orders)
+    .innerJoin(orderLines, eq(orderLines.orderNumber, orders.number))
+    .where(and(eq(orders.number, Number(number)), eq(orders.userId, userId)))
+    .orderBy(asc(orderLines.position))
+    .get()
+  if (line?.productId !== productId) return undefined
+  return { orderNumber: line.orderNumber, name: nameIn(locale, line), copies: line.copies }
+}
