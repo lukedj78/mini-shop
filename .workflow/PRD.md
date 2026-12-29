@@ -78,6 +78,7 @@ Gli agenti sono tre, con permessi diversi:
 | cercare e leggere il catalogo | alone | — |
 | cambiare il carrello o il codice sconto (solo agente del browser) | alone | — |
 | segnare e togliere un preferito (solo agente del browser) | alone | — |
+| pubblicare, modificare o eliminare una recensione (solo agente del browser; scelto dagli agenti il 29 dicembre 2026: esce con il nome della persona) | **ask first** | "Pubblica la recensione di <progetto> con il nome <nome>." / "Elimina la tua recensione di <progetto>." |
 | pagare (solo agente del browser) | **ask first** | "Paga <totale> con la carta di prova e conferma l'ordine." |
 | creare un account (solo agente del browser) | **ask first** | "Crea un account per <email>." |
 | leggere il codice di accesso e il numero di carta | **never** — nascosti all'agente | — |
@@ -102,6 +103,14 @@ Gli agenti sono tre, con permessi diversi:
   - Acceptance: funziona senza account. I preferiti restano su quel browser per un anno dall'ultima modifica, anche dopo l'accesso, e uscendo si svuotano come il carrello. (Dove si conservano l'ha deciso chi mantiene il progetto il 29 dicembre 2026, #94: nessun obbligo di entrare e nessuna tabella nuova. La durata di un anno l'hanno scelta gli agenti.)
   - Acceptance: un progetto non più in vendita non compare tra i preferiti e non si conta.
 
+- **US-11.** Come cliente, voglio recensire i progetti che ho comprato, così chi visita sa come si stampano prima di comprarli. Prevista per la 1.2.0. (Regole e schermate decise da chi mantiene il progetto il 29 dicembre 2026; dove è scritto «scelto dagli agenti», no.)
+  - Acceptance: recensisce un progetto solo chi l'ha comprato, con una recensione sola per progetto, anche se l'ha comprato più volte. Chi non è entrato è invitato a entrare; chi è entrato e non l'ha comprato legge perché non può.
+  - Acceptance: una recensione ha un voto da 1 a 5 stelle, obbligatorio, e un commento facoltativo di 500 caratteri al massimo. Se qualcosa manca o è troppo lungo, il messaggio sta accanto al campo.
+  - Acceptance: compare subito, senza approvazione, con il nome dell'account e la data. La legge chiunque, anche chi non è entrato.
+  - Acceptance: chi l'ha scritta la modifica o la elimina quando vuole; nessun altro può farlo. Prima di eliminarla una domanda chiede conferma, e modificandola resta la data della prima pubblicazione. (Conferma e data scelte dagli agenti.)
+  - Acceptance: nel catalogo, nella ricerca e nei preferiti un progetto recensito mostra il voto medio, con un decimale al massimo, e il numero di recensioni; da lì si apre la pagina delle sue recensioni, dalla più recente. Un progetto senza recensioni non mostra niente.
+  - Acceptance: dal dettaglio di un ordine si apre la pagina delle recensioni di ogni progetto comprato, per scrivere la propria o rivederla. Un progetto non più in vendita non ha né il collegamento né la pagina. (I progetti tolti dalla vendita: scelto dagli agenti.)
+
 ## Non-goals
 
 - Pagamenti veri, dati di carte vere, email, resi.
@@ -109,7 +118,7 @@ Gli agenti sono tre, con permessi diversi:
 - Password, email vere e recupero dell'account.
 - Un assistente che compra, cambia il carrello o apre richieste di aiuto.
 - Gestione dei contenuti e misurazione dell'uso.
-- Pannello di amministrazione, magazzino, recensioni.
+- Pannello di amministrazione, magazzino, approvazione delle recensioni.
 
 ## Scope rules
 
@@ -142,3 +151,4 @@ Gli agenti sono tre, con permessi diversi:
 | Date | Request | Decision | Evidence / reason | Decided by |
 |---|---|---|---|---|
 | 2026-12-29 | Preferiti (#94) | add | Richiesta di un cliente; serve anche a provare il flusso con una funzione nuova. Non contraddice i Non-goals e non sposta altro lavoro | chi mantiene il progetto |
+| 2026-12-29 | Recensioni sui progetti (#182) | add | Serve a provare feature-build su una funzione vera. Era tra i Non-goals: tolta di proposito. Non sposta altro lavoro | chi mantiene il progetto |
