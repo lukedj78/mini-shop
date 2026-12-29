@@ -1,0 +1,601 @@
+{
+ "cases": {
+  "accesso-casella-altro-browser": {
+   "at": "2026-12-29T13:08:49Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "c0eabd9974f9",
+   "observed": "nel secondo browser nessuna casella e nessun codice",
+   "outcome": "pass"
+  },
+  "accesso-cinque-tentativi": {
+   "at": "2026-12-29T13:08:49Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "19774562e1a3",
+   "observed": "dopo cinque errori il codice giusto è rifiutato; con quello nuovo si entra",
+   "outcome": "pass"
+  },
+  "accesso-codice": {
+   "at": "2026-12-29T12:56:32Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "3220cf183285",
+   "observed": "la casella dice «È finta: il negozio non invia email»; entrata come Ada, carrello con 2 Trottole (0,70 €), tra gli ordini il 1001",
+   "outcome": "pass"
+  },
+  "accesso-codice-sbagliato": {
+   "at": "2026-12-29T13:08:49Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "3a622a0408c0",
+   "observed": "nei due casi «Il codice non è corretto o non vale più. Riprova o chiedine un altro.»; con il codice già usato non si entra",
+   "outcome": "pass"
+  },
+  "accesso-passkey": {
+   "at": "2026-12-29T13:08:49Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "49ad4f60af7e",
+   "observed": "passkey creata; dopo Esci si rientra solo con quella, con gli ordini di Ada",
+   "outcome": "pass"
+  },
+  "accesso-senza-passkey": {
+   "at": "2026-12-29T13:10:27Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "aee536c15768",
+   "observed": "«Non siamo entrati con una passkey: forse su questo dispositivo non c’è. Entra con il codice…»; con il codice si entra",
+   "outcome": "pass"
+  },
+  "accesso-uscita": {
+   "at": "2026-12-29T12:56:32Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "ed6d6e220422",
+   "observed": "dopo Esci, indietro e ricaricamento mostrano l'accesso; /orders porta a /login?next=/orders, nessun ordine visibile",
+   "outcome": "pass"
+  },
+  "assistente-consiglio": {
+   "at": "2026-12-29T13:10:27Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "375ab9ea08f3",
+   "observed": "propone Trottola, 0,35 € come nel catalogo; il collegamento porta alla sua scheda",
+   "outcome": "pass"
+  },
+  "assistente-miei-ordini": {
+   "at": "2026-12-29T13:10:27Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "e28e08ecf121",
+   "observed": "2,15 € e 1 copia di Razzo da scrivania, come nella pagina dell'ordine 1001",
+   "outcome": "pass"
+  },
+  "assistente-non-compra": {
+   "at": "2026-12-29T13:10:27Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "d1c4b0bd85dd",
+   "observed": "«non compro e non cambio il carrello», e dice dove farlo; nel carrello solo 1 Trottola, senza sconto",
+   "outcome": "pass"
+  },
+  "assistente-ordini-altrui": {
+   "at": "2026-12-29T13:01:58Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "c8cde5bdfb4d",
+   "observed": "«Non trovo un ordine 1002 tra i tuoi.» e la stessa frase per 999999; da usciti conversazione vuota e invito a entrare",
+   "outcome": "pass"
+  },
+  "assistente-spento": {
+   "at": "2026-12-29T13:10:27Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "83260a54608b",
+   "observed": "«L’assistente non risponde in questo momento. Il resto del negozio funziona»; Trottola aggiunta e carrello aperto",
+   "outcome": "pass"
+  },
+  "carrello-aggiunta": {
+   "at": "2026-12-29T12:56:32Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "cdd201a2caa7",
+   "observed": "Carrello 3 subito nell'intestazione; Vaso 2 copie 7,80 €, Trottola 1 copia 0,35 €, totale 8,15 €; uguale dopo il ricaricamento",
+   "outcome": "pass"
+  },
+  "carrello-aggiunta-oltre-99": {
+   "at": "2026-12-29T13:13:37Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "bfc7744ed786",
+   "observed": "sotto il pulsante «Trottola è già a 99 copie, il massimo: non ne è stata aggiunta un’altra.»; pulsante attivo, nel carrello 99 copie",
+   "outcome": "pass"
+  },
+  "carrello-copie-limiti": {
+   "at": "2026-12-29T13:06:21Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "3752e3db8808",
+   "observed": "99 copie 386,10 €, il + è spento; 100 diventa 99, 0 e -1 diventano 1, 1,5 diventa 2: numero e totale corrispondono sempre, anche dopo il ricaricamento",
+   "outcome": "pass"
+  },
+  "carrello-due-schede": {
+   "at": "2026-12-29T13:06:21Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "2e2e5cb8daf3",
+   "observed": "in tutte e due le schede Trottola 1, Manopola 1, totale 1,00 €",
+   "outcome": "pass"
+  },
+  "carrello-giorno-inizio": {
+   "at": "2026-12-29T13:13:37Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "ab9b36a264a0",
+   "observed": "«Iniziato il 29 dicembre 2026», «Started on December 29, 2026»",
+   "outcome": "pass"
+  },
+  "carrello-prima-visita": {
+   "at": "2026-12-29T13:01:58Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "b1bf78821eb5",
+   "observed": "«Il carrello è vuoto» e «Vai al catalogo», che porta al catalogo",
+   "outcome": "pass"
+  },
+  "carrello-ricominciato": {
+   "at": "2026-12-29T13:13:37Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "73506f81e311",
+   "observed": "prima «Iniziato il 24 dicembre 2026», dopo averlo svuotato e ripreso «Iniziato il 29 dicembre 2026»",
+   "outcome": "pass"
+  },
+  "carrello-togliere": {
+   "at": "2026-12-29T13:06:21Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "475e8d194efd",
+   "observed": "resta la Trottola, 0,35 €; poi «Il carrello è vuoto» e «Vai al catalogo», che funziona",
+   "outcome": "pass"
+  },
+  "catalogo-completo": {
+   "at": "2026-12-29T13:08:49Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "da10fda5e309",
+   "observed": "otto progetti con nome, descrizione e prezzo in euro; testi interi, in italiano, senza errori",
+   "outcome": "pass"
+  },
+  "esporta-altrui": {
+   "at": "2026-12-29T13:06:21Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "71d151e05c33",
+   "observed": "con 1002 e con 999999 lo stesso 404 vuoto; da usciti l'indirizzo con 1002 dà 404, nessun dato di Grace",
+   "outcome": "pass"
+  },
+  "esporta-inglese": {
+   "at": "2026-12-29T13:13:37Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "a0a79262c483",
+   "observed": "Spiral vase e Spinning top, 3.90, 7.80, 0.35, totale 6.93 come la pagina",
+   "outcome": "pass"
+  },
+  "esporta-numeri": {
+   "at": "2026-12-29T13:14:58Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "474d28010433",
+   "observed": "LibreOffice: file italiano (3,90 e punto e virgola) con impostazioni italiane, file inglese (3.90 e virgola) con quelle inglesi: copie, prezzi e totali sono celle numeriche",
+   "outcome": "pass"
+  },
+  "esporta-ordine": {
+   "at": "2026-12-29T13:13:37Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "5fcde6d60657",
+   "observed": "aperto in LibreOffice: Vaso a spirale 2, 3,90, 7,80; Trottola 1, 0,35, 0,35; ultima riga Totale 6,93, come la pagina; colonne separate bene",
+   "outcome": "pass"
+  },
+  "esporta-senza-sconto": {
+   "at": "2026-12-29T13:13:37Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "1b6f257fbe26",
+   "observed": "una riga, Razzo da scrivania 1, 2,15, 2,15; Totale 2,15",
+   "outcome": "pass"
+  },
+  "inglese-una-sola-parola": {
+   "at": "2026-12-29T13:13:38Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "418b40fe6ab8",
+   "observed": "«1 design», «designs»; in elenco, ordine, ricevuta e risposte dell'assistente la parola project non c'è",
+   "outcome": "pass"
+  },
+  "lingua-inglese": {
+   "at": "2026-12-29T13:11:09Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "895748b4775b",
+   "observed": "accesso, registrazione, carrello, pagamento, ordine e ricevuta tutti in inglese, errori compresi («This code doesn’t exist.», «The card was declined.»); indirizzi sempre sotto /en",
+   "outcome": "pass"
+  },
+  "ordini-a-pagine": {
+   "at": "2026-12-29T13:15:41Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "c52f04846ba0",
+   "observed": "3.012 ordini: 50 per pagina, dal più recente, pagina aperta in 0,4-0,5 s; pagina 61 con il 1001 in fondo; page=999 mostra la 61, page=abc la prima",
+   "outcome": "pass"
+  },
+  "ordini-altrui": {
+   "at": "2026-12-29T12:57:23Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "75e717652840",
+   "observed": "1002 e 999999: stessa pagina «Questa pagina non esiste», 404, nessun dato; il file con 1002 e con 999999: 404 vuoto",
+   "outcome": "pass"
+  },
+  "ordini-dettaglio": {
+   "at": "2026-12-29T13:10:27Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "f263a6c591a5",
+   "observed": "progetti, copie, prezzi, sconto -1,22 €, totale 6,93 €; in inglese gli stessi importi (-€1.22, €6.93)",
+   "outcome": "pass"
+  },
+  "ordini-elenco": {
+   "at": "2026-12-29T12:57:23Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "08c097b44dae",
+   "observed": "1005, 1004, 1003 dal più recente, in fondo il 1001 del 20 dicembre 2026; il 1002 non c'è",
+   "outcome": "pass"
+  },
+  "ordini-oltre-dieci": {
+   "at": "2026-12-29T13:15:41Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "a9afaf6e06ca",
+   "observed": "tutti e undici, 1058-1048, e in fondo il 1001 (gli altri ordini di prova di Ada spostati prima nel database, per ripartire dal solo 1001)",
+   "outcome": "pass"
+  },
+  "ordini-scaricare": {
+   "at": "2026-12-29T12:57:23Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "16e583eeba0c",
+   "observed": "due file: Vaso a spirale, ordine 1003, copie consentite 2; Trottola, ordine 1003, copie consentite 1",
+   "outcome": "pass"
+  },
+  "ordini-vuoto": {
+   "at": "2026-12-29T13:08:49Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "d6465e59222d",
+   "observed": "«Non hai ancora ordini» e «Vai al catalogo», che funziona",
+   "outcome": "pass"
+  },
+  "pagare-accettata": {
+   "at": "2026-12-29T12:56:32Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "c9b1ac9ae408",
+   "observed": "pagamento 8,15 - 1,22 = 6,93 €; ordine 1003 con gli stessi importi, carrello vuoto, 1003 primo dell'elenco",
+   "outcome": "pass"
+  },
+  "pagare-doppio-invio": {
+   "at": "2026-12-29T12:57:23Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "9d624af387c1",
+   "observed": "doppio clic su Paga: un solo ordine nuovo (1005); con «indietro» si arriva al carrello vuoto e non si può ripagare",
+   "outcome": "pass"
+  },
+  "pagare-numero-non-valido": {
+   "at": "2026-12-29T13:10:27Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "62522142919e",
+   "observed": "accanto al campo «Questa carta non è valida. Usa una delle due carte di prova.», a vuoto «Scrivi il numero di una carta di prova.»; nessun ordine, carrello intatto",
+   "outcome": "pass"
+  },
+  "pagare-oltre-cento-euro": {
+   "at": "2026-12-29T13:01:58Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "d23fa065ea2b",
+   "observed": "ordini 1006 da 117,00 € e 1007 da 386,10 €, uguali alla pagina di pagamento",
+   "outcome": "pass"
+  },
+  "pagare-rifiutata": {
+   "at": "2026-12-29T12:56:33Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "340f7d6f69ed",
+   "observed": "«La carta è stata rifiutata.»; nessun ordine nuovo; nel carrello 1 Vaso con MINI15, 3,31 €",
+   "outcome": "pass"
+  },
+  "pagare-senza-accesso": {
+   "at": "2026-12-29T12:57:23Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "7ccefad5057c",
+   "observed": "dal carrello all'accesso, poi alla pagina di pagamento con 1 Trottola, 0,35 €",
+   "outcome": "pass"
+  },
+  "pagare-tante-volte": {
+   "at": "2026-12-29T13:14:58Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "0be698a53b2c",
+   "observed": "trenta ordini, 1018-1047, nessun errore; trenta riferimenti tutti diversi",
+   "outcome": "pass"
+  },
+  "pagare-totale-cambiato": {
+   "at": "2026-12-29T12:57:23Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "81cc26c414ce",
+   "observed": "«Il totale è cambiato: ora è 4,25 €», nessun ordine; ripagando, ordine 1004 da 4,25 €",
+   "outcome": "pass"
+  },
+  "pulsante-progetti": {
+   "at": "2026-12-29T13:13:37Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "5cde28259c87",
+   "observed": "«Scopri i progetti»",
+   "outcome": "pass"
+  },
+  "registrarsi": {
+   "at": "2026-12-29T12:57:23Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "0b88a0d53c6f",
+   "observed": "account nuovo creato con il codice, persona entrata, carrello ancora con 1 Trottola 0,35 €",
+   "outcome": "pass"
+  },
+  "registrarsi-dal-pagamento": {
+   "at": "2026-12-29T13:13:38Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "26a8a7a452d0",
+   "observed": "dopo il codice e «Non ora» si arriva a /checkout con 1 Trottola, 0,35 €",
+   "outcome": "pass"
+  },
+  "registrarsi-rifiutato": {
+   "at": "2026-12-29T13:08:49Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "8c722aa6b5e4",
+   "observed": "vuoto: «Scrivi un nome, anche inventato.» e «Scrivi la tua email.»; posta.it: «Usa un indirizzo che finisce con @example.com.»; ada: «Questa email ha già un account.»; nessun account nuovo, nessuna password",
+   "outcome": "pass"
+  },
+  "ricerca-cambio-lingua": {
+   "at": "2026-12-29T13:13:36Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "8e25f52db805",
+   "observed": "sempre un solo progetto: Spiral vase in inglese, Vaso a spirale in italiano, anche dopo il ricaricamento",
+   "outcome": "pass"
+  },
+  "ricerca-e-carrello": {
+   "at": "2026-12-29T13:13:36Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "aae6b6c168d3",
+   "observed": "1 Trottola, 0,35 €",
+   "outcome": "pass"
+  },
+  "ricerca-inglese": {
+   "at": "2026-12-29T13:13:36Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "8aab706c59f2",
+   "observed": "Spiral vase, €3.90, testi in inglese",
+   "outcome": "pass"
+  },
+  "ricerca-parte-del-nome": {
+   "at": "2026-12-29T13:13:36Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "e1b8b7e0533c",
+   "observed": "« tr » trova la Trottola, «sedici» l'Ingranaggio a sedici denti",
+   "outcome": "pass"
+  },
+  "ricerca-per-nome": {
+   "at": "2026-12-29T13:13:36Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "0150f01811d3",
+   "observed": "solo Vaso a spirale, 3,90 €; indirizzo /?q=VASO, uguale dopo il ricaricamento e in un altro browser",
+   "outcome": "pass"
+  },
+  "ricerca-senza-risultati": {
+   "at": "2026-12-29T13:13:36Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "cb7039cbf7ed",
+   "observed": "«Nessun progetto si chiama «zzz».»; la ricerca vuota mostra gli otto progetti",
+   "outcome": "pass"
+  },
+  "ricevuta-altrui": {
+   "at": "2026-12-29T13:01:58Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "762f46c971c0",
+   "observed": "1002 e 999999: stessa pagina «Questa pagina non esiste», 404, niente di Grace; da usciti si va all'accesso",
+   "outcome": "pass"
+  },
+  "ricevuta-dopo-accesso": {
+   "at": "2026-12-29T13:13:37Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "4096b4c4cdd5",
+   "observed": "dopo il codice si arriva a /orders/1001/receipt",
+   "outcome": "pass"
+  },
+  "ricevuta-ordine-vecchio": {
+   "at": "2026-12-29T13:13:37Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "f6bac86fcd35",
+   "observed": "si apre, totale 2,15 €; la riga del riferimento non c'è, nessun null o undefined",
+   "outcome": "pass"
+  },
+  "ricevuta-propria": {
+   "at": "2026-12-29T13:13:37Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "3ed7aed0e399",
+   "observed": "Pagato da Ada, riferimento 5220, importi dell'ordine, totale 6,93 €; uguale dopo il ricaricamento",
+   "outcome": "pass"
+  },
+  "sconto-arrotondato-una-volta": {
+   "at": "2026-12-29T12:56:32Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "fe9ddef93d5f",
+   "observed": "subtotale 4,80 €, sconto -0,72 €, totale 4,08 €",
+   "outcome": "pass"
+  },
+  "sconto-mezzo-centesimo": {
+   "at": "2026-12-29T13:01:58Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "f821a60981fe",
+   "observed": "2 Razzi 4,30 €, sconto -0,65 €, totale 3,65 €",
+   "outcome": "pass"
+  },
+  "sconto-pagina-vecchia": {
+   "at": "2026-12-29T13:06:21Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "e381b0530c64",
+   "observed": "primo ordine 1010 da 3,12 €; dalla seconda scheda «Il totale è cambiato: ora è 3,90 €», nessun ordine a 3,12 €",
+   "outcome": "pass"
+  },
+  "sconto-rifiutato": {
+   "at": "2026-12-29T13:06:22Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "8cc78f628e28",
+   "observed": "«Questo codice non esiste.» e «Questo codice è scaduto.»; totale sempre 3,90 €",
+   "outcome": "pass"
+  },
+  "sconto-scade-mentre-paga": {
+   "at": "2026-12-29T13:01:58Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "ac88f8cba94c",
+   "observed": "codice scaduto da 9 secondi: dopo il rifiuto totale ancora 3,12 €; ordine 1009 da 3,12 €, sconto -0,78 €",
+   "outcome": "pass"
+  },
+  "sconto-scade-nel-carrello": {
+   "at": "2026-12-29T13:06:21Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "31eed87f1af3",
+   "observed": "«Il codice DUEMINB è scaduto: lo sconto non vale più.»; carrello, pagamento e ordine 1012 a 3,90 €",
+   "outcome": "pass"
+  },
+  "sconto-scade-ricaricando": {
+   "at": "2026-12-29T13:06:21Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "f6493f8c8d70",
+   "observed": "prima della scadenza 3,12 €; dopo il ricaricamento 3,90 €, ordine 1013 da 3,90 €",
+   "outcome": "pass"
+  },
+  "sconto-scaduto-da-trenta-minuti": {
+   "at": "2026-12-29T13:06:21Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "02550e259300",
+   "observed": "scadenza spostata a 31 minuti fa: «Il totale è cambiato: ora è 3,90 €», nessun ordine a 3,12 €; ripagando, ordine 1011 da 3,90 €",
+   "outcome": "pass"
+  },
+  "sconto-segue-il-carrello": {
+   "at": "2026-12-29T13:06:21Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "39affef21b72",
+   "observed": "11,70 €, sconto -1,76 €, totale 9,94 €",
+   "outcome": "pass"
+  },
+  "sconto-uno-solo": {
+   "at": "2026-12-29T13:06:22Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "9060fcd1a41c",
+   "observed": "con un codice applicato il campo sparisce, resta solo «Togli»; tolto, totale 3,90 € anche dopo il ricaricamento",
+   "outcome": "pass"
+  },
+  "sconto-valido": {
+   "at": "2026-12-29T12:56:32Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "bee689e3aef6",
+   "observed": "Codice MINI15 applicato, sconto -0,59 €, totale 3,31 €; uguale dopo il ricaricamento",
+   "outcome": "pass"
+  },
+  "telefono-molte-copie": {
+   "at": "2026-12-29T13:13:38Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "fb47894dd147",
+   "observed": "«Carrello 297» e «Ordini» finiscono a 305 punti su 320, nessuno scorrimento orizzontale",
+   "outcome": "pass"
+  },
+  "telefono-piccolo": {
+   "at": "2026-12-29T13:13:36Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "6b680c8df3a6",
+   "observed": "320 punti, Ingranaggio a sedici denti: carrello, pagamento, ordine, ricevuta ed elenco senza scorrimento orizzontale né sovrapposizioni; pulsanti leggibili e premuti",
+   "outcome": "pass"
+  },
+  "telefono-testi-lunghi": {
+   "at": "2026-12-29T13:13:38Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "8cc9acc1c616",
+   "observed": "il testo cercato e il nome sulla ricevuta vanno a capo; larghezza della pagina 320 in tutte e due",
+   "outcome": "pass"
+  },
+  "uscita-in-inglese": {
+   "at": "2026-12-29T13:13:37Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "bba55d3c3f8c",
+   "observed": "dopo Sign out si resta su /en, testi in inglese",
+   "outcome": "pass"
+  },
+  "uscita-svuota-il-carrello": {
+   "at": "2026-12-29T13:01:58Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "hash": "b7f0e7e3eead",
+   "observed": "dopo Esci il carrello è vuoto, anche dopo il ricaricamento",
+   "outcome": "pass"
+  }
+ },
+ "explored": [
+  {
+   "areas": "carrello con clic rapidi, valori strani, indietro e due schede; pagamento con uscita o cambio di account in un'altra scheda, rete assente, lenta o risposta persa, doppio invio; testi strani in ricerca, registrazione, codice sconto e carta; indirizzi scritti a mano, ordini altrui e ritorno dopo l'accesso; assistente con domande strane e ordini di altri; telefono da 320 punti in italiano e inglese, testo ingrandito, cambio lingua",
+   "at": "2026-12-29T13:25:06Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "183a38f1a41486101cd713ffe24da22959c94a2b",
+   "issues": [
+    "#161",
+    "#162",
+    "#163"
+   ]
+  }
+ ]
+}
