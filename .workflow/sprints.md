@@ -9,6 +9,8 @@ Dal 28 dicembre 2026 al 10 gennaio 2027. Obiettivo: un negozio completo e provat
 - P1: #2, #3, #4, #5, #6, #7, #9, #8, #10, #11, #12, #14
 - P2: #13
 
+Entrata a sprint iniziato: #94, i preferiti (US-10), decisa da chi mantiene il progetto il 29 dicembre 2026 e prevista per la 1.2.0. Non sposta altro lavoro: le 13 issue dello sprint sono già chiuse.
+
 ## Fuori dallo sprint
 
 - #15, ricerca per nome, prevista per la 1.1.0

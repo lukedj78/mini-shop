@@ -148,7 +148,7 @@ Tutto ad angolo vivo. Pulsanti e campi 3 px. Solo i contrassegni sono arrotondat
 
 - **Button:** contorno di 1 px, fondo trasparente, testo in didascalia, alto 44 px. Al passaggio il bordo diventa di 2 px. Le azioni secondarie sono testo sottolineato.
 - **Tavola:** fondo inchiostro, un oggetto solo, disegnato a strati visibili con l'ultimo in brace.
-- **Progetto:** tavola, didascalia con il tempo di stampa, nome, descrizione, prezzo, pulsante.
+- **Progetto:** tavola, didascalia con il tempo di stampa, nome, descrizione, prezzo, pulsante. In alto a destra sulla tavola c'è il cuore dei preferiti: solo contorno, pieno quando il progetto è segnato, sempre in bianco e mai in brace.
 - **Assistente:** pannello a destra da desktop, tutta la pagina su telefono. Le sue risposte sono testo semplice, quelle di chi scrive hanno il fondo velo.
 
 ## Do's and Don'ts
