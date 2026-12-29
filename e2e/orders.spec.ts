@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { addOrders, register } from './helpers'
+import { addOrders, readCode, register } from './helpers'
 
 const numbers = async (page: Page) =>
   (await page.getByRole('heading', { level: 2, name: /^(Ordine|Order) \d+$/ }).allTextContents()).map((title) => Number(title.replace(/\D/g, '')))
@@ -46,3 +46,35 @@ test('fifty orders fit in one page, with no links to others', async ({ page }) =
   expect(await numbers(page)).toEqual(mine)
   await expect(page.getByRole('navigation', { name: 'Pagine degli ordini' })).toHaveCount(0)
 })
+
+for (const { prefix, send, code, enter, later, pages } of [
+  { prefix: '', send: 'Ricevi un codice', code: 'Codice', enter: 'Entra', later: 'Non ora', pages: 'Pagine degli ordini' },
+  { prefix: '/en', send: 'Get a code', code: 'Code', enter: 'Sign in', later: 'Not now', pages: 'Pages of orders' },
+]) {
+  test(`signing in goes back to the page of the orders that was asked for, at ${prefix || '/'}`, async ({ page, browser }) => {
+    const email = await register(page)
+    const mine = addOrders(email, 120)
+    const signIn = async (asked: string) => {
+      const visitor = await (await browser.newContext()).newPage()
+      await visitor.goto(`${prefix}/orders${asked}`)
+      await visitor.getByLabel('Email').fill(email)
+      await visitor.getByRole('button', { name: send }).click()
+      await visitor.getByRole('textbox', { name: code }).fill(await readCode(visitor))
+      await visitor.getByRole('button', { name: enter, exact: true }).click()
+      await visitor.getByRole('link', { name: later }).click()
+      await expect(visitor.getByRole('navigation', { name: pages })).toBeVisible()
+      return visitor
+    }
+
+    const third = await signIn('?page=3')
+    await expect(third).toHaveURL(`${prefix}/orders?page=3`)
+    expect(await numbers(third)).toEqual(mine.slice(100))
+
+    // What names no page is the list from the start, and nothing else of the address is kept.
+    for (const asked of ['?page=due', '?page=2&page=3', '?next=https://example.org']) {
+      const first = await signIn(asked)
+      await expect(first, asked).toHaveURL(`${prefix}/orders`)
+      expect(await numbers(first), asked).toEqual(mine.slice(0, 50))
+    }
+  })
+}
