@@ -13,6 +13,7 @@ import { emptyInbox, leaveInInbox } from '@/lib/auth/inbox'
 import { getDb } from '@/lib/db'
 import { passkey, user } from '@/lib/db/auth-schema'
 import { forgetCart } from './cart-cookie'
+import { forgetFavourites } from './favourites-cookie'
 import type { ActionResult } from './result'
 
 const email = z.string().trim().toLowerCase().max(200).pipe(z.email())
@@ -73,7 +74,8 @@ export async function enterWithCode(request: AccessRequest & { code: string; nex
 
 export async function signOut(): Promise<void> {
   await getAuth().api.signOut({ headers: await headers() })
-  // On a shared computer, who comes next must not see what was about to be bought.
+  // On a shared computer, who comes next must not see what was about to be bought, or liked.
   await forgetCart()
+  await forgetFavourites()
   redirect({ href: '/', locale: await getLocale() })
 }

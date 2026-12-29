@@ -6,6 +6,8 @@
   "Nav": {
     "label": "Main",
     "catalog": "Catalogue",
+    "favourites": "Favourites",
+    "favouritesCount": "Favourites {count}",
     "cart": "Cart",
     "cartCount": "Cart {count}",
     "login": "Sign in",
@@ -49,6 +51,17 @@
     "found": "{count, plural, one {One design} other {# designs}} with “{name}” in the name.",
     "none": "No design is called “{name}”.",
     "all": "See all designs"
+  },
+  "Favourites": {
+    "title": "Favourites",
+    "mark": "{name} in favourites",
+    "marked": "{name} is in your favourites.",
+    "unmarked": "{name} is no longer in your favourites.",
+    "gone": "{name} is no longer for sale.",
+    "open": "Your favourites ({count})",
+    "emptyTitle": "No favourites yet",
+    "emptyText": "Press the heart on a design to find it here.",
+    "emptyAction": "Go to the catalogue"
   },
   "Cart": {
     "title": "Cart",

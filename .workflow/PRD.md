@@ -76,6 +76,7 @@ Gli agenti sono tre, con permessi diversi:
 |---|---|---|
 | cercare e leggere il catalogo | alone | — |
 | cambiare il carrello o il codice sconto (solo agente del browser) | alone | — |
+| segnare e togliere un preferito (solo agente del browser) | alone | — |
 | pagare (solo agente del browser) | **ask first** | "Paga <totale> con la carta di prova e conferma l'ordine." |
 | creare un account (solo agente del browser) | **ask first** | "Crea un account per <email>." |
 | leggere il codice di accesso e il numero di carta | **never** — nascosti all'agente | — |
@@ -92,6 +93,13 @@ Gli agenti sono tre, con permessi diversi:
 - **US-6.** Come visitatore, voglio cercare un progetto per nome, così lo trovo subito. Prevista per la 1.1.0.
   - Acceptance: la ricerca filtra il catalogo per nome, senza distinguere le maiuscole; senza risultati mostra un messaggio.
   - Acceptance: cambiando lingua con una ricerca aperta ritrovo gli stessi progetti: la ricerca guarda i nomi in italiano e in inglese. (Deciso il 28 dicembre 2026, #105.)
+
+- **US-10.** Come visitatore, voglio segnare i progetti che mi piacciono, così li ritrovo senza cercarli. Prevista per la 1.2.0.
+  - Acceptance: ogni progetto, nel catalogo e nella ricerca, ha un cuore. Premendolo il progetto entra nei preferiti e il cuore si riempie; premendolo di nuovo ne esce.
+  - Acceptance: la pagina «Preferiti» mostra i progetti segnati, dall'ultimo aggiunto, con prezzo e pulsante per il carrello. Si apre dall'intestazione su computer e dal catalogo su telefono.
+  - Acceptance: senza preferiti la pagina mostra un messaggio e il collegamento al catalogo.
+  - Acceptance: funziona senza account. I preferiti restano su quel browser per un anno dall'ultima modifica, anche dopo l'accesso, e uscendo si svuotano come il carrello. (Dove si conservano l'ha deciso chi mantiene il progetto il 29 dicembre 2026, #94: nessun obbligo di entrare e nessuna tabella nuova. La durata di un anno l'hanno scelta gli agenti.)
+  - Acceptance: un progetto non più in vendita non compare tra i preferiti e non si conta.
 
 ## Non-goals
 
@@ -127,3 +135,9 @@ Gli agenti sono tre, con permessi diversi:
 ## Open questions
 
 - Nessuna aperta sull'assistente: la prima versione usa un modello finto con risposte fisse, senza chiave né costi (deciso il 28 dicembre 2026). Un modello vero si collega più avanti; da quel momento i messaggi scritti all'assistente arrivano al suo fornitore.
+
+## Scope changes
+
+| Date | Request | Decision | Evidence / reason | Decided by |
+|---|---|---|---|---|
+| 2026-12-29 | Preferiti (#94) | add | Richiesta di un cliente; serve anche a provare il flusso con una funzione nuova. Non contraddice i Non-goals e non sposta altro lavoro | chi mantiene il progetto |
