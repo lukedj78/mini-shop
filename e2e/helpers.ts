@@ -65,3 +65,31 @@ export async function fillCart(page: Page) {
   db.prepare('update cart_lines set copies = 99 where cart_id = ?').run(id)
   db.close()
 }
+
+/**
+ * Takes projects off sale while this page's next presses are on their way, one press for each project, and puts them back
+ * before each answer reaches the page: the shop of the run is the same for every test. Nothing is sent before `until`.
+ */
+export async function goneAtNextPress(page: Page, ids: string[], until?: Promise<void>) {
+  // Only the actions' own requests: the pages the browser loads ahead go through as they are.
+  let presses = 0
+  await page.route('**/*', async (route) => {
+    if (presses >= ids.length || route.request().method() !== 'POST') return route.fallback()
+    presses += 1
+    await until
+    const db = new Sqlite(process.env.E2E_DATABASE_FILE, { timeout: 5000 })
+    // Carts that other tests left behind may hold these projects: their lines stay, and find them again when they are back.
+    db.pragma('foreign_keys = OFF')
+    const rows = ids.map((id) => db.prepare('select * from products where id = ?').get(id) as Record<string, unknown>)
+    for (const id of ids) db.prepare('delete from products where id = ?').run(id)
+    try {
+      await route.fulfill({ response: await route.fetch() })
+    } finally {
+      for (const row of rows) {
+        const columns = Object.keys(row)
+        db.prepare(`insert into products (${columns.join()}) values (${columns.map(() => '?').join()})`).run(...Object.values(row))
+      }
+      db.close()
+    }
+  })
+}

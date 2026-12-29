@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server'
 import { EmptyPlate } from '@/components/shop/empty-plate'
 import { PageBody, PageTitle } from '@/components/shop/page-body'
 import { getFavourites } from '@/lib/queries/shop'
+import { GoneNotice } from '../_components/gone-notice'
 import { ProjectGrid } from '../_components/project-grid'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,14 +14,16 @@ export default async function FavouritesPage() {
   const [t, favourites] = await Promise.all([getTranslations('Favourites'), getFavourites()])
   return (
     <PageBody>
-      {favourites.length > 0 ? (
-        <>
-          <PageTitle>{t('title')}</PageTitle>
-          <ProjectGrid products={favourites} />
-        </>
-      ) : (
-        <EmptyPlate title={t('emptyTitle')} text={t('emptyText')} action={t('emptyAction')} />
-      )}
+      <GoneNotice>
+        {favourites.length > 0 ? (
+          <>
+            <PageTitle>{t('title')}</PageTitle>
+            <ProjectGrid products={favourites} />
+          </>
+        ) : (
+          <EmptyPlate title={t('emptyTitle')} text={t('emptyText')} action={t('emptyAction')} />
+        )}
+      </GoneNotice>
     </PageBody>
   )
 }
