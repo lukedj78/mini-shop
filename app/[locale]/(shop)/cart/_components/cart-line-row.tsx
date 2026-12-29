@@ -42,7 +42,7 @@ export function CartLineRow({ line }: { line: CartLine }) {
           <p className="text-muted-foreground tabular-nums">{t('each', { price: format.number(line.unitPriceCents / 100, 'price') })}</p>
         </div>
       </div>
-      <div className="flex items-center justify-between gap-item md:gap-panel">
+      <div className="flex flex-wrap items-center justify-between gap-item md:gap-panel">
         <Field orientation="horizontal" className="w-auto items-center">
           <FieldLabel aria-label={t('copiesOf', { name })} className="sr-only">
             {t('copiesOf', { name })}

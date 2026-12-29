@@ -1,0 +1,73 @@
+import { expect, test, type Page } from '@playwright/test'
+import { fillCart, register } from './helpers'
+
+/** The browser's own setting (in Chrome: Appearance, Font size). A style added to the page doesn't stand for it. */
+async function chooseFontSize(page: Page, size: number) {
+  const browser = await page.context().newCDPSession(page)
+  await browser.send('Page.enable')
+  await browser.send('Page.setFontSizes', { fontSizes: { standard: size } })
+}
+
+/** The size of the running text and of the page's title, in points. */
+async function textSizes(page: Page, path: string) {
+  await page.goto(path)
+  const title = page.getByRole('heading', { level: 1 })
+  await expect(title).toBeVisible()
+  const size = (element: Element) => parseFloat(getComputedStyle(element).fontSize)
+  return [await page.locator('body').evaluate(size), await title.evaluate(size), await page.getByRole('banner').getByRole('link').first().evaluate(size)]
+}
+
+test('the text is as large as the reader chose in the browser', async ({ page }) => {
+  const pages = ['/', '/cart', '/login']
+  const medium = []
+  for (const path of pages) medium.push(await textSizes(page, path))
+  await chooseFontSize(page, 24)
+  for (const [index, path] of pages.entries()) {
+    expect(await textSizes(page, path), `text that follows the browser's size on ${path}`).toEqual(medium[index]!.map((size) => size * 1.5))
+  }
+})
+
+// The test book, `telefono-piccolo`: nothing leaves the screen. Here with "very large" text chosen in the browser.
+for (const t of [
+  { path: '', add: /^Aggiungi /, card: 'Usa la carta 4242 4242 4242 4242', pay: /^Paga /, receipt: 'Ricevuta' },
+  { path: '/en', add: /^Add /, card: 'Use the card 4242 4242 4242 4242', pay: /^Pay /, receipt: 'Receipt' },
+]) {
+  test(`with very large text no page leaves a small phone, from ${t.path || '/'}`, async ({ page }) => {
+    await register(page)
+    await page.setViewportSize({ width: 320, height: 640 })
+    await chooseFontSize(page, 24)
+    const stays = async (name: string) => {
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), name).toBe(0)
+    }
+    const open = async (path: string) => {
+      await page.goto(`${t.path}${path}` || '/')
+      await stays(path || '/')
+    }
+
+    await open('')
+    const add = page.getByRole('button', { name: t.add })
+    await expect(add).toHaveCount(8)
+    for (const [index, button] of (await add.all()).entries()) {
+      await button.click()
+      await expect(page.getByRole('link', { name: new RegExp(` ${index + 1}$`) })).toBeVisible()
+    }
+    await fillCart(page)
+    for (const path of ['', '/?q=a', '/favourites', '/cart', '/checkout', '/passkey']) await open(path)
+
+    await open('/checkout')
+    await page.getByRole('button', { name: t.card }).click()
+    await page.getByRole('button', { name: t.pay }).click()
+    await expect(page).toHaveURL(/\/orders\/\d+/)
+    await stays('order')
+    await page.getByRole('link', { name: t.receipt }).click()
+    await expect(page).toHaveURL(/\/receipt/)
+    await stays('receipt')
+    await open('/orders')
+    await open('/cart')
+
+    // Signing in and registering are for someone who has no session.
+    await page.context().clearCookies()
+    for (const path of ['/login', '/register', '/favourites']) await open(path)
+  })
+}
