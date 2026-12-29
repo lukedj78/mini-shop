@@ -2,7 +2,7 @@ import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { openDatabase, type Database } from '@/lib/db/open'
 import { discountCodes, orders, products } from '@/lib/db/schema'
-import { addToCart, applyCode, getCart, setCopies } from '@/lib/shop/cart'
+import { addToCart, applyCode, getCart, removeFromCart, setCopies } from '@/lib/shop/cart'
 import { getOrder, getOrderFile, getOrderSheet, getReceipt, justPaid, listOrders, listOrdersPage, placeOrder, sealPage } from '@/lib/shop/orders'
 
 // The real one is a file beside the database, and the one of the tests is in memory.
@@ -135,12 +135,32 @@ describe('paying', () => {
     const end = new Date('2026-02-01T00:00:00Z')
     db.insert(discountCodes).values({ code: 'GENNAIO', percent: 20, expiresAt: end }).run()
     applyCode(db, CART, 'GENNAIO', new Date(end.getTime() - 1))
-    const shown = { discountCode: 'GENNAIO', totalCents: 884 }
+    const shown = getCart(db, CART, 'it', new Date(end.getTime() - 1))
     const late = (pageSeal: string | null) =>
       placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 884, shownCode: 'GENNAIO', pageSeal, paymentKey: 'key-1' }, end)
     const others = [sealPage('cart-2', shown), sealPage(CART, { ...shown, discountCode: 'MINI15' }), sealPage(CART, { ...shown, totalCents: 939 }), null, '', 'è'.repeat(64)]
     for (const seal of others) expect(late(seal)).toEqual({ ok: false, reason: 'totalChanged' })
     expect(late(sealPage(CART, shown)).ok).toBe(true)
+  })
+
+  it.each([
+    ['paid for', () => placeOrder(db, { userId: ADA, cartId: 'cart-2', cardNumber: GOOD, expectedTotalCents: 108, shownCode: 'GENNAIO', paymentKey: 'key-1' }, new Date('2026-01-31T12:01:00Z'))],
+    ['emptied', () => removeFromCart(db, 'cart-2', GEAR)],
+  ])('asks the full price for a new purchase when the page of a cart since %s is still open', (_case, finish) => {
+    const end = new Date('2026-02-01T00:00:00Z')
+    db.insert(discountCodes).values({ code: 'GENNAIO', percent: 20, expiresAt: end }).run()
+    const fill = (now: Date) => {
+      addToCart(db, 'cart-2', GEAR, now)
+      applyCode(db, 'cart-2', 'GENNAIO', now)
+    }
+    fill(new Date('2026-01-31T12:00:00Z'))
+    const pageSeal = sealPage('cart-2', getCart(db, 'cart-2', 'it', new Date('2026-01-31T12:00:00Z')))
+    finish()
+    fill(new Date('2026-01-31T12:02:00Z'))
+    const before = orderCount()
+    const late = placeOrder(db, { userId: ADA, cartId: 'cart-2', cardNumber: GOOD, expectedTotalCents: 108, shownCode: 'GENNAIO', pageSeal, paymentKey: 'key-2' }, end)
+    expect(late).toEqual({ ok: false, reason: 'totalChanged' })
+    expect(orderCount()).toBe(before)
   })
 
   it('does not take a full price for a discounted one when a changed cart happens to cost the same', () => {

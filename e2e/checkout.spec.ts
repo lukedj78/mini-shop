@@ -136,6 +136,33 @@ for (const { card, answer } of [
   })
 }
 
+test('a payment page left open does not carry an expired discount into a new purchase', async ({ page, context }) => {
+  const fill = async () => {
+    await fillCart(page)
+    await page.goto('/cart')
+    await page.getByRole('textbox', { name: 'Codice sconto' }).fill('scheda')
+    await page.getByRole('button', { name: 'Applica' }).click()
+    await expect(page.getByText(price('0,80'))).toBeVisible()
+  }
+  setDiscount('SCHEDA', new Date(Date.now() + 60 * 60_000))
+  await register(page)
+  await fill()
+  const left = await context.newPage()
+  await left.goto('/checkout')
+  await expect(pay(left)).toHaveText(`Paga ${price('0,80')}`)
+  await page.goto('/checkout')
+  await page.getByRole('button', { name: 'Usa la carta 4242 4242 4242 4242' }).click()
+  await pay(page).click()
+  await expect(page.getByRole('region', { name: 'Pagato' })).toContainText(price('0,80'))
+
+  await fill()
+  setDiscount('SCHEDA', new Date(Date.now() - 1000))
+  await left.getByRole('button', { name: 'Usa la carta 4242 4242 4242 4242' }).click()
+  await pay(left).click()
+  await expect(left.getByRole('main')).toContainText(`Il totale è cambiato: ora è ${price('1,00')}.`)
+  await expect(pay(left)).toHaveText(`Paga ${price('1,00')}`)
+})
+
 test('an order of someone else, and its files, look like they do not exist', async ({ page, request }) => {
   await register(page)
   // 1001 belongs to the demo account.

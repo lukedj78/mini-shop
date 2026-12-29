@@ -40,12 +40,12 @@ const LATE_PAYMENT_MS = 30 * 60 * 1000
 
 /**
  * Goes out with the payment page and comes back with the payment: it says that the shop showed this total, with this code
- * still in force. Null without a code, so a page opened after the code expired has none.
+ * still in force, for the purchase going on. Null without a code, so a page opened after the code expired has none.
  */
-export function sealPage(cartId: string, { discountCode, totalCents }: Pick<Cart, 'discountCode' | 'totalCents'>) {
+export function sealPage(cartId: string, { discountCode, totalCents, startedAt }: Pick<Cart, 'discountCode' | 'totalCents' | 'startedAt'>) {
   if (!discountCode) return null
   // The first word keeps it apart from anything else signed with the same secret.
-  return createHmac('sha256', authSecret()).update(JSON.stringify(['payment-page', cartId, discountCode, totalCents])).digest('hex')
+  return createHmac('sha256', authSecret()).update(JSON.stringify(['payment-page', cartId, startedAt, discountCode, totalCents])).digest('hex')
 }
 
 function isSealed(seal: string | null | undefined, expected: string | null) {
@@ -57,7 +57,8 @@ function isSealed(seal: string | null | undefined, expected: string | null) {
 /** The cart as it is now. A code that has just expired still counts when the payment page was opened, and showed it, before. */
 function cartToPay(db: Pick<Database, 'select'>, { cartId, expectedTotalCents, shownCode, pageSeal }: Payment, now: Date) {
   const cart = readCart(db, cartId, now)
-  const wasOpen = cart.expiredCode === shownCode && isSealed(pageSeal, sealPage(cartId, { discountCode: shownCode, totalCents: expectedTotalCents }))
+  const { startedAt } = cart
+  const wasOpen = cart.expiredCode === shownCode && isSealed(pageSeal, sealPage(cartId, { discountCode: shownCode, totalCents: expectedTotalCents, startedAt }))
   return wasOpen ? readCart(db, cartId, new Date(now.getTime() - LATE_PAYMENT_MS)) : cart
 }
 
