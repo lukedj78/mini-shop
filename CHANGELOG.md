@@ -30,6 +30,9 @@ Problemi noti:
 
 - Un progetto tolto dalla vendita mentre il catalogo è aperto sparisce senza un avviso sullo schermo (#154).
 - Quando compare l’avviso delle 99 copie, prezzi e pulsanti della stessa riga non sono più allineati (#158).
+- Con un telefono molto piccolo e il testo ingrandito al 200%, la pagina di pagamento esce dallo schermo: gli importi si leggono scorrendo di lato (#161).
+- Aprendo da usciti una pagina degli ordini diversa dalla prima, dopo l’accesso si arriva alla prima (#162).
+- La ricerca non trova un nome scritto con due spazi di seguito (#163).
 
 ## 1.0.2 — 28 dicembre 2026
 
