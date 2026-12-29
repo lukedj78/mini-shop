@@ -159,3 +159,4 @@ Gli agenti sono tre, con permessi diversi:
 |---|---|---|---|---|
 | 2026-12-29 | Preferiti (#94) | add | Richiesta di un cliente; serve anche a provare il flusso con una funzione nuova. Non contraddice i Non-goals e non sposta altro lavoro | chi mantiene il progetto |
 | 2026-12-29 | Recensioni sui progetti (#182) | add | Serve a provare feature-build su una funzione vera. Era tra i Non-goals: tolta di proposito. Non sposta altro lavoro | chi mantiene il progetto |
+| 2026-12-29 | Ordinare il catalogo per prezzo o voto (#187) | add | Usa il voto delle recensioni appena arrivate e riprova feature-build dopo le correzioni. Non contraddice i Non-goals e non sposta altro lavoro | chi mantiene il progetto |
