@@ -25,8 +25,8 @@ export function listProducts(db: Database, locale: Locale): Product[] {
     }))
 }
 
-/** The projects with these letters in their name in either language, capitals or not: changing language keeps the search. */
+/** The projects with these letters in their name in either language, capitals or not: changing language keeps the search. Several spaces in a row count as one, as a pasted name may have them. */
 export function findByName(all: Product[], text: string): Product[] {
-  const wanted = text.trim().toLowerCase()
+  const wanted = text.trim().replace(/\s+/g, ' ').toLowerCase()
   return all.filter(({ names }) => names.some((name) => name.toLowerCase().includes(wanted)))
 }
