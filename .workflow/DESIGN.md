@@ -153,6 +153,7 @@ Tutto ad angolo vivo. Pulsanti e campi 3 px. Solo i contrassegni sono arrotondat
 - **Progetto:** tavola, didascalia con il tempo di stampa, nome, descrizione, prezzo, pulsante. In alto a destra sulla tavola c'è il cuore dei preferiti: solo contorno, pieno quando il progetto è segnato, sempre in bianco e mai in brace.
 - **Stelle:** voto da 1 a 5, piene in inchiostro e vuote con il solo contorno, mai in brace. Dove si vota il contorno vuoto è #625F5C, perché prima del voto è l'unica cosa che si vede; dove si legge è #C9C6C3. 28 px dove si vota, 20 px dove si legge; nel catalogo una sola stella da 18 px accanto al voto medio.
 - **Recensioni:** elenco con un bordo sottile tra una e l'altra; la propria sta a destra in un riquadro velo largo 390 px, su telefono sopra l'elenco.
+- **Ordina per:** una riga di collegamenti in didascalia sopra i progetti, a 28 px l'uno dall'altro; quello in uso è in inchiostro con una sottolineatura di 2 px, gli altri in grigio. Su telefono l'etichetta sta sopra e i collegamenti vanno su due colonne, a 32 px.
 - **Assistente:** pannello a destra da desktop, tutta la pagina su telefono. Le sue risposte sono testo semplice, quelle di chi scrive hanno il fondo velo.
 
 ## Do's and Don'ts

@@ -1,0 +1,25 @@
+{
+  "answer": "yes",
+  "jobs": [
+    "board"
+  ],
+  "asked": [
+    "board"
+  ],
+  "user_said": "si accendi",
+  "decided_at": "2026-12-29T23:13:41Z",
+  "new_issues": false,
+  "urgent": false,
+  "where": "claude",
+  "at": "02:07",
+  "tz": "Europe/Rome",
+  "when": {},
+  "created": {
+    "board": {
+      "ref": "https://claude.ai/code/routines/trig_01JCb4Hxp3n9eU6mzAV4Z6b2",
+      "on": [
+        "schedule"
+      ]
+    }
+  }
+}
