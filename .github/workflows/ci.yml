@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main, develop]
+  # GitHub starts no run for a merge made by a workflow: the door starts it.
+  workflow_dispatch:
 
 permissions:
   contents: read
