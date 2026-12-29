@@ -78,3 +78,36 @@ for (const { prefix, send, code, enter, later, pages } of [
     }
   })
 }
+
+for (const { prefix, add, later, pages } of [
+  { prefix: '', add: 'Crea una passkey', later: 'Non ora', pages: 'Pagine degli ordini' },
+  { prefix: '/en', add: 'Create a passkey', later: 'Not now', pages: 'Pages of orders' },
+]) {
+  test(`the passkey goes back to the page of the orders it was asked from, at ${prefix || '/'}`, async ({ page, context }) => {
+    const devtools = await context.newCDPSession(page)
+    await devtools.send('WebAuthn.enable')
+    await devtools.send('WebAuthn.addVirtualAuthenticator', {
+      options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true },
+    })
+    const mine = addOrders(await register(page), 120)
+    const leave = async (asked: string, by: 'later' | 'create') => {
+      await page.goto(`${prefix}/orders${asked}`)
+      await page.getByRole('link', { name: add }).click()
+      // The same words name the button of the page of the passkey.
+      if (by === 'create') await page.getByRole('button', { name: add }).click()
+      else await page.getByRole('link', { name: later }).click()
+      await expect(page.getByRole('navigation', { name: pages })).toBeVisible()
+    }
+
+    for (const by of ['later', 'create'] as const) {
+      await leave('?page=3', by)
+      await expect(page, by).toHaveURL(`${prefix}/orders?page=3`)
+      expect(await numbers(page), by).toEqual(mine.slice(100))
+    }
+    // What names no page is the list from the start.
+    for (const asked of ['', '?page=due', '?page=2&page=3']) {
+      await leave(asked, 'later')
+      await expect(page, asked).toHaveURL(`${prefix}/orders`)
+    }
+  })
+}
