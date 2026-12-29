@@ -87,3 +87,22 @@ export const orderLines = sqliteTable(
   },
   (table) => [primaryKey({ columns: [table.orderNumber, table.productId] })],
 )
+
+/** What a person says of a project they bought: one for each project, changed in place. */
+export const reviews = sqliteTable(
+  'reviews',
+  {
+    productId: text()
+      .notNull()
+      .references(() => products.id),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    stars: integer().notNull(),
+    /** Null: only the stars. */
+    comment: text(),
+    /** The day it first came out: changing it doesn't move it. */
+    createdAt: integer({ mode: 'timestamp_ms' }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.productId, table.userId] }), check('reviews_stars', sql`${table.stars} between 1 and 5`)],
+)

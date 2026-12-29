@@ -58,6 +58,27 @@ export function addOrders(email: string, count: number) {
   return numbers.reverse()
 }
 
+/** Writes one order of these projects for this person, and gives its number. */
+export function buy(email: string, ...productIds: string[]) {
+  const db = new Sqlite(process.env.E2E_DATABASE_FILE, { timeout: 5000 })
+  const number = Number(
+    db
+      .prepare("insert into orders (user_id, payment_key, subtotal_cents, discount_percent, discount_cents, total_cents, created_at) select id, ?, 35, 0, 0, 35, ? from user where email = ?")
+      .run(crypto.randomUUID(), Date.now() - 600_000, email).lastInsertRowid,
+  )
+  for (const [index, id] of productIds.entries()) db.prepare('insert into order_lines (order_number, position, product_id, name_it, name_en, unit_price_cents, copies) values (?, ?, ?, ?, ?, 35, 1)').run(number, index + 1, id, id, id)
+  db.close()
+  return number
+}
+
+/** What this person has published: the project and the stars. */
+export function reviewsOf(email: string) {
+  const db = new Sqlite(process.env.E2E_DATABASE_FILE, { readonly: true, timeout: 5000 })
+  const found = db.prepare('select product_id, stars from reviews join user on user.id = user_id where email = ?').all(email)
+  db.close()
+  return found
+}
+
 /** Puts every project of this page's cart at 99 copies, the most there can be. */
 export async function fillCart(page: Page) {
   const id = (await page.context().cookies()).find((cookie) => cookie.name === 'mini-shop-cart')?.value

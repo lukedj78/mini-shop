@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { safeDestination } from '@/lib/auth/destination'
 
 describe('where to go after signing in', () => {
-  it.each(['/', '/cart', '/checkout', '/orders', '/orders?page=3', '/orders?page=60', '/orders?page=03', '/orders/1001', '/orders/1001/receipt'])('goes back to %s', (page) => {
+  it.each(['/', '/cart', '/checkout', '/orders', '/orders?page=3', '/orders?page=60', '/orders?page=03', '/orders/1001', '/orders/1001/receipt', '/projects/trottola/reviews'])('goes back to %s', (page) => {
     expect(safeDestination(page)).toBe(page)
   })
 
@@ -12,6 +12,10 @@ describe('where to go after signing in', () => {
     '/orders/1001/receipt/https://example.org',
     '/orders/1001/receipt?next=https://example.org',
     '/orders/receipt',
+    '/projects/trottola',
+    '/projects/../reviews',
+    '/projects/trottola/reviews/https://example.org',
+    '/projects/trottola/reviews?next=https://example.org',
     '/orders/abc/receipt',
     '/orders/1001/files/trottola',
     // What names no page of the list, and anything beside the page.
