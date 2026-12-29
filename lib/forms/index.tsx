@@ -9,6 +9,8 @@ import { Alert, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { Rating } from '@/components/ui/rating'
+import { Textarea } from '@/components/ui/textarea'
 
 // The one way to write a form here: a zod schema whose messages are already in the page's language, `useShopForm`, and
 // the parts below. Errors appear after the first attempt to send and then follow the typing; the button is never
@@ -18,7 +20,7 @@ const { fieldContext, formContext, useFieldContext, useFormContext } = createFor
 
 /** The first error of the field in use, as text. */
 export function useFieldMessage() {
-  const [first] = useFieldContext<string>().state.meta.errors as unknown[]
+  const [first] = useFieldContext<unknown>().state.meta.errors as unknown[]
   if (!first) return undefined
   return typeof first === 'string' ? first : (first as { message: string }).message
 }
@@ -34,6 +36,36 @@ function TextField({ label, description, ...props }: TextFieldProps) {
       <FieldLabel>{label}</FieldLabel>
       <Input value={field.state.value} onChange={(event) => field.handleChange(event.target.value)} {...props} />
       {description && <FieldDescription>{description}</FieldDescription>}
+      {message && <FieldError match>{message}</FieldError>}
+    </Field>
+  )
+}
+
+type TextAreaFieldProps = Omit<ComponentProps<typeof Textarea>, 'value' | 'onChange' | 'onBlur' | 'name'> & { label: ReactNode; description?: ReactNode }
+
+function TextAreaField({ label, description, ...props }: TextAreaFieldProps) {
+  const field = useFieldContext<string>()
+  const message = useFieldMessage()
+  return (
+    <Field name={field.name} invalid={Boolean(message)}>
+      <FieldLabel>{label}</FieldLabel>
+      <Textarea value={field.state.value} onChange={(event) => field.handleChange(event.target.value)} {...props} />
+      {description && <FieldDescription>{description}</FieldDescription>}
+      {message && <FieldError match>{message}</FieldError>}
+    </Field>
+  )
+}
+
+type RatingFieldProps = Omit<ComponentProps<typeof Rating>, 'value' | 'onValueChange' | 'name'> & { label: ReactNode }
+
+/** Stars to pick from. Null until the person picks. */
+function RatingField({ label, ...props }: RatingFieldProps) {
+  const field = useFieldContext<number | null>()
+  const message = useFieldMessage()
+  return (
+    <Field name={field.name} invalid={Boolean(message)}>
+      <FieldLabel>{label}</FieldLabel>
+      <Rating value={field.state.value} onValueChange={(value) => field.handleChange(value)} {...props} />
       {message && <FieldError match>{message}</FieldError>}
     </Field>
   )
@@ -109,7 +141,7 @@ function SubmitButton({ children, ...props }: ComponentProps<typeof Button>) {
   )
 }
 
-const { useAppForm } = createFormHook({ fieldContext, formContext, fieldComponents: { TextField }, formComponents: { Form, SubmitButton } })
+const { useAppForm } = createFormHook({ fieldContext, formContext, fieldComponents: { TextField, TextAreaField, RatingField }, formComponents: { Form, SubmitButton } })
 
 /** Messages by field, when the server refuses what the schema let through. */
 export type Refusals<Values> = Partial<Record<keyof Values & string, string>>
