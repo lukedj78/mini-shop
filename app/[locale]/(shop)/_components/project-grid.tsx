@@ -21,14 +21,17 @@ export async function ProjectGrid({ products }: { products: Product[] }) {
         description="Reads every project on sale on this page, with price and print time. To add one to the cart, press its button."
         data={products.map((product) => plainProject(locale, product))}
       />
-      <ul className="grid grid-cols-2 gap-x-item gap-y-panel md:gap-x-panel md:gap-y-section lg:grid-cols-4">
+      {/* Each card takes four rows of the grid and shares them with those beside it: picture, words, price and Add,
+          notice. A notice makes its row taller without moving the prices and buttons above it. The space between one
+          card and the next is the card's own, as a gap of the grid would also part its rows. */}
+      <ul className="-mb-panel grid grid-cols-2 gap-x-item md:-mb-section md:gap-x-panel lg:grid-cols-4">
         {products.map((product) => (
-          <li key={product.id} id={product.id} className="flex scroll-mt-row flex-col gap-snug md:gap-item">
+          <li key={product.id} id={product.id} className="row-span-4 grid scroll-mt-row grid-cols-1 grid-rows-subgrid pb-panel md:pb-section">
             <div data-surface="plate" className="relative grid h-45 place-items-center overflow-hidden md:h-71">
               <Image src={`/art/${product.id}.svg`} alt="" width={400} height={400} unoptimized className="h-2/3 w-auto max-w-7/8 object-contain" />
               <FavouriteButton productId={product.id} name={product.name} marked={marked.has(product.id)} />
             </div>
-            <div className="flex flex-1 flex-col gap-hair">
+            <div className="mt-snug flex flex-col gap-hair md:mt-item">
               <p className="caption-label text-muted-foreground">
                 {t('printTime', { hours: Math.floor(product.printMinutes / 60), minutes: product.printMinutes % 60 })}
               </p>
@@ -36,10 +39,11 @@ export async function ProjectGrid({ products }: { products: Product[] }) {
               <p className="text-caption leading-snug text-muted-foreground">{product.description}</p>
               <ProjectScore productId={product.id} name={product.name} score={scores.get(product.id)} />
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-tight">
-              <p className="text-heading-sm tabular-nums">{format.number(product.priceCents / 100, 'price')}</p>
-              <AddButton productId={product.id} name={product.name} />
-            </div>
+            <AddButton
+              productId={product.id}
+              name={product.name}
+              price={<p className="text-heading-sm tabular-nums">{format.number(product.priceCents / 100, 'price')}</p>}
+            />
           </li>
         ))}
       </ul>
