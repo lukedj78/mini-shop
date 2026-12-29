@@ -2,7 +2,7 @@
   "project_slug": "mini-shop",
   "project_name": "Mini Shop",
   "created_at": "2026-12-28T10:27:11Z",
-  "updated_at": "2026-12-28T14:46:19Z",
+  "updated_at": "2026-12-29T19:27:58Z",
   "phase": "scaffolded",
   "contract_version": 1,
   "stack": {
@@ -217,7 +217,7 @@
     }
   ],
   "meta_digest": {
-    "sha256": "99f39575d49df316",
+    "sha256": "fd8c46f6126bfa72",
     "checked_phase": "scaffolded"
   },
   "inventory": {
@@ -312,7 +312,27 @@
       "decided_at": "2026-12-28T11:02:40Z"
     },
     "eve_version": "1.29.0",
-    "agent_model": "fixed answers, no key"
+    "agent_model": "fixed answers, no key",
+    "work_levels": {
+      "agents": {
+        "claude": {
+          "light": {
+            "model": "haiku",
+            "effort": "low"
+          },
+          "standard": {
+            "model": "sonnet",
+            "effort": "medium"
+          },
+          "deep": {
+            "model": "opus",
+            "effort": "high"
+          }
+        }
+      },
+      "user_said": "Scelta dell'utente, 29 dicembre 2026 (sintesi): i modelli secondo le nostre usanze",
+      "decided_at": "2026-12-29T19:27:58Z"
+    }
   },
   "compliance": {
     "data_categories": [],
