@@ -19,7 +19,7 @@
     "title": "You buy the design. You print the object.",
     "text": "Eight designs for your 3D printer. Choose how many copies you want to print and download the files from your order.",
     "artAlt": "A spiral vase halfway through printing, its last layer still glowing",
-    "action": "See the designs"
+    "action": "Browse the designs"
   },
   "NotFound": {
     "title": "This page doesn’t exist",
@@ -39,13 +39,23 @@
     "add": "Add",
     "addNamed": "Add {name}",
     "added": "{name} is in the cart.",
+    "full": "{name} is already at 99 copies, the maximum: no copy was added.",
     "gone": "{name} is no longer for sale."
+  },
+  "Search": {
+    "label": "Search by name",
+    "submit": "Search",
+    "title": "Catalogue",
+    "found": "{count, plural, one {One design} other {# designs}} with “{name}” in the name.",
+    "none": "No design is called “{name}”.",
+    "all": "See all designs"
   },
   "Cart": {
     "title": "Cart",
     "emptyTitle": "The cart is empty",
     "emptyText": "There’s only the first layer here. Choose a design to carry on printing.",
     "emptyAction": "Go to the catalogue",
+    "started": "Started on {date}",
     "each": "{price} a copy",
     "copies": "Copies",
     "copiesOf": "Copies of {name}",
@@ -61,6 +71,7 @@
     "missing": "Enter a code.",
     "unknown": "This code doesn’t exist.",
     "expired": "This code has expired.",
+    "noLongerValid": "The code {code} has expired: the discount no longer applies.",
     "checkout": "Go to payment"
   },
   "Totals": {
@@ -145,27 +156,35 @@
     "signOut": "Sign out",
     "addPasskey": "Create a passkey",
     "emptyTitle": "You have no orders yet",
-    "emptyText": "When you buy a project, you’ll find it here with its files.",
+    "emptyText": "When you buy a design, you’ll find it here with its files.",
     "emptyAction": "Go to the catalogue",
     "order": "Order {number}",
-    "summary": "{date}, {projects, plural, one {# project} other {# projects}}, {copies, plural, one {# copy} other {# copies}}",
+    "summary": "{date}, {projects, plural, one {# design} other {# designs}}, {copies, plural, one {# copy} other {# copies}}",
     "open": "Open",
     "openNamed": "Open order {number}",
     "all": "All orders",
+    "pages": "Pages of orders",
+    "page": "Page {page}",
+    "receipt": "Receipt",
+    "sheet": "Export as CSV",
+    "receiptOf": "Receipt for order {number}",
+    "backToOrder": "Back to the order",
+    "reference": "Payment reference: {reference}",
+    "paidBy": "Paid by {name} on {date}",
     "confirmed": "{date}, confirmed",
     "paid": "Payment successful. Your files are ready to download.",
     "paidTitle": "Paid",
-    "filesNotice": "The files are samples and show the project, the order and the copies allowed.",
+    "filesNotice": "The files are samples and show the design, the order and the copies allowed.",
     "copiesAt": "{copies, plural, one {# copy} other {# copies}} at {price}",
     "download": "Download",
     "downloadNamed": "Download the file of {name}",
-    "file": "Mini Shop, sample file\n\nProject: {name}\nOrder: {number}\nCopies allowed: {copies, number}\n"
+    "file": "Mini Shop, sample file\n\nDesign: {name}\nOrder: {number}\nCopies allowed: {copies, number}\n"
   },
   "Assistant": {
     "open": "Assistant",
     "title": "Assistant",
     "close": "Close",
-    "empty": "I can recommend a project to print or tell you about your orders.",
+    "empty": "I can recommend a design to print or tell you about your orders.",
     "you": "You:",
     "assistant": "Assistant:",
     "thinking": "Looking.",

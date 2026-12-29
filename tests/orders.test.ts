@@ -1,9 +1,12 @@
 import { eq } from 'drizzle-orm'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { openDatabase, type Database } from '@/lib/db/open'
-import { orders, products } from '@/lib/db/schema'
-import { addToCart, applyCode, getCart, setCopies } from '@/lib/shop/cart'
-import { getOrder, getOrderFile, listOrders, placeOrder } from '@/lib/shop/orders'
+import { discountCodes, orders, products } from '@/lib/db/schema'
+import { addToCart, applyCode, getCart, removeFromCart, setCopies } from '@/lib/shop/cart'
+import { getOrder, getOrderFile, getOrderSheet, getReceipt, justPaid, listOrders, listOrdersPage, placeOrder, sealPage } from '@/lib/shop/orders'
+
+// The real one is a file beside the database, and the one of the tests is in memory.
+vi.mock('@/lib/auth/secret', () => ({ authSecret: () => 'the secret of the tests' }))
 
 const CART = 'cart-1'
 const GEAR = 'ingranaggio-a-sedici-denti'
@@ -17,7 +20,7 @@ const DECLINED = '4000 0000 0000 0002'
 describe('paying', () => {
   let db: Database
   const pay = (changes: Partial<Parameters<typeof placeOrder>[1]> = {}) =>
-    placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 939, paymentKey: 'key-1', ...changes })
+    placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 939, shownCode: 'MINI15', paymentKey: 'key-1', ...changes })
   const orderCount = () => db.select().from(orders).all().length
 
   beforeEach(() => {
@@ -44,6 +47,134 @@ describe('paying', () => {
       ],
     })
     expect(getCart(db, CART, 'it')).toMatchObject({ lines: [], discountCode: null })
+  })
+
+  it('is announced only in the first two minutes', () => {
+    const createdAt = new Date('2026-12-28T10:00:00Z')
+    expect(justPaid({ createdAt }, new Date('2026-12-28T10:01:00Z'))).toBe(true)
+    expect(justPaid({ createdAt }, new Date('2026-12-28T10:02:00Z'))).toBe(false)
+  })
+
+  it('gives the payment a reference of four digits', () => {
+    pay()
+    expect(String(getReceipt(db, ADA, '1003', 'it')?.reference)).toMatch(/^\d{4}$/)
+    expect(getReceipt(db, ADA, '1001', 'it')?.reference).toBeNull()
+  })
+
+  // Orders that already hold a reference, as after a long time in business.
+  const holdReferences = (first: number, last: number) =>
+    db.transaction((tx) => {
+      const paid = { userId: GRACE, subtotalCents: 0, discountPercent: 0, discountCents: 0, totalCents: 0, createdAt: new Date() }
+      for (let reference = first; reference <= last; reference++) tx.insert(orders).values({ ...paid, paymentKey: `old-${reference}`, reference }).run()
+    })
+  const payAgain = (attempt: number) => {
+    addToCart(db, CART, GEAR)
+    return pay({ expectedTotalCents: 135, paymentKey: `again-${attempt}` })
+  }
+
+  it('goes through when many references are already taken', () => {
+    holdReferences(1000, 5499)
+    expect(pay().ok).toBe(true)
+    for (let attempt = 0; attempt < 40; attempt++) expect(payAgain(attempt).ok).toBe(true)
+  })
+
+  it('finds the last reference that is free', () => {
+    holdReferences(1000, 4320)
+    holdReferences(4322, 9999)
+    const paid = pay()
+    expect(getReceipt(db, ADA, String(paid.ok && paid.orderNumber), 'it')?.reference).toBe(4321)
+  })
+
+  it('goes on with five digits when those of four are all taken', () => {
+    holdReferences(1000, 9999)
+    const paid = pay()
+    expect(paid.ok).toBe(true)
+    expect(String(getReceipt(db, ADA, String(paid.ok && paid.orderNumber), 'it')?.reference)).toMatch(/^\d{5}$/)
+    expect(payAgain(1).ok).toBe(true)
+  })
+
+  it('keeps the discount of a code that expires while the payment is open, for half an hour', () => {
+    const end = new Date('2026-02-01T00:00:00Z')
+    db.insert(discountCodes).values({ code: 'GENNAIO', percent: 20, expiresAt: end }).run()
+    const before = new Date(end.getTime() - 1)
+    expect(applyCode(db, CART, 'GENNAIO', before)).toBeNull()
+    // The page of the payment, opened just before.
+    const shown = getCart(db, CART, 'it', before)
+    expect(shown).toMatchObject({ discountCode: 'GENNAIO', totalCents: 884 })
+    const pageSeal = sealPage(CART, shown)
+    const late = (minutes: number, changes = {}) =>
+      placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 884, shownCode: 'GENNAIO', pageSeal, paymentKey: 'key-1', ...changes }, new Date(end.getTime() + minutes * 60_000))
+    expect(late(0, { cardNumber: DECLINED })).toEqual({ ok: false, reason: 'cardDeclined' })
+    expect(late(30)).toEqual({ ok: false, reason: 'totalChanged' })
+    const paid = late(29)
+    expect(paid.ok).toBe(true)
+    expect(getOrder(db, ADA, String(paid.ok && paid.orderNumber), 'it')).toMatchObject({ discountPercent: 20, discountCents: 221, totalCents: 884 })
+  })
+
+  it('does not count a code that expired in the cart before the payment was opened', () => {
+    const end = new Date('2026-02-01T00:00:00Z')
+    db.insert(discountCodes).values({ code: 'GENNAIO', percent: 20, expiresAt: end }).run()
+    applyCode(db, CART, 'GENNAIO', new Date(end.getTime() - 1))
+    expect(getCart(db, CART, 'it', end)).toMatchObject({ discountCode: null, expiredCode: 'GENNAIO', discountCents: 0, totalCents: 1105 })
+    const paid = placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 1105, shownCode: null, paymentKey: 'key-1' }, end)
+    expect(getOrder(db, ADA, String(paid.ok && paid.orderNumber), 'it')).toMatchObject({ discountPercent: 0, totalCents: 1105 })
+  })
+
+  it('asks the full price for an expired code when the payment was not opened in time', () => {
+    const end = new Date('2026-02-01T00:00:00Z')
+    db.insert(discountCodes).values({ code: 'GENNAIO', percent: 20, expiresAt: end }).run()
+    applyCode(db, CART, 'GENNAIO', new Date(end.getTime() - 1))
+    const opened = getCart(db, CART, 'it', end)
+    const paid = placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 884, shownCode: 'GENNAIO', paymentKey: 'key-1' }, end)
+    expect(paid).toEqual({ ok: false, reason: 'totalChanged' })
+    expect(orderCount()).toBe(2)
+    expect(sealPage(CART, opened)).toBeNull()
+  })
+
+  it('keeps the discount only for the cart, the code and the total of the page that was opened', () => {
+    const end = new Date('2026-02-01T00:00:00Z')
+    db.insert(discountCodes).values({ code: 'GENNAIO', percent: 20, expiresAt: end }).run()
+    applyCode(db, CART, 'GENNAIO', new Date(end.getTime() - 1))
+    const shown = getCart(db, CART, 'it', new Date(end.getTime() - 1))
+    const late = (pageSeal: string | null) =>
+      placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 884, shownCode: 'GENNAIO', pageSeal, paymentKey: 'key-1' }, end)
+    const others = [sealPage('cart-2', shown), sealPage(CART, { ...shown, discountCode: 'MINI15' }), sealPage(CART, { ...shown, totalCents: 939 }), null, '', 'è'.repeat(64)]
+    for (const seal of others) expect(late(seal)).toEqual({ ok: false, reason: 'totalChanged' })
+    expect(late(sealPage(CART, shown)).ok).toBe(true)
+  })
+
+  it.each([
+    ['paid for', () => placeOrder(db, { userId: ADA, cartId: 'cart-2', cardNumber: GOOD, expectedTotalCents: 108, shownCode: 'GENNAIO', paymentKey: 'key-1' }, new Date('2026-01-31T12:01:00Z'))],
+    ['emptied', () => removeFromCart(db, 'cart-2', GEAR)],
+  ])('asks the full price for a new purchase when the page of a cart since %s is still open', (_case, finish) => {
+    const end = new Date('2026-02-01T00:00:00Z')
+    db.insert(discountCodes).values({ code: 'GENNAIO', percent: 20, expiresAt: end }).run()
+    const fill = (now: Date) => {
+      addToCart(db, 'cart-2', GEAR, now)
+      applyCode(db, 'cart-2', 'GENNAIO', now)
+    }
+    fill(new Date('2026-01-31T12:00:00Z'))
+    const pageSeal = sealPage('cart-2', getCart(db, 'cart-2', 'it', new Date('2026-01-31T12:00:00Z')))
+    finish()
+    fill(new Date('2026-01-31T12:02:00Z'))
+    const before = orderCount()
+    const late = placeOrder(db, { userId: ADA, cartId: 'cart-2', cardNumber: GOOD, expectedTotalCents: 108, shownCode: 'GENNAIO', pageSeal, paymentKey: 'key-2' }, end)
+    expect(late).toEqual({ ok: false, reason: 'totalChanged' })
+    expect(orderCount()).toBe(before)
+  })
+
+  it('does not take a full price for a discounted one when a changed cart happens to cost the same', () => {
+    const end = new Date('2026-02-01T00:00:00Z')
+    db.insert(discountCodes).values({ code: 'GENNAIO', percent: 20, expiresAt: end }).run()
+    const cartId = 'cart-2'
+    addToCart(db, cartId, GEAR)
+    setCopies(db, cartId, GEAR, 4)
+    applyCode(db, cartId, 'GENNAIO', new Date(end.getTime() - 1))
+    const { totalCents } = getCart(db, cartId, 'it', end)
+    // In another tab. Five with the discount cost as much as four without.
+    setCopies(db, cartId, GEAR, 5)
+    const paid = placeOrder(db, { userId: ADA, cartId, cardNumber: GOOD, expectedTotalCents: totalCents, shownCode: null, paymentKey: 'key-1' }, end)
+    expect(paid).toEqual({ ok: false, reason: 'totalChanged' })
   })
 
   it('takes the card number however it is spaced', () => {
@@ -91,7 +222,7 @@ describe('the orders', () => {
   beforeEach(() => {
     db = openDatabase(':memory:')
     addToCart(db, CART, GEAR)
-    placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 135, paymentKey: 'key-1' }, new Date('2026-12-28'))
+    placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 135, shownCode: null, paymentKey: 'key-1' }, new Date('2026-12-28'))
   })
 
   it('are listed from the newest, only those of the person', () => {
@@ -100,9 +231,61 @@ describe('the orders', () => {
     expect(listOrders(db, 'nobody', 'it')).toEqual([])
   })
 
+  it('are all listed, however many they are', () => {
+    const paid = { userId: ADA, subtotalCents: 135, discountPercent: 0, discountCents: 0, totalCents: 135, createdAt: new Date('2026-12-28') }
+    db.insert(orders).values(Array.from({ length: 25 }, (_, index) => ({ ...paid, paymentKey: `more-${index}` }))).run()
+    const numbers = listOrders(db, ADA, 'it').map(({ number }) => number)
+    expect(numbers).toEqual([...Array.from({ length: 26 }, (_, index) => 1028 - index), 1001])
+  })
+
+  it('come fifty to a page, each one once, with their own projects', () => {
+    const paid = { userId: ADA, subtotalCents: 135, discountPercent: 0, discountCents: 0, totalCents: 135, createdAt: new Date('2026-12-28') }
+    db.insert(orders).values(Array.from({ length: 98 }, (_, index) => ({ ...paid, paymentKey: `more-${index}` }))).run()
+    const pages = (asked?: string) => listOrdersPage(db, ADA, 'it', asked)
+    expect(pages()).toMatchObject({ page: 1, pages: 2 })
+    expect(['1', '2'].flatMap((asked) => pages(asked).orders)).toEqual(listOrders(db, ADA, 'it'))
+    expect(pages('2').orders).toHaveLength(50)
+    expect(pages('2').orders.at(-1)).toMatchObject({ number: 1001, copies: 1, lines: [{ name: 'Razzo da scrivania' }] })
+    db.insert(orders).values({ ...paid, paymentKey: 'one-more' }).run()
+    expect(pages('3')).toMatchObject({ page: 3, pages: 3, orders: [{ number: 1001 }] })
+    expect(listOrdersPage(db, 'nobody', 'it', '2')).toEqual({ orders: [], page: 1, pages: 1 })
+  })
+
   it('keep the names and prices of that day when the catalogue changes', () => {
     db.update(products).set({ priceCents: 999, nameIt: 'Altro' }).run()
     expect(getOrder(db, ADA, '1003', 'it')).toMatchObject({ totalCents: 135, lines: [{ name: 'Ingranaggio a sedici denti', unitPriceCents: 135 }] })
+  })
+
+  it('come out as a sheet, in the language asked for', () => {
+    expect(getOrderSheet(db, ADA, '1001', 'it')).toBe('"Razzo da scrivania";1;2,15;2,15\n"Totale";1;;2,15')
+    expect(getOrderSheet(db, GRACE, '1002', 'en')).toBe('"Spiral vase",2,3.90,7.80\n"Total",2,,7.80')
+    expect(getOrderSheet(db, ADA, '9999', 'it')).toBeUndefined()
+  })
+
+  it('come out as a sheet that ends with the total paid, after the discount', () => {
+    addToCart(db, CART, 'vaso-a-spirale')
+    setCopies(db, CART, 'vaso-a-spirale', 2)
+    addToCart(db, CART, 'trottola')
+    applyCode(db, CART, 'MINI15')
+    expect(placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 693, shownCode: 'MINI15', paymentKey: 'key-2' })).toEqual({ ok: true, orderNumber: 1004 })
+    expect(getOrderSheet(db, ADA, '1004', 'it')).toBe('"Vaso a spirale";2;3,90;7,80\n"Trottola";1;0,35;0,35\n"Totale";3;;6,93')
+    expect(getOrderSheet(db, ADA, '1004', 'en')).toBe('"Spiral vase",2,3.90,7.80\n"Spinning top",1,0.35,0.35\n"Total",3,,6.93')
+  })
+
+  it('come out as a sheet only for who bought them', () => {
+    expect(getOrderSheet(db, ADA, '1002', 'it')).toBeUndefined()
+    expect(getOrderSheet(db, GRACE, '1001', 'it')).toBeUndefined()
+  })
+
+  it('have a receipt with the name of who paid', () => {
+    expect(getReceipt(db, ADA, '1003', 'it')).toMatchObject({ number: 1003, buyer: 'Ada', totalCents: 135, lines: [{ name: 'Ingranaggio a sedici denti', copies: 1 }] })
+    expect(getReceipt(db, ADA, '9999', 'it')).toBeUndefined()
+  })
+
+  it('have a receipt only for who bought them, like the order itself', () => {
+    expect(getReceipt(db, GRACE, '1003', 'it')).toBeUndefined()
+    expect(getReceipt(db, ADA, '1002', 'it')).toBeUndefined()
+    expect(getReceipt(db, GRACE, '1002', 'it')).toMatchObject({ number: 1002, buyer: 'Grace' })
   })
 
   it('answer the same for a number of someone else and one that does not exist', () => {
@@ -120,7 +303,7 @@ describe('the orders', () => {
     addToCart(db, CART, KNOB)
     setCopies(db, CART, KNOB, 7)
     addToCart(db, CART, HOLDER)
-    expect(placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 835, paymentKey: 'key-2' })).toEqual({ ok: true, orderNumber: 1004 })
+    expect(placeOrder(db, { userId: ADA, cartId: CART, cardNumber: GOOD, expectedTotalCents: 835, shownCode: null, paymentKey: 'key-2' })).toEqual({ ok: true, orderNumber: 1004 })
     expect(getOrderFile(db, ADA, '1004', GEAR, 'it')).toEqual({ orderNumber: 1004, name: 'Ingranaggio a sedici denti', copies: 1 })
     expect(getOrderFile(db, ADA, '1004', KNOB, 'it')).toEqual({ orderNumber: 1004, name: 'Manopola zigrinata', copies: 7 })
     expect(getOrderFile(db, ADA, '1004', HOLDER, 'en')).toEqual({ orderNumber: 1004, name: 'Hexagonal pen holder', copies: 1 })

@@ -1,24 +1,39 @@
-# US-6 — Come visitatore, voglio cercare un progetto per nome, così lo trovo subito. Prevista per la 1.1.0.
+# US-6 — Come visitatore, voglio cercare un progetto per nome, così lo trovo subito.
 
-Search by name is planned for 1.1.0 and is not in this version.
+A visitor types part of a name on the home page and sees only the projects that match, with the same cards and prices. The search is in the address, so it can be shared and reloaded.
 
 ## Sub-features
 
-- `us-6-a4-empty` empty state of A4 Ricerca nel catalogo (1.1.0)
-- none until 1.1.0
+- `us-6-find` find by part of the name, whatever the capitals
+- `us-6-a4-empty` empty state of A4 Ricerca nel catalogo: no project has that name
 
 ## How to get to it (user POV)
 
-- A4 Ricerca nel catalogo (1.1.0) — `/?q=` (visitor)
+- A4 Ricerca nel catalogo — the field `Cerca per nome` on `/`, or `/?q=…` (visitor)
 
 ## Driving it with `drive.mjs`
 
 Preconditions:
 
-- none
+- none beyond the baseline
 
-- **Nothing to drive.** The catalogue has no search field in 1.0.0; its absence is not a defect.
+- **Find, then find nothing.** Run:
+
+  ```bash
+  node .claude/skills/verify-web/scripts/drive.mjs us-6 <<'JS'
+  await page.goto('/')
+  await page.getByRole('searchbox', { name: 'Cerca per nome' }).fill('VASO')
+  await page.getByRole('button', { name: 'Cerca' }).click()
+  await expect(page).toHaveURL(/\?q=VASO$/)
+  await expect(page.getByRole('button', { name: 'Aggiungi Vaso a spirale' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Aggiungi / })).toHaveCount(1)
+  await shot('found')
+  await page.goto('/?q=zzz')
+  await expect(page.getByRole('button', { name: /^Aggiungi / })).toHaveCount(0)
+  await shot('nothing')
+  JS
+  ```
 
 ## Gotchas
 
-- Fill in this file together with the feature.
+- An empty search is the whole catalogue, not an empty result.

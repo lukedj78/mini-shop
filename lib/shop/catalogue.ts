@@ -3,7 +3,8 @@ import type { Locale } from '@/i18n/routing'
 import type { Database } from '@/lib/db/open'
 import { products } from '@/lib/db/schema'
 
-export type Product = { id: string; name: string; description: string; printMinutes: number; priceCents: number }
+/** `name` is in the language of the page, `names` in every language: a search finds them all. */
+export type Product = { id: string; name: string; names: string[]; description: string; printMinutes: number; priceCents: number }
 
 /** A name saved in both languages, in the one asked for. */
 export const nameIn = (locale: Locale, row: { nameIt: string; nameEn: string }) => (locale === 'it' ? row.nameIt : row.nameEn)
@@ -17,8 +18,15 @@ export function listProducts(db: Database, locale: Locale): Product[] {
     .map((row) => ({
       id: row.id,
       name: nameIn(locale, row),
+      names: [row.nameIt, row.nameEn],
       description: locale === 'it' ? row.descriptionIt : row.descriptionEn,
       printMinutes: row.printMinutes,
       priceCents: row.priceCents,
     }))
+}
+
+/** The projects with these letters in their name in either language, capitals or not: changing language keeps the search. */
+export function findByName(all: Product[], text: string): Product[] {
+  const wanted = text.trim().toLowerCase()
+  return all.filter(({ names }) => names.some((name) => name.toLowerCase().includes(wanted)))
 }

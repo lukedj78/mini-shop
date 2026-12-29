@@ -19,16 +19,19 @@ L'interfaccia è in italiano e in inglese; la lingua predefinita è l'italiano.
 - **US-1.** Come visitatore, voglio sfogliare il catalogo e riempire il carrello, così scelgo cosa comprare.
   - Acceptance: il catalogo mostra nome, descrizione e prezzo di ogni progetto.
   - Acceptance: dal catalogo aggiungo un progetto; aggiungerlo di nuovo aumenta di uno le copie della licenza.
+  - Acceptance: se dal catalogo una copia non si può aggiungere perché nel carrello ce ne sono già 99, il motivo si legge sullo schermo accanto al pulsante premuto, che resta attivo. (Scelto dagli agenti il 29 dicembre 2026, #150, non da chi mantiene il progetto: prima il motivo lo sentiva solo chi usa un lettore di schermo.)
   - Acceptance: nel carrello cambio le copie della licenza (da 1 a 99) o tolgo un progetto, e i totali si aggiornano.
   - Acceptance: il carrello vuoto mostra un messaggio e il collegamento al catalogo.
 - **US-2.** Come visitatore, voglio applicare un codice sconto, così pago meno.
   - Acceptance: un codice valido mostra lo sconto e il nuovo totale; maiuscole e spazi attorno non contano.
   - Acceptance: un codice inesistente o già scaduto quando lo inserisco viene rifiutato con un messaggio.
+  - Acceptance: un codice scaduto dopo che l'ho inserito non vale più, e il carrello me lo dice. Vale ancora solo se sto già pagando: avevo aperto la pagina di pagamento prima che scadesse, e pago entro 30 minuti dalla scadenza. In quel caso il totale non cambia, anche dopo una carta rifiutata; se dopo la scadenza ricarico la pagina, vedo e pago il prezzo pieno. (Deciso il 28 dicembre 2026, #56 e #76: chi sta pagando ha già visto quel prezzo, chi ha lasciato il codice nel carrello no. Sostituisce: conta solo il momento in cui inserisco il codice.)
+  - Acceptance: la pagina di pagamento aperta prima della scadenza vale solo per l'acquisto per cui era stata aperta. Se nel frattempo ho pagato, quello che rimetto nel carrello è un acquisto nuovo: con il codice scaduto si paga il prezzo pieno, anche da una pagina rimasta aperta. (Deciso da chi mantiene il progetto il 29 dicembre 2026, #155.) Lo stesso vale se ho svuotato il carrello e l'ho riempito di nuovo.
   - Acceptance: vale un solo codice alla volta, e si può togliere.
 - **US-3.** Come cliente, voglio entrare con il mio account, così posso pagare e ritrovare i miei ordini.
   - Acceptance: scrivo la mia email e ricevo un codice di sei cifre, che vale dieci minuti e una volta sola. Con il codice giusto entro; se è sbagliato, già usato o scaduto vedo un solo messaggio. Dopo cinque tentativi serve un codice nuovo.
   - Acceptance: entrando non perdo il carrello.
-  - Acceptance: posso uscire.
+  - Acceptance: posso uscire. Uscendo, il carrello su quel browser si svuota. (Deciso il 28 dicembre 2026, #96: su un computer condiviso chi arriva dopo non deve vedere che cosa si stava per comprare.)
   - Acceptance: posso creare una passkey dopo essere entrato, e la volta dopo entrare solo con quella. Se il dispositivo non ne ha una, il messaggio propone il codice.
   - Acceptance: il codice non parte per email: compare in una «casella di prova» accanto al modulo, che dice di essere finta e mostra solo i codici chiesti da quel browser.
 - **US-4.** Come cliente, voglio pagare il carrello, così completo l'acquisto.
@@ -38,8 +41,10 @@ L'interfaccia è in italiano e in inglese; la lingua predefinita è l'italiano.
   - Acceptance: dopo il pagamento il carrello è vuoto, e inviare due volte lo stesso pagamento crea un solo ordine.
 - **US-5.** Come cliente, voglio vedere i miei ordini, così controllo cosa ho comprato e scarico i file.
   - Acceptance: lo storico elenca tutti i miei ordini confermati, dal più recente.
+  - Acceptance: «I miei ordini» mostra 50 ordini per pagina, dal più recente, con i collegamenti alle altre pagine; con 50 ordini o meno non ce ne sono. Un indirizzo con una pagina oltre l'ultima mostra l'ultima; con una che non è un numero da 1 in su mostra la prima. (Pagine da 50 decise da chi mantiene il progetto il 28 dicembre 2026, #92: con migliaia di ordini una pagina sola ci metteva secondi ad aprirsi.)
   - Acceptance: il dettaglio mostra progetti, copie della licenza, prezzi pagati, sconto e totale, anche se il catalogo cambia dopo.
   - Acceptance: dal dettaglio scarico il file di ogni progetto comprato. Il file è dimostrativo e riporta progetto, ordine e copie consentite.
+  - Acceptance: dal dettaglio esporto l'ordine in CSV. Il file italiano scrive gli importi con la virgola (`3,90`) e separa le colonne con il punto e virgola; quello inglese usa il punto (`3.90`) e la virgola. (Deciso da chi mantiene il progetto il 28 dicembre 2026, #124: un foglio di calcolo in italiano legge così gli importi come numeri.)
   - Acceptance: vedo solo i miei ordini e scarico solo i miei file; l'indirizzo dell'ordine di un'altra persona risponde come un ordine che non esiste.
 
 - **US-7.** Come visitatore, voglio creare un account con dati inventati, così posso pagare senza usare quelli dimostrativi.
@@ -86,6 +91,7 @@ Gli agenti sono tre, con permessi diversi:
 
 - **US-6.** Come visitatore, voglio cercare un progetto per nome, così lo trovo subito. Prevista per la 1.1.0.
   - Acceptance: la ricerca filtra il catalogo per nome, senza distinguere le maiuscole; senza risultati mostra un messaggio.
+  - Acceptance: cambiando lingua con una ricerca aperta ritrovo gli stessi progetti: la ricerca guarda i nomi in italiano e in inglese. (Deciso il 28 dicembre 2026, #105.)
 
 ## Non-goals
 

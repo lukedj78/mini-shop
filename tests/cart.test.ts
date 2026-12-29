@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { openDatabase, type Database } from '@/lib/db/open'
 import { discountCodes } from '@/lib/db/schema'
-import { addToCart, applyCode, getCart, removeCode, removeFromCart, setCopies } from '@/lib/shop/cart'
+import { addToCart, applyCode, cartStart, getCart, removeCode, removeFromCart, setCopies } from '@/lib/shop/cart'
 
 const CART = 'cart-1'
 const GEAR = 'ingranaggio-a-sedici-denti'
@@ -14,7 +14,7 @@ describe('the cart', () => {
   })
 
   it('adds a product, and once more adds one copy', () => {
-    expect(addToCart(db, CART, GEAR)).toBe(true)
+    expect(addToCart(db, CART, GEAR)).toBeNull()
     addToCart(db, CART, KNOB)
     addToCart(db, CART, GEAR)
     const cart = getCart(db, CART, 'it')
@@ -31,16 +31,48 @@ describe('the cart', () => {
     expect(getCart(db, CART, 'it').lines.map(({ productId }) => productId)).toEqual(['trottola', GEAR, KNOB])
   })
 
-  it('stops at 99 copies', () => {
+  it('remembers the day it was started', () => {
+    const start = new Date('2026-12-28T10:00:00Z')
+    addToCart(db, CART, GEAR, start)
+    addToCart(db, CART, KNOB, new Date('2026-12-30T10:00:00Z'))
+    expect(cartStart(db, CART)).toEqual(start)
+  })
+
+  it('starts again on the day something goes into it after it was emptied, and keeps its code', () => {
+    const first = new Date('2026-12-28T10:00:00Z')
+    const again = new Date('2027-01-04T10:00:00Z')
+    addToCart(db, CART, GEAR, first)
+    applyCode(db, CART, 'MINI15', first)
+    removeFromCart(db, CART, GEAR)
+    addToCart(db, CART, KNOB, again)
+    expect(cartStart(db, CART)).toEqual(again)
+    expect(getCart(db, CART, 'it', again).discountCode).toBe('MINI15')
+  })
+
+  it('keeps its starting day while something is still in it', () => {
+    const start = new Date('2026-12-28T10:00:00Z')
+    addToCart(db, CART, GEAR, start)
+    addToCart(db, CART, KNOB, new Date('2026-12-29T10:00:00Z'))
+    removeFromCart(db, CART, GEAR)
+    addToCart(db, CART, GEAR, new Date('2027-01-04T10:00:00Z'))
+    expect(cartStart(db, CART)).toEqual(start)
+  })
+
+  it('has no starting day before anything is in it', () => {
+    expect(cartStart(db, CART)).toBeUndefined()
+  })
+
+  it('stops at 99 copies, and says so', () => {
     addToCart(db, CART, GEAR)
-    setCopies(db, CART, GEAR, 99)
-    addToCart(db, CART, GEAR)
+    setCopies(db, CART, GEAR, 98)
+    expect(addToCart(db, CART, GEAR)).not.toBe('full')
+    expect(addToCart(db, CART, GEAR)).toBe('full')
     expect(getCart(db, CART, 'it').copies).toBe(99)
     expect(() => setCopies(db, CART, GEAR, 100)).toThrow()
   })
 
   it('refuses a product that is not in the catalogue', () => {
-    expect(addToCart(db, CART, 'drago')).toBe(false)
+    expect(addToCart(db, CART, 'drago')).toBe('unknown')
     expect(getCart(db, CART, 'it').lines).toEqual([])
   })
 

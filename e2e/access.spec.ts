@@ -14,7 +14,7 @@ async function addAuthenticator(context: BrowserContext, page: Page) {
   })
 }
 
-test('signs in with the demo account and a code, keeps the cart, and signs out', async ({ page }) => {
+test('signs in with the demo account and a code, keeps the cart, and leaves it empty when signing out', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Aggiungi Trottola' }).click()
   await expect(page.getByRole('link', { name: 'Carrello 1' })).toBeVisible()
@@ -34,7 +34,18 @@ test('signs in with the demo account and a code, keeps the cart, and signs out',
   await page.getByRole('button', { name: 'Esci' }).click()
   await expect(page).toHaveURL('/')
   await expect(page.getByRole('link', { name: 'Entra' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Carrello 1' })).toBeVisible()
+  // PRD, US-3: «Uscendo, il carrello su quel browser si svuota.»
+  await expect(page.getByRole('link', { name: /^Carrello/ })).toHaveText('Carrello')
+  await page.goto('/cart')
+  await expect(page.getByRole('heading', { name: 'Il carrello è vuoto' })).toBeVisible()
+})
+
+test('signing out of the English site stays in English', async ({ page }) => {
+  await register(page)
+  await page.goto('/en/orders')
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await expect(page.getByRole('link', { name: /^(Entra|Sign in)$/ })).toBeVisible()
+  await expect(page).toHaveURL('/en')
 })
 
 test('a code works once, and after five mistakes only a new one does', async ({ page, browser }) => {
@@ -158,6 +169,21 @@ test('changing language on the way to pay still goes back to the payment', async
   await expect(page).toHaveURL('/en/checkout')
 })
 
+test('creating an account on the way to pay goes back to the payment', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Aggiungi Trottola' }).click()
+  await page.getByRole('link', { name: 'Carrello 1' }).click()
+  await page.getByRole('link', { name: 'Vai al pagamento' }).click()
+  await expect(page).toHaveURL('/login?next=%2Fcheckout')
+  await page.getByRole('link', { name: 'Creane uno' }).click()
+  await page.getByLabel('Nome').fill('Prova')
+  await page.getByLabel('Email').fill(`prova-${crypto.randomUUID()}@example.com`)
+  await page.getByRole('button', { name: 'Ricevi un codice' }).click()
+  await typeCode(page, await readCode(page))
+  await page.getByRole('link', { name: 'Non ora' }).click()
+  await expect(page).toHaveURL('/checkout')
+})
+
 test('creates a passkey and signs in with it alone', async ({ page, context }) => {
   await addAuthenticator(context, page)
   await register(page, '/orders')
@@ -186,6 +212,13 @@ test('orders ask to sign in and come back; an address outside the shop is ignore
   await expect(page.getByRole('heading', { name: 'Non hai ancora ordini' })).toBeVisible()
   await page.goto('/login?next=https://example.org')
   await expect(page).toHaveURL('/')
+})
+
+test('a receipt asks to sign in and comes back', async ({ page }) => {
+  await page.goto('/orders/1001/receipt')
+  await expect(page).toHaveURL('/login?next=%2Forders%2F1001%2Freceipt')
+  // Someone else's, so what opens is a page that does not exist: here it is the address that counts.
+  await register(page, '/orders/1001/receipt')
 })
 
 test('codes cannot be asked for or used over HTTP', async ({ request }) => {

@@ -12,6 +12,7 @@ import { safeDestination } from '@/lib/auth/destination'
 import { emptyInbox, leaveInInbox } from '@/lib/auth/inbox'
 import { getDb } from '@/lib/db'
 import { passkey, user } from '@/lib/db/auth-schema'
+import { forgetCart } from './cart-cookie'
 import type { ActionResult } from './result'
 
 const email = z.string().trim().toLowerCase().max(200).pipe(z.email())
@@ -72,5 +73,7 @@ export async function enterWithCode(request: AccessRequest & { code: string; nex
 
 export async function signOut(): Promise<void> {
   await getAuth().api.signOut({ headers: await headers() })
+  // On a shared computer, who comes next must not see what was about to be bought.
+  await forgetCart()
   redirect({ href: '/', locale: await getLocale() })
 }

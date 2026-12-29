@@ -7,10 +7,17 @@ import { Button } from '@/components/ui/button'
 import { useShopForm } from '@/lib/forms'
 import { applyDiscount, removeDiscount } from '@/lib/server/cart'
 
-export function DiscountCode({ applied }: { applied: string | null }) {
+export function DiscountCode({ applied, expired }: { applied: string | null; expired: string | null }) {
   const t = useTranslations('Cart')
   const [removing, start] = useTransition()
-  if (!applied) return <CodeForm />
+  if (!applied) {
+    return (
+      <div className="flex flex-col gap-item">
+        {expired && <p role="status">{t('noLongerValid', { code: expired })}</p>}
+        <CodeForm />
+      </div>
+    )
+  }
   return (
     <div className="flex items-center justify-between gap-item">
       <p role="status">{t('applied', { code: applied })}</p>

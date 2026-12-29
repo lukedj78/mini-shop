@@ -23,4 +23,9 @@ describe('messages', () => {
   it('takes the same values in both languages', () => {
     for (const [key, text] of Object.entries(italian)) expect(placeholders(english[key] ?? ''), key).toEqual(placeholders(text))
   })
+
+  it('calls what the shop sells a design in English, on every page', () => {
+    // Without the names of the values, which nobody reads: `{projects, plural, …}`.
+    expect(Object.entries(english).filter(([, text]) => /project/i.test(text.replace(/\{\w+/g, '{')))).toEqual([])
+  })
 })

@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
 import { getFormatter, getTranslations } from 'next-intl/server'
+import { Fragment } from 'react'
 import { ButtonLink } from '@/components/shop/button-link'
 import { EmptyPlate } from '@/components/shop/empty-plate'
 import { PageBody, PageTitle } from '@/components/shop/page-body'
 import { Thumbnail } from '@/components/shop/thumbnail'
-import { getOrders } from '@/lib/queries/orders'
+import { getOrdersPage } from '@/lib/queries/orders'
 import { requireUser } from '@/lib/queries/session'
 import { SignOutButton } from './_components/sign-out-button'
 
@@ -12,9 +13,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations('Orders'))('title') }
 }
 
-export default async function OrdersPage() {
+export default async function OrdersPage({ searchParams }: PageProps<'/[locale]/orders'>) {
   const user = await requireUser('/orders')
-  const [t, format, orders] = await Promise.all([getTranslations('Orders'), getFormatter(), getOrders(user.id)])
+  const { page: asked } = await searchParams
+  const [t, format, { orders, page, pages }] = await Promise.all([getTranslations('Orders'), getFormatter(), getOrdersPage(user.id, typeof asked === 'string' ? asked : undefined)])
   if (orders.length === 0) {
     return (
       <PageBody>
@@ -59,7 +61,32 @@ export default async function OrdersPage() {
           </li>
         ))}
       </ul>
+      {pages > 1 && <PageLinks page={page} pages={pages} />}
     </PageBody>
+  )
+}
+
+/** The first page, the last and the ones beside this: every order is reached without a link for each of a hundred pages. */
+async function PageLinks({ page, pages }: { page: number; pages: number }) {
+  const t = await getTranslations('Orders')
+  const shown = [...new Set([1, page - 1, page, page + 1, pages])].filter((each) => each >= 1 && each <= pages)
+  return (
+    <nav aria-label={t('pages')} className="flex flex-wrap items-center gap-tight">
+      {shown.map((each, index) => (
+        <Fragment key={each}>
+          {each - (shown[index - 1] ?? each) > 1 && <span aria-hidden>…</span>}
+          <ButtonLink
+            variant={each === page ? 'outline' : 'link-ink'}
+            className="min-h-11 min-w-11 justify-center tabular-nums"
+            href={{ pathname: '/orders', query: each > 1 ? { page: each } : {} }}
+            aria-label={t('page', { page: String(each) })}
+            aria-current={each === page ? 'page' : undefined}
+          >
+            {each}
+          </ButtonLink>
+        </Fragment>
+      ))}
+    </nav>
   )
 }
 

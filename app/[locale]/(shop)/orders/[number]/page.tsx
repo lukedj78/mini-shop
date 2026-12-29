@@ -8,6 +8,7 @@ import { SummaryPanel, TotalsList } from '@/components/shop/totals'
 import { Alert, AlertTitle } from '@/components/ui/alert'
 import { getOrderOf } from '@/lib/queries/orders'
 import { requireUser } from '@/lib/queries/session'
+import { justPaid } from '@/lib/shop/orders'
 
 type Props = PageProps<'/[locale]/orders/[number]'>
 
@@ -34,7 +35,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
         <PageTitle>{t('order', { number: String(order.number) })}</PageTitle>
         <p className="mt-tight text-muted-foreground">{t('confirmed', { date: format.dateTime(order.createdAt, 'day') })}</p>
       </div>
-      {paid === '1' && (
+      {paid === '1' && justPaid(order) && (
         <Alert variant="success" appearance="outline-tone" role="status">
           <AlertTitle>{t('paid')}</AlertTitle>
         </Alert>
@@ -70,6 +71,14 @@ export default async function OrderPage({ params, searchParams }: Props) {
         <SummaryPanel title={t('paidTitle')}>
           <TotalsList {...order} />
           <p className="text-sm text-muted-foreground">{t('filesNotice')}</p>
+          <div className="flex gap-row">
+            <ButtonLink variant="link-ink" className="min-h-11" href={`/orders/${order.number}/receipt`}>
+              {t('receipt')}
+            </ButtonLink>
+            <ButtonLink variant="link-ink" className="min-h-11" href={`/orders/${order.number}/sheet`} prefetch={false} download>
+              {t('sheet')}
+            </ButtonLink>
+          </div>
         </SummaryPanel>
       </div>
     </PageBody>

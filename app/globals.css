@@ -1581,6 +1581,11 @@
   --spacing-page: 90px;
 }
 
+/* What people write, a name or an address, can be one word wider than a phone: it breaks instead of leaving the screen. */
+[data-theme="mini-shop"] body {
+  overflow-wrap: break-word;
+}
+
 /* A caption: the condensed face in capitals, a few words at most (DESIGN.md, Typography). */
 @utility caption-label {
   font-family: var(--font-eyebrow);

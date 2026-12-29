@@ -20,6 +20,10 @@ describe('totalsOf', () => {
     expect(totalsOf([line(390)], 15)).toMatchObject({ discountCents: 59, totalCents: 331 })
     // 15% of 1,30 is 0,195.
     expect(totalsOf([line(65, 2)], 15)).toMatchObject({ discountCents: 20, totalCents: 110 })
+    // 15% of 4,30 is 0,645.
+    expect(totalsOf([line(215, 2)], 15)).toMatchObject({ discountCents: 65, totalCents: 365 })
+    // 15% of 1,50, 1,90 and 3,30 is 0,225, 0,285 and 0,495.
+    expect([150, 190, 330].map((cents) => totalsOf([line(cents)], 15).discountCents)).toEqual([23, 29, 50])
   })
 
   it('is zero for an empty cart', () => {

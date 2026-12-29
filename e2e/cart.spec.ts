@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { price } from './helpers'
+import { fillCart, price } from './helpers'
 
 test('from the catalogue to a cart with a discount', async ({ page }) => {
   await page.goto('/')
@@ -40,6 +40,14 @@ test('from the catalogue to a cart with a discount', async ({ page }) => {
   await expect(summary).toContainText(`Totale${price('11,70')}`)
 })
 
+test('the cart opens before anything was chosen', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Carrello', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Il carrello è vuoto' })).toBeVisible()
+  await page.getByRole('link', { name: 'Vai al catalogo' }).click()
+  await expect(page.getByRole('heading', { name: 'Otto progetti' })).toBeVisible()
+})
+
 test('emptying the cart leads back to the catalogue', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Aggiungi Trottola' }).click()
@@ -49,6 +57,56 @@ test('emptying the cart leads back to the catalogue', async ({ page }) => {
   await page.getByRole('link', { name: 'Vai al catalogo' }).click()
   await expect(page.getByRole('heading', { name: 'Otto progetti' })).toBeVisible()
 })
+
+for (const [address, add, added, full] of [
+  ['/', 'Aggiungi Trottola', 'Trottola è nel carrello.', 'Trottola è già a 99 copie, il massimo: non ne è stata aggiunta un’altra.'],
+  ['/en', 'Add Spinning top', 'Spinning top is in the cart.', 'Spinning top is already at 99 copies, the maximum: no copy was added.'],
+] as const) {
+  test(`a copy over the limit is not announced as added, from ${address}`, async ({ page }) => {
+    await page.goto(address)
+    const said = page.getByRole('status')
+    await page.getByRole('button', { name: add }).click()
+    await expect(said).toContainText(added)
+    await page.goto('/cart')
+    const copies = page.getByRole('textbox', { name: 'Copie di Trottola' })
+    await copies.fill('99')
+    await copies.blur()
+    await expect(page.getByRole('link', { name: 'Carrello 99' })).toBeVisible()
+    await page.goto(address)
+    await page.getByRole('button', { name: add }).click()
+    await expect(said).toContainText(full)
+    await expect(page.getByRole('link', { name: /^(Carrello|Cart) 99$/ })).toBeVisible()
+  })
+}
+
+for (const [address, project, add, cart, full] of [
+  ['/', 'Trottola', 'Aggiungi Trottola', 'Carrello', 'Trottola è già a 99 copie, il massimo: non ne è stata aggiunta un’altra.'],
+  ['/en', 'Spinning top', 'Add Spinning top', 'Cart', 'Spinning top is already at 99 copies, the maximum: no copy was added.'],
+] as const) {
+  // The region for screen readers is outside the card and one pixel wide: only the card's own text counts here.
+  test(`why a copy over the limit was not added is on screen, until one is, from ${address}`, async ({ page }) => {
+    await page.goto(address)
+    const card = page.getByRole('listitem').filter({ hasText: project })
+    const button = card.getByRole('button', { name: add })
+    await button.click()
+    await expect(page.getByRole('link', { name: `${cart} 1` })).toBeVisible()
+    await fillCart(page)
+    await button.click()
+    await expect(page.getByRole('link', { name: `${cart} 99` })).toBeVisible()
+    await expect(card.getByText(full)).toBeInViewport()
+    await expect(button).toBeEnabled()
+    // Copies taken away in another tab: there is room again.
+    const other = await page.context().newPage()
+    await other.goto('/cart')
+    const copies = other.getByRole('textbox', { name: 'Copie di Trottola' })
+    await copies.fill('50')
+    await copies.blur()
+    await expect(other.getByRole('link', { name: 'Carrello 50' })).toBeVisible()
+    await button.click()
+    await expect(page.getByRole('link', { name: `${cart} 51` })).toBeVisible()
+    await expect(card.getByText(full)).toHaveCount(0)
+  })
+}
 
 test('an empty number goes back to the saved copies', async ({ page }) => {
   await page.goto('/')

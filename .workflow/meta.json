@@ -2,7 +2,7 @@
   "project_slug": "mini-shop",
   "project_name": "Mini Shop",
   "created_at": "2026-12-28T10:27:11Z",
-  "updated_at": "2026-12-28T12:21:39Z",
+  "updated_at": "2026-12-28T14:46:19Z",
   "phase": "scaffolded",
   "contract_version": 1,
   "stack": {
@@ -199,10 +199,25 @@
       "outputs": [],
       "phase_before": "scaffolded",
       "phase_after": null
+    },
+    {
+      "skill": "git-flow",
+      "ran_at": "2026-12-28T14:46:19Z",
+      "inputs": {
+        "update": true
+      },
+      "outputs": [
+        ".github/git-flow/gitflow.py",
+        ".github/git-flow/config.json",
+        ".github/workflows/git-flow.yml",
+        "AGENTS.md"
+      ],
+      "phase_before": "scaffolded",
+      "phase_after": null
     }
   ],
   "meta_digest": {
-    "sha256": "c83de3f01a9da2fb",
+    "sha256": "99f39575d49df316",
     "checked_phase": "scaffolded"
   },
   "inventory": {
@@ -349,7 +364,22 @@
       "S3": "severity: S3",
       "S4": "severity: S4"
     },
-    "bug_label": "bug"
+    "bug_label": "bug",
+    "epic_labels": {
+      "Comprare": "buying",
+      "Scegliere cosa comprare": "browsing",
+      "Chiedere all'assistente": "assistant",
+      "Dopo la prima versione": "after v1"
+    },
+    "areas": {
+      "catalog": "the projects on sale and their pages",
+      "cart": "copies, discount codes and totals before paying",
+      "checkout": "paying, and the order that comes from it",
+      "orders": "order history, order details, receipts and downloads",
+      "sign-in": "signing in and out, registration, passkeys, the test inbox",
+      "assistant": "the chat assistant",
+      "mcp": "the address other agents connect to"
+    }
   },
   "wireframes": {
     "canvas_url": "https://claude.ai/artifact/Chtua1DCEFz8CQdwetQLqU",

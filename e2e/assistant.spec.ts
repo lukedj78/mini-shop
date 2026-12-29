@@ -133,11 +133,17 @@ test('a silent assistant says that it does not answer, and can be asked again', 
   await page.clock.install()
   await page.goto('/')
   let silent = true
-  await page.route('**/eve/v1/**', (route) => (silent ? undefined : route.continue()))
+  let held = 0
+  await page.route('**/eve/v1/**', (route) => {
+    if (!silent) return route.continue()
+    held += 1
+  })
   await open(page)
   await ask(page, 'Cerco un regalo')
   const panel = page.getByRole('dialog', { name: 'Assistente' })
   await expect(panel.getByText('Sto cercando.')).toBeVisible()
+  // The question leaves a moment after it is asked: time moves on only once it has.
+  await expect.poll(() => held).toBe(1)
   await page.clock.runFor(21_000)
   await expect(panel.getByText('L’assistente non risponde in questo momento.')).toBeVisible()
   await expect(panel.getByText('Sto cercando.')).toBeHidden()
@@ -146,10 +152,11 @@ test('a silent assistant says that it does not answer, and can be asked again', 
   await panel.getByRole('button', { name: 'Riprova' }).click()
   await expect(panel.getByText('Sto cercando.')).toBeVisible()
   await expect(panel.getByText('L’assistente non risponde in questo momento.')).toBeHidden()
+  await expect.poll(() => held).toBe(2)
   await page.clock.runFor(21_000)
   await expect(panel.getByText('L’assistente non risponde in questo momento.')).toBeVisible()
-  await panel.getByRole('button', { name: 'Riprova' }).click()
   silent = false
+  await panel.getByRole('button', { name: 'Riprova' }).click()
   await expect(panel.getByText('Ti consiglio')).toBeVisible()
 })
 

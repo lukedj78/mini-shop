@@ -19,7 +19,7 @@
     "title": "Il progetto lo compri. L’oggetto lo stampi tu.",
     "text": "Otto progetti per la tua stampante 3D. Scegli quante copie vuoi stampare e scarica i file dal tuo ordine.",
     "artAlt": "Un vaso a spirale a metà stampa, con l’ultimo strato ancora incandescente",
-    "action": "Vedi i progetti"
+    "action": "Scopri i progetti"
   },
   "NotFound": {
     "title": "Questa pagina non esiste",
@@ -39,13 +39,23 @@
     "add": "Aggiungi",
     "addNamed": "Aggiungi {name}",
     "added": "{name} è nel carrello.",
+    "full": "{name} è già a 99 copie, il massimo: non ne è stata aggiunta un’altra.",
     "gone": "{name} non è più in vendita."
+  },
+  "Search": {
+    "label": "Cerca per nome",
+    "submit": "Cerca",
+    "title": "Catalogo",
+    "found": "{count, plural, one {Un progetto} other {# progetti}} con «{name}» nel nome.",
+    "none": "Nessun progetto si chiama «{name}».",
+    "all": "Vedi tutti i progetti"
   },
   "Cart": {
     "title": "Carrello",
     "emptyTitle": "Il carrello è vuoto",
     "emptyText": "Qui c’è solo il primo strato. Scegli un progetto per continuare la stampa.",
     "emptyAction": "Vai al catalogo",
+    "started": "Iniziato il {date}",
     "each": "{price} a copia",
     "copies": "Copie",
     "copiesOf": "Copie di {name}",
@@ -61,6 +71,7 @@
     "missing": "Scrivi un codice.",
     "unknown": "Questo codice non esiste.",
     "expired": "Questo codice è scaduto.",
+    "noLongerValid": "Il codice {code} è scaduto: lo sconto non vale più.",
     "checkout": "Vai al pagamento"
   },
   "Totals": {
@@ -152,6 +163,14 @@
     "open": "Apri",
     "openNamed": "Apri l’ordine {number}",
     "all": "Tutti gli ordini",
+    "pages": "Pagine degli ordini",
+    "page": "Pagina {page}",
+    "receipt": "Ricevuta",
+    "sheet": "Esporta in CSV",
+    "receiptOf": "Ricevuta dell’ordine {number}",
+    "backToOrder": "Torna all’ordine",
+    "reference": "Riferimento del pagamento: {reference}",
+    "paidBy": "Pagato da {name} il {date}",
     "confirmed": "{date}, confermato",
     "paid": "Pagamento riuscito. I file sono pronti da scaricare.",
     "paidTitle": "Pagato",

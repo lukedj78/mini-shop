@@ -1,4 +1,4 @@
-import { and, asc, eq, sql } from 'drizzle-orm'
+import { and, asc, eq, notExists, sql } from 'drizzle-orm'
 import type { Locale } from '@/i18n/routing'
 import type { Database } from '@/lib/db/open'
 import { cartLines, carts, discountCodes, products } from '@/lib/db/schema'
@@ -8,13 +8,22 @@ import { totalsOf, type Totals } from './totals'
 export const MAX_COPIES = 99
 
 export type CartLine = { productId: string; name: string; unitPriceCents: number; copies: number; lineCents: number }
-export type Cart = Totals & { lines: CartLine[]; copies: number; discountCode: string | null }
+export type Cart = Totals & {
+  lines: CartLine[]
+  copies: number
+  discountCode: string | null
+  expiredCode: string | null
+  /** As in `cartStart`: it tells this purchase from the next one of the same browser. Null when there is no cart. */
+  startedAt: Date | null
+}
 
 // A transaction reads and writes like the database it belongs to.
 type Reader = Pick<Database, 'select'>
 
-/** The lines with today's prices, in the order they were added, and the discount in force. */
-export function readCart(db: Reader, cartId: string) {
+const isExpired = ({ expiresAt }: { expiresAt: Date | null }, now: Date) => expiresAt !== null && expiresAt <= now
+
+/** The lines with today's prices, in the order they were added, and the discount in force. A code that expired counts for nothing. */
+export function readCart(db: Reader, cartId: string, now: Date) {
   const lines = db
     .select({
       productId: products.id,
@@ -29,18 +38,25 @@ export function readCart(db: Reader, cartId: string) {
     // Two added in the same millisecond keep the order they arrived in.
     .orderBy(asc(cartLines.addedAt), sql`${cartLines}.rowid`)
     .all()
-  const discount = db
-    .select({ code: discountCodes.code, percent: discountCodes.percent })
+  const cart = db
+    .select({ startedAt: carts.createdAt, code: discountCodes.code, percent: discountCodes.percent, expiresAt: discountCodes.expiresAt })
     .from(carts)
-    .innerJoin(discountCodes, eq(discountCodes.code, carts.discountCode))
+    .leftJoin(discountCodes, eq(discountCodes.code, carts.discountCode))
     .where(eq(carts.id, cartId))
     .get()
-  return { lines, discountCode: discount?.code ?? null, totals: totalsOf(lines, discount?.percent) }
+  const expired = cart !== undefined && isExpired(cart, now)
+  return {
+    lines,
+    discountCode: expired ? null : (cart?.code ?? null),
+    expiredCode: expired ? cart.code : null,
+    startedAt: cart?.startedAt ?? null,
+    totals: totalsOf(lines, expired ? 0 : (cart?.percent ?? 0)),
+  }
 }
 
-export function getCart(db: Database, cartId: string | undefined, locale: Locale): Cart {
-  if (!cartId) return { lines: [], copies: 0, discountCode: null, ...totalsOf([]) }
-  const { lines, discountCode, totals } = readCart(db, cartId)
+export function getCart(db: Database, cartId: string | undefined, locale: Locale, now = new Date()): Cart {
+  if (!cartId) return { lines: [], copies: 0, discountCode: null, expiredCode: null, startedAt: null, ...totalsOf([]) }
+  const { lines, discountCode, expiredCode, startedAt, totals } = readCart(db, cartId, now)
   return {
     lines: lines.map((line) => ({
       productId: line.productId,
@@ -51,24 +67,40 @@ export function getCart(db: Database, cartId: string | undefined, locale: Locale
     })),
     copies: lines.reduce((sum, line) => sum + line.copies, 0),
     discountCode,
+    expiredCode,
+    startedAt,
     ...totals,
   }
 }
 
-/** One more copy of the product, up to the limit. False when there is no such product. */
-export function addToCart(db: Database, cartId: string, productId: string, now = new Date()): boolean {
+/** The day the cart was started. Undefined before the first project goes in, and after the cart is paid for. */
+export function cartStart(db: Database, cartId: string) {
+  return db.select({ createdAt: carts.createdAt }).from(carts).where(eq(carts.id, cartId)).get()?.createdAt
+}
+
+export type AddRefusal = 'unknown' | 'full'
+
+/** One more copy of the product. Null when it is added, otherwise why it isn't: no such product, or as many copies as a cart can hold. */
+export function addToCart(db: Database, cartId: string, productId: string, now = new Date()): AddRefusal | null {
   return db.transaction(
     (tx) => {
-      if (!tx.select({ id: products.id }).from(products).where(eq(products.id, productId)).get()) return false
-      tx.insert(carts).values({ id: cartId, createdAt: now }).onConflictDoNothing().run()
+      if (!tx.select({ id: products.id }).from(products).where(eq(products.id, productId)).get()) return 'unknown'
+      const line = tx.select({ copies: cartLines.copies }).from(cartLines).where(lineIs(cartId, productId)).get()
+      if (line && line.copies >= MAX_COPIES) return 'full'
+      // An emptied cart keeps its row, and the code on it: it starts again now.
+      const linesInCart = tx.select({ id: cartLines.productId }).from(cartLines).where(eq(cartLines.cartId, cartId))
+      tx.insert(carts)
+        .values({ id: cartId, createdAt: now })
+        .onConflictDoUpdate({ target: carts.id, set: { createdAt: now }, setWhere: notExists(linesInCart) })
+        .run()
       tx.insert(cartLines)
         .values({ cartId, productId, copies: 1, addedAt: now })
         .onConflictDoUpdate({
           target: [cartLines.cartId, cartLines.productId],
-          set: { copies: sql`min(${cartLines.copies} + 1, ${MAX_COPIES})` },
+          set: { copies: sql`${cartLines.copies} + 1` },
         })
         .run()
-      return true
+      return null
     },
     { behavior: 'immediate' },
   )
@@ -91,7 +123,7 @@ export function applyCode(db: Database, cartId: string, input: string, now = new
   const code = input.trim().toUpperCase()
   const found = db.select().from(discountCodes).where(eq(discountCodes.code, code)).get()
   if (!found) return 'unknown'
-  if (found.expiresAt && found.expiresAt <= now) return 'expired'
+  if (isExpired(found, now)) return 'expired'
   db.update(carts).set({ discountCode: found.code }).where(eq(carts.id, cartId)).run()
   return null
 }

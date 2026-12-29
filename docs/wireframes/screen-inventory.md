@@ -25,3 +25,4 @@
 | C1 | Pagamento | `/checkout` | customer | US-4 | Er |
 | C2 | I miei ordini | `/orders` | customer | US-5 | E |
 | C3 | Dettaglio dell'ordine | `/orders/[id]` | customer | US-4, US-5 | S |
+| C4 | Ricevuta dell'ordine | `/orders/[id]/receipt` | customer | US-5 | — |
