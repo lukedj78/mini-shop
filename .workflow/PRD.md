@@ -19,6 +19,7 @@ L'interfaccia è in italiano e in inglese; la lingua predefinita è l'italiano.
 - **US-1.** Come visitatore, voglio sfogliare il catalogo e riempire il carrello, così scelgo cosa comprare.
   - Acceptance: il catalogo mostra nome, descrizione e prezzo di ogni progetto.
   - Acceptance: dal catalogo aggiungo un progetto; aggiungerlo di nuovo aumenta di uno le copie della licenza.
+  - Acceptance: se dal catalogo una copia non si può aggiungere, perché nel carrello ce ne sono già 99 o perché il progetto non è più in vendita, il motivo si legge sullo schermo accanto al pulsante premuto, che resta attivo. (Scelto dagli agenti il 29 dicembre 2026, #150, non da chi mantiene il progetto: prima il motivo lo sentiva solo chi usa un lettore di schermo.)
   - Acceptance: nel carrello cambio le copie della licenza (da 1 a 99) o tolgo un progetto, e i totali si aggiornano.
   - Acceptance: il carrello vuoto mostra un messaggio e il collegamento al catalogo.
 - **US-2.** Come visitatore, voglio applicare un codice sconto, così pago meno.

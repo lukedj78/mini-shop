@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { price } from './helpers'
+import { fillCart, price } from './helpers'
 
 test('from the catalogue to a cart with a discount', async ({ page }) => {
   await page.goto('/')
@@ -76,6 +76,40 @@ for (const [address, add, added, full] of [
     await page.getByRole('button', { name: add }).click()
     await expect(said).toContainText(full)
     await expect(page.getByRole('link', { name: /^(Carrello|Cart) 99$/ })).toBeVisible()
+  })
+}
+
+for (const [address, project, add, cart, full, gone] of [
+  ['/', 'Trottola', 'Aggiungi Trottola', 'Carrello', 'Trottola è già a 99 copie, il massimo: non ne è stata aggiunta un’altra.', 'Trottola non è più in vendita.'],
+  ['/en', 'Spinning top', 'Add Spinning top', 'Cart', 'Spinning top is already at 99 copies, the maximum: no copy was added.', 'Spinning top is no longer for sale.'],
+] as const) {
+  // The region for screen readers is outside the card and one pixel wide: only the card's own text counts here.
+  test(`why a copy was not added is on screen, beside its button, from ${address}`, async ({ page }) => {
+    await page.goto(address)
+    const card = page.getByRole('listitem').filter({ hasText: project })
+    const button = card.getByRole('button', { name: add })
+    await button.click()
+    await expect(page.getByRole('link', { name: `${cart} 1` })).toBeVisible()
+    await fillCart(page)
+    await button.click()
+    await expect(page.getByRole('link', { name: `${cart} 99` })).toBeVisible()
+    await expect(card.getByText(full)).toBeInViewport()
+    await expect(button).toBeEnabled()
+  })
+
+  test(`a project no longer for sale says so on screen, until a copy is added, from ${address}`, async ({ page }) => {
+    await page.goto(address)
+    const card = page.getByRole('listitem').filter({ hasText: project })
+    // The project leaves the catalogue while the page is open: taking it from the database would take it from the other tests too.
+    await page.route('**', (route) =>
+      route.request().method() === 'POST' ? route.continue({ postData: route.request().postData()?.replace('trottola', 'sparito') }) : route.fallback(),
+    )
+    await card.getByRole('button', { name: add }).click()
+    await expect(card.getByText(gone)).toBeInViewport()
+    await page.unroute('**')
+    await card.getByRole('button', { name: add }).click()
+    await expect(page.getByRole('link', { name: `${cart} 1` })).toBeVisible()
+    await expect(card.getByText(gone)).toHaveCount(0)
   })
 }
 
