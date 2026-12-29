@@ -128,6 +128,16 @@
   - Area: catalog
   - Risk: high
 
+### US-12: Come visitatore, voglio ordinare il catalogo per prezzo o per voto, così trovo prima il progetto che fa per me
+
+- [ ] **Ordinare il catalogo per prezzo o per voto** — «Ordina per» sopra i progetti, nel catalogo e nella ricerca, con la scelta nell'indirizzo, per la 1.2.0
+  - Acceptance: vetrina, prezzo più basso, prezzo più alto e voto più alto; a parità di voto prima chi ha più recensioni, poi l'ordine della vetrina; senza recensioni in fondo; vale nella ricerca e resta cambiando lingua o ricaricando; un ordine che non esiste mostra la vetrina; i preferiti non cambiano
+  - Files likely touched: `app/[locale]/(shop)/page.tsx`, `app/[locale]/(shop)/_components/catalogue.tsx`, `app/[locale]/(shop)/_components/search-results.tsx`, `app/[locale]/(shop)/_components/search-form.tsx`, `lib/shop/catalogue.ts`, `messages/it.json`, `messages/en.json`
+  - Estimated: 3h
+  - Priority: P3
+  - Area: catalog
+  - Risk: low
+
 ## Non-goals (do NOT do)
 
 - Pagamenti veri, email, resi

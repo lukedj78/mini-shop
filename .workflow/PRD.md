@@ -111,6 +111,13 @@ Gli agenti sono tre, con permessi diversi:
   - Acceptance: nel catalogo, nella ricerca e nei preferiti un progetto recensito mostra il voto medio, con un decimale al massimo, e il numero di recensioni; da lì si apre la pagina delle sue recensioni, dalla più recente. Un progetto senza recensioni non mostra niente.
   - Acceptance: dal dettaglio di un ordine si apre la pagina delle recensioni di ogni progetto comprato, per scrivere la propria o rivederla. Un progetto non più in vendita non ha né il collegamento né la pagina. (I progetti tolti dalla vendita: scelto dagli agenti.)
 
+- **US-12.** Come visitatore, voglio ordinare il catalogo per prezzo o per voto, così trovo prima il progetto che fa per me. Prevista per la 1.2.0. (Regole e schermate decise da chi mantiene il progetto il 29 dicembre 2026.)
+  - Acceptance: sopra i progetti «Ordina per» offre quattro scelte: «Vetrina», cioè l'ordine del negozio, da cui si parte; «Prezzo più basso»; «Prezzo più alto»; «Voto più alto». Quella in uso si riconosce.
+  - Acceptance: con «Voto più alto» conta il voto medio che si legge sulla scheda, con un decimale; a parità di voto viene prima il progetto con più recensioni. I progetti senza recensioni vanno in fondo, nell'ordine della vetrina.
+  - Acceptance: a parità di prezzo, o di voto e numero di recensioni, vale l'ordine della vetrina.
+  - Acceptance: l'ordine vale anche nella ricerca. Resta quando cerco, cambio lingua, ricarico o condivido l'indirizzo; il negozio non lo ricorda alla visita dopo. Un indirizzo con un ordine che non esiste mostra la vetrina.
+  - Acceptance: la pagina «Preferiti» non cambia: resta dall'ultimo aggiunto.
+
 ## Non-goals
 
 - Pagamenti veri, dati di carte vere, email, resi.
@@ -152,3 +159,4 @@ Gli agenti sono tre, con permessi diversi:
 |---|---|---|---|---|
 | 2026-12-29 | Preferiti (#94) | add | Richiesta di un cliente; serve anche a provare il flusso con una funzione nuova. Non contraddice i Non-goals e non sposta altro lavoro | chi mantiene il progetto |
 | 2026-12-29 | Recensioni sui progetti (#182) | add | Serve a provare feature-build su una funzione vera. Era tra i Non-goals: tolta di proposito. Non sposta altro lavoro | chi mantiene il progetto |
+| 2026-12-29 | Ordinare il catalogo per prezzo o voto (#187) | add | Usa il voto delle recensioni appena arrivate e riprova feature-build dopo le correzioni. Non contraddice i Non-goals e non sposta altro lavoro | chi mantiene il progetto |

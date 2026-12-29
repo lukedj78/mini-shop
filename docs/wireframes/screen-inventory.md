@@ -4,10 +4,10 @@
 
 | ID | Screen | Route | Roles | Stories | States |
 |---|---|---|---|---|---|
-| A1 | Catalogo | `/` | visitor | US-1, US-11 | — |
+| A1 | Catalogo | `/` | visitor | US-1, US-11, US-12 | — |
 | A2 | Carrello | `/cart` | visitor | US-1, US-2 | E, Er |
 | A3 | Pagina non trovata | `*` | visitor | US-5 | — |
-| A4 | Ricerca nel catalogo (1.1.0) | `/?q=` | visitor | US-6 | E |
+| A4 | Ricerca nel catalogo (1.1.0) | `/?q=` | visitor | US-6, US-12 | E |
 | A5 | Assistente | `/` | visitor | US-8, US-9 | Er |
 | A6 | Preferiti (1.2.0) | `/favourites` | visitor | US-10 | E |
 | A7 | Recensioni di un progetto (1.2.0) | `/projects/[id]/reviews` | visitor, customer | US-11 | E, Er, S |
@@ -30,3 +30,5 @@
 | C4 | Ricevuta dell'ordine | `/orders/[id]/receipt` | customer | US-5 | — |
 
 Le schermate delle recensioni (A7, A1 e C3) sono in `docs/wireframes/png/`, non sulla lavagna: approvate da chi mantiene il progetto il 29 dicembre 2026. `A7-desktop` e `A7-phone` mostrano chi ha comprato, `A7-published` la recensione appena pubblicata, `A7-visitor` chi non è entrato.
+
+Con l'ordinamento (US-12), approvate da chi mantiene il progetto il 29 dicembre 2026: `A1-sorted` mostra il catalogo per voto più alto, `A1-shop-order` la vetrina, `A4` la ricerca per prezzo più basso. Per la riga «Ordina per» valgono queste, e non `A1-desktop` e `A1-phone`, che sono di prima.
