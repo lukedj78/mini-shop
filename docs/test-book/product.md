@@ -369,6 +369,27 @@ in every sprint. The rest runs at every release.
   3. Uscire e chiedere dell'ordine 1001
 - **Expected:** le prime due risposte dicono la stessa cosa, che l'ordine non si trova; da usciti c'è l'invito a entrare e la conversazione è ripartita da zero
 
+### preferiti-segnare — segnare i progetti e ritrovarli
+
+- **Must:** no
+- **From:** US-10
+- **Given:** chi visita, computer, sito in italiano, nessun preferito
+- **Steps:**
+  1. Premere il cuore della Trottola, poi quello del Vaso a spirale
+  2. Aprire «Preferiti» dall'intestazione e ricaricare la pagina
+  3. Togliere il cuore a tutti e due
+- **Expected:** i cuori si riempiono e l'intestazione dice «Preferiti 2» senza ricaricare. La pagina mostra prima il Vaso, poi la Trottola, uguale dopo il ricaricamento. Alla fine compaiono «Nessun preferito» e il collegamento al catalogo, che funziona
+
+### preferiti-uscita — i preferiti restano entrando e si svuotano uscendo
+
+- **Must:** no
+- **From:** US-10
+- **Given:** chi visita, telefono, sito in italiano, un progetto tra i preferiti
+- **Steps:**
+  1. Entrare come `ada@example.com` e aprire i preferiti dal catalogo
+  2. Uscire da «I miei ordini» e riaprire i preferiti
+- **Expected:** dopo l'accesso il progetto c'è ancora; dopo l'uscita la pagina dice «Nessun preferito» e nessun cuore è pieno
+
 ### lingua-inglese — tutto il percorso in inglese
 
 - **Must:** no

@@ -110,6 +110,14 @@
   - Estimated: 3h
   - Priority: P3
 
+### US-10: Come visitatore, voglio segnare i progetti che mi piacciono, così li ritrovo senza cercarli
+
+- [ ] **Segnare i preferiti e ritrovarli in una pagina** — Un cuore su ogni progetto e la pagina «Preferiti», conservati nel browser, per la 1.2.0
+  - Acceptance: il cuore segna e toglie, nel catalogo e nella ricerca; la pagina li mostra dall'ultimo aggiunto; senza preferiti c'è un messaggio; restano dopo un ricaricamento e dopo l'accesso, uscendo si svuotano
+  - Files likely touched: `app/[locale]/(shop)/favourites/`, `lib/shop/favourites.ts`, `lib/server/favourites.ts`
+  - Estimated: 4h
+  - Priority: P3
+
 ## Non-goals (do NOT do)
 
 - Pagamenti veri, email, resi

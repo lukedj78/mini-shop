@@ -9,6 +9,7 @@
 | A3 | Pagina non trovata | `*` | visitor | US-5 | — |
 | A4 | Ricerca nel catalogo (1.1.0) | `/?q=` | visitor | US-6 | E |
 | A5 | Assistente | `/` | visitor | US-8, US-9 | Er |
+| A6 | Preferiti (1.2.0) | `/favourites` | visitor | US-10 | E |
 
 ## B — Accesso
 

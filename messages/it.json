@@ -6,6 +6,8 @@
   "Nav": {
     "label": "Principale",
     "catalog": "Catalogo",
+    "favourites": "Preferiti",
+    "favouritesCount": "Preferiti {count}",
     "cart": "Carrello",
     "cartCount": "Carrello {count}",
     "login": "Entra",
@@ -49,6 +51,17 @@
     "found": "{count, plural, one {Un progetto} other {# progetti}} con «{name}» nel nome.",
     "none": "Nessun progetto si chiama «{name}».",
     "all": "Vedi tutti i progetti"
+  },
+  "Favourites": {
+    "title": "Preferiti",
+    "mark": "{name} tra i preferiti",
+    "marked": "{name} è tra i preferiti.",
+    "unmarked": "{name} non è più tra i preferiti.",
+    "gone": "{name} non è più in vendita.",
+    "open": "I tuoi preferiti ({count})",
+    "emptyTitle": "Nessun preferito",
+    "emptyText": "Premi il cuore su un progetto per ritrovarlo qui.",
+    "emptyAction": "Vai al catalogo"
   },
   "Cart": {
     "title": "Carrello",

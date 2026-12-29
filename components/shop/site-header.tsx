@@ -4,10 +4,10 @@ import { AccountWatch } from '@/components/shop/account-watch'
 import { HeaderSurface } from '@/components/shop/header-surface'
 import { NavLink } from '@/components/shop/nav-link'
 import { getUser } from '@/lib/queries/session'
-import { getCurrentCart } from '@/lib/queries/shop'
+import { getCurrentCart, getFavourites } from '@/lib/queries/shop'
 
 export async function SiteHeader() {
-  const [t, cart, user] = await Promise.all([getTranslations('Nav'), getCurrentCart(), getUser()])
+  const [t, cart, favourites, user] = await Promise.all([getTranslations('Nav'), getCurrentCart(), getFavourites(), getUser()])
   return (
     <HeaderSurface>
       <AccountWatch account={user?.id ?? null} />
@@ -17,6 +17,10 @@ export async function SiteHeader() {
         <nav aria-label={t('label')} className="flex gap-item max-[360px]:gap-tight md:gap-panel">
           <NavLink href="/" className="max-md:hidden">
             {t('catalog')}
+          </NavLink>
+          {/* A phone has no room for one more entry: there the catalogue has the link. */}
+          <NavLink href="/favourites" className="max-md:hidden">
+            {favourites.length > 0 ? t('favouritesCount', { count: favourites.length }) : t('favourites')}
           </NavLink>
           {/* A new account, or none, is a new conversation: the key throws the old one away. */}
           <Assistant key={user?.id ?? 'visitor'} />

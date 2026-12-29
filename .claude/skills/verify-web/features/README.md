@@ -33,3 +33,4 @@ Screens, routes, roles and states come from `docs/wireframes/screen-inventory.md
 - [US-8 — Come visitatore, voglio chiedere consiglio a un assistente, così trovo il progetto adatto.](./US-8-chiedere-consiglio-a-un-assistente.md)
 - [US-9 — Come cliente, voglio chiedere all'assistente dei miei ordini, così non devo cercarli.](./US-9-chiedere-all-assistente-dei-miei-ordini.md)
 - [US-6 — Come visitatore, voglio cercare un progetto per nome, così lo trovo subito.](./US-6-cercare-un-progetto-per-nome.md)
+- [US-10 — Come visitatore, voglio segnare i progetti che mi piacciono, così li ritrovo senza cercarli.](./US-10-segnare-i-preferiti.md)
