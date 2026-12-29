@@ -34,7 +34,7 @@ jobs:
       - &flow
         run: |
           git init -q "$RUNNER_TEMP/dev-flow" && cd "$RUNNER_TEMP/dev-flow"
-          git fetch -q --depth 1 https://github.com/lukedj78/dev-flow 1d3fc91d700b272670d833e2c05263d524e41fef && git checkout -q FETCH_HEAD
+          git fetch -q --depth 1 https://github.com/lukedj78/dev-flow e723e3adff29b299527d57d6d4e4c9b66312902b && git checkout -q FETCH_HEAD
       - id: do
         run: |
           if [ -n "$ONLY" ]; then set -- --sha "$ONLY"; else set -- --morning; fi
@@ -69,9 +69,15 @@ jobs:
       - env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
         run: |
+          # a key copied from a terminal often brings a space or a line break along
+          export CLAUDE_CODE_OAUTH_TOKEN="$(printf %s "$CLAUDE_CODE_OAUTH_TOKEN" | tr -d '[:space:]')"
+          if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then echo "::error::the secret CLAUDE_CODE_OAUTH_TOKEN is empty or missing"; exit 1; fi
+          echo "::add-mask::$CLAUDE_CODE_OAUTH_TOKEN"
           mkdir -p "$RUNNER_TEMP/empty" "$RUNNER_TEMP/answer" && cd "$RUNNER_TEMP/empty"
           in="$RUNNER_TEMP/out/$PR.$ROLE.md"; to="$RUNNER_TEMP/answer/$PR.$ROLE.answer"
-          if [ "$LEVEL" = deep ]; then claude -p --tools "" --strict-mcp-config --effort high < "$in" > "$to"; else claude -p --tools "" --strict-mcp-config --effort medium < "$in" > "$to"; fi
+          read_it() { if [ "$LEVEL" = deep ]; then claude -p --tools "" --strict-mcp-config --output-format json --effort high < "$in" > "$to"; else claude -p --tools "" --strict-mcp-config --output-format json --effort medium < "$in" > "$to"; fi; }
+          # the agent writes why it stopped where its answer goes: without this the log says only "exit code 1"
+          read_it || { why="$(jq -r '.result // empty' "$to" 2>/dev/null || head -c 300 "$to")"; echo "::error::the reader stopped: $(printf %s "$why" | tr '\n' ' ' | head -c 300)"; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: answer-${{ matrix.row.pr }}-${{ matrix.row.role }}
