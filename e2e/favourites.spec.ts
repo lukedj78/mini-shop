@@ -82,6 +82,27 @@ for (const [address, project, mark, gone] of [
   })
 }
 
+// Taking the mark away succeeds, but the card goes with it all the same. On the favourites page it is the same button.
+for (const [address, project, mark, gone] of [
+  ['/', 'Razzo da scrivania', 'Razzo da scrivania tra i preferiti', 'Razzo da scrivania non è più in vendita.'],
+  ['/en?q=rocket', 'Desk rocket', 'Desk rocket in favourites', 'Desk rocket is no longer for sale.'],
+  ['/favourites', 'Razzo da scrivania', 'Razzo da scrivania tra i preferiti', 'Razzo da scrivania non è più in vendita.'],
+] as const) {
+  test(`why the card of a favourite no longer on sale went, as its heart was pressed, stays on screen, from ${address}`, async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', heart('Razzo da scrivania')).click()
+    await expect(page.getByRole('link', { name: 'Preferiti 1' })).toBeVisible()
+    await page.goto(address)
+    const card = page.getByRole('listitem').filter({ hasText: project })
+    await goneAtNextPress(page, ['razzo-da-scrivania'])
+    await card.getByRole('button', { name: mark, exact: true }).click()
+    await expect(card).toHaveCount(0)
+    const notice = page.locator('[data-slot="alert"]', { hasText: gone })
+    await expect(notice).toBeInViewport()
+    await expect(page.getByRole('status').filter({ hasText: gone })).toHaveCount(1)
+  })
+}
+
 // The server takes one action at a time: the second press is answered after the first, while its notice is just up.
 test('a heart pressed before the answer about another one does not take its notice away, one pressed after it does', async ({ page }) => {
   await page.goto('/')

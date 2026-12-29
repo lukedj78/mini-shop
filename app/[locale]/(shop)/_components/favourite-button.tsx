@@ -27,8 +27,10 @@ export function FavouriteButton({ productId, name, marked }: { productId: string
         start(async () => {
           show(!shown)
           const result = await markFavourite(productId, !shown)
-          if (!result.ok) goneNotice.add(name)
-          announce(t(!result.ok ? 'gone' : shown ? 'unmarked' : 'marked', { name }))
+          // Either way the card leaves with the refreshed page.
+          const gone = !result.ok || result.data.gone
+          if (gone) goneNotice.add(name)
+          announce(t(gone ? 'gone' : shown ? 'unmarked' : 'marked', { name }))
         })
       }}
     >
