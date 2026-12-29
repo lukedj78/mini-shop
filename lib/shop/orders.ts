@@ -1,5 +1,5 @@
 import { createHmac, randomInt, timingSafeEqual } from 'node:crypto'
-import { and, asc, desc, eq, inArray } from 'drizzle-orm'
+import { and, asc, count, desc, eq, inArray } from 'drizzle-orm'
 import type { Locale } from '@/i18n/routing'
 import { authSecret } from '@/lib/auth/secret'
 import type { Database } from '@/lib/db/open'
@@ -111,8 +111,9 @@ export const justPaid = ({ createdAt }: Pick<Order, 'createdAt'>, now = new Date
 function withLines(db: Database, found: (typeof orders.$inferSelect)[], locale: Locale): Order[] {
   const numbers = found.map(({ number }) => number)
   const lines = db.select().from(orderLines).where(inArray(orderLines.orderNumber, numbers)).orderBy(asc(orderLines.position)).all()
+  const linesOf = Map.groupBy(lines, ({ orderNumber }) => orderNumber)
   return found.map((order) => {
-    const own = lines.filter(({ orderNumber }) => orderNumber === order.number)
+    const own = linesOf.get(order.number) ?? []
     return {
       number: order.number,
       createdAt: order.createdAt,
@@ -132,10 +133,23 @@ function withLines(db: Database, found: (typeof orders.$inferSelect)[], locale: 
   })
 }
 
+const newestFirst = (db: Database, userId: string) =>
+  db.select().from(orders).where(eq(orders.userId, userId)).orderBy(desc(orders.createdAt), desc(orders.number))
+
 /** Everything the person has bought, the newest first. */
 export function listOrders(db: Database, userId: string, locale: Locale): Order[] {
-  const found = db.select().from(orders).where(eq(orders.userId, userId)).orderBy(desc(orders.createdAt), desc(orders.number)).all()
-  return withLines(db, found, locale)
+  return withLines(db, newestFirst(db, userId).all(), locale)
+}
+
+export const ORDERS_PER_PAGE = 50
+
+/** One page of `listOrders`. `asked` comes from the address: past the last page it is the last, and what is no page is the first. */
+export function listOrdersPage(db: Database, userId: string, locale: Locale, asked?: string) {
+  const total = db.select({ total: count() }).from(orders).where(eq(orders.userId, userId)).get()?.total ?? 0
+  const pages = Math.max(1, Math.ceil(total / ORDERS_PER_PAGE))
+  const page = asked && /^\d+$/.test(asked) ? Math.min(Math.max(Number(asked), 1), pages) : 1
+  const found = newestFirst(db, userId).limit(ORDERS_PER_PAGE).offset((page - 1) * ORDERS_PER_PAGE).all()
+  return { orders: withLines(db, found, locale), page, pages }
 }
 
 /** One order of this person. Undefined for a number that doesn't exist and for someone else's, with no way to tell them apart. */

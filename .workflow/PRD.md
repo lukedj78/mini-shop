@@ -39,6 +39,7 @@ L'interfaccia è in italiano e in inglese; la lingua predefinita è l'italiano.
   - Acceptance: dopo il pagamento il carrello è vuoto, e inviare due volte lo stesso pagamento crea un solo ordine.
 - **US-5.** Come cliente, voglio vedere i miei ordini, così controllo cosa ho comprato e scarico i file.
   - Acceptance: lo storico elenca tutti i miei ordini confermati, dal più recente.
+  - Acceptance: «I miei ordini» mostra 50 ordini per pagina, dal più recente, con i collegamenti alle altre pagine; con 50 ordini o meno non ce ne sono. Un indirizzo con una pagina oltre l'ultima mostra l'ultima; con una che non è un numero da 1 in su mostra la prima. (Pagine da 50 decise da chi mantiene il progetto il 28 dicembre 2026, #92: con migliaia di ordini una pagina sola ci metteva secondi ad aprirsi.)
   - Acceptance: il dettaglio mostra progetti, copie della licenza, prezzi pagati, sconto e totale, anche se il catalogo cambia dopo.
   - Acceptance: dal dettaglio scarico il file di ogni progetto comprato. Il file è dimostrativo e riporta progetto, ordine e copie consentite.
   - Acceptance: dal dettaglio esporto l'ordine in CSV. Il file italiano scrive gli importi con la virgola (`3,90`) e separa le colonne con il punto e virgola; quello inglese usa il punto (`3.90`) e la virgola. (Deciso da chi mantiene il progetto il 28 dicembre 2026, #124: un foglio di calcolo in italiano legge così gli importi come numeri.)

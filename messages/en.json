@@ -163,6 +163,8 @@
     "open": "Open",
     "openNamed": "Open order {number}",
     "all": "All orders",
+    "pages": "Pages of orders",
+    "page": "Page {page}",
     "receipt": "Receipt",
     "sheet": "Export as CSV",
     "receiptOf": "Receipt for order {number}",

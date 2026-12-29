@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { openDatabase, type Database } from '@/lib/db/open'
 import { discountCodes, orders, products } from '@/lib/db/schema'
 import { addToCart, applyCode, getCart, setCopies } from '@/lib/shop/cart'
-import { getOrder, getOrderFile, getOrderSheet, getReceipt, justPaid, listOrders, placeOrder, sealPage } from '@/lib/shop/orders'
+import { getOrder, getOrderFile, getOrderSheet, getReceipt, justPaid, listOrders, listOrdersPage, placeOrder, sealPage } from '@/lib/shop/orders'
 
 // The real one is a file beside the database, and the one of the tests is in memory.
 vi.mock('@/lib/auth/secret', () => ({ authSecret: () => 'the secret of the tests' }))
@@ -216,6 +216,19 @@ describe('the orders', () => {
     db.insert(orders).values(Array.from({ length: 25 }, (_, index) => ({ ...paid, paymentKey: `more-${index}` }))).run()
     const numbers = listOrders(db, ADA, 'it').map(({ number }) => number)
     expect(numbers).toEqual([...Array.from({ length: 26 }, (_, index) => 1028 - index), 1001])
+  })
+
+  it('come fifty to a page, each one once, with their own projects', () => {
+    const paid = { userId: ADA, subtotalCents: 135, discountPercent: 0, discountCents: 0, totalCents: 135, createdAt: new Date('2026-12-28') }
+    db.insert(orders).values(Array.from({ length: 98 }, (_, index) => ({ ...paid, paymentKey: `more-${index}` }))).run()
+    const pages = (asked?: string) => listOrdersPage(db, ADA, 'it', asked)
+    expect(pages()).toMatchObject({ page: 1, pages: 2 })
+    expect(['1', '2'].flatMap((asked) => pages(asked).orders)).toEqual(listOrders(db, ADA, 'it'))
+    expect(pages('2').orders).toHaveLength(50)
+    expect(pages('2').orders.at(-1)).toMatchObject({ number: 1001, copies: 1, lines: [{ name: 'Razzo da scrivania' }] })
+    db.insert(orders).values({ ...paid, paymentKey: 'one-more' }).run()
+    expect(pages('3')).toMatchObject({ page: 3, pages: 3, orders: [{ number: 1001 }] })
+    expect(listOrdersPage(db, 'nobody', 'it', '2')).toEqual({ orders: [], page: 1, pages: 1 })
   })
 
   it('keep the names and prices of that day when the catalogue changes', () => {

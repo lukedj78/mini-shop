@@ -39,6 +39,25 @@ export function setDiscount(code: string, expiresAt: Date) {
   db.close()
 }
 
+/** Writes orders of one project for this person, a minute apart, and gives their numbers from the newest. */
+export function addOrders(email: string, count: number) {
+  const db = new Sqlite(process.env.E2E_DATABASE_FILE, { timeout: 5000 })
+  const order = db.prepare(
+    "insert into orders (user_id, payment_key, subtotal_cents, discount_percent, discount_cents, total_cents, created_at) select id, ?, 35, 0, 0, 35, ? from user where email = ?",
+  )
+  const line = db.prepare("insert into order_lines select ?, 1, id, name_it, name_en, price_cents, 1 from products where id = 'trottola'")
+  const start = Date.now() - count * 60_000
+  const numbers = db.transaction(() =>
+    Array.from({ length: count }, (_, index) => {
+      const number = Number(order.run(`many-${index}`, start + index * 60_000, email).lastInsertRowid)
+      line.run(number)
+      return number
+    }),
+  )()
+  db.close()
+  return numbers.reverse()
+}
+
 /** Puts every project of this page's cart at 99 copies, the most there can be. */
 export async function fillCart(page: Page) {
   const id = (await page.context().cookies()).find((cookie) => cookie.name === 'mini-shop-cart')?.value
