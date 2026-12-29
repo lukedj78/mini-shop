@@ -10,6 +10,12 @@ describe('searching the catalogue by name', () => {
     expect(names('it', ' TORRE ')).toEqual(['Torre degli scacchi'])
   })
 
+  it('finds a name typed or pasted with more than one space between its words', () => {
+    expect(names('it', 'Vaso  a spirale')).toEqual(['Vaso a spirale'])
+    expect(names('it', 'torre \t degli\u00a0 scacchi')).toEqual(['Torre degli scacchi'])
+    expect(names('en', 'spiral   vase')).toEqual(['Spiral vase'])
+  })
+
   it('looks at names only', () => {
     expect(names('it', 'sabbia')).toEqual([])
     expect(names('en', 'sand')).toEqual([])
