@@ -11,9 +11,10 @@ export async function SiteHeader() {
   return (
     <HeaderSurface>
       <AccountWatch account={user?.id ?? null} />
-      <div className="flex min-h-16 items-center justify-between gap-item px-item md:px-panel">
+      {/* On the narrowest phones the entries sit closer: a cart of three figures takes the room that is left. */}
+      <div className="flex min-h-16 items-center justify-between gap-item px-item max-[360px]:gap-tight md:px-panel">
         <NavLink href="/">Mini Shop</NavLink>
-        <nav aria-label={t('label')} className="flex gap-item md:gap-panel">
+        <nav aria-label={t('label')} className="flex gap-item max-[360px]:gap-tight md:gap-panel">
           <NavLink href="/" className="max-md:hidden">
             {t('catalog')}
           </NavLink>
