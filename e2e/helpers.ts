@@ -78,6 +78,8 @@ export async function goneAtNextPress(page: Page, ids: string[], until?: Promise
     presses += 1
     await until
     const db = new Sqlite(process.env.E2E_DATABASE_FILE, { timeout: 5000 })
+    // Carts that other tests left behind may hold these projects: their lines stay, and find them again when they are back.
+    db.pragma('foreign_keys = OFF')
     const rows = ids.map((id) => db.prepare('select * from products where id = ?').get(id) as Record<string, unknown>)
     for (const id of ids) db.prepare('delete from products where id = ?').run(id)
     try {
