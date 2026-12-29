@@ -116,7 +116,7 @@ for (const [address, id, project, add, gone] of [
   test(`why a project no longer on sale was not added stays on screen without its card, from ${address}`, async ({ page }) => {
     await page.goto(address)
     const card = page.getByRole('listitem').filter({ hasText: project })
-    await goneAtNextPress(page, id)
+    await goneAtNextPress(page, [id])
     await card.getByRole('button', { name: add }).click()
     await expect(card).toHaveCount(0)
     // Not the region for screen readers, one pixel wide: the words a person sees.
@@ -125,17 +125,34 @@ for (const [address, id, project, add, gone] of [
   })
 }
 
-test('the notice of a project no longer on sale goes away at the next copy added, and at the next search', async ({ page }) => {
+// The server takes one action at a time: the second press is answered after the first, while its notice is just up.
+test('a press made before the answer about a project no longer on sale does not take its notice away', async ({ page }) => {
+  await page.goto('/')
+  const notice = page.locator('[data-slot="alert"]', { hasText: 'Ingranaggio a sedici denti non è più in vendita.' })
+  let answer = () => {}
+  await goneAtNextPress(page, ['ingranaggio-a-sedici-denti'], new Promise<void>((resolve) => (answer = resolve)))
+  await page.getByRole('button', { name: 'Aggiungi Ingranaggio a sedici denti' }).click()
+  await page.getByRole('button', { name: 'Aggiungi Vaso a spirale' }).click()
+  answer()
+  // Said by the second answer, so the page has taken both.
+  await expect(page.getByRole('status')).toContainText('Vaso a spirale è nel carrello.')
+  await expect(notice).toBeVisible()
+})
+
+test('the notice names every project no longer on sale, and goes away at the next press and at the next search', async ({ page }) => {
   await page.goto('/')
   const notice = page.locator('[data-slot="alert"]', { hasText: 'non è più in vendita.' })
-  await goneAtNextPress(page, 'paralume-a-coste')
+  let answer = () => {}
+  await goneAtNextPress(page, ['paralume-a-coste', 'portapenne-esagonale'], new Promise<void>((resolve) => (answer = resolve)))
   await page.getByRole('button', { name: 'Aggiungi Paralume a coste' }).click()
-  await expect(notice).toBeVisible()
+  await page.getByRole('button', { name: 'Aggiungi Portapenne esagonale' }).click()
+  answer()
+  await expect(notice).toContainText(/Paralume a coste non è più in vendita\.[^]*Portapenne esagonale non è più in vendita\./)
   await page.getByRole('button', { name: 'Aggiungi Vaso a spirale' }).click()
   await expect(notice).toHaveCount(0)
 
   await page.goto('/?q=esagonale')
-  await goneAtNextPress(page, 'portapenne-esagonale')
+  await goneAtNextPress(page, ['portapenne-esagonale'])
   await page.getByRole('button', { name: 'Aggiungi Portapenne esagonale' }).click()
   await expect(notice).toBeVisible()
   await page.getByRole('searchbox').fill('vaso')

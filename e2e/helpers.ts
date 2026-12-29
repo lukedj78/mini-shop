@@ -67,23 +67,26 @@ export async function fillCart(page: Page) {
 }
 
 /**
- * Takes a project off sale while this page's next press is on its way, and puts it back before the answer reaches the page:
- * the shop of the run is the same for every test, so it is missing only for that one request.
+ * Takes projects off sale while this page's next presses are on their way, one press for each project, and puts them back
+ * before each answer reaches the page: the shop of the run is the same for every test. Nothing is sent before `until`.
  */
-export async function goneAtNextPress(page: Page, id: string) {
-  // Only the action's own request: the pages the browser loads ahead go through as they are.
-  let pressed = false
+export async function goneAtNextPress(page: Page, ids: string[], until?: Promise<void>) {
+  // Only the actions' own requests: the pages the browser loads ahead go through as they are.
+  let presses = 0
   await page.route('**/*', async (route) => {
-    if (pressed || route.request().method() !== 'POST') return route.fallback()
-    pressed = true
+    if (presses >= ids.length || route.request().method() !== 'POST') return route.fallback()
+    presses += 1
+    await until
     const db = new Sqlite(process.env.E2E_DATABASE_FILE, { timeout: 5000 })
-    const row = db.prepare('select * from products where id = ?').get(id) as Record<string, unknown>
-    const columns = Object.keys(row)
-    db.prepare('delete from products where id = ?').run(id)
+    const rows = ids.map((id) => db.prepare('select * from products where id = ?').get(id) as Record<string, unknown>)
+    for (const id of ids) db.prepare('delete from products where id = ?').run(id)
     try {
       await route.fulfill({ response: await route.fetch() })
     } finally {
-      db.prepare(`insert into products (${columns.join()}) values (${columns.map(() => '?').join()})`).run(...Object.values(row))
+      for (const row of rows) {
+        const columns = Object.keys(row)
+        db.prepare(`insert into products (${columns.join()}) values (${columns.map(() => '?').join()})`).run(...Object.values(row))
+      }
       db.close()
     }
   })
