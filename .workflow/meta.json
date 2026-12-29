@@ -2,7 +2,7 @@
   "project_slug": "mini-shop",
   "project_name": "Mini Shop",
   "created_at": "2026-12-28T10:27:11Z",
-  "updated_at": "2026-12-29T19:37:19Z",
+  "updated_at": "2026-12-29T21:59:46Z",
   "phase": "scaffolded",
   "contract_version": 1,
   "stack": {
@@ -227,10 +227,23 @@
       ],
       "phase_before": "scaffolded",
       "phase_after": null
+    },
+    {
+      "skill": "prd-from-idea",
+      "ran_at": "2026-12-29T21:59:46Z",
+      "inputs": {
+        "scope_change": "Recensioni sui progetti"
+      },
+      "outputs": [
+        "PRD.md",
+        "tasks.md"
+      ],
+      "phase_before": "scaffolded",
+      "phase_after": null
     }
   ],
   "meta_digest": {
-    "sha256": "3c131aba793a76db",
+    "sha256": "9b8c7ccc8be62991",
     "checked_phase": "scaffolded"
   },
   "inventory": {
@@ -266,15 +279,17 @@
       "deac12791147": "#13",
       "6951758ad3f5": "#14",
       "46c31b620aa8": "#15",
-      "2252c4f21ab3": "#94"
+      "2252c4f21ab3": "#94",
+      "a9f8bcab2465": "#182"
     },
-    "last_synced_at": "2026-12-29T19:37:19Z",
+    "last_synced_at": "2026-12-29T21:59:44Z",
     "project": {
       "repo": "lukedj78/mini-shop"
     },
     "url": "https://github.com/lukedj78/mini-shop/issues",
     "task_revs": {
-      "2252c4f21ab3": "aaa837153eb8"
+      "2252c4f21ab3": "aaa837153eb8",
+      "a9f8bcab2465": "231166af989a"
     }
   },
   "stack_config": {

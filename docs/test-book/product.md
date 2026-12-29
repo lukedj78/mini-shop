@@ -390,6 +390,39 @@ in every sprint. The rest runs at every release.
   2. Uscire da «I miei ordini» e riaprire i preferiti
 - **Expected:** dopo l'accesso il progetto c'è ancora; dopo l'uscita la pagina dice «Nessun preferito» e nessun cuore è pieno
 
+### recensione-pubblicare — chi ha comprato pubblica una recensione
+
+- **Must:** no
+- **From:** US-11
+- **Given:** `ada@example.com`, computer, sito in italiano, nessuna recensione sul Razzo da scrivania
+- **Steps:**
+  1. Aprire l'ordine 1001 e premere «Lascia una recensione»
+  2. Premere «Pubblica» senza scegliere le stelle
+  3. Scegliere 4 stelle, scrivere un commento di due righe e pubblicare
+  4. Uscire, aprire il catalogo e premere il voto sotto il Razzo da scrivania
+- **Expected:** senza stelle compare «Scegli da 1 a 5 stelle.» e non si pubblica niente. Dopo la pubblicazione la recensione si vede subito, con nome, data e le due righe. Da chi è uscito il catalogo mostra «4 · 1 recensione» solo sotto il Razzo, e il voto apre le recensioni
+
+### recensione-cambiare — cambiare ed eliminare la propria recensione
+
+- **Must:** no
+- **From:** US-11
+- **Given:** `ada@example.com`, telefono, sito in italiano, una sua recensione sul Razzo da scrivania
+- **Steps:**
+  1. Aprire le recensioni del Razzo, premere «Modifica», cambiare le stelle e salvare
+  2. Premere «Elimina», poi «Annulla»
+  3. Premere «Elimina» e confermare
+- **Expected:** il voto e la media cambiano subito e la data resta la prima. Con «Annulla» la recensione resta. Dopo la conferma sparisce, torna il modulo vuoto e il catalogo non mostra più niente sotto il Razzo
+
+### recensione-chi-non-ha-comprato — chi non ha comprato non può recensire
+
+- **Must:** no
+- **From:** US-11
+- **Given:** chi visita, computer, sito in italiano
+- **Steps:**
+  1. Aprire `/projects/trottola/reviews` e premere «Entra» nel riquadro
+  2. Entrare come `ada@example.com`, che non ha comprato la Trottola
+- **Expected:** dopo l'accesso si torna alla stessa pagina, che dice «Non hai comprato questo progetto» e perché; non c'è nessun modulo
+
 ### lingua-inglese — tutto il percorso in inglese
 
 - **Must:** no

@@ -300,6 +300,11 @@
     rotate: 360deg;
         }
     }
+  @keyframes kit-scale-in {
+  from {
+    scale: var(--kit-scale-from, 0.55);
+        }
+    }
   @keyframes kit-pop {
   from {
     opacity: 0;
@@ -1631,8 +1636,16 @@
   color: var(--success);
 }
 /* Fields are white on the paper; a code's digits are figures of one width. */
-[data-theme="mini-shop"] :is([data-slot="input"], [data-slot="number-input-group"], [data-slot="otp-input-slot"]) {
+[data-theme="mini-shop"] :is([data-slot="input"], [data-slot="number-input-group"], [data-slot="otp-input-slot"], .c-textarea) {
   background-color: var(--card);
+}
+/* Stars are ink; an empty one is only its outline, darker where it waits for a vote (DESIGN.md, Stelle). */
+[data-theme="mini-shop"] .c-rating {
+  --rating-empty-fill: transparent;
+  --rating-empty-stroke: var(--muted-foreground);
+}
+[data-theme="mini-shop"] .c-rating[data-readonly] {
+  --rating-empty-stroke: var(--border-muted);
 }
 /* What the visitor writes sits on the veil; the assistant's words are plain text (DESIGN.md, Assistente). */
 [data-theme="mini-shop"] [data-slot="bubble"][data-variant="secondary"] > [data-slot="bubble-content"] {
