@@ -57,3 +57,11 @@ export function addOrders(email: string, count: number) {
   db.close()
   return numbers.reverse()
 }
+
+/** Puts every project of this page's cart at 99 copies, the most there can be. */
+export async function fillCart(page: Page) {
+  const id = (await page.context().cookies()).find((cookie) => cookie.name === 'mini-shop-cart')?.value
+  const db = new Sqlite(process.env.E2E_DATABASE_FILE, { timeout: 5000 })
+  db.prepare('update cart_lines set copies = 99 where cart_id = ?').run(id)
+  db.close()
+}

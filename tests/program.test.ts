@@ -8,8 +8,8 @@ import { plainProject, type PlainProject } from '@/lib/shop/plain'
 const database = openDatabase(':memory:')
 
 /** The request a model gets for one question, before any tool has answered. */
-function ask(question: string, locale = 'it', found?: PlainProject[]) {
-  const request: MockModelRequest = {
+function request(question: string, locale = 'it', found?: PlainProject[]): MockModelRequest {
+  return {
     messages: [
       { role: 'user', text: JSON.stringify({ locale }).replace(':', ': ') },
       { role: 'user', text: question },
@@ -21,8 +21,9 @@ function ask(question: string, locale = 'it', found?: PlainProject[]) {
     tools: [],
     toolResults: found ? [{ name: 'find_projects', id: 'call', isError: false, output: { projects: found } }] : [],
   }
-  return answer(request)
 }
+
+const ask = (question: string, locale?: string, found?: PlainProject[]) => answer(request(question, locale, found))
 
 describe('the assistant’s program', () => {
   it.each([
@@ -97,6 +98,15 @@ describe('the assistant’s program', () => {
   ])('answers «%s» with the right project', (question, locale, start) => {
     const projects = listProducts(database, locale as 'it' | 'en').map((product) => plainProject(locale as 'it' | 'en', product))
     expect(ask(question, locale, projects).text?.replace(/\s/g, ' ')).toMatch(new RegExp(`^${start}`))
+  })
+
+  it('says design in English, as the rest of the shop does', () => {
+    const found = listProducts(database, 'en').map((product) => plainProject('en', product))
+    const howToGet = answer({ ...request('Something for a child', 'en', found), toolResults: [{ name: 'show_project', id: 'call', isError: false, output: { project: found[0] } }] })
+    expect(howToGet.text).toBe('To add a design, use the button in the catalogue: I can only recommend.')
+    expect(ask('hello', 'en').text).toContain('I can recommend a design to print')
+    expect(ask('Buy it for me', 'en').text).toContain('Add designs from the [catalogue](/#progetti)')
+    expect(ask('Something that prints in 1 minute', 'en', []).text).toBe('No design prints in 1 minute or less.')
   })
 
   it('says when nothing prints that fast', () => {
