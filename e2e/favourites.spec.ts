@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { register } from './helpers'
+import { goneAtNextPress, register } from './helpers'
 
 const heart = (name: string) => ({ name: `${name} tra i preferiti`, exact: true })
 
@@ -48,6 +48,20 @@ test('a project no longer for sale is neither shown nor counted', async ({ page,
   await page.goto('/en/favourites')
   await expect(page.getByRole('heading', { level: 3 })).toHaveCount(1)
   await expect(page.getByRole('link', { name: 'Favourites 1' })).toBeVisible()
+})
+
+// With one favourite the grid goes with the card, and «Nessun preferito» takes its place.
+test('why a favourite no longer on sale was not added stays on screen without the grid', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', heart('Razzo da scrivania')).click()
+  await page.getByRole('link', { name: 'Preferiti 1' }).click()
+  await expect(page).toHaveURL('/favourites')
+  await goneAtNextPress(page, ['razzo-da-scrivania'])
+  await page.getByRole('button', { name: 'Aggiungi Razzo da scrivania' }).click()
+  await expect(page.getByRole('heading', { name: 'Nessun preferito' })).toBeVisible()
+  // Not the region for screen readers, one pixel wide: the words a person sees.
+  const notice = page.locator('[data-slot="alert"]', { hasText: 'Razzo da scrivania non è più in vendita.' })
+  await expect(notice).toBeInViewport()
 })
 
 test('on a small phone the favourites open from the catalogue', async ({ page }) => {
