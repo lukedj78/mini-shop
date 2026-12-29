@@ -115,3 +115,18 @@ text later changes.
 
 Before saying a feature works, prove it on the running app with this project's verification manual: `.claude/skills/verify-web/`, `.claude/skills/verify-agent/`. Follow its Launch, Doctor, Drive, Evidence and Cleanup, then report what you did and where the evidence is. A journey that cannot be driven is reported as such, with the reason, never proven through a neighbouring one. Never drive or stop an instance you did not start.
 <!-- app-verification:end -->
+
+<!-- BEGIN:scrum-flow -->
+## Issues on GitHub: whoever does the work moves them
+
+The board says what is happening now. Move the issue in the same step as the work, without being asked:
+
+- **Before the first change**, a new feature as much as a bug: In Progress (the label `status: in progress`). It is the first step, not one to
+  catch up on with the pull request: the user looks there to see who is on what. Already in progress by someone else: take another.
+- **Pull request opened**: In Review (the label `status: in review`), with `Closes #<n>` in the description. A part of the work: `Refs` instead.
+- **Merged** into the branch the work goes to: Done. Closing words alone do not always do it: check.
+- **Stopped or dropped**: back to Todo, with a comment that says what is left.
+- **Blocked**: the `blocked` label and a comment, `Waits for: <the issue, or the thing and by when>`.
+
+How, and closing a sprint or the project: the `scrum` skill, `references/flow.md`.
+<!-- END:scrum-flow -->
