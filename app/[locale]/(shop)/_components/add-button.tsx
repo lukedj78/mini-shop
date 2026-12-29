@@ -6,11 +6,13 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { announce } from '@/lib/a11y/announcer'
 import { addProduct } from '@/lib/server/cart'
+import { useSayGone } from './gone-notice'
 
 export function AddButton({ productId, name }: { productId: string; name: string }) {
   const t = useTranslations('Catalogue')
   const [adding, start] = useTransition()
   const [full, setFull] = useState(false)
+  const sayGone = useSayGone()
   return (
     <>
       <Button
@@ -22,6 +24,7 @@ export function AddButton({ productId, name }: { productId: string; name: string
           start(async () => {
             const result = await addProduct(productId)
             setFull(!result.ok && result.reason === 'full')
+            sayGone(!result.ok && result.reason === 'unknown' ? name : null)
             announce(t(result.ok ? 'added' : result.reason === 'full' ? 'full' : 'gone', { name }))
           })
         }

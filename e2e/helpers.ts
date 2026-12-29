@@ -65,3 +65,26 @@ export async function fillCart(page: Page) {
   db.prepare('update cart_lines set copies = 99 where cart_id = ?').run(id)
   db.close()
 }
+
+/**
+ * Takes a project off sale while this page's next press is on its way, and puts it back before the answer reaches the page:
+ * the shop of the run is the same for every test, so it is missing only for that one request.
+ */
+export async function goneAtNextPress(page: Page, id: string) {
+  // Only the action's own request: the pages the browser loads ahead go through as they are.
+  let pressed = false
+  await page.route('**/*', async (route) => {
+    if (pressed || route.request().method() !== 'POST') return route.fallback()
+    pressed = true
+    const db = new Sqlite(process.env.E2E_DATABASE_FILE, { timeout: 5000 })
+    const row = db.prepare('select * from products where id = ?').get(id) as Record<string, unknown>
+    const columns = Object.keys(row)
+    db.prepare('delete from products where id = ?').run(id)
+    try {
+      await route.fulfill({ response: await route.fetch() })
+    } finally {
+      db.prepare(`insert into products (${columns.join()}) values (${columns.map(() => '?').join()})`).run(...Object.values(row))
+      db.close()
+    }
+  })
+}

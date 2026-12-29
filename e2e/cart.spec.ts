@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { fillCart, price } from './helpers'
+import { fillCart, goneAtNextPress, price } from './helpers'
 
 test('from the catalogue to a cart with a discount', async ({ page }) => {
   await page.goto('/')
@@ -107,6 +107,42 @@ for (const [address, project, add, cart, full] of [
     await expect(card.getByText(full)).toHaveCount(0)
   })
 }
+
+// The projects here are in no other test. From the search the grid goes too, with its only result.
+for (const [address, id, project, add, gone] of [
+  ['/', 'manopola-zigrinata', 'Manopola zigrinata', 'Aggiungi Manopola zigrinata', 'Manopola zigrinata non è più in vendita.'],
+  ['/en?q=rook', 'torre-degli-scacchi', 'Chess rook', 'Add Chess rook', 'Chess rook is no longer for sale.'],
+] as const) {
+  test(`why a project no longer on sale was not added stays on screen without its card, from ${address}`, async ({ page }) => {
+    await page.goto(address)
+    const card = page.getByRole('listitem').filter({ hasText: project })
+    await goneAtNextPress(page, id)
+    await card.getByRole('button', { name: add }).click()
+    await expect(card).toHaveCount(0)
+    // Not the region for screen readers, one pixel wide: the words a person sees.
+    const notice = page.locator('[data-slot="alert"]', { hasText: gone })
+    await expect(notice).toBeInViewport()
+  })
+}
+
+test('the notice of a project no longer on sale goes away at the next copy added, and at the next search', async ({ page }) => {
+  await page.goto('/')
+  const notice = page.locator('[data-slot="alert"]', { hasText: 'non è più in vendita.' })
+  await goneAtNextPress(page, 'paralume-a-coste')
+  await page.getByRole('button', { name: 'Aggiungi Paralume a coste' }).click()
+  await expect(notice).toBeVisible()
+  await page.getByRole('button', { name: 'Aggiungi Vaso a spirale' }).click()
+  await expect(notice).toHaveCount(0)
+
+  await page.goto('/?q=esagonale')
+  await goneAtNextPress(page, 'portapenne-esagonale')
+  await page.getByRole('button', { name: 'Aggiungi Portapenne esagonale' }).click()
+  await expect(notice).toBeVisible()
+  await page.getByRole('searchbox').fill('vaso')
+  await page.getByRole('button', { name: 'Cerca' }).click()
+  await expect(page.getByRole('button', { name: 'Aggiungi Vaso a spirale' })).toBeVisible()
+  await expect(notice).toHaveCount(0)
+})
 
 test('an empty number goes back to the saved copies', async ({ page }) => {
   await page.goto('/')
