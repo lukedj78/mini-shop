@@ -118,10 +118,20 @@
   - Estimated: 4h
   - Priority: P3
 
+### US-11: Come cliente, voglio recensire i progetti che ho comprato, così chi visita sa come si stampano prima di comprarli
+
+- [ ] **Recensire i progetti comprati e leggere le recensioni** — Stelle e commento di chi ha comprato, voto medio nel catalogo e una pagina di recensioni per ogni progetto, per la 1.2.0
+  - Acceptance: recensisce solo chi ha comprato, una volta per progetto; voto da 1 a 5 obbligatorio e commento fino a 500 caratteri; compare subito con nome e data; solo chi l'ha scritta la modifica o la elimina; voto medio e numero nel catalogo, niente se non ci sono recensioni; la pagina si apre dal catalogo e dall'ordine
+  - Files likely touched: `lib/db/schema.ts`, `lib/shop/reviews.ts`, `lib/server/reviews.ts`, `app/[locale]/(shop)/projects/[id]/reviews/`, `app/[locale]/(shop)/_components/project-grid.tsx`, `app/[locale]/(shop)/orders/[number]/page.tsx`
+  - Estimated: 8h
+  - Priority: P3
+  - Area: catalog
+  - Risk: high
+
 ## Non-goals (do NOT do)
 
 - Pagamenti veri, email, resi
 - Oggetti stampati, spedizioni, caricamento di progetti, anteprima 3D
 - Password, email vere e recupero dell'account
 - Un assistente che compra o cambia il carrello
-- Pannello di amministrazione, magazzino, recensioni
+- Pannello di amministrazione, magazzino, approvazione delle recensioni
