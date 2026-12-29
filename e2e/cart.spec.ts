@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { price } from './helpers'
+import { fillCart, price } from './helpers'
 
 test('from the catalogue to a cart with a discount', async ({ page }) => {
   await page.goto('/')
@@ -76,6 +76,35 @@ for (const [address, add, added, full] of [
     await page.getByRole('button', { name: add }).click()
     await expect(said).toContainText(full)
     await expect(page.getByRole('link', { name: /^(Carrello|Cart) 99$/ })).toBeVisible()
+  })
+}
+
+for (const [address, project, add, cart, full] of [
+  ['/', 'Trottola', 'Aggiungi Trottola', 'Carrello', 'Trottola è già a 99 copie, il massimo: non ne è stata aggiunta un’altra.'],
+  ['/en', 'Spinning top', 'Add Spinning top', 'Cart', 'Spinning top is already at 99 copies, the maximum: no copy was added.'],
+] as const) {
+  // The region for screen readers is outside the card and one pixel wide: only the card's own text counts here.
+  test(`why a copy over the limit was not added is on screen, until one is, from ${address}`, async ({ page }) => {
+    await page.goto(address)
+    const card = page.getByRole('listitem').filter({ hasText: project })
+    const button = card.getByRole('button', { name: add })
+    await button.click()
+    await expect(page.getByRole('link', { name: `${cart} 1` })).toBeVisible()
+    await fillCart(page)
+    await button.click()
+    await expect(page.getByRole('link', { name: `${cart} 99` })).toBeVisible()
+    await expect(card.getByText(full)).toBeInViewport()
+    await expect(button).toBeEnabled()
+    // Copies taken away in another tab: there is room again.
+    const other = await page.context().newPage()
+    await other.goto('/cart')
+    const copies = other.getByRole('textbox', { name: 'Copie di Trottola' })
+    await copies.fill('50')
+    await copies.blur()
+    await expect(other.getByRole('link', { name: 'Carrello 50' })).toBeVisible()
+    await button.click()
+    await expect(page.getByRole('link', { name: `${cart} 51` })).toBeVisible()
+    await expect(card.getByText(full)).toHaveCount(0)
   })
 }
 
