@@ -48,9 +48,9 @@ export function PaymentForm({ totalCents, discountCode, pageSeal, paymentKey }: 
           <h2 className="caption-label text-muted-foreground">{t('testCards')}</h2>
           <ul>
             {TEST_CARDS.map(({ number, accepted }) => (
-              <li key={number} className="flex min-h-15 items-center justify-between gap-item border-b border-border-muted">
+              <li key={number} className="flex min-h-15 flex-wrap items-center justify-between gap-item border-b border-border-muted">
                 <div>
-                  <p className="whitespace-nowrap tabular-nums">{number}</p>
+                  <p className="tabular-nums">{number}</p>
                   <p className="text-sm text-muted-foreground">{accepted ? t('accepted') : t('declined')}</p>
                 </div>
                 <Button variant="link-ink" className="min-h-11" aria-label={t('useCard', { number })} onClick={() => form.setFieldValue('card', number)}>

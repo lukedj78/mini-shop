@@ -17,9 +17,9 @@ export function TotalsList({ subtotalCents, discountPercent, discountCents, tota
 
 export function Row({ label, value, className }: { label: string; value: string; className?: string }) {
   return (
-    <div className={cn('flex justify-between gap-item', className)}>
-      <dt>{label}</dt>
-      <dd className="whitespace-nowrap tabular-nums">{value}</dd>
+    <div className={cn('flex flex-wrap gap-x-item', className)}>
+      <dt className="grow basis-0">{label}</dt>
+      <dd className="ml-auto whitespace-nowrap tabular-nums">{value}</dd>
     </div>
   )
 }
