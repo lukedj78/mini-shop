@@ -18,5 +18,5 @@ export async function ensureCartId() {
 
 /** This browser starts again with an empty cart, in every tab. Only in an action or a route handler. */
 export async function forgetCart() {
-  ;(await cookies()).delete(NAME)
+  ;(await cookies()).delete({ name: NAME, path: '/orders' })
 }
