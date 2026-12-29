@@ -79,12 +79,12 @@ for (const [address, add, added, full] of [
   })
 }
 
-for (const [address, project, add, cart, full, gone] of [
-  ['/', 'Trottola', 'Aggiungi Trottola', 'Carrello', 'Trottola è già a 99 copie, il massimo: non ne è stata aggiunta un’altra.', 'Trottola non è più in vendita.'],
-  ['/en', 'Spinning top', 'Add Spinning top', 'Cart', 'Spinning top is already at 99 copies, the maximum: no copy was added.', 'Spinning top is no longer for sale.'],
+for (const [address, project, add, cart, full] of [
+  ['/', 'Trottola', 'Aggiungi Trottola', 'Carrello', 'Trottola è già a 99 copie, il massimo: non ne è stata aggiunta un’altra.'],
+  ['/en', 'Spinning top', 'Add Spinning top', 'Cart', 'Spinning top is already at 99 copies, the maximum: no copy was added.'],
 ] as const) {
   // The region for screen readers is outside the card and one pixel wide: only the card's own text counts here.
-  test(`why a copy was not added is on screen, beside its button, from ${address}`, async ({ page }) => {
+  test(`why a copy over the limit was not added is on screen, until one is, from ${address}`, async ({ page }) => {
     await page.goto(address)
     const card = page.getByRole('listitem').filter({ hasText: project })
     const button = card.getByRole('button', { name: add })
@@ -95,21 +95,16 @@ for (const [address, project, add, cart, full, gone] of [
     await expect(page.getByRole('link', { name: `${cart} 99` })).toBeVisible()
     await expect(card.getByText(full)).toBeInViewport()
     await expect(button).toBeEnabled()
-  })
-
-  test(`a project no longer for sale says so on screen, until a copy is added, from ${address}`, async ({ page }) => {
-    await page.goto(address)
-    const card = page.getByRole('listitem').filter({ hasText: project })
-    // The project leaves the catalogue while the page is open: taking it from the database would take it from the other tests too.
-    await page.route('**', (route) =>
-      route.request().method() === 'POST' ? route.continue({ postData: route.request().postData()?.replace('trottola', 'sparito') }) : route.fallback(),
-    )
-    await card.getByRole('button', { name: add }).click()
-    await expect(card.getByText(gone)).toBeInViewport()
-    await page.unroute('**')
-    await card.getByRole('button', { name: add }).click()
-    await expect(page.getByRole('link', { name: `${cart} 1` })).toBeVisible()
-    await expect(card.getByText(gone)).toHaveCount(0)
+    // Copies taken away in another tab: there is room again.
+    const other = await page.context().newPage()
+    await other.goto('/cart')
+    const copies = other.getByRole('textbox', { name: 'Copie di Trottola' })
+    await copies.fill('50')
+    await copies.blur()
+    await expect(other.getByRole('link', { name: 'Carrello 50' })).toBeVisible()
+    await button.click()
+    await expect(page.getByRole('link', { name: `${cart} 51` })).toBeVisible()
+    await expect(card.getByText(full)).toHaveCount(0)
   })
 }
 

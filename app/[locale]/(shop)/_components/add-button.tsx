@@ -10,7 +10,7 @@ import { addProduct } from '@/lib/server/cart'
 export function AddButton({ productId, name }: { productId: string; name: string }) {
   const t = useTranslations('Catalogue')
   const [adding, start] = useTransition()
-  const [refusal, setRefusal] = useState<'full' | 'gone' | null>(null)
+  const [full, setFull] = useState(false)
   return (
     <>
       <Button
@@ -21,18 +21,17 @@ export function AddButton({ productId, name }: { productId: string; name: string
         onClick={() =>
           start(async () => {
             const result = await addProduct(productId)
-            const refused = result.ok ? null : result.reason === 'full' ? 'full' : 'gone'
-            setRefusal(refused)
-            announce(t(refused ?? 'added', { name }))
+            setFull(!result.ok && result.reason === 'full')
+            announce(t(result.ok ? 'added' : result.reason === 'full' ? 'full' : 'gone', { name }))
           })
         }
       >
         {t('add')}
       </Button>
       {/* No live role: the announcer has already said it. */}
-      {refusal && (
+      {full && (
         <Alert variant="destructive" size="sm">
-          <AlertDescription>{t(refusal, { name })}</AlertDescription>
+          <AlertDescription>{t('full', { name })}</AlertDescription>
         </Alert>
       )}
     </>
