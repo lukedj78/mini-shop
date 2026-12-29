@@ -3,6 +3,9 @@ import { goneAtNextPress, register } from './helpers'
 
 const heart = (name: string) => ({ name: `${name} tra i preferiti`, exact: true })
 
+// One after the other: several of these take the rocket off sale, and two at once would find it already gone.
+test.describe.configure({ mode: 'default' })
+
 test('marks projects without an account and finds them again, the latest first', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', heart('Trottola')).click()
@@ -62,6 +65,37 @@ test('why a favourite no longer on sale was not added stays on screen without th
   // Not the region for screen readers, one pixel wide: the words a person sees.
   const notice = page.locator('[data-slot="alert"]', { hasText: 'Razzo da scrivania non è più in vendita.' })
   await expect(notice).toBeInViewport()
+})
+
+for (const [address, project, mark, gone] of [
+  ['/', 'Razzo da scrivania', 'Razzo da scrivania tra i preferiti', 'Razzo da scrivania non è più in vendita.'],
+  ['/en?q=rocket', 'Desk rocket', 'Desk rocket in favourites', 'Desk rocket is no longer for sale.'],
+] as const) {
+  test(`why the heart of a project no longer on sale did not mark it stays on screen without its card, from ${address}`, async ({ page }) => {
+    await page.goto(address)
+    const card = page.getByRole('listitem').filter({ hasText: project })
+    await goneAtNextPress(page, ['razzo-da-scrivania'])
+    await card.getByRole('button', { name: mark, exact: true }).click()
+    await expect(card).toHaveCount(0)
+    const notice = page.locator('[data-slot="alert"]', { hasText: gone })
+    await expect(notice).toBeInViewport()
+  })
+}
+
+// The server takes one action at a time: the second press is answered after the first, while its notice is just up.
+test('a heart pressed before the answer about another one does not take its notice away, one pressed after it does', async ({ page }) => {
+  await page.goto('/')
+  const notice = page.locator('[data-slot="alert"]', { hasText: 'Razzo da scrivania non è più in vendita.' })
+  let answer = () => {}
+  await goneAtNextPress(page, ['razzo-da-scrivania'], new Promise<void>((resolve) => (answer = resolve)))
+  await page.getByRole('button', heart('Razzo da scrivania')).click()
+  await page.getByRole('button', heart('Trottola')).click()
+  answer()
+  // Said by the second answer, so the page has taken both.
+  await expect(page.getByRole('status')).toContainText('Trottola è tra i preferiti.')
+  await expect(notice).toBeVisible()
+  await page.getByRole('button', heart('Vaso a spirale')).click()
+  await expect(notice).toHaveCount(0)
 })
 
 test('on a small phone the favourites open from the catalogue', async ({ page }) => {

@@ -21,6 +21,7 @@ L'interfaccia è in italiano e in inglese; la lingua predefinita è l'italiano.
   - Acceptance: dal catalogo aggiungo un progetto; aggiungerlo di nuovo aumenta di uno le copie della licenza.
   - Acceptance: se dal catalogo una copia non si può aggiungere perché nel carrello ce ne sono già 99, il motivo si legge sullo schermo accanto al pulsante premuto, che resta attivo. (Scelto dagli agenti il 29 dicembre 2026, #150, non da chi mantiene il progetto: prima il motivo lo sentiva solo chi usa un lettore di schermo.)
   - Acceptance: se dal catalogo, dalla ricerca o dai preferiti premo «Aggiungi» su un progetto che nel frattempo non è più in vendita, lo leggo sullo schermo, anche se la sua scheda è sparita. (Deciso da chi mantiene il progetto il 29 dicembre 2026, #154.)
+  - Acceptance: se dal catalogo o dalla ricerca premo il cuore di un progetto che nel frattempo non è più in vendita, per cui non entra nei preferiti, lo leggo sullo schermo, anche se la sua scheda è sparita. (Deciso da chi mantiene il progetto il 29 dicembre 2026, #178: stesso avviso di «Aggiungi».)
   - Acceptance: nel carrello cambio le copie della licenza (da 1 a 99) o tolgo un progetto, e i totali si aggiornano.
   - Acceptance: il carrello vuoto mostra un messaggio e il collegamento al catalogo.
 - **US-2.** Come visitatore, voglio applicare un codice sconto, così pago meno.
