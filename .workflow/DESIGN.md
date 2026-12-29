@@ -132,7 +132,7 @@ Solo modalità chiara, con tavole scure dentro la pagina.
 
 Una famiglia in due larghezze, entrambe su Google Fonts: **Barlow** per titoli e testi, **Barlow Condensed** per le didascalie. I caratteri originali sono proprietari. I titoli grandi sono leggeri, mai in grassetto: contano la misura e lo spazio. Le didascalie sono in maiuscolo con spaziatura 0.08em e non superano poche parole. Gli importi usano cifre a larghezza fissa.
 
-**Il testo segue il browser.** Le misure in px di questo documento sono quelle di chi non ha cambiato la dimensione del carattere nel browser (16 px). Nel codice le misure del testo sono in rem (16 px = 1rem) e la radice non ne fissa una propria, così il testo cresce e cala con la scelta di chi legge. Con il testo ingrandito niente esce dallo schermo, neanche a 320 px: le righe vanno a capo e, sul telefono, il titolo grande non supera il 21% della larghezza. Spazi e bordi restano in px.
+**Il testo segue il browser.** Le misure in px di questo documento sono quelle di chi non ha cambiato la dimensione del carattere nel browser (16 px). Nel codice le misure del testo sono in rem (16 px = 1rem) e la radice non ne fissa una propria, così il testo cresce e cala con la scelta di chi legge. Con il carattere «Molto grande» (24) niente esce dallo schermo, neanche a 320 px: le righe vanno a capo. Sul telefono il titolo grande non supera il 21% della larghezza, per quanto grande sia il testo, e non scende sotto i suoi 50 px. Spazi e bordi restano in px.
 
 ## Layout
 

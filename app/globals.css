@@ -1017,7 +1017,7 @@
 
 @utility display {
     font-family: var(--font-display);
-    font-size: clamp(3rem, 8vw, var(--text-display));
+    font-size: clamp(min(3rem, var(--text-display)), 8vw, var(--text-display));
     font-weight: var(--font-weight-display);
     line-height: var(--leading-display);
     letter-spacing: var(--tracking-display);
@@ -1567,7 +1567,7 @@
 
 @media (max-width: 767px) {
   [data-theme="mini-shop"] {
-    --text-display: min(3.125rem, 21vw);
+    --text-display: min(3.125rem, max(21vw, 50px));
     --text-heading-lg: 2.125rem;
   }
 }
@@ -1590,6 +1590,10 @@
 /* What people write, a name or an address, can be one word wider than a phone: it breaks instead of leaving the screen. */
 [data-theme="mini-shop"] body {
   overflow-wrap: break-word;
+}
+/* In a narrow column, a button or link that may wrap gives way too: with large text its longest word can be wider. */
+[data-theme="mini-shop"] .c-button {
+  overflow-wrap: anywhere;
 }
 
 /* A caption: the condensed face in capitals, a few words at most (DESIGN.md, Typography). */

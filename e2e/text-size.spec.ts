@@ -65,9 +65,34 @@ for (const t of [
     await stays('receipt')
     await open('/orders')
     await open('/cart')
+    await open('/projects/trottola/reviews')
 
     // Signing in and registering are for someone who has no session.
     await page.context().clearCookies()
     for (const path of ['/login', '/register', '/favourites']) await open(path)
   })
 }
+
+// DESIGN.md: on a phone the large title is at most 21% of the width, however large the text, and never under its 50px.
+test('a very large title stops at its share of a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('/')
+  /** The page's title, and a line set with the theme's `display` style, which clamps the size once more. */
+  const titles = () =>
+    page.evaluate(() => {
+      const line = document.body.appendChild(document.createElement('p'))
+      line.className = 'display'
+      const sizes = [document.querySelector('h1')!, line].map((element) => parseFloat(getComputedStyle(element).fontSize))
+      line.remove()
+      return sizes
+    })
+  expect(await titles()).toEqual([50, 48])
+  for (const size of [24, 32]) {
+    await chooseFontSize(page, size)
+    expect(await titles(), `titles at most 21% of the width, with the browser's text at ${size}`).toEqual([67.2, 67.2])
+  }
+  // Narrower than any phone, with the text never changed: the title is the one it has always been.
+  await chooseFontSize(page, 16)
+  await page.setViewportSize({ width: 200, height: 640 })
+  expect(await titles()).toEqual([50, 48])
+})
