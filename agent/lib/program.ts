@@ -43,6 +43,7 @@ const TEXT = {
     noneSimilarWithin: (minutes: number) => `Nessun progetto simile si stampa in ${duration('it', minutes)} o meno.`,
     similarToWhich: 'A quale progetto deve somigliare? Dimmi il nome, per esempio Vaso a spirale.',
     comments: 'Che cosa ne dicono le persone non lo vedo: si legge nella sua pagina.',
+    bought: 'Che cosa hanno comprato gli altri non lo vedo: quando si può dire, è scritto nella sua pagina.',
     howToGet: 'Per aggiungere un progetto usa il pulsante nel catalogo: io posso solo consigliare.',
     buy: 'Io posso solo consigliare: non compro e non cambio il carrello. Aggiungi i progetti dal [catalogo](/#progetti), poi trovi il codice sconto e il pagamento nel [carrello](/cart).',
     tooFast: (minutes: number) => `Nessun progetto si stampa in ${duration('it', minutes)} o meno.`,
@@ -69,6 +70,7 @@ const TEXT = {
     noneSimilarWithin: (minutes: number) => `No similar design prints in ${duration('en', minutes)} or less.`,
     similarToWhich: 'Similar to which design? Tell me its name, for example Spiral vase.',
     comments: 'I can’t see what people say about it: you can read it on its page.',
+    bought: 'I can’t see what others bought: when it can be told, it is on its page.',
     howToGet: 'To add a design, use the button in the catalogue: I can only recommend.',
     buy: 'I can only recommend: I don’t buy and I don’t change the cart. Add designs from the [catalogue](/#progetti), then find the discount code and the payment in the [cart](/cart).',
     tooFast: (minutes: number) => `No design prints in ${duration('en', minutes)} or less.`,
@@ -95,12 +97,14 @@ const HOURS: Record<string, number> = { due: 2, tre: 3, quattro: 4, cinque: 5, s
 
 /** "meno di un'ora", "due ore", "in 40 minuti": digits, or a few hours in words. Never under a minute, the least the catalogue can be asked for. */
 function timeLimit(question: string) {
-  const [, count, unit] = /(\d+)\s*(or[ae]|h\b|hours?|min)/.exec(question) ?? []
-  if (count) return Math.max(1, Number(count) * (unit === 'min' ? 1 : 60))
-  const [, word] = /\b([a-z]+) (?:ore|hours)\b/.exec(question) ?? []
-  if (word && HOURS[word]) return HOURS[word] * 60
+  // "3 ore e mezza", "three and a half hours": the half counts too.
+  const half = /\b(or[ae]|hours?) (e mezz[ao]|and a half)\b|\band a half hours?\b/.test(question) ? 30 : 0
+  const [, count, unit] = /(\d+)(?: and a half)?\s*(or[ae]|h\b|hours?|min)/.exec(question) ?? []
+  if (count) return Math.max(1, unit === 'min' ? Number(count) : Number(count) * 60 + half)
+  const [, word] = /\b([a-z]+)(?: and a half)? (?:ore|hours)\b/.exec(question) ?? []
+  if (word && HOURS[word]) return HOURS[word] * 60 + half
   if (/mezz.?ora|half an hour/.test(question)) return 30
-  return /un.?ora\b|an hour|one hour/.test(question) ? 60 : undefined
+  return /un.?ora\b|an hour|one hour|one and a half hours/.test(question) ? 60 + half : undefined
 }
 
 /**
@@ -121,8 +125,8 @@ const BUY = /compra|acquista\b|aggiung|metti|togli|carrello|sconto|codice|\bpaga
 /** What is still to be done, whatever else the question names: "what code can I use on my order?" */
 const AHEAD = /metti|aggiung|togli|carrello|\bcart\b|\badd\b|\bremove\b|applic(?!at)|\bapply\b|prossim|\bnext\b|(posso|can i) us|come (si|posso|faccio a|devo) (pag|compr|ordin)|how (to|do i|can i|should i) (pay|buy|order)|compra.*(di nuovo|ancora)|(buy|order)\b.*\bagain\b/
 
-/** "Anything similar?" */
-const SIMILAR = /\bsimil[ei]\b|somigli|\bsimilar\b/
+/** "Anything similar?", not "PayPal or similar". */
+const SIMILAR = /(?<!\bo )\bsimil[ei]\b|somigli|(?<!\bor )\bsimilar\b/
 /** The same, but only beside a project's name and when nothing is paid or bought: "something like a toy" asks for advice, "an alternative to the card for the vase" how to pay. */
 const LIKE = /\balternativ[ae]\b|\balternatives?\b|\b(something|anything|more|ones?|projects?|designs?) like\b/
 /** Before the name of a project to leave out: "but not the rocket". */
@@ -153,6 +157,10 @@ const REVIEWS =
 const BUYERS =
   /\b((chi|(persone|clienti|gente|altri|quanti|quelli|coloro|qualcuno|nessuno)( che)?) (lo |la |l['’])?(ha|hanno)( \w+| gi[aà])? (comprat|acquistat|ordinat)[oaie])\b|\b((those|people|customers|others|(any|some|every|no)(one|body))( who| that)?|who)( has| have|['’]ve|['’]s)?( already| just| \w+ly)? (bought|purchased|ordered)\b/g
 
+/** What those people bought besides, unless the question is about oneself too. */
+const THEY_BOUGHT = /\b(ha|hanno) (anche |poi )?(comprat|acquistat|ordinat)[oaie]\b|\b(compr|acquist|ordin)ano\b|\b(buy|bought|order|ordered|purchased?)\b/g
+const ONESELF = /\b(i|my|me|we|our|ho|abbiamo|mio|mia|miei|mie|mi)\b/
+
 /** Whether the question is about orders already placed, and not about placing one. */
 const aboutOrders = (question: string) =>
   !AHEAD.test(question) &&
@@ -161,7 +169,10 @@ const aboutOrders = (question: string) =>
 export function answer({ messages, lastUserMessage, toolResults }: MockModelRequest): MockModelResponse {
   const locale: Locale = messages.findLast(({ text }) => /"locale":\s*"(it|en)"/.test(text))?.text.match(/"locale":\s*"(it|en)"/)?.[1] === 'en' ? 'en' : 'it'
   const t = TEXT[locale]
-  const question = (lastUserMessage ?? '').toLowerCase().replace(BUYERS, (_, italian) => (italian ? 'la gente' : 'people'))
+  const asWritten = (lastUserMessage ?? '').toLowerCase()
+  const ofBuyers = asWritten.replace(BUYERS, (_, italian) => (italian ? 'la gente' : 'people'))
+  const question = ofBuyers === asWritten || ONESELF.test(ofBuyers) ? ofBuyers : ofBuyers.replace(THEY_BOUGHT, '')
+  const whatTheyBought = question !== ofBuyers
   // Tool results of earlier questions are still in the conversation: only those after the last question count.
   const asked = messages.findLastIndex(({ role }) => role === 'user')
   const result = messages.slice(asked + 1).some(({ role }) => role === 'tool') ? toolResults.at(-1) : undefined
@@ -213,6 +224,6 @@ export function answer({ messages, lastUserMessage, toolResults }: MockModelRequ
   const requested = first(named)
   const best = requested ?? first(wanted) ?? projects[0]
   if (!best) return { text: t.tooFast(limit ?? 1) }
-  const text = [requested ? t.about(best) : t.recommend(best), best.rating && t.rated(best.rating), requested && best.rating && REVIEWS.test(question) && t.comments]
+  const text = [requested ? t.about(best) : t.recommend(best), best.rating && t.rated(best.rating), requested && best.rating && REVIEWS.test(question) && t.comments, requested && whatTheyBought && t.bought]
   return { text: text.filter(Boolean).join(' '), toolCalls: card(best) }
 }

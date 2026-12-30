@@ -33,6 +33,13 @@ describe('the assistant’s program', () => {
     ['Che cosa si stampa in meno di un’ora?', 60],
     ['Un regalo pronto in 2 ore', 120],
     ['Qualcosa da stampare in 40 minuti', 40],
+    ['Che cosa si stampa in 3 ore e mezza?', 210],
+    ['Che cosa si stampa in un’ora e mezza?', 90],
+    ['Un regalo pronto in due ore e mezzo', 150],
+    ['Something that prints in an hour and a half', 90],
+    ['Something that prints in three and a half hours', 210],
+    ['Something that prints in 2 and a half hours', 150],
+    ['Qualcosa che si stampa in mezz’ora', 30],
     ['Qualcosa da stampare in 0 minuti', 1],
     ['Quanto costa la trottola?', undefined],
     ['How much is the desk rocket?', undefined],
@@ -211,6 +218,17 @@ describe('the assistant’s program', () => {
     })
 
     it.each([
+      ['it', 'Che cosa ha comprato chi ha comprato il vaso?'],
+      ['it', 'Chi ha comprato il vaso cosa ha comprato anche?'],
+      ['it', 'Cosa comprano quelli che hanno comprato il vaso?'],
+      ['en', 'What else did people who bought the vase buy?'],
+      ['en', 'What have those who bought the vase also bought?'],
+    ] as const)('sends to its page for what others bought with it: %s, %s', (locale, question) => {
+      expect(ask(question, locale)).toMatchObject({ toolCalls: [{ name: 'find_projects' }] })
+      expect(ask(question, locale, rated(locale, VASE)).text).toMatch(/(è scritto nella sua pagina|it is on its page)\.$/)
+    })
+
+    it.each([
       ['it', 'Quando ho comprato il vaso?'],
       ['it', 'Chi ti ha detto che cosa ho comprato?'],
       ['en', 'When have I bought the vase?'],
@@ -271,6 +289,7 @@ describe('the assistant’s program', () => {
       ['it', 'C’è un’alternativa alla carta per pagare il vaso?'],
       ['en', 'Is there an alternative way to pay for the vase?'],
       ['en', 'Is there anything like a discount for the vase?'],
+      ['it', 'Posso pagare il vaso con PayPal o simili?'],
     ] as const)('still says where one pays: %s, %s', (locale, question) => {
       expect(ask(question, locale).text).toContain('](/cart)')
     })
