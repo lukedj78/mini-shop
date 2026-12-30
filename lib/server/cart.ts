@@ -1,9 +1,12 @@
 'use server'
 
 import { refresh } from 'next/cache'
+import { getLocale } from 'next-intl/server'
 import { z } from 'zod'
+import { redirect } from '@/i18n/navigation'
 import { getDb } from '@/lib/db'
-import { addToCart, applyCode, MAX_COPIES, removeCode, removeFromCart, setCopies, type AddRefusal, type CodeRefusal } from '@/lib/shop/cart'
+import { requireUser } from '@/lib/queries/session'
+import { addToCart, applyCode, buyAgain, MAX_COPIES, removeCode, removeFromCart, setCopies, type AddRefusal, type BuyAgainRefusal, type CodeRefusal } from '@/lib/shop/cart'
 import { ensureCartId, readCartId } from './cart-cookie'
 import type { ActionResult } from './result'
 
@@ -18,6 +21,20 @@ export async function addProduct(id: string): Promise<ActionResult<AddRefusal>> 
   // At the limit too: the copies may have been changed in another tab, and the header still shows the old number.
   refresh()
   return refusal ? { ok: false, reason: refusal } : { ok: true }
+}
+
+/**
+ * Puts one's own order in the cart again and opens the cart, which says what was added: it never comes back here. Whose
+ * order it is comes from the session. After a refusal the page is drawn again, and says why.
+ */
+export async function buyOrderAgain(number: number): Promise<{ ok: false; reason: BuyAgainRefusal }> {
+  const parsed = z.number().int().positive().safeParse(number)
+  if (!parsed.success) return { ok: false, reason: 'unknown' }
+  const [user, locale] = await Promise.all([requireUser(`/orders/${parsed.data}`), getLocale()])
+  const result = buyAgain(getDb(), { userId: user.id, number: parsed.data, cartId: await ensureCartId() })
+  refresh()
+  if (!result.ok) return result
+  return redirect({ href: { pathname: '/cart', query: { again: parsed.data, ...(result.full.length > 0 && { full: result.full.join() }) } }, locale })
 }
 
 export async function changeCopies(id: string, count: number): Promise<ActionResult<'invalid'>> {

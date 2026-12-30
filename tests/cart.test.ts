@@ -1,7 +1,8 @@
+import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { openDatabase, type Database } from '@/lib/db/open'
-import { discountCodes } from '@/lib/db/schema'
-import { addToCart, applyCode, cartStart, getCart, removeCode, removeFromCart, setCopies } from '@/lib/shop/cart'
+import { discountCodes, orderLines, products } from '@/lib/db/schema'
+import { addToCart, applyCode, buyAgain, cartStart, getCart, removeCode, removeFromCart, setCopies } from '@/lib/shop/cart'
 
 const CART = 'cart-1'
 const GEAR = 'ingranaggio-a-sedici-denti'
@@ -114,5 +115,63 @@ describe('the cart', () => {
     applyCode(db, CART, 'MINI15')
     applyCode(db, CART, 'DIECI')
     expect(getCart(db, CART, 'it')).toMatchObject({ discountCode: 'DIECI', discountPercent: 10 })
+  })
+})
+
+describe('buying an order again', () => {
+  const ADA = 'demo-ada'
+  const ROCKET = 'razzo-da-scrivania'
+  let db: Database
+  const again = (changes: Partial<Parameters<typeof buyAgain>[1]> = {}) => buyAgain(db, { userId: ADA, number: 1001, cartId: CART, ...changes })
+  const inCart = () => getCart(db, CART, 'it').lines.map(({ productId, copies }) => [productId, copies])
+  const line = (position: number, productId: string, copies: number) =>
+    db.insert(orderLines).values({ orderNumber: 1001, position, productId, nameIt: productId, nameEn: productId, unitPriceCents: 1, copies }).run()
+
+  beforeEach(() => {
+    db = openDatabase(':memory:')
+    db.delete(orderLines).where(eq(orderLines.orderNumber, 1001)).run()
+    line(1, ROCKET, 2)
+    line(2, KNOB, 7)
+  })
+
+  it('puts every project back with its copies, in the order it was bought, at the prices of today', () => {
+    db.update(products).set({ priceCents: 500 }).where(eq(products.id, ROCKET)).run()
+    expect(again()).toEqual({ ok: true, full: [] })
+    expect(inCart()).toEqual([[ROCKET, 2], [KNOB, 7]])
+    expect(getCart(db, CART, 'it').lines[0]).toMatchObject({ unitPriceCents: 500, lineCents: 1000 })
+  })
+
+  it('adds to what is in the cart, and keeps its code', () => {
+    addToCart(db, CART, KNOB)
+    applyCode(db, CART, 'MINI15')
+    again()
+    again()
+    expect(inCart()).toEqual([[KNOB, 15], [ROCKET, 4]])
+    expect(getCart(db, CART, 'it').discountCode).toBe('MINI15')
+  })
+
+  it('stops at 99 copies, and names only what did not all fit', () => {
+    for (const id of [KNOB, ROCKET]) addToCart(db, CART, id)
+    setCopies(db, CART, KNOB, 93)
+    setCopies(db, CART, ROCKET, 97)
+    expect(again()).toEqual({ ok: true, full: [KNOB] })
+    expect(inCart()).toEqual([[KNOB, 99], [ROCKET, 99]])
+    expect(again()).toEqual({ ok: true, full: [ROCKET, KNOB] })
+    expect(inCart()).toEqual([[KNOB, 99], [ROCKET, 99]])
+  })
+
+  it('leaves out what is no longer on sale, and is refused when nothing is', () => {
+    db.delete(products).where(eq(products.id, ROCKET)).run()
+    expect(again()).toEqual({ ok: true, full: [] })
+    expect(inCart()).toEqual([[KNOB, 7]])
+    removeFromCart(db, CART, KNOB)
+    db.delete(products).where(eq(products.id, KNOB)).run()
+    expect(again()).toEqual({ ok: false, reason: 'gone' })
+    expect(inCart()).toEqual([])
+  })
+
+  it("does not know another person's order, nor one that does not exist", () => {
+    for (const changes of [{ userId: 'demo-grace' }, { number: 9999 }]) expect(again(changes)).toEqual({ ok: false, reason: 'unknown' })
+    expect(inCart()).toEqual([])
   })
 })
