@@ -3,6 +3,8 @@ import { buy, price, register } from './helpers'
 
 const GEAR = 'ingranaggio-a-sedici-denti'
 const ROOK = 'torre-degli-scacchi'
+// The tallest drawing.
+const PENS = 'portapenne-esagonale'
 
 test('a project suggests what three people bought with it, and not before', async ({ page, browser, baseURL }) => {
   const heading = page.getByRole('heading', { level: 2, name: 'Chi ha comprato questo ha comprato anche' })
@@ -12,7 +14,7 @@ test('a project suggests what three people bought with it, and not before', asyn
     const email = await register(other)
     await other.close()
     buy(email, ROOK)
-    buy(email, GEAR)
+    buy(email, GEAR, PENS)
     // A second order by the same person counts for nothing.
     if (person < 3) buy(email, ROOK, GEAR)
     await page.goto(`/projects/${ROOK}`)
@@ -22,6 +24,13 @@ test('a project suggests what three people bought with it, and not before', asyn
   await expect(heading).toBeVisible()
   // The name and the price: not how many people, nor who.
   await expect(gear).toHaveText(`Ingranaggio a sedici denti${price('1,35')}`)
+
+  // Every drawing is whole on its plate, above the name.
+  for (const width of [768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 800 })
+    const past = await page.locator('li [data-surface="plate"] img').evaluateAll((images) => images.map((image) => Math.max(0, image.getBoundingClientRect().bottom - image.parentElement!.getBoundingClientRect().bottom)))
+    expect.soft(past, `window ${width}`).toEqual([0, 0])
+  }
 
   // On a small phone with large text it all stays on the screen.
   await page.setViewportSize({ width: 320, height: 640 })
