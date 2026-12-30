@@ -160,6 +160,17 @@ Gli agenti sono tre, con permessi diversi:
   - Acceptance: in fondo alla pagina di un progetto «Progetti simili» ne mostra fino a tre con almeno un'etichetta in comune. Prima chi ha più etichette in comune; a pari numero chi è più vicino per tempo di stampa e prezzo, che contano uguale e si misurano in proporzione (il doppio del tempo pesa come il doppio del prezzo); poi l'ordine della vetrina. (Come si misura: scelto dagli agenti.) Senza nessuno simile il riquadro non c'è.
   - Acceptance: un progetto che è già in «Chi ha comprato questo ha comprato anche» non si ripete qui. Le etichette non si vedono nella pagina. (Scelto dagli agenti.)
   - Acceptance: la somiglianza si calcola in un punto solo del codice, così si può sostituire senza toccare la pagina.
+- **US-20.** Come visitatore, voglio tornare al catalogo come l'avevo lasciato, così non rifaccio filtro e ricerca per ogni progetto che guardo. Prevista per la 1.5.0. (Le due funzioni dello sprint 4 le ha approvate chi mantiene il progetto il 30 dicembre 2026; dove è scritto «scelto dagli agenti», no.)
+  - Acceptance: «Torna al catalogo», nella pagina di un progetto, riporta a filtro, ricerca e ordine dell'ultimo catalogo visto in quella scheda del browser, vicino al progetto quando è nell'elenco.
+  - Acceptance: vale anche dopo essere passati da un progetto a un altro, e dopo aver cambiato lingua o ricaricato la pagina. (Scelto dagli agenti.)
+  - Acceptance: chi non ha ancora visto il catalogo in quella scheda, per esempio perché arriva da un collegamento condiviso, torna al catalogo intero. Lo stesso dove il browser non lascia ricordare niente. (Scelto dagli agenti.)
+  - Acceptance: l'indirizzo del progetto resta senza altro, come dice US-17, e il negozio non ricorda la scelta alla visita dopo, come dice US-16.
+- **US-21.** Come visitatore, voglio chiedere all'assistente progetti simili a uno, così trovo un'alternativa parlando. Prevista per la 1.5.0.
+  - Acceptance: a «Hai qualcosa di simile al Vaso a spirale?» l'assistente dice i nomi dei progetti simili, fino a tre, e mostra la scheda di ognuno. Valgono etichette e ordine di US-19, con lo stesso calcolo. (Le schede di tutti: scelto dagli agenti.)
+  - Acceptance: l'assistente non dice e non riceve che cosa hanno comprato gli altri. Per questo il suo elenco non toglie i progetti che la pagina mostra già in «Chi ha comprato questo ha comprato anche». (Scelto dagli agenti.)
+  - Acceptance: con un tempo massimo («simile al Vaso, in meno di due ore») propone solo i progetti che ci stanno. Se non ne resta nessuno lo dice. (Scelto dagli agenti.)
+  - Acceptance: se la domanda non nomina un progetto in vendita, chiede a quale. (Scelto dagli agenti.)
+  - Acceptance: vale in italiano e in inglese. Anche un agente esterno, che cerca nel catalogo via MCP, può chiedere i progetti simili: sono già pubblici. (Scelto dagli agenti.)
 
 ## Non-goals
 
@@ -211,3 +222,6 @@ Gli agenti sono tre, con permessi diversi:
 | 2026-12-30 | «Chi ha comprato questo ha comprato anche» (#217) | add | Approvata tra le idee dopo lo Sprint 2, a condizione che si veda solo con abbastanza ordini. Non contraddice i Non-goals | chi mantiene il progetto |
 | 2026-12-30 | Progetti simili (#217) | add | Chiesta da chi mantiene il progetto insieme alla precedente: funziona anche con pochi ordini. Si parte dalle etichette | chi mantiene il progetto |
 | 2026-12-30 | Progetti simili con un modello AI (#217) | defer | Con 8 progetti non si può capire se consiglia meglio delle etichette. Un modello trasformerebbe nome, descrizione ed etichette in numeri quando si aggiunge un progetto, e la pagina leggerebbe una lista già pronta. Da riparlarne verso i 50 progetti: è una stima | chi mantiene il progetto |
+| 2026-12-30 | Tornare al catalogo come lo si era lasciato (#217) | add | Approvata tra le idee dopo lo Sprint 3: con il filtro nuovo, tornando indietro si perde la scelta. Non contraddice i Non-goals e non sposta altro lavoro | chi mantiene il progetto |
+| 2026-12-30 | L'assistente propone progetti simili (#217) | add | Approvata tra le idee dopo lo Sprint 3: la somiglianza c'è già e l'assistente non la conosce. Può solo leggere, come prima | chi mantiene il progetto |
+| 2026-12-30 | Sfogliare il catalogo per tipo (#217) | defer | Tra le idee dopo lo Sprint 3, non scelta: con otto progetti serve poco. Le etichette ci sono già | chi mantiene il progetto |

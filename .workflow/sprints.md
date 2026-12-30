@@ -78,10 +78,20 @@ Tutto è su `develop`, non ancora pubblicato: la versione che si usa è la 1.1.0
 
 Provare i casi vicini prima di chiedere la lettura ha aiutato: il secondo agente ha rimandato indietro due pull request su quattro, nello sprint 2 erano tutte.
 
-- Nella #231 due disegni alti uscivano dal riquadro e coprivano il nome: chi l'ha costruita aveva guardato solo progetti con il disegno basso → prima di chiedere la lettura, guardare la pagina con il disegno più alto e il nome più lungo. proposta
-- Un riquadro nuovo ha rotto prove di altre funzioni, perché cercavano in tutta la pagina: una volta nella #231, due nella #232 → scrivere in `AGENTS.md` che una prova cerca dentro l'elenco con il suo nome. proposta
+- Nella #231 due disegni alti uscivano dal riquadro e coprivano il nome: chi l'ha costruita aveva guardato solo progetti con il disegno basso → prima di chiedere la lettura, guardare la pagina con il disegno più alto e il nome più lungo. approvata, in `AGENTS.md`
+- Un riquadro nuovo ha rotto prove di altre funzioni, perché cercavano in tutta la pagina: una volta nella #231, due nella #232 → scrivere in `AGENTS.md` che una prova cerca dentro l'elenco con il suo nome. approvata, in `AGENTS.md`
+
+## Sprint 4 — Ritrovare il filo tra catalogo e progetti
+
+Dal 30 dicembre 2026 al 12 gennaio 2027. Obiettivo: chi guarda un progetto torna dov'era, e trova un'alternativa anche parlando con l'assistente. 2 issue, 3 punti, 6 ore stimate. Le due funzioni le ha approvate chi mantiene il progetto il 30 dicembre 2026 (#217); previste per la 1.5.0.
+
+- P3: #236, #237
+- Fuori dal conto: #234, il disegno deformato nell'anteprima di un collegamento condiviso
+- Libro di prova: `docs/test-book/sprint-4.md`
 
 ## Fuori dallo sprint
+
+- Sfogliare il catalogo per tipo: tra le idee dopo lo Sprint 3 (#217), non scelta per ora
 
 - Progetti simili con un modello AI: tra le idee, da riparlarne verso i 50 progetti
 - #15, ricerca per nome, prevista per la 1.1.0

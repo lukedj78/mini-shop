@@ -208,6 +208,26 @@
   - Area: catalog
   - Risk: medium
 
+### US-20: Come visitatore, voglio tornare al catalogo come l'avevo lasciato, così non rifaccio filtro e ricerca per ogni progetto che guardo
+
+- [ ] **Tornare al catalogo come lo si era lasciato** — «Torna al catalogo» ritrova filtro, ricerca e ordine, per la 1.5.0
+  - Acceptance: riporta all'ultimo catalogo visto in quella scheda del browser, anche passando da un progetto a un altro; chi non l'ha ancora visto torna al catalogo intero; l'indirizzo del progetto resta pulito e niente resta alla visita dopo
+  - Files likely touched: `app/[locale]/(shop)/page.tsx`, `app/[locale]/(shop)/_components/`, `app/[locale]/(shop)/projects/[id]/page.tsx`, `app/[locale]/(shop)/projects/[id]/_components/`
+  - Estimated: 2h
+  - Priority: P3
+  - Area: catalog
+  - Risk: low
+
+### US-21: Come visitatore, voglio chiedere all'assistente progetti simili a uno, così trovo un'alternativa parlando
+
+- [ ] **Proporre progetti simili nella conversazione** — L'assistente e gli agenti esterni usano lo stesso calcolo della pagina, per la 1.5.0
+  - Acceptance: fino a tre nomi con le loro schede, nell'ordine di US-19; rispetta un tempo massimo; niente su che cosa hanno comprato gli altri; senza un progetto nominato chiede quale; senza simili lo dice; italiano e inglese
+  - Files likely touched: `agent/tools/find_projects.ts`, `agent/lib/program.ts`, `agent/instructions.md`, `lib/shop/related.ts`, `evals/`, `tests/program.test.ts`
+  - Estimated: 4h
+  - Priority: P3
+  - Area: assistant
+  - Risk: medium
+
 ## Non-goals (do NOT do)
 
 - Pagamenti veri, email, resi
