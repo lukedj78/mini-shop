@@ -121,8 +121,20 @@ const BUY = /compra|acquista\b|aggiung|metti|togli|carrello|sconto|codice|\bpaga
 /** What is still to be done, whatever else the question names: "what code can I use on my order?" */
 const AHEAD = /metti|aggiung|togli|carrello|\bcart\b|\badd\b|\bremove\b|applic(?!at)|\bapply\b|prossim|\bnext\b|(posso|can i) us|come (si|posso|faccio a|devo) (pag|compr|ordin)|how (to|do i|can i|should i) (pay|buy|order)|compra.*(di nuovo|ancora)|(buy|order)\b.*\bagain\b/
 
-/** "Anything like the vase?" */
-const SIMILAR = /\bsimil[ei]\b|somigli|\balternativ[ae]\b|\bsimilar\b|\balternatives?\b|\b(something|anything|more|ones?|projects?|designs?) like\b/
+/** "Anything similar?" */
+const SIMILAR = /\bsimil[ei]\b|somigli|\bsimilar\b/
+/** The same, but only beside a project's name: "something like a toy" and "an alternative for my desk" ask for advice. */
+const LIKE = new RegExp(`${SIMILAR.source}|\\balternativ[ae]\\b|\\balternatives?\\b|\\b(something|anything|more|ones?|projects?|designs?) like\\b`)
+
+/** The project others must be like, out of those named: "I have the rook, anything like the vase?" is about the vase. */
+function modelOf(question: string) {
+  const asked = LIKE.exec(question)
+  if (!asked) return undefined
+  const named = NAMED.flatMap(([words, id]) => ({ id, at: question.search(words) }))
+    .filter(({ at }) => at >= 0)
+    .toSorted((a, b) => a.at - b.at)
+  return (named.find(({ at }) => at > asked.index) ?? named.at(-1))?.id
+}
 
 /** "Which one is the best rated?" */
 const BEST_RATED =
@@ -151,9 +163,10 @@ export function answer({ messages, lastUserMessage, toolResults }: MockModelRequ
   const named = NAMED.filter(([words]) => words.test(question)).map(([, id]) => id)
   const limit = timeLimit(question)
   // Like a project asked for by name: that is the question, even if the project was bought or is to be.
-  if (named[0] && SIMILAR.test(question)) {
+  const likeId = modelOf(question)
+  if (likeId) {
     if (result?.name === 'show_project') return { text: t.howToGet }
-    if (!result) return { toolCalls: [{ name: 'find_projects', input: { locale, maxPrintMinutes: limit, likeId: named[0] } }] }
+    if (!result) return { toolCalls: [{ name: 'find_projects', input: { locale, maxPrintMinutes: limit, likeId } }] }
     const { projects } = result.output as { projects: PlainProject[] }
     if (projects.length === 0) return { text: limit === undefined ? t.noneSimilar : t.noneSimilarWithin(limit) }
     return { text: t.similar(projects.map(({ name }) => name)), toolCalls: projects.map(({ id }) => ({ name: 'show_project', input: { locale, id } })) }

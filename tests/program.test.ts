@@ -244,6 +244,8 @@ describe('the assistant’s program', () => {
       ['it', 'Che cosa somiglia all’ingranaggio?', GEAR, undefined],
       ['it', 'Vorrei comprare qualcosa di simile al vaso', VASE, undefined],
       ['it', 'Ho comprato il vaso, che cosa c’è di simile?', VASE, undefined],
+      ['it', 'Ho già la trottola, hai qualcosa di simile al vaso?', VASE, undefined],
+      ['it', 'Qualcosa di simile al vaso ma non il razzo', VASE, undefined],
       ['en', 'Anything similar to the sixteen-tooth gear?', GEAR, undefined],
       ['en', 'Do you have something like the vase that prints in under 3 hours?', VASE, 180],
     ] as const)('asks for it: %s, %s', (locale, question, likeId, maxPrintMinutes) => {
@@ -270,6 +272,15 @@ describe('the assistant’s program', () => {
       const { text, toolCalls } = ask(question, locale)
       expect(toolCalls).toBeUndefined()
       expect(text).toContain(start)
+    })
+
+    it.each([
+      ['en', 'Something like a toy for my child', 'I recommend Spinning top'],
+      ['en', 'I want something like a lamp for my home', 'I recommend Spiral vase'],
+      ['it', 'Un’alternativa per la scrivania', 'Ti consiglio Portapenne esagonale'],
+    ] as const)('still gives advice for «%s, %s»', (locale, question, start) => {
+      const all = listProducts(database, locale).map((product) => plainProject(locale, product))
+      expect(ask(question, locale, all).text).toMatch(new RegExp(`^${start}`))
     })
 
     it.each(['I would like the vase', 'What does the vase look like?', 'Do people like the vase?'])('does not take «%s» for it', (question) => {
