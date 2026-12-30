@@ -197,6 +197,8 @@
     "published": "La recensione è pubblicata.",
     "saved": "La recensione è cambiata.",
     "deleted": "La recensione è eliminata.",
+    "notPublished": "La sessione è finita: la recensione non è stata pubblicata. Entra di nuovo e qui ritrovi quello che hai scritto.",
+    "notDeleted": "La sessione è finita: la recensione non è stata eliminata. Entra di nuovo per farlo.",
     "publishedOn": "Pubblicata il {date}",
     "edit": "Modifica",
     "delete": "Elimina",

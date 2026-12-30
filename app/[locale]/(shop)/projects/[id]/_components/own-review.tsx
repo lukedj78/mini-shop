@@ -1,9 +1,10 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useState } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useState } from 'react'
 import { z } from 'zod'
 import { Stars } from '@/components/shop/stars'
+import { forgetUnsent, keepLeaving, keepUnsent, leaveForm, useUnsent } from '@/components/shop/unsent-review'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,6 +16,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
+import { Alert, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { announce } from '@/lib/a11y/announcer'
 import { useShopForm } from '@/lib/forms'
@@ -24,22 +26,47 @@ import { publishReview, removeReview } from '@/lib/server/reviews'
 const LONGEST = 500
 
 type Own = { stars: number; comment: string; date: string }
-type Props = { productId: string; project: string; author: string; own?: Own }
+type Props = { productId: string; project: string; account: string; author: string; own?: Own }
 
 // What was pressed goes away: the focus moves to what took its place, and in a form that is the vote.
 const takeFocus = (element: HTMLElement | null) => element?.focus()
 const focusVote = (element: HTMLElement | null) => element?.querySelector<HTMLElement>('[role="radio"][tabindex="0"]')?.focus()
+
+/** For who is signed out: what the end of the session stopped, before the invitation to sign in. */
+export function UnsentReview({ productId }: { productId: string }) {
+  const t = useTranslations('Reviews')
+  const unsent = useUnsent(productId)
+  useLayoutEffect(keepLeaving, [])
+  return (
+    unsent && (
+      <Alert variant="destructive" role="alert">
+        <AlertTitle>{t(unsent.draft ? 'notPublished' : 'notDeleted')}</AlertTitle>
+      </Alert>
+    )
+  )
+}
 
 /** One's own review: the form until there is one, then what it says and how to change it. */
 export function OwnReview({ own, ...about }: Props) {
   const t = useTranslations('Reviews')
   const [editing, setEditing] = useState(false)
   const [touched, setTouched] = useState(false)
-  const { productId, project } = about
-  if (!own || editing)
+  const { productId, project, account } = about
+  const unsent = useUnsent(productId)
+  const draft = unsent?.account === account ? unsent.draft : null
+  // A deletion was only to be told: whoever has just signed in has nothing to go on with.
+  const begin = useEffectEvent(() => {
+    if (unsent && !draft) forgetUnsent()
+  })
+  useEffect(() => begin(), [])
+  const done = () => {
+    setEditing(false)
+    forgetUnsent()
+  }
+  if (!own || editing || draft)
     return (
       <div ref={touched ? focusVote : undefined}>
-        <ReviewForm {...about} own={own} onDone={() => setEditing(false)} onSend={() => setTouched(true)} />
+        <ReviewForm key={draft ? 'draft' : 'new'} {...about} own={own} draft={draft} onDone={done} onSend={() => setTouched(true)} />
       </div>
     )
   return (
@@ -71,7 +98,8 @@ export function OwnReview({ own, ...about }: Props) {
                 onClick={async () => {
                   setTouched(true)
                   const result = await removeReview(productId)
-                  announce(t(result.ok ? 'deleted' : 'buyersText'))
+                  if (result.ok) announce(t('deleted'))
+                  else keepUnsent({ productId, account, draft: null })
                 }}
               >
                 {t('delete')}
@@ -84,7 +112,9 @@ export function OwnReview({ own, ...about }: Props) {
   )
 }
 
-function ReviewForm({ productId, project, author, own, onDone, onSend }: Props & { onDone: () => void; onSend: () => void }) {
+type FormProps = Props & { draft: { stars: number | null; comment: string } | null; onDone: () => void; onSend: () => void }
+
+function ReviewForm({ productId, project, account, author, own, draft, onDone, onSend }: FormProps) {
   const t = useTranslations('Reviews')
   const form = useShopForm<{ stars: number | null; comment: string }>({
     schema: z.object({
@@ -94,16 +124,21 @@ function ReviewForm({ productId, project, author, own, onDone, onSend }: Props &
         .trim()
         .max(LONGEST, { error: ({ input }) => t('commentLong', { length: String(input).length }) }),
     }),
-    defaultValues: { stars: own?.stars ?? null, comment: own?.comment ?? '' },
+    defaultValues: draft ?? { stars: own?.stars ?? null, comment: own?.comment ?? '' },
     submit: async ({ stars, comment }) => {
       onSend()
       // The schema has already asked for a vote. After a refusal the page is drawn again, and the panel says why.
       const result = await publishReview({ productId, stars: stars ?? 0, comment })
-      if (!result.ok) return announce(t(result.reason === 'signedOut' ? 'buyersText' : 'notBoughtText'))
+      // Signed out, the panel that takes the form's place says it and keeps the words.
+      if (!result.ok) return result.reason === 'signedOut' ? undefined : announce(t('notBoughtText'))
       announce(t(own ? 'saved' : 'published'))
       onDone()
     },
   })
+  const leave = useEffectEvent(() => {
+    if (!form.state.isDefaultValue) leaveForm({ productId, account, draft: form.state.values })
+  })
+  useLayoutEffect(() => () => leave(), [])
   return (
     <form.AppForm>
       <form.Form className="flex flex-col gap-row">

@@ -154,6 +154,83 @@ describe('the assistant’s program', () => {
       expect(ask('Che cosa dicono le recensioni del vaso?', 'it', rated('it', VASE)).text).toMatch(/si legge nella sua pagina\.$/)
       expect(ask('Chi ha recensito il vaso?', 'it', rated('it', VASE)).text).toMatch(/si legge nella sua pagina\.$/)
     })
+
+    it.each([
+      'Che cosa pensano le persone del vaso?',
+      'Cosa ne pensano i clienti del vaso?',
+      'Che cosa dice la gente del vaso?',
+      'Cosa si dice del vaso?',
+      'Ci sono opinioni sul vaso?',
+      'Cosa hanno detto del vaso?',
+      'Cosa hanno scritto del vaso?',
+    ])('sends to its page also when the question does not name the reviews: %s', (question) => {
+      expect(ask(question, 'it', rated('it', VASE)).text).toMatch(/si legge nella sua pagina\.$/)
+    })
+
+    it.each([
+      'What do people say about the vase?',
+      'What do customers think of the vase?',
+      'Who reviewed the vase?',
+      'Has anyone reviewed the vase?',
+      'Any opinions on the vase?',
+      'Is there any feedback on the vase?',
+      'What are people saying about the vase?',
+      'What have users said about the vase?',
+      'What does everybody think of the vase?',
+      'What do they say about the vase?',
+    ])('sends to its page in English too: %s', (question) => {
+      expect(ask(question, 'en', rated('en', VASE)).text).toMatch(/you can read it on its page\.$/)
+    })
+
+    it.each([
+      ['it', 'Cosa ne dice chi ha comprato il vaso?'],
+      ['it', 'Chi l’ha comprato che cosa pensa del vaso?'],
+      ['it', 'Che cosa dicono i clienti che hanno acquistato il vaso?'],
+      ['it', 'Cosa pensa del vaso chi l’ha comprato?'],
+      ['it', 'Che cosa dice del vaso chi lo ha già comprato?'],
+      ['it', 'Che cosa dicono gli altri che hanno comprato il vaso?'],
+      ['it', 'Cosa ne pensano quelli che hanno comprato il vaso?'],
+      ['en', 'What do those who bought the vase think?'],
+      ['en', 'What do customers who recently bought the vase say?'],
+      ['en', 'What do people who have ordered the vase say?'],
+      ['en', 'What does anyone who’s already bought the vase think?'],
+    ] as const)('takes who bought a project for other people, not for an order: %s, %s', (locale, question) => {
+      expect(ask(question, locale)).toMatchObject({ toolCalls: [{ name: 'find_projects' }] })
+      expect(ask(question, locale, rated(locale, VASE)).text).toMatch(/(si legge nella sua pagina|you can read it on its page)\.$/)
+    })
+
+    it.each([
+      ['it', 'Quante persone hanno comprato il vaso?'],
+      ['it', 'Qualcuno ha comprato il vaso?'],
+      ['it', 'In quanti hanno comprato il vaso?'],
+      ['en', 'How many people bought the vase?'],
+      ['en', 'Has anyone bought the vase?'],
+    ] as const)('answers about the project when the question is only who bought it: %s, %s', (locale, question) => {
+      expect(ask(question, locale)).toMatchObject({ toolCalls: [{ name: 'find_projects' }] })
+    })
+
+    it.each([
+      ['it', 'Quando ho comprato il vaso?'],
+      ['it', 'Chi ti ha detto che cosa ho comprato?'],
+      ['en', 'When have I bought the vase?'],
+      ['en', 'What did I pay for the vase I bought?'],
+    ] as const)('still takes what I bought for an order of mine: %s, %s', (locale, question) => {
+      expect(ask(question, locale)).toMatchObject({ toolCalls: [{ name: 'read_orders' }] })
+    })
+
+    it.each([
+      ['it', 'Che cosa pensi del vaso?'],
+      ['it', 'Dimmi del vaso'],
+      ['it', 'Qual è la tua opinione sul vaso?'],
+      ['it', 'Un tuo parere sul vaso?'],
+      ['it', 'Come si dice vaso in inglese?'],
+      ['en', 'What is your opinion of the vase?'],
+      ['en', 'What is your honest opinion of the vase?'],
+      ['en', 'What do you think of the vase?'],
+      ['en', 'I am looking for the vase'],
+    ] as const)('does not when nobody asks what people think: %s, %s', (locale, question) => {
+      expect(ask(question, locale, rated(locale, VASE)).text).not.toMatch(/pagina|its page/)
+    })
   })
 
   it('says when nothing prints that fast', () => {
