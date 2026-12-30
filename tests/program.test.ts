@@ -183,6 +183,27 @@ describe('the assistant’s program', () => {
     })
 
     it.each([
+      ['it', 'Cosa ne dice chi ha comprato il vaso?'],
+      ['it', 'Chi l’ha comprato che cosa pensa del vaso?'],
+      ['it', 'Che cosa dicono i clienti che hanno acquistato il vaso?'],
+      ['en', 'What do those who bought the vase think?'],
+      ['en', 'What do people who have ordered the vase say?'],
+      ['en', 'What does anyone who’s already bought the vase think?'],
+    ] as const)('takes who bought a project for other people, not for an order: %s, %s', (locale, question) => {
+      expect(ask(question, locale)).toMatchObject({ toolCalls: [{ name: 'find_projects' }] })
+      expect(ask(question, locale, rated(locale, VASE)).text).toMatch(/(si legge nella sua pagina|you can read it on its page)\.$/)
+    })
+
+    it.each([
+      ['it', 'Quando ho comprato il vaso?'],
+      ['it', 'Chi ti ha detto che cosa ho comprato?'],
+      ['en', 'When have I bought the vase?'],
+      ['en', 'What did I pay for the vase I bought?'],
+    ] as const)('still takes what I bought for an order of mine: %s, %s', (locale, question) => {
+      expect(ask(question, locale)).toMatchObject({ toolCalls: [{ name: 'read_orders' }] })
+    })
+
+    it.each([
       ['it', 'Che cosa pensi del vaso?'],
       ['it', 'Dimmi del vaso'],
       ['it', 'Qual è la tua opinione sul vaso?'],

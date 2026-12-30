@@ -113,7 +113,11 @@ const BEST_RATED =
   /pi[uù] (apprezzat|amat|votat|piaciut)|(meglio|pi[uù]) (recensit|valutat)|(vot[oi]|valutazion[ei]|recension[ei]) (pi[uù] alt|miglior)|miglior[ei]? (vot[oi]|recension|valutazion)|piac(e|iono) di pi[uù]|(best|top|highest)[- ](average[- ])?(rated|reviewed|rating|reviews)|rated (the )?highest|most (loved|liked|appreciated)/
 /** "Who reviewed it?", "What do people say about it?": what others think of a project, not what the assistant thinks. */
 const REVIEWS =
-  /recensi|comment|(?<!\btu[ao] (\w+ )?)(\bopinion|\bparer[ei]\b)(?<!\byour (\w+ )?opinion)|\b(dicono|pensano)\b|\bhanno (detto|scritto|pensato)\b|\bsi dice (di|de|su)|\b(dice|pensa) la gente\b|\breview(s|ed)?\b|\bfeedback\b|\b(people|customers|buyers|users|others|they|(any|some|every)(one|body))\b.*\b(say(s|ing)?|said|think(s|ing)?|thought)\b/
+  /recensi|comment|(?<!\btu[ao] (\w+ )?)(\bopinion|\bparer[ei]\b)(?<!\byour (\w+ )?opinion)|\b(dicono|pensano)\b|\bhanno (detto|scritto|pensato)\b|\bsi dice (di|de|su)|\b(dice|pensa) la gente\b|\bla gente\b.*\b(dice|pensa)\b|\breview(s|ed)?\b|\bfeedback\b|\b(people|customers|buyers|users|others|they|(any|some|every)(one|body))\b.*\b(say(s|ing)?|said|think(s|ing)?|thought)\b/
+
+/** "Who bought it" is other people, not an order of one's own: read as "people", the question is about the project. */
+const BUYERS =
+  /\b(chi|(gente|persone|clienti|quelli|coloro) che) (lo |la |l['’])?(ha|hanno)( gi[aà])? (comprat|acquistat|ordinat)[oaie]\b|\b((those|people|customers|others|(any|some|every)(one|body)) (who|that)|who)( has| have|['’]ve|['’]s)?( already)? (bought|purchased|ordered)\b/g
 
 /** Whether the question is about orders already placed, and not about placing one. */
 const aboutOrders = (question: string) =>
@@ -123,7 +127,7 @@ const aboutOrders = (question: string) =>
 export function answer({ messages, lastUserMessage, toolResults }: MockModelRequest): MockModelResponse {
   const locale: Locale = messages.findLast(({ text }) => /"locale":\s*"(it|en)"/.test(text))?.text.match(/"locale":\s*"(it|en)"/)?.[1] === 'en' ? 'en' : 'it'
   const t = TEXT[locale]
-  const question = (lastUserMessage ?? '').toLowerCase()
+  const question = (lastUserMessage ?? '').toLowerCase().replace(BUYERS, (_, italian) => (italian ? 'la gente' : 'people'))
   // Tool results of earlier questions are still in the conversation: only those after the last question count.
   const asked = messages.findLastIndex(({ role }) => role === 'user')
   const result = messages.slice(asked + 1).some(({ role }) => role === 'tool') ? toolResults.at(-1) : undefined
