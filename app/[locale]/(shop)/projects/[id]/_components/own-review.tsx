@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import { useEffect, useEffectEvent, useLayoutEffect, useState } from 'react'
 import { z } from 'zod'
 import { Stars } from '@/components/shop/stars'
+import { forgetUnsent, keepLeaving, keepUnsent, leaveForm, useUnsent } from '@/components/shop/unsent-review'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,7 +21,6 @@ import { Button } from '@/components/ui/button'
 import { announce } from '@/lib/a11y/announcer'
 import { useShopForm } from '@/lib/forms'
 import { publishReview, removeReview } from '@/lib/server/reviews'
-import { forgetUnsent, keepLeaving, keepUnsent, leaveForm, useUnsent } from './unsent-review'
 
 /** As many as `COMMENT_MAX`, which lives with the database. */
 const LONGEST = 500
@@ -54,7 +54,7 @@ export function OwnReview({ own, ...about }: Props) {
   const { productId, project, account } = about
   const unsent = useUnsent(productId)
   const draft = unsent?.account === account ? unsent.draft : null
-  // Another person's words, or a deletion that was only to be told: whoever has just signed in has nothing to go on with.
+  // A deletion was only to be told: whoever has just signed in has nothing to go on with.
   const begin = useEffectEvent(() => {
     if (unsent && !draft) forgetUnsent()
   })

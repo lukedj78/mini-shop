@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { forgetOthers } from '@/components/shop/unsent-review'
 import { useRouter } from '@/i18n/navigation'
 import { currentAccount } from '@/lib/server/assistant'
 
@@ -10,6 +11,9 @@ import { currentAccount } from '@/lib/server/assistant'
  */
 export function AccountWatch({ account }: { account: string | null }) {
   const router = useRouter()
+  useEffect(() => {
+    if (account) forgetOthers(account)
+  }, [account])
   useEffect(() => {
     const check = async () => {
       if (document.visibilityState === 'visible' && (await currentAccount().catch(() => account)) !== account) router.refresh()

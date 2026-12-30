@@ -36,6 +36,12 @@ function write(unsent: Unsent | null) {
 export const keepUnsent = (unsent: Unsent) => write(unsent)
 export const forgetUnsent = () => write(null)
 
+/** Someone else has signed in: these words are not for them, whatever page they are on. */
+export function forgetOthers(account: string) {
+  const text = read()
+  if (text && (JSON.parse(text) as Unsent).account !== account) forgetUnsent()
+}
+
 /** What is still to be sent about this project. Null on the server, which can't know. */
 export function useUnsent(productId: string): Unsent | null {
   const text = useSyncExternalStore(subscribe, read, () => null)

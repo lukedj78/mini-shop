@@ -224,6 +224,27 @@ test('what one person wrote is not there for another, nor after leaving the page
   expect(await page.evaluate(() => JSON.stringify(sessionStorage))).not.toContain('Solo mio.')
 })
 
+test('nor for another who has not bought the project', async ({ page, browser }) => {
+  const id = 'razzo-da-scrivania'
+  const next = await browser.newPage()
+  const other = await register(next)
+  await next.close()
+  buy(await register(page), id)
+  await page.goto(pageOf(id))
+  await page.getByLabel('Commento, se vuoi').fill('Solo mio.')
+  await page.getByRole('radio', { name: '4 stelle' }).click()
+  await page.context().clearCookies()
+  await page.getByRole('button', { name: 'Pubblica' }).click()
+  await expect(page.getByText('non è stata pubblicata')).toBeVisible()
+  await signInAgain(page, other, id)
+  await expect(page.getByRole('region', { name: 'Non hai comprato questo progetto' })).toBeVisible()
+  expect(await page.evaluate(() => JSON.stringify(sessionStorage))).not.toContain('Solo mio.')
+  await page.context().clearCookies()
+  await page.reload()
+  await expect(page.getByRole('main').getByRole('link', { name: 'Entra', exact: true })).toBeVisible()
+  await expect(page.getByText('non è stata pubblicata')).toHaveCount(0)
+})
+
 // Links kept from when the reviews had a page of their own.
 for (const [path, enter, name] of [
   ['', 'Entra', 'Trottola'],
