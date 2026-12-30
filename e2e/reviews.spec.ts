@@ -162,9 +162,14 @@ for (const ends of ['when it is sent', 'in another tab']) {
     else await page.evaluate(() => window.dispatchEvent(new Event('focus')))
     const lost = page.getByRole('main').getByText('la recensione non è stata pubblicata')
     await expect(lost).toBeVisible()
+    // The focus follows what was pressed, and nothing else.
+    const notice = page.getByRole('main').getByRole('alert')
+    if (ends === 'when it is sent') await expect(notice).toBeFocused()
+    else await expect(notice).not.toBeFocused()
     expect(reviewsOf(email)).toEqual([])
     await page.reload()
     await expect(lost).toBeVisible()
+    await expect(notice).not.toBeFocused()
 
     await signInAgain(page, email, id)
     await expect(page.getByRole('radio', { name: '4 stelle' })).toBeChecked()
@@ -191,6 +196,9 @@ for (const ends of ['when it is sent', 'in another tab']) {
     await page.context().clearCookies()
     await page.getByRole('alertdialog').getByRole('button', { name: 'Elimina' }).click()
     await expect(page.getByRole('main').getByText('la recensione non è stata eliminata')).toBeVisible()
+    await expect(notice).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('main').getByRole('link', { name: 'Entra', exact: true })).toBeFocused()
     expect(reviewsOf(email)).toHaveLength(1)
   })
 }
