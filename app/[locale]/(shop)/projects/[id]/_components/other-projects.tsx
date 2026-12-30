@@ -10,7 +10,7 @@ export async function OtherProjects({ heading, products }: { heading: string; pr
   return (
     <section className="flex flex-col gap-item md:gap-row">
       <h2 className="text-heading-lg leading-heading-lg font-light">{heading}</h2>
-      <ul className="grid grid-cols-1 gap-item md:grid-cols-3 md:gap-panel">
+      <ul aria-label={heading} className="grid grid-cols-1 gap-item md:grid-cols-3 md:gap-panel">
         {products.map(({ id, name, priceCents }) => (
           <li key={id} className="relative flex items-center gap-item md:flex-col md:items-stretch">
             <div data-surface="plate" className="grid size-27.5 flex-none grid-rows-1 place-items-center md:h-55 md:w-full">

@@ -79,7 +79,7 @@ export default async function ProjectPage({ params }: Props) {
           <ReviewerPanel productId={id} name={name} />
         </div>
         {reviews.length > 0 ? (
-          <ul className="border-b border-border-muted">
+          <ul aria-labelledby="recensioni" className="border-b border-border-muted">
             {reviews.map(({ stars, author, createdAt, comment }, index) => (
               <li key={index} className="flex flex-col gap-tight border-t border-border-muted py-row">
                 <div className="flex flex-wrap items-center gap-x-item gap-y-1">
