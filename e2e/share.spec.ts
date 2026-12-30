@@ -55,10 +55,19 @@ test.describe('on a phone', () => {
 
   test('closing it without sending says nothing', async ({ page }) => {
     await withSharing(page, 'AbortError')
+    // A copy would be kept beside what the sharing was given.
+    await page.addInitScript(() => {
+      navigator.clipboard.writeText = async (text) => void (window as unknown as { given: unknown[] }).given.push(text)
+    })
     await page.goto('/projects/trottola')
     await page.getByRole('button', { name: 'Condividi' }).tap()
-    await expect.poll(() => given(page)).toHaveLength(1)
-    await expect(page.getByRole('button', { name: 'Condividi' })).toBeVisible()
+    // A second press is taken only once the first is over: two sharings, and nothing copied between them.
+    await expect(async () => {
+      await page.getByRole('button', { name: 'Condividi' }).tap({ timeout: 500 })
+      expect((await given(page)).length).toBeGreaterThan(1)
+    }).toPass()
+    expect((await given(page)).filter((it) => typeof it === 'string')).toEqual([])
+    await expect(page.getByRole('status').filter({ hasText: 'Indirizzo copiato' })).toHaveCount(0)
     await expect(field(page)).toHaveCount(0)
   })
 

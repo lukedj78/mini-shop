@@ -27,6 +27,7 @@ async function findProject(params: Props['params']) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id, name, description, priceCents } = await findProject(params)
   const [format, locale] = await Promise.all([getFormatter(), getLocale()])
+  const { language, region } = new Intl.Locale(locale).maximize()
   // What a shared link shows before it is opened.
   return {
     title: name,
@@ -35,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       type: 'website',
       siteName: 'Mini Shop',
-      locale,
+      locale: `${language}_${region}`,
       url: getPathname({ href: `/projects/${id}`, locale }),
       title: `${name}, ${format.number(priceCents / 100, 'price')}`,
       description,

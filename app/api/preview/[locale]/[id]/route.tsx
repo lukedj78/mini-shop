@@ -19,7 +19,6 @@ export async function GET(_request: Request, { params }: RouteContext<'/api/prev
   return new ImageResponse(
     // `tw`: this is a picture, drawn away from the page and its stylesheet.
     <div tw="flex h-full w-full bg-[#141414] p-[60px] text-[#F5F4F2]">
-      {/* eslint-disable-next-line @next/next/no-img-element -- drawn into a picture, never loaded by a browser */}
       <img src={`data:image/svg+xml;base64,${drawing}`} alt="" width={560} height={510} />
       <div tw="flex flex-1 flex-col justify-center pl-[60px]">
         <div tw="text-[60px] leading-tight">{project.name}</div>

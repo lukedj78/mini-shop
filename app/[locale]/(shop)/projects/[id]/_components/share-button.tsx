@@ -10,23 +10,29 @@ import { announce } from '@/lib/a11y/announcer'
 /** How long the button says that the address is copied. */
 const SAID_FOR = 4000
 
+const IDLE = { state: 'idle', address: '' } as const
+
 /**
  * Hands the project's address to somebody else: the device's own sharing on a phone or a tablet, the clipboard on a
  * computer. Where neither works the address is shown, to be copied by hand. Nobody counts what is shared.
  */
 export function ShareButton({ path, name }: { path: string; name: string }) {
   const t = useTranslations('Share')
-  const [state, setState] = useState<'idle' | 'copied' | 'shown'>('idle')
-  const [address, setAddress] = useState('')
+  const [result, setResult] = useState<{ state: 'idle' | 'copied' | 'shown'; address: string }>(IDLE)
+  const { state, address } = result
   const sharing = useRef(false)
   const field = useRef<HTMLInputElement>(null)
 
+  // On every press, not only when the state changes: the time starts again, and the address is selected again.
   useEffect(() => {
-    if (state === 'shown') field.current?.select()
-    if (state !== 'copied') return
-    const timer = setTimeout(() => setState('idle'), SAID_FOR)
+    if (result.state === 'shown') {
+      field.current?.focus()
+      field.current?.select()
+    }
+    if (result.state !== 'copied') return
+    const timer = setTimeout(() => setResult(IDLE), SAID_FOR)
     return () => clearTimeout(timer)
-  }, [state])
+  }, [result])
 
   async function share() {
     const url = new URL(path, window.location.origin).href
@@ -43,13 +49,10 @@ export function ShareButton({ path, name }: { path: string; name: string }) {
     try {
       // Missing where the page isn't on a safe address, refused where the browser says so.
       await navigator.clipboard.writeText(url)
-      setState('copied')
+      setResult({ state: 'copied', address: url })
       announce(t('copied'))
     } catch {
-      setAddress(url)
-      setState('shown')
-      // Already there from the press before.
-      field.current?.select()
+      setResult({ state: 'shown', address: url })
     }
   }
 
