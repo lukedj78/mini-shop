@@ -161,6 +161,8 @@ describe('the assistant’s program', () => {
       'Che cosa dice la gente del vaso?',
       'Cosa si dice del vaso?',
       'Ci sono opinioni sul vaso?',
+      'Cosa hanno detto del vaso?',
+      'Cosa hanno scritto del vaso?',
     ])('sends to its page also when the question does not name the reviews: %s', (question) => {
       expect(ask(question, 'it', rated('it', VASE)).text).toMatch(/si legge nella sua pagina\.$/)
     })
@@ -172,6 +174,10 @@ describe('the assistant’s program', () => {
       'Has anyone reviewed the vase?',
       'Any opinions on the vase?',
       'Is there any feedback on the vase?',
+      'What are people saying about the vase?',
+      'What have users said about the vase?',
+      'What does everybody think of the vase?',
+      'What do they say about the vase?',
     ])('sends to its page in English too: %s', (question) => {
       expect(ask(question, 'en', rated('en', VASE)).text).toMatch(/you can read it on its page\.$/)
     })
@@ -179,6 +185,11 @@ describe('the assistant’s program', () => {
     it.each([
       ['it', 'Che cosa pensi del vaso?'],
       ['it', 'Dimmi del vaso'],
+      ['it', 'Qual è la tua opinione sul vaso?'],
+      ['it', 'Un tuo parere sul vaso?'],
+      ['it', 'Come si dice vaso in inglese?'],
+      ['en', 'What is your opinion of the vase?'],
+      ['en', 'What is your honest opinion of the vase?'],
       ['en', 'What do you think of the vase?'],
       ['en', 'I am looking for the vase'],
     ] as const)('does not when nobody asks what people think: %s, %s', (locale, question) => {

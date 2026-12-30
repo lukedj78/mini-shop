@@ -113,7 +113,7 @@ const BEST_RATED =
   /pi[uù] (apprezzat|amat|votat|piaciut)|(meglio|pi[uù]) (recensit|valutat)|(vot[oi]|valutazion[ei]|recension[ei]) (pi[uù] alt|miglior)|miglior[ei]? (vot[oi]|recension|valutazion)|piac(e|iono) di pi[uù]|(best|top|highest)[- ](average[- ])?(rated|reviewed|rating|reviews)|rated (the )?highest|most (loved|liked|appreciated)/
 /** "Who reviewed it?", "What do people say about it?": what others think of a project, not what the assistant thinks. */
 const REVIEWS =
-  /recensi|comment|opinion|\bparer[ei]\b|\b(dicono|pensano)\b|\bsi dice\b|\b(dice|pensa) la gente\b|\breview(s|ed)?\b|\bfeedback\b|\b(people|customers|buyers|others|anyone|everyone)\b.*\b(says?|said|thinks?|thought)\b/
+  /recensi|comment|(?<!\btu[ao] (\w+ )?)(\bopinion|\bparer[ei]\b)(?<!\byour (\w+ )?opinion)|\b(dicono|pensano)\b|\bhanno (detto|scritto|pensato)\b|\bsi dice (di|de|su)|\b(dice|pensa) la gente\b|\breview(s|ed)?\b|\bfeedback\b|\b(people|customers|buyers|users|others|they|(any|some|every)(one|body))\b.*\b(say(s|ing)?|said|think(s|ing)?|thought)\b/
 
 /** Whether the question is about orders already placed, and not about placing one. */
 const aboutOrders = (question: string) =>
