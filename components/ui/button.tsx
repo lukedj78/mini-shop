@@ -37,7 +37,8 @@ const buttonVariants = cva(
     // Relative: the pending spinner sits over the label.
     'c-button relative inline-flex items-center justify-center gap-2 min-h-(--control-height) px-5 py-0',
     'border border-transparent rounded-pill bg-transparent [font-family:inherit] [font-style:inherit] text-foreground',
-    'text-sm font-control leading-label tracking-[0] whitespace-nowrap no-underline cursor-pointer',
+    // Its words wrap when they don't fit, as with text chosen larger in the browser: the height is only a minimum.
+    'text-sm font-control leading-label tracking-[0] whitespace-normal text-center no-underline cursor-pointer',
     // Keyframery's button: colours 150ms on the out curve; a press goes to 0.96 in 90ms and springs back in
     // 260ms on the bounce curve. Every time is a base times the motion style's speed.
     '[transition:background-color_var(--motion-time)_var(--ease-out),color_var(--motion-time)_var(--ease-out),border-color_var(--motion-time)_var(--ease-out),scale_var(--press-time)_var(--ease-bounce)] motion-reduce:transition-none',
@@ -91,7 +92,7 @@ const buttonVariants = cva(
         // A site's section link in a bar: no edge or padding, 44px tall, 15px words in --section-ink (the muted ink by
         // default), the full ink under the pointer with the underline 8px down; the current one 2px underlined, at the label's weight.
         section: [
-          'min-h-11 border-0 p-0 text-[15px] font-regular text-(--section-ink,var(--muted-foreground)) underline-offset-8',
+          'min-h-11 border-0 p-0 text-[0.9375rem] font-regular text-(--section-ink,var(--muted-foreground)) underline-offset-8',
           'not-data-disabled:hover:underline not-data-disabled:hover:text-foreground not-data-disabled:hover:underline-offset-8',
           'aria-[current=page]:bg-active aria-[current=page]:font-label aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:decoration-2',
         ],
@@ -181,7 +182,7 @@ const buttonVariants = cva(
         // lg on a computer; on a phone, where it shares a bar, the default's 16px sides.
         'lg-responsive': 'min-h-(--control-height-lg) px-7 max-md:px-4',
         // A section's call to action (subscribe, send, load more): 18px at the sides and 15px type.
-        cta: 'px-4.5 text-[15px]',
+        cta: 'px-4.5 text-[0.9375rem]',
         // A list row's room (with variant row): 14px at the sides, 8px above and below for two lines that grow.
         row: 'px-3.5 py-2',
         // A suggestion that can run over lines (an example to send): grows with its text, 8px above and below.

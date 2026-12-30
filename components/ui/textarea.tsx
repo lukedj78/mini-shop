@@ -65,7 +65,7 @@ const textareaVariants = cva(
         ],
       },
       iconSide: { start: 'ps-10', end: 'pe-10' },
-      text: { default: '', sm: 'text-sm max-sm:text-body', md: 'text-[15px] leading-[1.5]', caption: 'text-caption' },
+      text: { default: '', sm: 'text-sm max-sm:text-body', md: 'text-[0.9375rem] leading-[1.5]', caption: 'text-caption' },
       mono: { true: '[font-family:var(--font-mono)]', false: '' },
     },
     defaultVariants: { variant: 'default' },

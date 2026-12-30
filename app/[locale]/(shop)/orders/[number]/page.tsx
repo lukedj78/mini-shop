@@ -75,7 +75,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
                   )}
                 </div>
               </div>
-              <div className="flex items-center justify-between gap-item md:gap-panel">
+              <div className="flex flex-wrap items-center justify-between gap-item md:gap-panel">
                 {/* A download, not a page: nothing to prefetch, and the browser keeps the address where it is. */}
                 <ButtonLink
                   href={`/orders/${order.number}/files/${line.productId}`}
@@ -93,7 +93,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
         <SummaryPanel title={t('paidTitle')}>
           <TotalsList {...order} />
           <p className="text-sm text-muted-foreground">{t('filesNotice')}</p>
-          <div className="flex gap-row">
+          <div className="flex flex-wrap gap-x-row">
             <ButtonLink variant="link-ink" className="min-h-11" href={`/orders/${order.number}/receipt`}>
               {t('receipt')}
             </ButtonLink>

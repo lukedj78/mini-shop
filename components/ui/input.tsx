@@ -17,7 +17,7 @@ type InputSize = 'xs' | 'sm' | 'md' | 'default' | 'lg'
 const sizeClass: Record<InputSize, string> = {
   xs: 'min-h-6 px-2.5 text-caption',
   sm: 'min-h-8 px-3.5 text-sm',
-  md: 'px-3.5 text-[15px] leading-label',
+  md: 'px-3.5 text-[0.9375rem] leading-label',
   default: '',
   lg: 'min-h-12 px-6',
 }
@@ -86,7 +86,7 @@ function InputGroup({
 }) {
   return (
     <InputGroupPrimitive
-      className={cn(inputGroupClass, size === 'md' && 'px-3.5 text-[15px] [&_.c-input]:text-[15px]', className)}
+      className={cn(inputGroupClass, size === 'md' && 'px-3.5 text-[0.9375rem] [&_.c-input]:text-[0.9375rem]', className)}
       {...props}
     />
   )

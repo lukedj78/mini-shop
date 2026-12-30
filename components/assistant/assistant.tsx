@@ -74,7 +74,7 @@ export function Assistant() {
         padding="none"
         className="data-[side=right]:w-full md:data-[side=right]:w-120"
       >
-        <div className="flex items-center justify-between gap-item border-b border-border px-item py-tight md:px-panel md:py-snug">
+        <div className="flex flex-wrap items-center justify-between gap-x-item border-b border-border px-item py-tight md:px-panel md:py-snug">
           <DrawerTitle>
             <span className="text-heading leading-heading">{t('title')}</span>
           </DrawerTitle>
@@ -129,13 +129,16 @@ function QuestionForm({ onAsk }: { onAsk: (question: string) => void }) {
   return (
     <form.AppForm>
       <form.Form className="flex flex-col gap-snug">
-        <div className="flex items-start gap-item">
-          <div className="flex-1">
-            <form.AppField name="question">{(field) => <field.TextField label={t('question')} autoComplete="off" />}</form.AppField>
-          </div>
-          {/* As far down as the label is tall, so the button lines up with the field. */}
-          <form.SubmitButton className="mt-7">{t('send')}</form.SubmitButton>
-        </div>
+        <form.AppField name="question">
+          {(field) => (
+            <field.TextField
+              label={t('question')}
+              autoComplete="off"
+              grow
+              action={<form.SubmitButton>{t('send')}</form.SubmitButton>}
+            />
+          )}
+        </form.AppField>
         <p className="text-sm text-muted-foreground">{t('notice')}</p>
       </form.Form>
     </form.AppForm>

@@ -59,7 +59,7 @@ async function ProjectScore({ productId, name, score }: { productId: string; nam
   return (
     <div className="flex items-center gap-1.5">
       <Icon name="star" size={18} filled />
-      <ButtonLink href={`/projects/${productId}/reviews`} variant="link-ink" className="min-h-11 whitespace-normal tabular-nums" aria-label={t('cardNamed', { ...said, name })}>
+      <ButtonLink href={`/projects/${productId}/reviews`} variant="link-ink" className="min-h-11 wrap-anywhere tabular-nums" aria-label={t('cardNamed', { ...said, name })}>
         {t('card', said)}
       </ButtonLink>
     </div>

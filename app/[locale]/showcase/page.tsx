@@ -36,8 +36,8 @@ export default function ShowcasePage() {
   return (
     <PageBody>
       <div className="flex flex-col items-start gap-row">
-        <h1 className="text-display leading-display font-light">Carta, inchiostro e un solo strato acceso.</h1>
-        <p className="max-w-[60ch] text-muted-foreground">I componenti del negozio con i token di .workflow/DESIGN.md.</p>
+        <h1 className="max-w-full text-display leading-display font-light">Carta, inchiostro e un solo strato acceso.</h1>
+        <p className="max-w-[min(60ch,100%)] text-muted-foreground">I componenti del negozio con i token di .workflow/DESIGN.md.</p>
         <ButtonLink href="/">Vai al negozio</ButtonLink>
       </div>
       <Section title="Colori">

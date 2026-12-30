@@ -13,6 +13,7 @@ La fonte è [.workflow/DESIGN.md](.workflow/DESIGN.md). Qui c'è come le sue reg
 
 ## Da ricordare a mano
 
+- Una misura di testo si scrive in rem, mai in px, anche dentro `clamp()`: così segue il carattere scelto nel browser.
 - Il brace (`ember`) è solo l'ultimo strato di un oggetto o il punto che segnala uno stato.
 - Titoli grandi con `font-light`, mai in grassetto.
 - Importi e quantità con `tabular-nums`.
