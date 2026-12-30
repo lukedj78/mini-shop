@@ -158,6 +158,9 @@ for (const width of [320, 1280]) {
     }
     /** Asked again until it holds: what has just appeared is still settling into place. */
     const level = (label: string, button: string, when: string) => expect.poll(() => apart(label, button), { message: when }).toBe(0)
+    // The message under the field, not the copy of it that is read out to screen readers.
+    const error = (words: string) => page.locator('[data-slot="field-error"]').filter({ hasText: words })
+
     for (const size of [16, 24, 32]) {
       await chooseFontSize(page, size)
 
@@ -166,14 +169,14 @@ for (const width of [320, 1280]) {
       await level('Codice sconto', 'Applica', `the discount code, at ${size}`)
       await page.getByLabel('Codice sconto').fill('NESSUNO')
       await page.getByRole('button', { name: 'Applica' }).click()
-      await expect(page.getByText('Questo codice non esiste.')).toBeVisible()
+      await expect(error('Questo codice non esiste.')).toBeVisible()
       await level('Codice sconto', 'Applica', `the discount code with an error, at ${size}`)
 
       await page.getByRole('button', { name: 'Assistente', exact: true }).click()
       await expect(page.getByLabel('La tua domanda')).toBeVisible()
       await level('La tua domanda', 'Invia', `the question, at ${size}`)
       await page.getByRole('button', { name: 'Invia', exact: true }).click()
-      await expect(page.getByText('Scrivi una domanda.')).toBeVisible()
+      await expect(error('Scrivi una domanda.')).toBeVisible()
       await level('La tua domanda', 'Invia', `the question with an error, at ${size}`)
     }
   })
