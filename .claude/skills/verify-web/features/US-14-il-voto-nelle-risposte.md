@@ -39,7 +39,7 @@ Preconditions:
   await expect(page.getByText('4 su 5, 1 recensione')).toBeVisible()
   await page.getByRole('button', { name: 'Assistente' }).click()
   await ask('Qual è il più apprezzato?')
-  await expect(panel.getByText('Il più apprezzato è Razzo da scrivania')).toContainText('Voto medio 4 su 5, con 1 recensione.')
+  await expect(panel.getByText('Il più apprezzato è Razzo da scrivania')).toContainText(': 4 su 5, con 1 recensione.')
   await expect(panel).not.toContainText('Parole private')
   await shot('best')
   rows('select product_id, stars from reviews')

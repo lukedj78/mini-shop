@@ -34,7 +34,8 @@ const TEXT = {
     recommend: ({ name, printMinutes, description }: PlainProject) => `Ti consiglio ${name}: si stampa in ${duration('it', printMinutes)}. ${description}`,
     about: ({ name, price, printMinutes, description }: PlainProject) => `${name} costa ${price} a copia e si stampa in ${duration('it', printMinutes)}. ${description}`,
     rated: ({ average, reviews }: Rating) => `Voto medio ${average} su 5, con ${reviews} ${reviews === 1 ? 'recensione' : 'recensioni'}.`,
-    best: ({ name, printMinutes }: PlainProject) => `Il più apprezzato è ${name}, che si stampa in ${duration('it', printMinutes)}.`,
+    best: ({ name, printMinutes }: PlainProject, { average, reviews }: Rating) =>
+      `Il più apprezzato è ${name}: ${average} su 5, con ${reviews} ${reviews === 1 ? 'recensione' : 'recensioni'}. Si stampa in ${duration('it', printMinutes)}.`,
     noRatings: 'Nessun progetto ha ancora recensioni, quindi non so dirti qual è il più apprezzato.',
     noRatingsWithin: (minutes: number) => `Tra i progetti che si stampano in ${duration('it', minutes)} o meno nessuno ha ancora recensioni.`,
     comments: 'Che cosa ne dicono le persone non lo vedo: si legge aprendo le sue recensioni nel catalogo.',
@@ -55,7 +56,8 @@ const TEXT = {
     recommend: ({ name, printMinutes, description }: PlainProject) => `I recommend ${name}: it prints in ${duration('en', printMinutes)}. ${description}`,
     about: ({ name, price, printMinutes, description }: PlainProject) => `${name} costs ${price} a copy and prints in ${duration('en', printMinutes)}. ${description}`,
     rated: ({ average, reviews }: Rating) => `Average rating ${average} out of 5, from ${reviews} ${reviews === 1 ? 'review' : 'reviews'}.`,
-    best: ({ name, printMinutes }: PlainProject) => `The best rated is ${name}, which prints in ${duration('en', printMinutes)}.`,
+    best: ({ name, printMinutes }: PlainProject, { average, reviews }: Rating) =>
+      `The best rated is ${name}: ${average} out of 5, from ${reviews} ${reviews === 1 ? 'review' : 'reviews'}. It prints in ${duration('en', printMinutes)}.`,
     noRatings: 'No design has reviews yet, so I can’t tell you which is the best rated.',
     noRatingsWithin: (minutes: number) => `None of the designs that print in ${duration('en', minutes)} or less has reviews yet.`,
     comments: 'I can’t see what people say about it: open its reviews in the catalogue to read them.',
@@ -108,8 +110,8 @@ const AHEAD = /metti|aggiung|togli|carrello|\bcart\b|\badd\b|\bremove\b|applic(?
 
 /** "Which one is the best rated?" */
 const BEST_RATED =
-  /più (apprezzat|amat|votat|piaciut)|(meglio|più) (recensit|valutat)|(vot[oi]|valutazion[ei]) (più alt|miglior)|miglior[ei]? (vot[oi]|recension|valutazion)|piac(e|iono) di più|(best|top|highest)[- ](rated|reviewed|rating|reviews)|most (loved|liked|appreciated)/
-const REVIEWS = /recension|comment|\breviews?\b/
+  /pi[uù] (apprezzat|amat|votat|piaciut)|(meglio|pi[uù]) (recensit|valutat)|(vot[oi]|valutazion[ei]|recension[ei]) (pi[uù] alt|miglior)|miglior[ei]? (vot[oi]|recension|valutazion)|piac(e|iono) di pi[uù]|(best|top|highest)[- ](average[- ])?(rated|reviewed|rating|reviews)|rated (the )?highest|most (loved|liked|appreciated)/
+const REVIEWS = /recensi|comment|\breviews?\b/
 
 /** Whether the question is about orders already placed, and not about placing one. */
 const aboutOrders = (question: string) =>
@@ -154,7 +156,7 @@ export function answer({ messages, lastUserMessage, toolResults }: MockModelRequ
   if (bestRated && projects[0]) {
     const [best] = projects
     if (!best.rating) return { text: limit === undefined ? t.noRatings : t.noRatingsWithin(limit) }
-    return { text: `${t.best(best)} ${t.rated(best.rating)}`, toolCalls: card(best) }
+    return { text: t.best(best, best.rating), toolCalls: card(best) }
   }
   const first = (ids: string[]) => ids.map((id) => projects.find((project) => project.id === id)).find(Boolean)
   const requested = first(named)

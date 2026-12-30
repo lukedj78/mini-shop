@@ -119,7 +119,11 @@ describe('the assistant’s program', () => {
       ['Qual è il più apprezzato?', undefined],
       ['Qual è il progetto con il voto più alto?', undefined],
       ['Qual è il meglio recensito tra quelli che si stampano in un’ora?', 60],
+      ['Qual è il piu apprezzato?', undefined],
+      ['Quale ha le recensioni migliori?', undefined],
       ['Which one is the best rated?', undefined],
+      ['Which one is rated highest?', undefined],
+      ['Which design has the highest average rating?', undefined],
       ['What do people like? The highest rated', undefined],
     ])('asks for the best rated for «%s»', (question, maxPrintMinutes) => {
       expect(ask(question).toolCalls).toEqual([{ name: 'find_projects', input: { locale: 'it', maxPrintMinutes, bestRatedFirst: true } }])
@@ -127,9 +131,9 @@ describe('the assistant’s program', () => {
 
     it('names the first of the best rated, with the vote as the catalogue writes it', () => {
       const best = ask('Qual è il più apprezzato?', 'it', rated('it', { ...VASE, trottola: { average: 4, count: 9 } }))
-      expect(best.text).toBe('Il più apprezzato è Vaso a spirale, che si stampa in 5 ore e 40 minuti. Voto medio 4,5 su 5, con 2 recensioni.')
+      expect(best.text).toBe('Il più apprezzato è Vaso a spirale: 4,5 su 5, con 2 recensioni. Si stampa in 5 ore e 40 minuti.')
       expect(best.toolCalls).toEqual([{ name: 'show_project', input: { locale: 'it', id: 'vaso-a-spirale' } }])
-      expect(ask('Which is the best rated?', 'en', rated('en', { trottola: { average: 5, count: 1 } })).text).toContain('Average rating 5 out of 5, from 1 review.')
+      expect(ask('Which is the best rated?', 'en', rated('en', { trottola: { average: 5, count: 1 } })).text).toContain('5 out of 5, from 1 review.')
     })
 
     it('makes none up when nobody has reviewed anything', () => {
@@ -148,6 +152,7 @@ describe('the assistant’s program', () => {
 
     it('sends to the catalogue for what people wrote', () => {
       expect(ask('Che cosa dicono le recensioni del vaso?', 'it', rated('it', VASE)).text).toMatch(/si legge aprendo le sue recensioni nel catalogo\.$/)
+      expect(ask('Chi ha recensito il vaso?', 'it', rated('it', VASE)).text).toMatch(/si legge aprendo le sue recensioni nel catalogo\.$/)
     })
   })
 
