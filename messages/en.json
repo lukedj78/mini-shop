@@ -35,7 +35,8 @@
     "retry": "Try again"
   },
   "Catalogue": {
-    "title": "{count, plural, =8 {Eight designs} one {One design} other {# designs}}",
+    "title": "{count, plural, =2 {Two designs} =3 {Three designs} =4 {Four designs} =5 {Five designs} =6 {Six designs} =7 {Seven designs} =8 {Eight designs} one {One design} other {# designs}}",
+    "noneInTime": "No design prints in this time.",
     "perCopy": "The price is for one printed copy.",
     "printTime": "{hours, plural, =0 {} other {# h }}{minutes, plural, =0 {} other {# min }}to print",
     "add": "Add",
@@ -49,6 +50,7 @@
     "submit": "Search",
     "title": "Catalogue",
     "found": "{count, plural, one {One design} other {# designs}} with “{name}” in the name.",
+    "noneInTime": "No design with “{name}” in the name prints in this time.",
     "none": "No design is called “{name}”.",
     "all": "See all designs"
   },
@@ -58,6 +60,14 @@
     "price-low": "Lowest price",
     "price-high": "Highest price",
     "rating": "Highest rating"
+  },
+  "Time": {
+    "label": "Print time",
+    "all": "All",
+    "1h": "Up to 1 hour",
+    "3h": "Up to 3 hours",
+    "over-3h": "Over 3 hours",
+    "clear": "See all print times"
   },
   "Favourites": {
     "title": "Favourites",
@@ -176,6 +186,11 @@
   },
   "Related": {
     "alsoBought": "People who bought this also bought"
+  },
+  "Share": {
+    "share": "Share",
+    "copied": "Address copied",
+    "byHand": "Copy the address from here"
   },
   "Reviews": {
     "heading": "Reviews",

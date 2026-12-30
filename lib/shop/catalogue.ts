@@ -40,6 +40,32 @@ export type Sort = (typeof SORTS)[number]
 /** The order an address asks for. One that doesn't exist is the shop's own. */
 export const readSort = (asked: unknown): Sort => SORTS.find((sort) => sort === asked) ?? 'shop'
 
+/** How long a print may take, as the address writes it. The first is every project. */
+export const TIMES = ['all', '1h', '3h', 'over-3h'] as const
+export type Time = (typeof TIMES)[number]
+
+/** The time an address asks for. One that doesn't exist is every project. */
+export const readTime = (asked: unknown): Time => TIMES.find((time) => time === asked) ?? 'all'
+
+const inTime: Record<Time, (minutes: number) => boolean> = {
+  all: () => true,
+  '1h': (minutes) => minutes <= 60,
+  '3h': (minutes) => minutes <= 180,
+  'over-3h': (minutes) => minutes > 180,
+}
+
+/** The projects printed in this time, in the order they came. */
+export const findByTime = (all: Product[], time: Time) => all.filter(({ printMinutes }) => inTime[time](printMinutes))
+
+/** What a visitor chose to see of the catalogue. All of it is in the address, so it can be reloaded and shared. */
+export type View = { sort: Sort; time: Time; searched?: string }
+
+/** The address of a view: what is as the shop shows it stays out. */
+export const viewHref = ({ sort, time, searched }: View) => ({
+  pathname: '/' as const,
+  query: { ...(searched && { q: searched }), ...(sort !== 'shop' && { sort }), ...(time !== 'all' && { time }) },
+})
+
 const shownScore = new Intl.NumberFormat('en', formats.number.score)
 
 /**
