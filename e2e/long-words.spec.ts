@@ -43,11 +43,11 @@ for (const t of LANGUAGES) {
   })
 }
 
-test('a long name or word on a project’s reviews stays on a small phone, in a new review and a changed one', async ({ page }) => {
+test('a long name or word on a project’s page stays on a small phone, in a new review and a changed one', async ({ page }) => {
   const id = 'trottola'
   const word = 'x'.repeat(44)
   buy(await register(page, '/', undefined, 'Lunghissimo'.repeat(5)), id)
-  await page.goto(`/projects/${id}/reviews`)
+  await page.goto(`/projects/${id}`)
   const comment = page.getByLabel('Commento, se vuoi')
   await expect(comment).toBeVisible()
   expect.soft(await offScreen(page), 'long name').toBe(0)

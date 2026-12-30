@@ -32,6 +32,9 @@ const nextConfig: NextConfig = {
   turbopack: { rules: { '*.css': { loaders: ['@tailwindcss/turbopack'], as: '*.css' } } },
   // Read from disk when the database opens, so the build has to be told to bring them along.
   outputFileTracingIncludes: { '/**': ['./lib/db/migrations/**'] },
+  // The reviews of a project once had a page of their own.
+  redirects: async () =>
+    ['', '/en'].map((prefix) => ({ source: `${prefix}/projects/:id/reviews`, destination: `${prefix}/projects/:id#recensioni`, permanent: true })),
   headers: async () => [{ source: '/(.*)', headers: securityHeaders }],
 }
 

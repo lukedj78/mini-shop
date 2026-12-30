@@ -60,7 +60,7 @@ function ProjectCard({ id, name, printMinutes, price, rating, onLeave }: z.infer
   const t = useTranslations('Catalogue')
   const tReviews = useTranslations('Reviews')
   return (
-    <Link href={`/#${id}`} onClick={onLeave} className="flex items-center gap-item border border-border pe-item text-foreground no-underline hover:underline">
+    <Link href={`/projects/${id}`} onClick={onLeave} className="flex items-center gap-item border border-border pe-item text-foreground no-underline hover:underline">
       <Thumbnail productId={id} className="size-21" />
       <span className="flex min-w-0 flex-1 flex-col">
         {name}

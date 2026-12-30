@@ -28,7 +28,7 @@ Preconditions:
     await panel.getByRole('button', { name: 'Invia' }).click()
   }
   await signIn()
-  await page.goto('/projects/razzo-da-scrivania/reviews')
+  await page.goto('/projects/razzo-da-scrivania')
   await page.getByRole('button', { name: 'Assistente' }).click()
   await ask('Qual è il più apprezzato?')
   await expect(panel.getByText('Nessun progetto ha ancora recensioni')).toBeVisible()
@@ -36,7 +36,7 @@ Preconditions:
   await page.getByRole('radio', { name: '4 stelle' }).click()
   await page.getByLabel('Commento, se vuoi').fill('Parole private del test')
   await page.getByRole('button', { name: 'Pubblica' }).click()
-  await expect(page.getByText('4 su 5, 1 recensione')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Voto medio 4 · 1 recensione di Razzo da scrivania' })).toBeVisible()
   await page.getByRole('button', { name: 'Assistente' }).click()
   await ask('Qual è il più apprezzato?')
   await expect(panel.getByText('Il più apprezzato è Razzo da scrivania')).toContainText(': 4 su 5, con 1 recensione.')

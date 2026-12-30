@@ -98,7 +98,7 @@ for (const size of [24, 32]) {
       await open('/orders')
 
       // The longest single words among the names of the projects.
-      for (const id of ['ingranaggio-a-sedici-denti', 'portapenne-esagonale']) await open(`/projects/${id}/reviews`)
+      for (const id of ['ingranaggio-a-sedici-denti', 'portapenne-esagonale']) await open(`/projects/${id}`)
       await page.getByRole('radio', { name: t.stars }).click()
       await page.getByRole('button', { name: t.publish }).click()
       await expect(page.getByRole('button', { name: t.edit })).toBeVisible()
@@ -111,7 +111,7 @@ for (const size of [24, 32]) {
 
       // Signing in and registering are for someone who has no session.
       await page.context().clearCookies()
-      for (const path of ['/favourites', '/projects/paralume-a-coste/reviews', '/register', '/login']) await open(path)
+      for (const path of ['/favourites', '/projects/paralume-a-coste', '/register', '/login']) await open(path)
       await expect(page.getByRole('button', { name: t.passkey })).toBeVisible()
     })
   }

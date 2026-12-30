@@ -175,11 +175,10 @@
     "totalChangedText": "You paid nothing. Check the summary and confirm the new total."
   },
   "Reviews": {
-    "title": "Reviews of {name}",
+    "heading": "Reviews",
     "back": "Back to the catalogue",
     "card": "{average} · {count, plural, one {# review} other {# reviews}}",
     "cardNamed": "Average rating {average} · {count, plural, one {# review} other {# reviews}} of {name}",
-    "average": "{average} out of 5, {count, plural, one {# review} other {# reviews}}",
     "stars": "{value} out of 5",
     "none": "No reviews yet.",
     "write": "Write a review",

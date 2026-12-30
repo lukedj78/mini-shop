@@ -175,11 +175,10 @@
     "totalChangedText": "Non hai pagato niente. Controlla il riepilogo e conferma il nuovo totale."
   },
   "Reviews": {
-    "title": "Recensioni di {name}",
+    "heading": "Recensioni",
     "back": "Torna al catalogo",
     "card": "{average} · {count, plural, one {# recensione} other {# recensioni}}",
     "cardNamed": "Voto medio {average} · {count, plural, one {# recensione} other {# recensioni}} di {name}",
-    "average": "{average} su 5, {count, plural, one {# recensione} other {# recensioni}}",
     "stars": "{value} su 5",
     "none": "Ancora nessuna recensione.",
     "write": "Lascia una recensione",

@@ -10,7 +10,7 @@ Who bought a project gives it 1 to 5 stars and, if they like, a comment. Everyon
 
 ## How to get to it (user POV)
 
-- A7 Recensioni — `/projects/<id>/reviews`, from the average in the catalogue or from an order
+- A7 Pagina di un progetto — `/projects/<id>#recensioni`, from the average in the catalogue or from an order
 
 ## Driving it with `drive.mjs`
 
@@ -30,7 +30,7 @@ Preconditions:
   await page.getByRole('radio', { name: '4 stelle' }).click()
   await page.getByLabel('Commento, se vuoi').fill('Gira a lungo.')
   await page.getByRole('button', { name: 'Pubblica' }).click()
-  await expect(page.getByText('4 su 5, 1 recensione')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Voto medio 4 · 1 recensione di Razzo da scrivania' })).toBeVisible()
   await shot('published')
   rows('select * from reviews')
   const visitor = await newVisitor()
@@ -38,7 +38,7 @@ Preconditions:
   await expect(visitor.getByRole('link', { name: 'Voto medio 4 · 1 recensione di Razzo da scrivania' })).toBeVisible()
   await page.goto('/')
   await shot('catalogue')
-  await page.goto('/projects/razzo-da-scrivania/reviews')
+  await page.goto('/projects/razzo-da-scrivania')
   await page.getByRole('button', { name: 'Elimina' }).click()
   await page.getByRole('alertdialog').getByRole('button', { name: 'Elimina' }).click()
   await expect(page.getByText('Ancora nessuna recensione.')).toBeVisible()

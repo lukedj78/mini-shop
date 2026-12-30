@@ -68,7 +68,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
                     <ButtonLink
                       variant="link-ink"
                       className="min-h-11"
-                      href={`/projects/${line.productId}/reviews`}
+                      href={`/projects/${line.productId}#recensioni`}
                       aria-label={tReviews(reviewed.has(line.productId) ? 'yoursNamed' : 'writeNamed', { name: line.name })}
                     >
                       {tReviews(reviewed.has(line.productId) ? 'yours' : 'write')}

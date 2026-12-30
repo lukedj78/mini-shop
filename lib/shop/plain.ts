@@ -10,7 +10,7 @@ import type { Score } from './reviews'
 
 const price = (locale: Locale, cents: number) => new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' }).format(cents / 100)
 
-/** `score` is the project's own, when somebody has reviewed it. What people wrote, and who they are, stays on the page of the reviews. */
+/** `score` is the project's own, when somebody has reviewed it. What people wrote, and who they are, stays on its page. */
 export const plainProject = (locale: Locale, { id, name, description, printMinutes, priceCents }: Product, score?: Score) => ({
   id,
   name,
@@ -19,7 +19,7 @@ export const plainProject = (locale: Locale, { id, name, description, printMinut
   price: price(locale, priceCents),
   rating: score ? { average: new Intl.NumberFormat(locale, formats.number.score).format(score.average), reviews: score.count } : null,
   // For programs outside the page, so it says the language.
-  path: `${locale === routing.defaultLocale ? '/' : `/${locale}`}#${id}`,
+  path: `${locale === routing.defaultLocale ? '' : `/${locale}`}/projects/${id}`,
 })
 export type PlainProject = ReturnType<typeof plainProject>
 

@@ -20,15 +20,15 @@ export async function typeCode(page: Page, code: string) {
   await page.getByRole('button', { name: /^(Entra|Conferma)$/ }).click()
 }
 
-/** Makes a new account and leaves the page at `next`. Every test has its own, so they can run together. */
-export async function register(page: Page, next = '/', email = `prova-${crypto.randomUUID()}@example.com`, name = 'Prova') {
+/** Makes a new account and leaves the page at `next`, or at `lands` where that leads elsewhere. Every test has its own, so they can run together. */
+export async function register(page: Page, next = '/', email = `prova-${crypto.randomUUID()}@example.com`, name = 'Prova', lands = next) {
   await page.goto(`/register?next=${encodeURIComponent(next)}`)
   await page.getByLabel('Nome').fill(name)
   await page.getByLabel('Email').fill(email)
   await page.getByRole('button', { name: 'Ricevi un codice' }).click()
   await typeCode(page, await readCode(page))
   await page.getByRole('link', { name: 'Non ora' }).click()
-  await expect(page).toHaveURL(next)
+  await expect(page).toHaveURL(lands)
   return email
 }
 
