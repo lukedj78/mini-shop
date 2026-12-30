@@ -2,7 +2,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { expect, test } from '@playwright/test'
 import { browserAgent, question } from './browser-agent'
-import { price, readCode, register, typeCode } from './helpers'
+import { buy, price, readCode, register, review, typeCode } from './helpers'
 
 test.describe('the browser’s agent', () => {
   test('reads the catalogue, changes the cart and applies a code by itself', async ({ page }) => {
@@ -98,7 +98,7 @@ test.describe('the browser’s agent', () => {
   })
 })
 
-test('over MCP there is only the catalogue', async ({ baseURL, request }) => {
+test('over MCP there is only the catalogue', async ({ baseURL, request, page }) => {
   const client = new Client({ name: 'mini-shop-test', version: '1.0.0' })
   await client.connect(new StreamableHTTPClientTransport(new URL('/eve/v1/mcp', baseURL)))
   const { tools } = await client.listTools()
@@ -106,6 +106,16 @@ test('over MCP there is only the catalogue', async ({ baseURL, request }) => {
 
   const found = await client.callTool({ name: 'find_projects', arguments: { maxPrintMinutes: 60, locale: 'en' } })
   expect(found.structuredContent).toMatchObject({ projects: expect.arrayContaining([expect.objectContaining({ id: 'trottola', printMinutes: 50, price: '€0.35' })]) })
+
+  // The vote and how many gave it, never their words or names.
+  const email = await register(page, '/', undefined, 'Nome Riservato')
+  buy(email, 'torre-degli-scacchi')
+  review(email, 'torre-degli-scacchi', 4)
+  const rated = await client.callTool({ name: 'find_projects', arguments: { bestRatedFirst: true } })
+  const rook = (rated.structuredContent as { projects: { id: string }[] }).projects.find(({ id }) => id === 'torre-degli-scacchi')
+  expect(rook).toMatchObject({ rating: { average: expect.stringMatching(/^[1-5](,\d)?$/), reviews: expect.any(Number) } })
+  expect(Object.keys((rook as unknown as { rating: object }).rating)).toEqual(['average', 'reviews'])
+  expect(JSON.stringify(rated)).not.toContain('Nome Riservato')
 
   // What it does not list, it does not run either.
   for (const name of ['read_orders', 'show_project', 'agent_start']) {

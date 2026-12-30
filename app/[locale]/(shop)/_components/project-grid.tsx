@@ -18,8 +18,8 @@ export async function ProjectGrid({ products }: { products: Product[] }) {
     <>
       <ReadTool
         name="read_catalogue"
-        description="Reads every project on sale on this page, with price and print time. To add one to the cart, press its button."
-        data={products.map((product) => plainProject(locale, product))}
+        description="Reads every project on sale on this page, with price, print time and average rating out of 5. To add one to the cart, press its button."
+        data={products.map((product) => plainProject(locale, product, scores.get(product.id)))}
       />
       {/* Each card takes four rows of the grid and shares them with those beside it: picture, words, price and Add,
           notice. A notice makes its row taller without moving the prices and buttons above it. The space between one

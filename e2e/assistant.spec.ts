@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { price, readCode, register, typeCode } from './helpers'
+import { ALONE, buy as addOrder, price, readCode, register, review, typeCode } from './helpers'
 
 const open = (page: Page) => page.getByRole('button', { name: 'Assistente' }).click()
 
@@ -27,7 +27,8 @@ test('recommends a project with its price and a link, and keeps talking on the n
   const panel = page.getByRole('dialog', { name: 'Assistente' })
   await expect(panel.getByText('Ti consiglio Trottola: si stampa in 50 minuti.')).toBeVisible()
   await expect(panel.getByText('io posso solo consigliare')).toBeVisible()
-  await panel.getByRole('link', { name: `Trottola 50 min di stampa ${price('0,35')}` }).click()
+  // Between the two there is its vote, when another test has reviewed it.
+  await panel.getByRole('link', { name: /^Trottola 50 min di stampa .*0,35\s€$/ }).click()
   await expect(page).toHaveURL('/#trottola')
   await expect(panel).toBeHidden()
   await open(page)
@@ -180,3 +181,26 @@ test('signing out in another tab starts a new conversation in this one too', asy
   await ask(page, 'Cerco un regalo')
   await expect(panel.getByText('Ti consiglio')).toBeVisible()
 })
+
+for (const { prefix, assistant, question, field, send, best } of [
+  { prefix: '', assistant: 'Assistente', question: 'Qual è il più apprezzato?', field: 'La tua domanda', send: 'Invia', best: 'Il più apprezzato è' },
+  { prefix: '/en', assistant: 'Assistant', question: 'Which one is the best rated?', field: 'Your question', send: 'Send', best: 'The best rated is' },
+]) {
+  // No other test may add a review between the two readings.
+  test(`the best rated is the first of the catalogue by vote, with the same vote, at ${prefix || '/'}`, ALONE, async ({ page }) => {
+    const email = await register(page)
+    addOrder(email, 'torre-degli-scacchi')
+    review(email, 'torre-degli-scacchi', 5)
+    await page.goto(`${prefix}/?sort=rating`)
+    const first = page.getByRole('main').getByRole('listitem').filter({ has: page.getByRole('heading', { level: 3 }) }).first()
+    const name = (await first.getByRole('heading', { level: 3 }).textContent()) ?? ''
+    const vote = ((await first.getByRole('link', { name: /recension|review/ }).textContent()) ?? '').trim()
+
+    await page.getByRole('button', { name: assistant }).click()
+    const panel = page.getByRole('dialog', { name: assistant })
+    await panel.getByLabel(field).fill(question)
+    await panel.getByRole('button', { name: send }).click()
+    await expect(panel.getByText(`${best} ${name}`)).toBeVisible()
+    await expect(panel.getByRole('link', { name })).toContainText(vote)
+  })
+}
