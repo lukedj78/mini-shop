@@ -424,6 +424,18 @@ in every sprint. The rest runs at every release.
   3. Premere «Entra» e rientrare con lo stesso account
 - **Expected:** un avviso dice che la recensione non è stata pubblicata, e nelle recensioni non compare. Dopo l'accesso ci sono ancora le 4 stelle e il commento, da pubblicare
 
+### recensione-due-progetti — ogni progetto tiene il suo testo
+
+- **Must:** no
+- **From:** US-11
+- **Given:** un account che ha comprato due progetti, computer, sito in italiano, nessuna recensione sui due
+- **Steps:**
+  1. Sul primo progetto scegliere 4 stelle e scrivere un commento; in un'altra scheda premere «Esci», poi tornare alla prima
+  2. Premere «Entra» e rientrare con lo stesso account, senza pubblicare
+  3. Nella stessa scheda aprire il secondo progetto e pubblicare una recensione
+  4. Tornare al primo progetto
+- **Expected:** nel secondo progetto il modulo parte vuoto; nel primo ci sono ancora le 4 stelle e il commento, da pubblicare
+
 ### recensione-chi-non-ha-comprato — chi non ha comprato non può recensire
 
 - **Must:** no

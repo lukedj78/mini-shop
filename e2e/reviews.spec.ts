@@ -220,6 +220,49 @@ test('a review that broke on the way does not take the focus when the session en
   await expect(back).toBeFocused()
 })
 
+test('what waits to be sent about one project outlives a review of another', async ({ page }) => {
+  const [first, second] = ['razzo-da-scrivania', 'trottola'] as const
+  const email = await register(page)
+  buy(email, first, second)
+  const comment = page.getByLabel('Commento, se vuoi')
+  const endSessionSending = async (button: string) => {
+    await page.context().clearCookies()
+    await page.getByRole('button', { name: button }).click()
+    await expect(page.getByRole('main').getByText('la recensione non è stata pubblicata')).toBeVisible()
+  }
+  await page.goto(pageOf(first))
+  await page.getByRole('radio', { name: '4 stelle' }).click()
+  await comment.fill('Del razzo.')
+  await endSessionSending('Pubblica')
+  await signInAgain(page, email, first)
+
+  // Published, then a change given up.
+  await page.goto(pageOf(second))
+  await expect(comment).toHaveValue('')
+  await publish(page, 5)
+  await page.getByRole('button', { name: 'Modifica' }).click()
+  await page.getByRole('button', { name: 'Annulla' }).click()
+  await expect(page.getByRole('button', { name: 'Modifica' })).toBeVisible()
+  await page.goto(pageOf(first))
+  await expect(comment).toHaveValue('Del razzo.')
+  await expect(page.getByRole('radio', { name: '4 stelle' })).toBeChecked()
+
+  // The session ends on the other one too: each keeps its own words.
+  await page.goto(pageOf(second))
+  await page.getByRole('button', { name: 'Modifica' }).click()
+  await comment.fill('Della trottola.')
+  await endSessionSending('Salva')
+  await signInAgain(page, email, second)
+  await expect(comment).toHaveValue('Della trottola.')
+  await page.goto(pageOf(first))
+  await expect(comment).toHaveValue('Del razzo.')
+
+  await page.goto('/orders')
+  await page.getByRole('button', { name: 'Esci' }).click()
+  await expect(page).not.toHaveURL('/orders')
+  expect(await page.evaluate(() => JSON.stringify(sessionStorage))).not.toMatch(/Del razzo|Della trottola/)
+})
+
 test('what one person wrote is not there for another, nor after leaving the page while signed in', async ({ page, browser }) => {
   const id = 'razzo-da-scrivania'
   const next = await browser.newPage()

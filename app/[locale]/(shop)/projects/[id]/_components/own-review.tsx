@@ -59,12 +59,12 @@ export function OwnReview({ own, ...about }: Props) {
   const draft = unsent?.account === account ? unsent.draft : null
   // A deletion was only to be told: whoever has just signed in has nothing to go on with.
   const begin = useEffectEvent(() => {
-    if (unsent && !draft) forgetUnsent()
+    if (unsent && !draft) forgetUnsent(productId)
   })
   useEffect(() => begin(), [])
   const done = () => {
     setEditing(false)
-    forgetUnsent()
+    forgetUnsent(productId)
   }
   if (!own || editing || draft)
     return (
