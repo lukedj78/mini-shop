@@ -2,7 +2,9 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { defineConfig, devices } from '@playwright/test'
 
-const PORT = 3210
+// Two copies can be tested at the same time on one machine: a port each, and one each for the assistant, which the build fixes:
+// `export E2E_PORT=3211 EVE_NEXT_PRODUCTION_PORT=4275`, then `pnpm build && pnpm test:e2e`.
+const PORT = Number(process.env.E2E_PORT ?? 3210)
 const isCI = Boolean(process.env.CI)
 // A new shop for every run, away from the one used by hand. The tests read the same address, to make a code expire.
 const DATABASE_FILE = (process.env.E2E_DATABASE_FILE ??= path.join(tmpdir(), `mini-shop-e2e-${Date.now()}`, 'shop.db'))
