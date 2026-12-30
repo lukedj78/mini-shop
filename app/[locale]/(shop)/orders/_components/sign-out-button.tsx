@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl'
 import { useTransition } from 'react'
 import { Button } from '@/components/ui/button'
 import { signOut } from '@/lib/server/access'
-import { forgetUnsent } from '@/components/shop/unsent-review'
+import { forgetAllUnsent } from '@/components/shop/unsent-review'
 
 export function SignOutButton() {
   const t = useTranslations('Orders')
@@ -16,7 +16,7 @@ export function SignOutButton() {
       pending={leaving}
       onClick={() => {
         // Who leaves on purpose leaves nothing written behind, as with the cart.
-        forgetUnsent()
+        forgetAllUnsent()
         start(() => signOut())
       }}
     >

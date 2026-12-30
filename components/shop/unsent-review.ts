@@ -5,8 +5,9 @@ import { useSyncExternalStore } from 'react'
 /** What the end of the session stopped: a review with its words, or its deletion, which has none. */
 type Unsent = { productId: string; account: string; draft: { stars: number | null; comment: string } | null }
 
-// In this tab and nowhere else: closing it takes the words away.
-const KEY = 'unsent-review'
+// One for each project, in this tab and nowhere else: closing it takes the words away.
+type Kept = Record<string, Unsent>
+const KEY = 'unsent-reviews'
 const listeners = new Set<() => void>()
 
 const subscribe = (listener: () => void) => {
@@ -23,9 +24,11 @@ const read = () => {
   }
 }
 
-function write(unsent: Unsent | null) {
+const parse = (text: string | null) => (text ? (JSON.parse(text) as Kept) : {})
+
+function write(kept: Kept) {
   try {
-    if (unsent) sessionStorage.setItem(KEY, JSON.stringify(unsent))
+    if (Object.keys(kept).length) sessionStorage.setItem(KEY, JSON.stringify(kept))
     else sessionStorage.removeItem(KEY)
   } catch {
     // As above.
@@ -33,20 +36,25 @@ function write(unsent: Unsent | null) {
   for (const listener of listeners) listener()
 }
 
-export const keepUnsent = (unsent: Unsent) => write(unsent)
-export const forgetUnsent = () => write(null)
+export const keepUnsent = (unsent: Unsent) => write({ ...parse(read()), [unsent.productId]: unsent })
+export const forgetAllUnsent = () => write({})
+
+/** This project's is settled, sent or given up: the words about the others stay. */
+export function forgetUnsent(productId: string) {
+  const kept = parse(read())
+  delete kept[productId]
+  write(kept)
+}
 
 /** Someone else has signed in: these words are not for them, whatever page they are on. */
 export function forgetOthers(account: string) {
-  const text = read()
-  if (text && (JSON.parse(text) as Unsent).account !== account) forgetUnsent()
+  if (Object.values(parse(read())).some((unsent) => unsent.account !== account)) forgetAllUnsent()
 }
 
 /** What is still to be sent about this project. Null on the server, which can't know. */
 export function useUnsent(productId: string): Unsent | null {
   const text = useSyncExternalStore(subscribe, read, () => null)
-  const unsent = text ? (JSON.parse(text) as Unsent) : null
-  return unsent?.productId === productId ? unsent : null
+  return parse(text)[productId] ?? null
 }
 
 // The session can end in another tab too, and then the page is drawn again without anybody pressing "Publish". So a form
