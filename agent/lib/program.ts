@@ -99,7 +99,7 @@ const COUNTS: Record<string, number> = {
 }
 const COUNT = `\\d+(?:[.,]\\d+)?|${Object.keys(COUNTS).join('|')}`
 /** A half or some quarters of an hour, said alone or after the hours. */
-const PART = "mezz(?:a |o |['’])?ora\\b|(?:tre|3) quarti d.ora|un quarto d.ora|half an hour|(?:three|3) quarters of an hour|(?:a |one )?quarter of an hour"
+const PART = "mezz(?:[ao] |[^\\p{L}\\d])?ora\\b|(?:tre|3) quarti d.ora|un quarto d.ora|half an hour|(?:three|3) quarters of an hour|(?:a |one )?quarter of an hour"
 /** "2 ore", "un’ora", "3,5 hours", with all that follows them: "3 ore e 20 minuti", "3h20", "un’ora e un quarto", "two and a half hours". One time, whole. */
 const HOURS = new RegExp(
   `(?<!half |quarters? of )\\b(${COUNT})(?: (?:and|e) (a half|a quarter|three quarters|mezz[ao]))?\\s*['’]?\\s*(?:or(?:[ae]|ett[ae])\\b|hours?\\b|h(?=\\d|\\b))` +
@@ -107,7 +107,7 @@ const HOURS = new RegExp(
   'gu',
 )
 const MINUTES = /\b(\d+)\s*min\p{L}*/gu
-const PARTS = new RegExp(PART, 'g')
+const PARTS = new RegExp(PART, 'gu')
 
 const partOfHour = (words: string) => (/tre|three|3/.test(words) ? 45 : /quart/.test(words) ? 15 : 30)
 
@@ -117,34 +117,45 @@ const OVER =
 /** The same, that time included: "almeno 3 ore", "non meno di 3 ore". */
 const FROM = /\b(?:almeno|minimo|at least|a minimum of|minimum|(?:non|no|not) (?:meno di|less than|under))\s*$/
 /** After the time: "3 ore o più", "3 hours or more", "da 3 ore in su". Not "3 ore o più veloce". */
-const OR_MORE = /^\s*(?:in su|in poi|and (?:up|over|more)|(?:o (?:di )?pi[uù]|or (?:more|longer|over))(?! ?(?:veloc|rapid|cort|brev|piccol|semplic|economic|quick|fast|short|small|simpl|cheap)))(?!\p{L})/u
+const OR_MORE = /^\s*(?:in su|in poi|and (?:up|over|more)|(?:o (?:di )?pi[uù]|or (?:more|longer|over))(?! ?(?:o meno|or less|veloc|rapid|cort|brev|piccol|semplic|economic|quick|fast|short|small|simpl|cheap)))(?!\p{L})/u
 /** The longer prints are named to be left out, in the same part of the sentence: "niente sopra le 3 ore", "avoid anything over 3 hours". */
 const UNWANTED =
-  /\b(?:non|niente|nulla|nessun[oa]?|mai|neanche|nemmeno|neppure|né|(?:senza|without)(?= (?:dover|aspett|attend|super|having|wait|going|taking))|evit\p{L}*|esclu\p{L}*|tranne|eccetto|salvo|not|no|nothing|none|never|cannot|(?:can|don|doesn|didn|won|wouldn|shouldn|couldn|mustn|isn)['’]?t|avoid\p{L}*|exclud\p{L}*|except|skip)(?!\p{L})/u
+  /\b(?:non|niente|nulla|nessun[oa]?|mai|neanche|nemmeno|neppure|né|(?:senza|without)(?! (?:support|colla|glue|fretta|problem))|odi[oa]|detest\p{L}*|hate|dislike|evit\p{L}*|esclu\p{L}*|tranne|eccetto|salvo|not|no|nothing|none|never|cannot|(?:can|don|doesn|didn|won|wouldn|shouldn|couldn|mustn|isn)['’]?t|avoid\p{L}*|exclud\p{L}*|except|skip)(?!\p{L})/u
 /** Looking for them is not leaving them out: "non trovo niente che duri più di 3 ore", "non hai niente sopra le 3 ore?". */
 const LOOKED_FOR = /(?:\bnon (?:riesco a |sono riuscit[oa] a )?trov\p{L}*|\bnon (?:hai|avete|c['’]è|ci sono)\b|\b(?:can|do|did|could)(?:not|n?['’]?t| not) (?:seem to )?find\b|\b(?:don['’]?t you have|isn['’]?t there|haven['’]?t you)\b)(?: (?:niente|nulla|nessun\p{L}*|anything))?/u
 /** Where another part of the sentence begins: "non ho fretta e vorrei…". */
 const PART_OF_SENTENCE = /[,.;:?!]|\b(?:ma|però|but)\b|\b(?:e|ed|and|so|quindi) (?=(?:vorrei|voglio|cerco|mi (?:serv|piac)|preferi|fammi|dammi|i want|i['’]d|i would|i need|i['’]m|show|give)\b)/
-/** Refused after it was said: "più di 3 ore è troppo", "over 3 hours is no good". */
-const REFUSED = /^[^,.;:?!]{0,40}?(?:\b(?:non|not)\b(?! (?:tropp|too))|\bno\b|n['’]t\b|\b(?:won|isn|can|doesn|don)t\b|(?<!\bnon )\btropp[oe]\b|(?<!\bnot )\btoo (?:long|much)\b)/
+/** Refused after it was said: "più di 3 ore è troppo", "over 3 hours is no good", "più di 3 ore? No grazie". */
+const REFUSED = /\b(?:non|not)\b(?! (?:tropp|too))|\bno\b|n['’]t\b|\b(?:won|isn|can|doesn|don)t\b|(?<!\bnon )\b(?:tropp[oe]|esagerat[oaie]|eccessiv[oaie])\b|(?<!\bnot )\btoo (?:long|much|slow)\b/
+/** Where what is said of a time ends. */
+const NEXT_PART = /\?(?! ?no\b)|[,.;:!]|\b(?:ma|però|but|e|ed|and)\b/
+/** Quicker ones are wanted: a long time in the question is what the person has seen already, not what they look for. */
+const QUICKER = /\bpi[uù] (?:veloc|rapid|cort|brev)|\b(?:fast|quick|short)er\b|\bmeno tempo\b|\bless time\b/
+/** Said of a project already known, "il vaso ci mette più di 5 ore", not asked for: "che ci mette", "what takes". */
+const SAID_OF_ONE = /\b(?:ci (?:mett|vuole|vogliono)\p{L}*|richied(?:e|ono)|dura(?:no)?|impiega(?:no)?|takes?|needs?|requires?)$/u
+const ASKED = /\b(?:che|cosa|cos['’]|chi|qual[ei]?|quant[ie]|qualcosa|that(?! one)|which|what|anything|something|ones)\b/
+
 /** The time at hand, not the print's: "ho più di 3 ore, che cosa stampo?". Nor is "poco più di un’ora" a long print. */
-const AT_HAND = /(?:\b(?:ho|abbiamo|avrei|have|got|poco|appena|just|slightly|little|bit)|['’]ve)\s*(?:a )?$/
+const AT_HAND = /(?:\b(?:ho|abbiamo|avrei|have|got|poco|po|appena|quasi|just|slightly|little|bit|somewhat|hardly|barely)|po['’]|['’]ve)\s*(?:a )?$/
 
 /** The print time asked for, in minutes: the longest, the shortest, or both. `over` when the shortest itself is not wanted. */
 type Time = { max?: number; min?: number; over?: boolean }
+
+/** Between the two ends of a range. */
+const RANGE = /^\s*(?:e|ed|a|ad|o|and|to|or|[-–])\s*(?:le |the )?$/
 
 /** How much of the question around a time says what is meant by it: enough for a sentence, and a long message costs no more. */
 const AROUND = 120
 
 /** Every time in the question, in minutes. */
 function times(question: string) {
-  const found: { at: number; end: number; minutes: number }[] = []
+  const found: { at: number; end: number; minutes: number; hours: boolean }[] = []
   const add = (pattern: RegExp, minutes: (match: RegExpExecArray) => number) => {
     for (const match of question.matchAll(pattern)) {
       const at = match.index
       const end = at + match[0].length
       // "3 ore e 20 minuti" is one time, not two.
-      if (!found.some((each) => at < each.end && end > each.at)) found.push({ at, end, minutes: Math.max(1, Math.round(minutes(match))) })
+      if (!found.some((each) => at < each.end && end > each.at)) found.push({ at, end, minutes: Math.max(1, Math.round(minutes(match))), hours: pattern === HOURS })
       if (found.length > 9) return
     }
   }
@@ -154,7 +165,7 @@ function times(question: string) {
   })
   add(MINUTES, ([, count]) => Number(count))
   add(PARTS, ([words]) => partOfHour(words))
-  return found
+  return found.toSorted((a, b) => a.at - b.at)
 }
 
 /** Whether a time is the shortest wanted. Anything unclear is a longest, which is what people mostly ask for. */
@@ -163,19 +174,24 @@ function isShortest(before: string, after: string) {
   if (!longer && !OR_MORE.test(after)) return false
   const said = longer ? before.slice(0, longer.index) : before
   const part = said.split(PART_OF_SENTENCE).at(-1) ?? ''
-  return !UNWANTED.test(part.replace(LOOKED_FOR, '')) && !AT_HAND.test(said) && !REFUSED.test(after.replace(OR_MORE, ''))
+  if (SAID_OF_ONE.test(part.trimEnd()) && !ASKED.test(part)) return false
+  return !UNWANTED.test(part.replace(LOOKED_FOR, '')) && !AT_HAND.test(said) && !REFUSED.test(after.replace(OR_MORE, '').split(NEXT_PART)[0] ?? '')
 }
 
 /** How long the print may take: "meno di un'ora", "due ore e mezza", "in 40 minuti", "più di 3 ore". Never under a minute, the least the catalogue can be asked for. */
 function printTime(question: string): Time | undefined {
-  const all = times(question).map(({ at, end, minutes }) => {
-    const before = question.slice(Math.max(0, at - AROUND), at)
-    return { minutes, over: OVER.test(before), shortest: isShortest(before, question.slice(end, end + AROUND)) }
+  const quicker = QUICKER.test(question)
+  const all = times(question).map((each) => {
+    const before = question.slice(Math.max(0, each.at - AROUND), each.at)
+    return { ...each, over: OVER.test(before), shortest: !quicker && isShortest(before, question.slice(each.end, each.end + AROUND)) }
   })
   if (all.length === 0) return undefined
-  // "Tra mezz’ora e due ore" ends at the longer one.
-  const longest = all.filter(({ shortest }) => !shortest).map(({ minutes }) => minutes)
-  const max = longest.length > 0 ? Math.max(...longest) : undefined
+  const longest = all.filter((each) => !each.shortest)
+  // Minutes beside hours are mostly of something else: "tra 20 minuti esco, che cosa si stampa in 2 ore?".
+  let last = longest.find(({ hours }) => hours) ?? longest[0]
+  // "Da un’ora a 3 ore" ends at the second.
+  for (const next of longest) if (last && next.at > last.at && RANGE.test(question.slice(last.end, next.at))) last = next.minutes > last.minutes ? next : last
+  const max = last?.minutes
   const shortest = all.find((each) => each.shortest)
   // "Massimo 3 ore, più di 3 ore non posso": the two leave nothing between them.
   return shortest && (max === undefined || max > shortest.minutes) ? { max, min: shortest.minutes, over: shortest.over } : { max }

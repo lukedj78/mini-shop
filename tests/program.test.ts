@@ -136,6 +136,27 @@ describe('the assistant’s program', () => {
     'Massimo 3 ore, più di 3 ore non posso',
     'Little more than an hour',
     'Non hai niente che non superi le 3 ore?',
+    'Non hai niente che non superi le 3 ore?Un regalo veloce senza metterci più di 2 ore',
+    'Senza impiegare più di 3 ore',
+    'Senza perderci più di un’ora',
+    'Senza stare più di 2 ore ad aspettare',
+    'Something nice without spending more than 2 hours',
+    'A gift without it taking more than 2 hours',
+    'Il vaso è bello ma ci mette più di 5 ore, hai qualcosa di simile più veloce?',
+    'Mi piace il vaso ma ci vogliono più di 5 ore, qualcosa di simile?',
+    'Il paralume richiede più di 6 ore, hai qualcosa di simile ma più rapido?',
+    'The vase is nice but takes more than 5 hours, anything similar but quicker?',
+    'Something similar to the vase but faster, that one takes over 5 hours',
+    'Che cosa si stampa in mezz ora?',
+    'Un po’ più di un’ora',
+    'Somewhat more than an hour',
+    'Odio le stampe da più di 3 ore',
+    'I hate prints over 3 hours',
+    'Più di 3 ore? No grazie',
+    'Over 3 hours? No thanks',
+    'Più di 3 ore è esagerato',
+    'Over 2 hours is too slow',
+    '2 ore o più o meno',
   ])('gives the longest time wanted for «%s»', (question) => {
     const input = ask(question).toolCalls?.[0]?.input
     expect(input).toHaveProperty('maxPrintMinutes', expect.any(Number))
@@ -185,6 +206,13 @@ describe('the assistant’s program', () => {
     'Qualcosa da più di 3 ore non troppo caro',
     'No rush, more than 3 hours',
     'Non ho fretta, anche più di 5 ore',
+    'Non meno di un’ora e non più di 3 ore',
+    'Almeno un’ora ma non più di 3 ore',
+    'Che cosa ci mette più di 3 ore?',
+    'Quale progetto richiede più di 3 ore?',
+    'Something that needs more than 3 hours',
+    'Qualcosa che dura più di 3 ore, per il fine settimana',
+    'Which ones take over 3 hours?',
   ])('gives the shortest time wanted for «%s»', (question) => {
     expect(ask(question).toolCalls?.[0]?.input).toHaveProperty('minPrintMinutes', expect.any(Number))
   })
@@ -200,6 +228,11 @@ describe('the assistant’s program', () => {
     ['Più di 90 minuti ma meno di 3 ore', { minPrintMinutes: 91, maxPrintMinutes: 180 }],
     ['Massimo 3 ore, più di 3 ore non posso', { maxPrintMinutes: 180 }],
     ['In 3h20', { maxPrintMinutes: 200 }],
+    ['Da un’ora a 3 ore', { maxPrintMinutes: 180 }],
+    ['Qualcosa in 2 ore, mi serve entro 24 ore', { maxPrintMinutes: 120 }],
+    ['Tra 20 minuti esco, che cosa si stampa in 2 ore?', { maxPrintMinutes: 120 }],
+    ['Almeno un’ora ma non più di 3 ore', { minPrintMinutes: 60, maxPrintMinutes: 180 }],
+    ['Che cosa si stampa in un’ora e mezz ora?', { maxPrintMinutes: 90 }],
   ])('counts each time once for «%s»', (question, input) => {
     expect(ask(question).toolCalls).toEqual([{ name: 'find_projects', input: { locale: 'it', ...input } }])
   })
