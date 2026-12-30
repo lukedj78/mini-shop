@@ -123,17 +123,23 @@ const AHEAD = /metti|aggiung|togli|carrello|\bcart\b|\badd\b|\bremove\b|applic(?
 
 /** "Anything similar?" */
 const SIMILAR = /\bsimil[ei]\b|somigli|\bsimilar\b/
-/** The same, but only beside a project's name: "something like a toy" and "an alternative for my desk" ask for advice. */
-const LIKE = new RegExp(`${SIMILAR.source}|\\balternativ[ae]\\b|\\balternatives?\\b|\\b(something|anything|more|ones?|projects?|designs?) like\\b`)
+/** The same, but only beside a project's name and when nothing is paid or bought: "something like a toy" asks for advice, "an alternative to the card for the vase" how to pay. */
+const LIKE = /\balternativ[ae]\b|\balternatives?\b|\b(something|anything|more|ones?|projects?|designs?) like\b/
+/** Before the name of a project to leave out: "but not the rocket". */
+const EXCEPT = /\b(non|tranne|eccetto|salvo|esclus[oa]|a parte|oltre|senza|not|besides|except|excluding|without|other than|apart from)( \p{L}+['’]?){0,3}\s*$/u
 
-/** The project others must be like, out of those named: "I have the rook, anything like the vase?" is about the vase. */
-function modelOf(question: string) {
-  const asked = LIKE.exec(question)
+/** The project others must be like, and those not wanted: "I like the vase, anything similar but not the rocket?". */
+function similarAsked(question: string) {
+  const asked = SIMILAR.exec(question) ?? (BUY.test(question) || aboutOrders(question) ? null : LIKE.exec(question))
   if (!asked) return undefined
   const named = NAMED.flatMap(([words, id]) => ({ id, at: question.search(words) }))
     .filter(({ at }) => at >= 0)
     .toSorted((a, b) => a.at - b.at)
-  return (named.find(({ at }) => at > asked.index) ?? named.at(-1))?.id
+  const wanted = named.filter(({ at }) => !EXCEPT.test(question.slice(0, at)))
+  // "Besides the vase, anything similar?" names only the model.
+  const models = wanted.length > 0 ? wanted : named
+  const model = models.find(({ at }) => at > asked.index) ?? models.at(-1)
+  return model && { likeId: model.id, without: named.filter((each) => !models.includes(each)).map(({ id }) => id) }
 }
 
 /** "Which one is the best rated?" */
@@ -163,11 +169,11 @@ export function answer({ messages, lastUserMessage, toolResults }: MockModelRequ
   const named = NAMED.filter(([words]) => words.test(question)).map(([, id]) => id)
   const limit = timeLimit(question)
   // Like a project asked for by name: that is the question, even if the project was bought or is to be.
-  const likeId = modelOf(question)
-  if (likeId) {
+  const similar = similarAsked(question)
+  if (similar) {
     if (result?.name === 'show_project') return { text: t.howToGet }
-    if (!result) return { toolCalls: [{ name: 'find_projects', input: { locale, maxPrintMinutes: limit, likeId } }] }
-    const { projects } = result.output as { projects: PlainProject[] }
+    if (!result) return { toolCalls: [{ name: 'find_projects', input: { locale, maxPrintMinutes: limit, likeId: similar.likeId } }] }
+    const projects = (result.output as { projects: PlainProject[] }).projects.filter(({ id }) => !similar.without.includes(id))
     if (projects.length === 0) return { text: limit === undefined ? t.noneSimilar : t.noneSimilarWithin(limit) }
     return { text: t.similar(projects.map(({ name }) => name)), toolCalls: projects.map(({ id }) => ({ name: 'show_project', input: { locale, id } })) }
   }

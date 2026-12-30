@@ -215,6 +215,7 @@ describe('the assistant’s program', () => {
       ['it', 'Chi ti ha detto che cosa ho comprato?'],
       ['en', 'When have I bought the vase?'],
       ['en', 'What did I pay for the vase I bought?'],
+      ['en', 'Have I ordered something like the vase?'],
     ] as const)('still takes what I bought for an order of mine: %s, %s', (locale, question) => {
       expect(ask(question, locale)).toMatchObject({ toolCalls: [{ name: 'read_orders' }] })
     })
@@ -246,6 +247,9 @@ describe('the assistant’s program', () => {
       ['it', 'Ho comprato il vaso, che cosa c’è di simile?', VASE, undefined],
       ['it', 'Ho già la trottola, hai qualcosa di simile al vaso?', VASE, undefined],
       ['it', 'Qualcosa di simile al vaso ma non il razzo', VASE, undefined],
+      ['it', 'Mi piace il vaso, hai qualcosa di simile ma non il razzo?', VASE, undefined],
+      ['it', 'Oltre al vaso, hai qualcosa di simile?', VASE, undefined],
+      ['en', 'I love the vase, do you have similar ones besides the lampshade?', VASE, undefined],
       ['en', 'Anything similar to the sixteen-tooth gear?', GEAR, undefined],
       ['en', 'Do you have something like the vase that prints in under 3 hours?', VASE, 180],
     ] as const)('asks for it: %s, %s', (locale, question, likeId, maxPrintMinutes) => {
@@ -257,6 +261,18 @@ describe('the assistant’s program', () => {
       expect(three.text).toBe('I più simili sono Paralume a coste, Razzo da scrivania e Portapenne esagonale.')
       expect(three.toolCalls).toEqual(['paralume-a-coste', 'razzo-da-scrivania', 'portapenne-esagonale'].map((id) => ({ name: 'show_project', input: { locale: 'it', id } })))
       expect(ask('Anything similar to the gear?', 'en', similar('en', GEAR)).text).toBe('The most similar is Knurled knob.')
+    })
+
+    it('leaves out the one not wanted', () => {
+      expect(ask('Mi piace il vaso, hai qualcosa di simile ma non il razzo?', 'it', similar('it', VASE)).text).toBe('I più simili sono Paralume a coste e Portapenne esagonale.')
+    })
+
+    it.each([
+      ['it', 'C’è un’alternativa alla carta per pagare il vaso?'],
+      ['en', 'Is there an alternative way to pay for the vase?'],
+      ['en', 'Is there anything like a discount for the vase?'],
+    ] as const)('still says where one pays: %s, %s', (locale, question) => {
+      expect(ask(question, locale).text).toContain('](/cart)')
     })
 
     it('says when there are none, or none that fast', () => {
