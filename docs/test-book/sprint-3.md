@@ -23,7 +23,7 @@ Scope: sprint
   1. Nel catalogo premere «Fino a 3 ore», poi «Prezzo più basso»
   2. Cercare «tor»
   3. Passare all'inglese e ricaricare la pagina
-- **Expected:** prima cinque progetti (Trottola, Manopola, Torre, Ingranaggio, Portapenne) dal più economico; poi la sola Torre degli scacchi; in inglese filtro, ordine e ricerca sono gli stessi. Il titolo dice ogni volta quanti progetti si vedono
+- **Expected:** prima cinque progetti (Trottola, Manopola, Torre, Ingranaggio, Portapenne) dal più economico; poi la sola Torre degli scacchi; in inglese filtro, ordine e ricerca sono gli stessi. Il titolo, e nella ricerca la frase sotto il campo, dicono quanti progetti si vedono
 
 ### tempo-limiti — le tre fasce
 
@@ -100,7 +100,7 @@ Scope: sprint
   1. Aprire la pagina del Vaso a spirale
   2. Aprire quella dell'Ingranaggio a sedici denti
   3. Premere il progetto simile
-- **Expected:** per il Vaso il primo è il Paralume a coste, e i progetti sono tre; per l'Ingranaggio c'è solo la Manopola zigrinata, che si apre
+- **Expected:** per il Vaso, nell'ordine, Paralume a coste, Razzo da scrivania e Portapenne esagonale; per l'Ingranaggio c'è solo la Manopola zigrinata, che si apre
 
 ### simili-senza-doppi — i due riquadri insieme
 
@@ -110,4 +110,4 @@ Scope: sprint
 - **Given:** tre persone hanno comprato Vaso a spirale e Paralume a coste; computer
 - **Steps:**
   1. Aprire la pagina del Vaso
-- **Expected:** il Paralume è in «Chi ha comprato questo ha comprato anche» e non in «Progetti simili», che mostra altri progetti
+- **Expected:** il Paralume è in «Chi ha comprato questo ha comprato anche» e non in «Progetti simili», che mostra Razzo da scrivania e Portapenne esagonale

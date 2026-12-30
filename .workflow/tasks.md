@@ -171,7 +171,7 @@
 ### US-16: Come visitatore, voglio filtrare il catalogo per tempo di stampa, così trovo che cosa posso stampare nel tempo che ho
 
 - [ ] **Filtrare il catalogo per tempo di stampa** — «Tutti», «Fino a 1 ora», «Fino a 3 ore» e «Più di 3 ore» sopra i progetti, per la 1.4.0
-  - Acceptance: si somma a ricerca e ordine e resta nell'indirizzo; i limiti esatti stanno nella fascia più bassa; una fascia che non esiste mostra tutto; il titolo dice quanti progetti si vedono; senza risultati una frase e un collegamento toglie il filtro
+  - Acceptance: si somma a ricerca e ordine e resta nell'indirizzo; i limiti esatti stanno nella fascia più bassa; una fascia che non esiste mostra tutto; titolo del catalogo e frase della ricerca dicono quanti progetti si vedono; senza risultati una frase e un collegamento toglie il filtro
   - Files likely touched: `lib/shop/catalogue.ts`, `app/[locale]/(shop)/page.tsx`, `app/[locale]/(shop)/_components/catalogue.tsx`, `app/[locale]/(shop)/_components/search-results.tsx`, `app/[locale]/(shop)/_components/search-form.tsx`, `app/[locale]/(shop)/_components/sort-links.tsx`, `messages/it.json`, `messages/en.json`
   - Estimated: 4h
   - Priority: P3
@@ -181,7 +181,7 @@
 ### US-17: Come visitatore, voglio condividere un progetto con un pulsante, così lo mando a chi potrebbe volerlo
 
 - [ ] **Condividere un progetto** — «Condividi» nella pagina del progetto e anteprima del collegamento, per la 1.4.0
-  - Acceptance: apre la condivisione del telefono o copia l'indirizzo e lo dice; se la copia non riesce mostra l'indirizzo; chiudere senza inviare non è un errore; l'indirizzo è quello del progetto nella lingua della pagina; anteprima con disegno, nome e prezzo; nessun conteggio
+  - Acceptance: apre la condivisione di telefono e tablet, su computer copia l'indirizzo e lo dice; se la copia non riesce mostra l'indirizzo; chiudere senza inviare non è un errore; l'indirizzo è quello del progetto nella lingua della pagina; anteprima con disegno, nome e prezzo; nessun conteggio
   - Files likely touched: `app/[locale]/(shop)/projects/[id]/page.tsx`, `app/[locale]/(shop)/projects/[id]/_components/`, `app/[locale]/(shop)/projects/[id]/opengraph-image.tsx`, `messages/it.json`, `messages/en.json`
   - Estimated: 4h
   - Priority: P3
@@ -201,7 +201,7 @@
 ### US-19: Come visitatore, voglio vedere progetti simili a quello che guardo, così trovo un'alternativa senza tornare al catalogo
 
 - [ ] **Mostrare i progetti simili** — Etichette per ogni progetto e fino a tre simili in fondo alla pagina, per la 1.4.0
-  - Acceptance: almeno un'etichetta in comune; prima chi ne ha di più, poi tempo e prezzo più vicini, poi l'ordine della vetrina; non ripete quelli di «ha comprato anche»; senza nessuno il riquadro non c'è; il calcolo sta in un punto solo; un negozio già aperto riceve le etichette senza perdere dati
+  - Acceptance: almeno un'etichetta in comune; prima chi ne ha di più, poi tempo e prezzo più vicini in proporzione, poi l'ordine della vetrina; non ripete quelli di «ha comprato anche»; senza nessuno il riquadro non c'è; il calcolo sta in un punto solo; un negozio già aperto riceve le etichette senza perdere dati
   - Files likely touched: `lib/db/schema.ts`, `lib/db/migrations/`, `lib/db/seed.ts`, `lib/shop/related.ts`, `lib/shop/catalogue.ts`, `app/[locale]/(shop)/projects/[id]/page.tsx`, `messages/it.json`, `messages/en.json`
   - Estimated: 5h
   - Priority: P3
