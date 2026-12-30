@@ -132,7 +132,7 @@ Solo modalità chiara, con tavole scure dentro la pagina.
 
 Una famiglia in due larghezze, entrambe su Google Fonts: **Barlow** per titoli e testi, **Barlow Condensed** per le didascalie. I caratteri originali sono proprietari. I titoli grandi sono leggeri, mai in grassetto: contano la misura e lo spazio. Le didascalie sono in maiuscolo con spaziatura 0.08em e non superano poche parole. Gli importi usano cifre a larghezza fissa.
 
-**Il testo segue il browser.** Le misure in px di questo documento sono quelle di chi non ha cambiato la dimensione del carattere nel browser (16 px). Nel codice le misure del testo sono in rem (16 px = 1rem) e la radice non ne fissa una propria, così il testo cresce e cala con la scelta di chi legge. Fino al doppio della misura solita (32) niente esce dallo schermo, neanche a 320 px: le righe e le scritte dei pulsanti vanno a capo, e una parola più larga dello schermo si spezza. Sul telefono il titolo grande non supera il 21% della larghezza, per quanto grande sia il testo, e non scende sotto i suoi 50 px. Spazi e bordi restano in px.
+**Il testo segue il browser.** Le misure in px di questo documento sono quelle di chi non ha cambiato la dimensione del carattere nel browser (16 px). Nel codice le misure del testo sono in rem (16 px = 1rem) e la radice non ne fissa una propria, così il testo cresce e cala con la scelta di chi legge. Fino al doppio della misura solita (32) niente esce dallo schermo, neanche a 320 px: le righe e le scritte dei pulsanti vanno a capo, e una parola più larga dello schermo si spezza. Sul telefono il titolo grande non supera il 21% della larghezza, per quanto grande sia il testo, e non scende sotto i suoi 50 px; i titoli di pagina e di sezione non superano il 16% e non scendono sotto i loro 34 px, così le parole dei titoli restano intere. Spazi e bordi restano in px.
 
 ## Layout
 
@@ -159,7 +159,7 @@ Tutto ad angolo vivo. Pulsanti e campi 3 px. Solo i contrassegni sono arrotondat
 - **Condividi:** collegamento in inchiostro sotto il prezzo nella pagina di un progetto; quando l'indirizzo è copiato il testo diventa «Indirizzo copiato».
 - **Altri progetti:** nella pagina di un progetto, sotto le recensioni, due gruppi con il titolo grande leggero: prima «Chi ha comprato questo ha comprato anche», poi «Progetti simili». Fino a tre schede in riga con tavola, nome e prezzo, senza pulsante. Su telefono scorrono una sotto l'altra, con la tavola piccola a sinistra.
 - **Avviso di un ordine ricomprato:** in cima al carrello, riquadro con il bordo verde: il titolo dice da quale ordine arrivano i progetti, sotto, in inchiostro, una riga nomina quelli non più in vendita e una quelli fermi a 99 copie.
-- **Assistente:** pannello a destra da desktop, tutta la pagina su telefono. Le sue risposte sono testo semplice, quelle di chi scrive hanno il fondo velo.
+- **Assistente:** pannello a destra da desktop, tutta la pagina su telefono. Le sue risposte sono testo semplice, quelle di chi scrive hanno il fondo velo. Quando lo schermo tiene meno di 30 righe di 1 rem, la nota sotto la casella passa in cima alla conversazione, che così ha più posto.
 
 ## Do's and Don'ts
 

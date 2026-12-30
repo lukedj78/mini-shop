@@ -82,6 +82,8 @@ export function Assistant() {
         </div>
         {/* Relative: the text for screen readers is placed from here, and would otherwise make the whole panel scroll. */}
         <div className="relative flex min-h-0 flex-1 flex-col gap-row overflow-y-auto px-item py-row md:p-panel" aria-live="polite">
+          {/* On a screen of few lines the notice goes up here, and leaves its place to the conversation. */}
+          <p className="hidden text-sm text-muted-foreground short:block">{t('notice')}</p>
           {shown.length === 0 && <p className="text-muted-foreground">{t('empty')}</p>}
           {shown.map((message) =>
             message.role === 'user' ? (
@@ -140,7 +142,7 @@ function QuestionForm({ onAsk }: { onAsk: (question: string) => void }) {
             />
           )}
         </form.AppField>
-        <p className="text-sm text-muted-foreground">{t('notice')}</p>
+        <p className="text-sm text-muted-foreground short:hidden">{t('notice')}</p>
       </form.Form>
     </form.AppForm>
   )
