@@ -35,16 +35,18 @@ const REFUSED = /\b(?:non|senza|mai|niente|nulla|no|not|never|nothing|without|ca
 const AT_LEAST = /\b(?:non|no|not)$/
 /** The money at hand: "ho 3 euro", "vorrei spendere 3 euro". */
 const AT_HAND = /\b(?:ho|abbiamo|spendere|have|spend)(?: (?:solo|soltanto|circa|only|just|about))*\s*$/
-/** The same, first of all or beside what is looked for: "I bought the vase for €3.90" says what was paid. */
+/** The same, first of all or beside what is looked for ("similar" may come after, `SIMILAR_NEXT`): "I bought the vase for €3.90" says what was paid. */
 const FOR = /(?:^\s*(?:e |and )?|\b(?:qualcosa|something|anything) |(?:simil|somigli|\blike\b|alternativ).*\b)(?:con|per|for|with)(?: (?:solo|only|just|about|circa))*\s*$/
 /** After the amount: "3 euro al massimo", "3 euros or less", "a €3 budget". */
 const OR_LESS = /^\s*(?:al massimo|(?:di )?massimo|max\b|o meno|in gi[uù]|at most|(?:at the )?maximum|or (?:less|under|below)|tops|(?:di )?budget)/
 /** Said of the project named, not asked for: "il vaso costa meno di 4 euro". */
-const SAID = /(?<!\b(?:che|cosa|qualcosa|qual[ei]|that|which|what|anything|something) )\b(?:costa|costs)\b/
-/** The same, just before the price: "the vase is under 4 euros". */
-const IS_AT = /(?<!\b(?:che|cosa|that|which|what) )(?:(?<!\p{L})(?:è|era)|\b(?:is|was)) $/u
+const SAID = /(?<!\b(?:che|cosa|qualcosa|qual[ei]|that|which|what|anything|something) )\b(?:costa|costava|costs)\b/
+const FOR_THEM = /\b(?:con|per|for|with)(?: (?:solo|only|just|about|circa))*\s*$/
+const SIMILAR_NEXT = /^[^.,;:?!]*(?:simil|somigli)/
+/** The same, just before the price: "the vase is under 4 euros". Not "my budget is", nor "which one similar to the vase is". */
+const IS_AT = /^(?!.*(?:simil|somigli|\blike\b|alternativ|budget|prezz|\bprice)).*(?<!\b(?:che|cosa|that|which|what) )(?:(?<!\p{L})(?:è|era)|\b(?:is|was)) $/u
 /** What was paid already, when nothing similar is asked for after it: "ho pagato il vaso meno di 4 euro". */
-const PAID = /\b(?:pagat[oaie]|speso|comprat[oaie]|acquistat[oaie]|pres[oaie]|costat[oaie]|paid|spent|bought|purchased|(?<!\b(?:have|has) |['’]ve )got|did(?:n['’]?t)? (?:pay|spend))\b(?!.*(?:simil|somigli|\blike\b|alternativ))/
+const PAID = /\b(?:pagat[oaie]|speso|comprat[oaie]|acquistat[oaie]|pres[oaie]|costat[oaie]|paid|spent|bought|purchased|(?<!\b(?:have|has) |['’]ve )got|did(?:n['’]?t)? (?:pay|spend))\b(?!.*(?:simil|somigli|\blike\b|alternativ|\bora\b|\badesso\b|\bnow\b))/
 /** Money off is not money to spend. */
 const DISCOUNT = /^ ?(?:di )?(?:sconto|discount|off\b)/
 /** Where the part of the sentence an amount is in begins. A comma or a point inside a number is not one. */
@@ -79,9 +81,9 @@ const TOO_DEAR = new RegExp(
     '\\btroppo (?:car[oaie]|costos[oaie])\\b',
     "\\bcost(?:a|ava) (?:(?:un po['’]?|davvero|veramente|proprio) )?(?:troppo|tanto|molto)\\b",
     "\\b(?:ma|però|sembra|pare) (?:(?:un po['’]?|molto|davvero|troppo) )?(?:car[oa]|costos[oa])\\b",
-    '(?<!\\p{L})è (?:un po[\'’]? |molto |davvero |proprio )?(?:car[oa]|costos[oa])\\b',
+    '(?<!\\p{L})è (?:un po[\'’]? |molto |davvero |proprio |abbastanza )?(?:car[oa]|costos[oa])\\b',
     '\\btoo (?:expensive|dear|pricey|costly)\\b',
-    "(?:\\b(?:is|but|looks|seems)|['’]s) (?:(?:a bit|a little|quite|very|really|rather) )?(?:expensive|pricey|costly)\\b",
+    "(?:\\b(?:is|but|looks|seems)|['’]s) (?:(?:a bit|a little|quite|very|really|rather|pretty) )?(?:expensive|pricey|costly)\\b",
     '\\bcosts (?:(?:a bit|a little|really|quite) )?(?:too much|a lot)\\b',
   ].join('|')})|\\b(?:can['’]?t|cannot) afford\\b|\\bnon (?:me l[oa] posso|posso) permetter`,
   'u',
@@ -109,7 +111,7 @@ export function spending(asked: string): Spending {
       ? !AT_LEAST.test(words.trimEnd()) && !SAID.test(start)
       : over
         ? REFUSED.test(words) && !OR_LESS.test(end)
-        : UP_TO.test(start) || AT_HAND.test(start) || FOR.test(start) || OR_LESS.test(end)
+        : UP_TO.test(start) || AT_HAND.test(start) || FOR.test(start) || (FOR_THEM.test(start) && SIMILAR_NEXT.test(end)) || OR_LESS.test(end)
     // "Che costi meno di 3 euro" says how much: it is not less than the project.
     if (under) rest = rest.replace(`${under[0]}${match[0]}`, ' ')
     if (known || !wanted || limit) continue
