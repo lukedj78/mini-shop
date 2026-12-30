@@ -116,6 +116,13 @@ text later changes.
 Before saying a feature works, prove it on the running app with this project's verification manual: `.claude/skills/verify-web/`, `.claude/skills/verify-agent/`. Follow its Launch, Doctor, Drive, Evidence and Cleanup, then report what you did and where the evidence is. A journey that cannot be driven is reported as such, with the reason, never proven through a neighbouring one. Never drive or stop an instance you did not start.
 <!-- app-verification:end -->
 
+## Checking a page, writing its tests
+
+- Before asking for a review of a page that shows projects, look at it with the tallest drawing (Razzo da scrivania) and the longest name
+  (Ingranaggio a sedici denti), on a phone and on a computer.
+- A browser test looks inside the list or the region it is about, by its accessible name, never through the whole page: another box added
+  later must not break it.
+
 <!-- BEGIN:scrum-flow -->
 ## Issues on GitHub: whoever does the work moves them
 
