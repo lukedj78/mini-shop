@@ -196,6 +196,8 @@ test('a number corrected before the first one is saved is the one that stays', a
   const copies = page.getByRole('textbox', { name: 'Copie di Trottola' })
   await expect(copies).toHaveValue('1')
   let sent = 0
+  let saved = 0
+  page.on('requestfinished', (request) => void (request.method() === 'POST' && (saved += 1)))
   await page.route('**/cart', async (route) => {
     if (route.request().method() !== 'POST') return route.continue()
     sent += 1
@@ -206,7 +208,8 @@ test('a number corrected before the first one is saved is the one that stays', a
   await page.getByRole('button', { name: 'Una copia in meno di Trottola' }).click()
   await expect(copies).toHaveValue('1')
   await expect.poll(() => sent).toBe(2)
-  await page.waitForLoadState('networkidle')
+  // Both answered: a reload before that would cut off the second save.
+  await expect.poll(() => saved).toBe(2)
   await expect(copies).toHaveValue('1')
   await expect(page.getByRole('link', { name: 'Carrello 1' })).toBeVisible()
   await page.reload()
