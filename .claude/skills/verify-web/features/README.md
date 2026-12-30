@@ -43,3 +43,4 @@ Screens, routes, roles and states come from `docs/wireframes/screen-inventory.md
 - [US-17 — Come visitatore, voglio condividere un progetto con un pulsante, così lo mando a chi potrebbe volerlo.](./US-17-condividere-un-progetto.md)
 - [US-18 — Come visitatore, voglio vedere che cosa ha comprato anche chi ha comprato un progetto, così scopro progetti che stanno bene insieme.](./US-18-ha-comprato-anche.md)
 - [US-19 — Come visitatore, voglio vedere progetti simili a quello che guardo, così trovo un'alternativa senza tornare al catalogo.](./US-19-progetti-simili.md)
+- [US-20 — Come visitatore, voglio tornare al catalogo come l'avevo lasciato, così non rifaccio filtro e ricerca per ogni progetto che guardo](./US-20-tornare-al-catalogo.md)
