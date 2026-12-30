@@ -117,10 +117,10 @@ for (const size of [24, 32]) {
   }
 }
 
-/** The words of the titles that go on to another line, which a reader sees cut in two. */
+/** The words of the shop's own titles that go on to another line, which a reader sees cut in two. A reviewer's name can be any length. */
 const cutWords = (page: Page) =>
   page.evaluate(() =>
-    [...document.querySelectorAll('h1, h2, h3')].flatMap((title) => {
+    [...document.querySelectorAll('h1, h2, h3:not([aria-labelledby="recensioni"] *)')].flatMap((title) => {
       const texts = document.createTreeWalker(title, NodeFilter.SHOW_TEXT)
       const cut: string[] = []
       while (texts.nextNode()) {
