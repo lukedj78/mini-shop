@@ -2,7 +2,7 @@
   "project_slug": "mini-shop",
   "project_name": "Mini Shop",
   "created_at": "2026-12-28T10:27:11Z",
-  "updated_at": "2026-12-30T13:17:06Z",
+  "updated_at": "2026-12-30T21:22:25Z",
   "phase": "scaffolded",
   "contract_version": 1,
   "stack": {
@@ -282,7 +282,7 @@
     }
   ],
   "meta_digest": {
-    "sha256": "fb58c1640ee3ceec",
+    "sha256": "0313589029637ec3",
     "checked_phase": "scaffolded"
   },
   "inventory": {
@@ -423,6 +423,33 @@
       },
       "user_said": "Scelta dell'utente, 29 dicembre 2026 (sintesi): i modelli secondo le nostre usanze",
       "decided_at": "2026-12-29T19:27:58Z"
+    },
+    "choices": {
+      "agent-authority": {
+        "answer": "visitors",
+        "asked": {
+          "question": "Scegli: quale agente AI può usare le pagine del negozio al posto di una persona?",
+          "options": [
+            {
+              "key": "visitors",
+              "label": "Anche quello di chi visita: com'è oggi, l'agente nel browser del cliente usa carrello e preferiti da solo, e chiede prima di pagare, recensire o creare un account"
+            },
+            {
+              "key": "ours",
+              "label": "Solo il nostro assistente: l'agente del browser del cliente non può più usare le pagine"
+            },
+            {
+              "key": "none",
+              "label": "Nessuno: nessun agente usa le pagine, l'assistente resta e risponde soltanto"
+            }
+          ]
+        },
+        "user_said": "Anche quello di chi visita",
+        "given": {
+          "agent": "eve"
+        },
+        "decided_at": "2026-12-30T21:22:25Z"
+      }
     }
   },
   "compliance": {
