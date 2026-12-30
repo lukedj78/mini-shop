@@ -129,13 +129,16 @@ function QuestionForm({ onAsk }: { onAsk: (question: string) => void }) {
   return (
     <form.AppForm>
       <form.Form className="flex flex-col gap-snug">
-        <div className="flex items-start gap-item">
-          <div className="flex-1">
-            <form.AppField name="question">{(field) => <field.TextField label={t('question')} autoComplete="off" />}</form.AppField>
-          </div>
-          {/* As far down as the label is tall, so the button lines up with the field. */}
-          <form.SubmitButton className="mt-7">{t('send')}</form.SubmitButton>
-        </div>
+        <form.AppField name="question">
+          {(field) => (
+            <field.TextField
+              label={t('question')}
+              autoComplete="off"
+              grow
+              action={<form.SubmitButton>{t('send')}</form.SubmitButton>}
+            />
+          )}
+        </form.AppField>
         <p className="text-sm text-muted-foreground">{t('notice')}</p>
       </form.Form>
     </form.AppForm>

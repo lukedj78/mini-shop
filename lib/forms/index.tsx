@@ -25,14 +25,20 @@ export function useFieldMessage() {
   return typeof first === 'string' ? first : (first as { message: string }).message
 }
 
-type TextFieldProps = Omit<ComponentProps<typeof Input>, 'value' | 'onChange' | 'onBlur' | 'name'> & { label: ReactNode; description?: ReactNode }
+type TextFieldProps = Omit<ComponentProps<typeof Input>, 'value' | 'onChange' | 'onBlur' | 'name'> & {
+  label: ReactNode
+  description?: ReactNode
+  /** The button that sends this field: beside its box (see Field's `action`). */
+  action?: ReactNode
+  grow?: boolean
+}
 
-function TextField({ label, description, ...props }: TextFieldProps) {
+function TextField({ label, description, action, grow, ...props }: TextFieldProps) {
   const field = useFieldContext<string>()
   const message = useFieldMessage()
   // No blur handler: leaving the field would take the server's answer away, and the page would move under the click.
   return (
-    <Field name={field.name} invalid={Boolean(message)}>
+    <Field name={field.name} invalid={Boolean(message)} action={action} grow={grow}>
       <FieldLabel>{label}</FieldLabel>
       <Input value={field.state.value} onChange={(event) => field.handleChange(event.target.value)} {...props} />
       {description && <FieldDescription>{description}</FieldDescription>}

@@ -140,3 +140,41 @@ test('a very large title stops at its share of a small phone', async ({ page }) 
   await page.setViewportSize({ width: 200, height: 640 })
   expect(await titles()).toEqual([50, 48])
 })
+
+// A button that sends one field starts where the field's box starts, however many lines the label above the box takes
+// and whatever is written under it.
+for (const width of [320, 1280]) {
+  test(`the button beside a field is level with it, at ${width}`, async ({ page }) => {
+    await register(page)
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/')
+    await page.getByRole('button', { name: /^Aggiungi / }).first().click()
+    await expect(page.getByRole('link', { name: / 1$/ })).toBeVisible()
+
+    /** How far the button's top is from the top of the box beside it, in points: both read in the same instant. */
+    const apart = async (label: string, button: string) => {
+      const box = await page.getByLabel(label).elementHandle()
+      return page.getByRole('button', { name: button, exact: true }).evaluate((beside, field) => Math.round(Math.abs(beside.getBoundingClientRect().top - field!.getBoundingClientRect().top)), box)
+    }
+    /** Asked again until it holds: what has just appeared is still settling into place. */
+    const level = (label: string, button: string, when: string) => expect.poll(() => apart(label, button), { message: when }).toBe(0)
+    for (const size of [16, 24, 32]) {
+      await chooseFontSize(page, size)
+
+      await page.goto('/cart')
+      await expect(page.getByLabel('Codice sconto')).toBeVisible()
+      await level('Codice sconto', 'Applica', `the discount code, at ${size}`)
+      await page.getByLabel('Codice sconto').fill('NESSUNO')
+      await page.getByRole('button', { name: 'Applica' }).click()
+      await expect(page.getByText('Questo codice non esiste.')).toBeVisible()
+      await level('Codice sconto', 'Applica', `the discount code with an error, at ${size}`)
+
+      await page.getByRole('button', { name: 'Assistente', exact: true }).click()
+      await expect(page.getByLabel('La tua domanda')).toBeVisible()
+      await level('La tua domanda', 'Invia', `the question, at ${size}`)
+      await page.getByRole('button', { name: 'Invia', exact: true }).click()
+      await expect(page.getByText('Scrivi una domanda.')).toBeVisible()
+      await level('La tua domanda', 'Invia', `the question with an error, at ${size}`)
+    }
+  })
+}
