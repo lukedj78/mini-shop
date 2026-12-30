@@ -53,10 +53,24 @@ export function useUnsent(productId: string): Unsent | null {
 // that goes away leaves its words here for an instant: only the panel for who is signed out, arriving in its place, keeps them.
 let leaving: Unsent | null = null
 
-export function leaveForm(unsent: Unsent) {
+// What was pressed goes away with the panel: whoever pressed it finds the focus on the message. Not who only opens the page again.
+let pressed = false
+export const press = () => {
+  pressed = true
+}
+export function takePress() {
+  const was = pressed
+  pressed = false
+  return was
+}
+
+/** `sent`: it goes away because it was being sent. */
+export function leaveForm(unsent: Unsent, sent: boolean) {
   leaving = unsent
+  pressed = sent
   setTimeout(() => {
     if (leaving === unsent) leaving = null
+    if (sent) pressed = false
   })
 }
 

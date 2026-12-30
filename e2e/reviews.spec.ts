@@ -162,9 +162,14 @@ for (const ends of ['when it is sent', 'in another tab']) {
     else await page.evaluate(() => window.dispatchEvent(new Event('focus')))
     const lost = page.getByRole('main').getByText('la recensione non è stata pubblicata')
     await expect(lost).toBeVisible()
+    // The focus follows what was pressed, and nothing else.
+    const notice = page.getByRole('main').getByRole('alert')
+    if (ends === 'when it is sent') await expect(notice).toBeFocused()
+    else await expect(notice).not.toBeFocused()
     expect(reviewsOf(email)).toEqual([])
     await page.reload()
     await expect(lost).toBeVisible()
+    await expect(notice).not.toBeFocused()
 
     await signInAgain(page, email, id)
     await expect(page.getByRole('radio', { name: '4 stelle' })).toBeChecked()
@@ -191,9 +196,29 @@ for (const ends of ['when it is sent', 'in another tab']) {
     await page.context().clearCookies()
     await page.getByRole('alertdialog').getByRole('button', { name: 'Elimina' }).click()
     await expect(page.getByRole('main').getByText('la recensione non è stata eliminata')).toBeVisible()
+    await expect(notice).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('main').getByRole('link', { name: 'Entra', exact: true })).toBeFocused()
     expect(reviewsOf(email)).toHaveLength(1)
   })
 }
+
+test('a review that broke on the way does not take the focus when the session ends later, elsewhere', async ({ page }) => {
+  const id = 'razzo-da-scrivania'
+  buy(await register(page), id)
+  await page.goto(pageOf(id))
+  await page.getByRole('radio', { name: '4 stelle' }).click()
+  await page.context().setOffline(true)
+  await page.getByRole('button', { name: 'Pubblica' }).click()
+  await expect(page.getByText('Qualcosa non ha funzionato.')).toBeVisible()
+  await page.context().setOffline(false)
+  const back = page.getByRole('link', { name: 'Torna al catalogo' })
+  await back.focus()
+  await page.context().clearCookies()
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await expect(page.getByText('la recensione non è stata pubblicata')).toBeVisible()
+  await expect(back).toBeFocused()
+})
 
 test('what one person wrote is not there for another, nor after leaving the page while signed in', async ({ page, browser }) => {
   const id = 'razzo-da-scrivania'
