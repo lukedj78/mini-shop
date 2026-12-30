@@ -79,6 +79,44 @@ describe('the assistant’s program', () => {
   })
 
   it.each([
+    'Niente sopra le 3 ore, per favore',
+    'Niente che duri più di 3 ore',
+    'Nulla che richieda più di 3 ore',
+    'Mai più di 3 ore',
+    'Che non superi le 3 ore',
+    'Evita i progetti da più di 3 ore',
+    'Tranne quelli da più di 3 ore, che cosa consigli?',
+    'Più di 3 ore è troppo, cosa mi consigli?',
+    'Non ho voglia di stare ad aspettare per più di 3 ore',
+    'Un regalo pronto in 3 ore o più veloce',
+    'Ho più di 3 ore a disposizione, cosa stampo?',
+    'I cannot wait more than 3 hours',
+    'I dont want to wait more than 3 hours',
+    'Nothing over 3 hours please',
+    'Avoid anything over 3 hours',
+    'More than 3 hours is too long, what do you suggest?',
+    'I don’t have the time to sit here and wait for more than 3 hours',
+    'In 3 hours or more quickly',
+  ])('still asks for 3 hours at most for «%s»', (question) => {
+    expect(ask(question).toolCalls).toEqual([{ name: 'find_projects', input: { locale: 'it', maxPrintMinutes: 180 } }])
+  })
+
+  it.each(['Non ho fretta, qualcosa da più di 3 ore', 'Un progetto che superi le 3 ore', 'I want a print that takes more than 3 hours', 'Una stampa lunga, più di 3 ore'])(
+    'asks for longer prints whatever the rest of the sentence says: «%s»',
+    (question) => {
+      expect(ask(question).toolCalls).toEqual([{ name: 'find_projects', input: { locale: 'it', minPrintMinutes: 181 } }])
+    },
+  )
+
+  it.each([
+    ['it', 'Simile al vaso, niente sopra le 3 ore', { maxPrintMinutes: 180 }],
+    ['en', 'Something like the vase, nothing over 3 hours', { maxPrintMinutes: 180 }],
+    ['it', 'Simile al vaso, ma da più di 3 ore', { minPrintMinutes: 181 }],
+  ])('keeps the time beside a project’s name, %s: «%s»', (locale, question, input) => {
+    expect(ask(question, locale).toolCalls).toEqual([{ name: 'find_projects', input: { locale, ...input, likeId: 'vaso-a-spirale' } }])
+  })
+
+  it.each([
     ['it', 'Più di 9 ore', 'Nessun progetto si stampa in più di 9 ore.'],
     ['it', 'Almeno 9 ore', 'Nessun progetto si stampa in 9 ore o più.'],
     ['it', 'Simile al vaso, in più di 9 ore', 'Nessun progetto simile si stampa in più di 9 ore.'],
@@ -218,7 +256,8 @@ describe('the assistant’s program', () => {
     describe('after it has asked which project', () => {
       const reply = (before: string, question: string) => {
         const { messages, ...rest } = request(question)
-        const which = answer(request(before)).text as string
+        // Asked because no project was named, or because the one named is not on sale.
+        const which = answer(request(before)).text ?? 'A quale progetto deve somigliare? Dimmi il nome, per esempio Vaso a spirale.'
         return answer({ ...rest, messages: [...messages.slice(0, 1), { role: 'user', text: before }, { role: 'assistant', text: which }, ...messages], userMessages: ['{"locale": "it"}', before, '{"locale": "it"}', question] })
       }
 
@@ -230,6 +269,9 @@ describe('the assistant’s program', () => {
         ['Fammi vedere progetti simili', 'Come il vaso', undefined],
         ['Fammi vedere progetti simili', 'Il vaso ma non il razzo', undefined],
         ['Show me something similar', 'The spiral vase, please', undefined],
+        ['Hai qualcosa di simile alla trottola?', 'Vaso a spirale', undefined],
+        ['Hai qualcosa di simile alla trottola in meno di 3 ore?', 'al vaso', 180],
+        ['Anything similar to the spinning top?', 'Spiral vase', undefined],
       ])('goes on with the question: %s, %s', (before, question, maxPrintMinutes) => {
         expect(reply(before, question)).toMatchObject({ toolCalls: [{ name: 'find_projects', input: { likeId: 'vaso-a-spirale', maxPrintMinutes } }] })
       })

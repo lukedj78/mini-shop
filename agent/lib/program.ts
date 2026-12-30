@@ -100,7 +100,7 @@ const COUNTS: Record<string, number> = {
 const COUNT = `\\d+(?:[.,]\\d+)?|${Object.keys(COUNTS).join('|')}`
 /** "2 ore", "un’ora", "3,5 hours", with the minutes after them: "3 ore e 20 minuti", "3h20". Not "half an hour" nor "a quarter of an hour". */
 const HOURS = new RegExp(`(?<!half |quarters? of )\\b(${COUNT})(?: and (?:a half|a quarter|three quarters))?\\s*['’]?\\s*(?:or(?:[ae]|ett[ae])\\b|hours?\\b|h(?=\\d|\\b))(?:\\s*(?:e|and|,)?\\s*(\\d+)(?=\\s*min|\\s*$|\\?))?`, 'g')
-const MINUTES = /(\d+)\s*min/g
+const MINUTES = /\b(\d+)\s*min/g
 /** Less than an hour, in words: "mezz’ora", "un quarto d’ora", "three quarters of an hour". */
 const PART_OF_HOUR = /mezz(?:a |.)?ora|half an hour|(?:tre|3) quarti d.ora|(?:three|3) quarters of an hour|(?:quarto d.ora|quarter of an hour)/g
 /** The half and the quarters after the hours, or between the number and the hours. */
@@ -108,35 +108,52 @@ const AND_HALF = /(?:or(?:[ae]|ett[ae])|hours?|\d ?h?) (?:e mezz|and a half|and 
 const AND_THREE_QUARTERS = /(?:or(?:[ae]|ett[ae])|hours?|\d ?h?) (?:e (?:tre|3) quarti|and (?:three|3) quarters)|\band three quarters hours?\b/
 const AND_A_QUARTER = /(?:or(?:[ae]|ett[ae])|hours?|\d ?h?) (?:e un quarto|and a quarter)|\band a quarter hours?\b/
 
-/** Before the time, when longer prints are wanted: "più di 3 ore", "that takes over 3 hours". */
-const OVER = /\b(?:(?:pi[uù]|maggiore|superiore)(?: (?:lung[oahie]+|a lungo|tempo))? (?:di|del|delle|a)|(?:oltre|sopra)(?: (?:a|le|alle))?|more than|longer than|over|above)\s*$/
+/** Before the time, when longer prints are wanted: "più di 3 ore", "che superi le 3 ore", "that takes over 3 hours". */
+const OVER =
+  /(?:\b(?:(?:pi[uù]|maggiore|superiore)(?: (?:lung[oahie]+|a lungo|tempo))? (?:di|del|delle|a)|(?:oltre|sopra)(?: (?:a|le|alle))?|super(?:i|a)(?:no)?(?: le)?|more than|longer than|over|above)|\+ di)\s*$/
 /** The same, that time included: "almeno 3 ore", "non meno di 3 ore". */
-const FROM = /\b(?:almeno|minimo|come minimo|at least|a minimum of|minimum|(?:non|no|not) (?:meno di|less than|under))\s*$/
-/** After the time: "3 ore o più", "3 hours or more", "da 3 ore in su". */
-const OR_MORE = /^\s*(?:o (?:di )?pi[uù]|or (?:more|longer|over)|in su|in poi|and (?:up|over|more))(?!\p{L})/u
-/** "Non più di 3 ore", "that doesn't take more than 3 hours": the longest, after all. */
-const NOT_OVER = /(?:\b(?:non|not|no|never|senza|without)\b|n['’]t\b)[^,.;:?!]{0,30}$/
+const FROM = /\b(?:almeno|minimo|at least|a minimum of|minimum|(?:non|no|not) (?:meno di|less than|under))\s*$/
+/** After the time: "3 ore o più", "3 hours or more", "da 3 ore in su". Not "3 ore o più veloce". */
+const OR_MORE = /^\s*(?:o (?:di )?pi[uù]|or (?:more|longer|over)|in su|in poi|and (?:up|over|more))(?=\s*(?:$|[,.;:?!)]|(?:di|per|ma|e|da|che|of|to|but|and|for|that|please)\b))/
+/** Longer prints named to be left out, in the same part of the sentence: "niente sopra le 3 ore", "avoid anything over 3 hours". */
+const UNWANTED =
+  /\b(?:non|niente|nulla|nessun[oa]?|mai|neanche|nemmeno|neppure|né|senza|evit\p{L}*|esclu\p{L}*|escluso|tranne|eccetto|salvo|not|no|nothing|none|never|cannot|(?:ca|do|does|did|wo|would|should|could|must|is)n?['’]?t|without|avoid\p{L}*|exclud\p{L}*|except|skip)(?!\p{L})[^,.;:?!]*$/u
+/** The time at hand, not the print's: "ho più di 3 ore, che cosa stampo?". Nor is "poco più di un’ora" a long print. */
+const AT_HAND = /(?:\b(?:ho|abbiamo|avrei|have|got|poco|just|slightly|a (?:little|bit))|['’]ve)\s*$/
+/** "Più di 3 ore è troppo". */
+const TOO_LONG = /^[^,.;:?!]{0,20}\b(?:tropp[oe]|too (?:long|much))\b/
 
 /** The print time asked for, in minutes: the longest, the shortest, or both. `over` when the shortest itself is not wanted. */
 type Time = { max?: number; min?: number; over?: boolean }
 
+/** How much of the question around a time says what is meant by it: enough for a sentence, and a long message costs no more. */
+const AROUND = 120
+
 /** How long the print may take: "meno di un'ora", "due ore e mezza", "in 40 minuti", "più di 3 ore". Never under a minute, the least the catalogue can be asked for. */
 function printTime(question: string): Time | undefined {
-  const hours = [...question.matchAll(HOURS)]
-  const amounts = hours.length > 0 ? hours : [...question.matchAll(MINUTES)]
-  const found = amounts.length > 0 ? amounts : [...question.matchAll(PART_OF_HOUR)]
-  const time: Time = {}
-  for (const [index, each] of found.entries()) {
-    const after = question.slice(each.index, found[index + 1]?.index)
-    const before = question.slice(0, each.index)
-    const minutes = Math.max(1, found === hours ? inMinutes(each, after) : amounts.length > 0 ? Number(each[1]) : partOfHour(each[0]))
-    const over = OVER.exec(before)
-    const longer = over !== null && !NOT_OVER.test(before.slice(0, over.index))
-    // The first of each kind is the one asked for.
-    if (!longer && !FROM.test(before) && !OR_MORE.test(after.slice(each[0].length))) time.max ??= minutes
-    else if (time.min === undefined) Object.assign(time, { min: minutes, over: longer })
+  const amounts: { at: number; end: number; minutes: number }[] = []
+  for (const [pattern, minutes] of [[HOURS, inMinutes], [MINUTES, ([, count]) => Number(count)], [PART_OF_HOUR, ([words]) => partOfHour(words)]] satisfies [RegExp, (found: RegExpExecArray, after: string) => number][]) {
+    for (const found of question.matchAll(pattern)) {
+      const at = found.index
+      const end = at + found[0].length
+      // "3 ore e 20 minuti" is one time, not two.
+      if (!amounts.some((each) => at < each.end && end > each.at)) amounts.push({ at, end, minutes: Math.max(1, minutes(found, question.slice(at, end + 25))) })
+      if (amounts.length > 9) break
+    }
   }
-  return found.length > 0 ? time : undefined
+  const time: Time = {}
+  for (const { at, end, minutes } of amounts.toSorted((a, b) => a.at - b.at)) {
+    const before = question.slice(Math.max(0, at - AROUND), at)
+    const after = question.slice(end, end + AROUND)
+    const longer = OVER.exec(before) ?? FROM.exec(before)
+    const over = OVER.test(before)
+    const said = longer ? before.slice(0, longer.index) : ''
+    const least = longer ? !AT_HAND.test(said) && !TOO_LONG.test(after) && !(over && UNWANTED.test(said)) : OR_MORE.test(after)
+    // The first of each kind is the one asked for.
+    if (!least) time.max ??= minutes
+    else if (time.min === undefined) Object.assign(time, { min: minutes, over })
+  }
+  return amounts.length > 0 ? time : undefined
 }
 
 function inMinutes([, count = '', minutes]: RegExpExecArray, after: string) {
@@ -286,7 +303,10 @@ export function answer({ messages, userMessages, lastUserMessage, toolResults }:
   const named = NAMED.filter(([words]) => words.test(question)).map(([, id]) => id)
   const time = printTime(last) ?? printTime(question)
   // Like a project asked for by name: that is the question, even if the project was bought or is to be.
-  const similar = similarAsked(question)
+  // The project named in the reply is the one, whatever the question before it named: that one may not be on sale.
+  const chosen = asWritten === last ? undefined : similarAsked(`simile ${last}`)
+  const inQuestion = similarAsked(question)
+  const similar = chosen ? { ...chosen, without: [...chosen.without, ...(inQuestion?.without ?? [])] } : inQuestion
   if (similar) {
     if (result?.name === 'show_project') return { text: t.howToGet }
     if (!result) return { toolCalls: [{ name: 'find_projects', input: { locale, ...within(time), likeId: similar.likeId } }] }
