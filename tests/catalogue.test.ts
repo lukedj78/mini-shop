@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { openDatabase } from '@/lib/db/open'
-import { findByName, listProducts, readSort, sortProducts, type Sort } from '@/lib/shop/catalogue'
+import { findByName, findByTime, listProducts, readSort, readTime, sortProducts, viewHref, type Sort, type Time } from '@/lib/shop/catalogue'
 import type { Score } from '@/lib/shop/reviews'
 
 const names = (locale: 'it' | 'en', text: string) => findByName(listProducts(openDatabase(':memory:'), locale), text).map(({ name }) => name)
@@ -78,5 +78,34 @@ describe('sorting the catalogue', () => {
   it('reads the order from the address, and takes one that doesn’t exist as the shop’s own', () => {
     expect(readSort('rating')).toBe('rating')
     for (const asked of [undefined, '', 'RATING', 'toString', ['rating', 'price-low']]) expect(readSort(asked)).toBe('shop')
+  })
+})
+
+describe('filtering the catalogue by print time', () => {
+  const all = listProducts(openDatabase(':memory:'), 'it')
+  const within = (time: Time, projects = all) => findByTime(projects, time).map(({ id }) => id)
+
+  it('keeps the projects printed in that time, in the order they came', () => {
+    expect(within('all')).toEqual(all.map(({ id }) => id))
+    expect(within('1h')).toEqual(['manopola-zigrinata', 'trottola'])
+    expect(within('3h')).toEqual(['ingranaggio-a-sedici-denti', 'manopola-zigrinata', 'portapenne-esagonale', 'torre-degli-scacchi', 'trottola'])
+    expect(within('over-3h')).toEqual(['vaso-a-spirale', 'paralume-a-coste', 'razzo-da-scrivania'])
+  })
+
+  it('counts a limit in the shorter time', () => {
+    const lasting = [60, 61, 180, 181].map((printMinutes) => ({ ...all[0]!, id: String(printMinutes), printMinutes }))
+    expect(within('1h', lasting)).toEqual(['60'])
+    expect(within('3h', lasting)).toEqual(['60', '61', '180'])
+    expect(within('over-3h', lasting)).toEqual(['181'])
+  })
+
+  it('reads the time from the address, and takes one that doesn’t exist as every project', () => {
+    expect(readTime('3h')).toBe('3h')
+    for (const asked of [undefined, '', '2h', 'toString', ['1h', '3h']]) expect(readTime(asked)).toBe('all')
+  })
+
+  it('writes in the address only what differs from the shop’s own view', () => {
+    expect(viewHref({ sort: 'shop', time: 'all', searched: '' }).query).toEqual({})
+    expect(viewHref({ sort: 'price-low', time: '1h', searched: 'tor' }).query).toEqual({ q: 'tor', sort: 'price-low', time: '1h' })
   })
 })
