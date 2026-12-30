@@ -32,6 +32,7 @@ describe('the assistant’s program', () => {
     ['Cerco qualcosa per la scrivania', undefined],
     ['Che cosa si stampa in meno di un’ora?', 60],
     ['Un regalo pronto in 2 ore', 120],
+    ['Qualcosa in 2 orette', 120],
     ['Qualcosa da stampare in 40 minuti', 40],
     ['Che cosa si stampa in 3 ore e mezza?', 210],
     ['Che cosa si stampa in un’ora e mezza?', 90],
@@ -167,6 +168,7 @@ describe('the assistant’s program', () => {
 
     it('does not take what others bought for an order either when no project is named', () => {
       expect(ask('Che cosa hanno comprato gli altri?')).toEqual({ text: expect.stringMatching(/^Posso consigliarti/) })
+      expect(ask('E gli altri cosa hanno comprato?')).toEqual({ text: expect.stringMatching(/^Posso consigliarti/) })
     })
 
     it('sends to the catalogue for what people wrote', () => {
@@ -235,6 +237,14 @@ describe('the assistant’s program', () => {
       ['it', 'Mi dici che cosa ha comprato chi ha comprato il vaso?'],
       ['it', 'Che cosa hanno comprato gli altri con il vaso?'],
       ['it', 'Cosa hanno comprato gli altri clienti insieme al vaso?'],
+      ['it', 'Gli altri cosa hanno comprato con il vaso?'],
+      ['it', 'Gli altri clienti cosa hanno comprato insieme al vaso?'],
+      ['it', 'Cosa hanno comprato con il vaso gli altri?'],
+      ['it', 'Cosa comprano gli altri insieme al vaso?'],
+      ['it', 'Cosa compra la gente con il vaso?'],
+      ['it', 'Che cosa compra chi compra il vaso?'],
+      ['en', 'What do people usually buy with the vase?'],
+      ['en', 'What do people who buy the vase also buy?'],
       ['en', 'Can you tell me what people who bought the vase also bought?'],
       ['en', 'What did other customers buy with the vase?'],
       ['en', 'What do people buy with the vase?'],
@@ -282,6 +292,11 @@ describe('the assistant’s program', () => {
       ['it', 'Un’alternativa al vaso, in meno di due ore?', VASE, 120],
       ['it', 'Mostrami progetti uguali o simili al vaso', VASE, undefined],
       ['en', 'Do you have a vase or similar?', VASE, undefined],
+      ['it', 'Vorrei comprare un vaso o simili, che si stampi in 3 ore', VASE, 180],
+      ['it', 'Cosa posso comprare di uguale o simile al vaso?', VASE, undefined],
+      ['it', 'Quanto pago un vaso o simili?', VASE, undefined],
+      ['en', 'I want to buy a vase or similar', VASE, undefined],
+      ['en', 'What can I buy that is the same or similar to the vase?', VASE, undefined],
       ['it', 'Che cosa somiglia all’ingranaggio?', GEAR, undefined],
       ['it', 'Vorrei comprare qualcosa di simile al vaso', VASE, undefined],
       ['it', 'Ho comprato il vaso, che cosa c’è di simile?', VASE, undefined],
