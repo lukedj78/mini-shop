@@ -11,6 +11,7 @@ import { getReviewedBy } from '@/lib/queries/reviews'
 import { requireUser } from '@/lib/queries/session'
 import { getProducts } from '@/lib/queries/shop'
 import { justPaid } from '@/lib/shop/orders'
+import { BuyAgain } from './_components/buy-again'
 
 type Props = PageProps<'/[locale]/orders/[number]'>
 
@@ -92,6 +93,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
         </ul>
         <SummaryPanel title={t('paidTitle')}>
           <TotalsList {...order} />
+          {order.lines.some(({ productId }) => onSale.has(productId)) ? <BuyAgain number={order.number} /> : <p>{t('againNone')}</p>}
           <p className="text-sm text-muted-foreground">{t('filesNotice')}</p>
           <div className="flex flex-wrap gap-x-row">
             <ButtonLink variant="link-ink" className="min-h-11" href={`/orders/${order.number}/receipt`}>

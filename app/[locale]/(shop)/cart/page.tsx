@@ -7,6 +7,7 @@ import { PageBody, PageTitle } from '@/components/shop/page-body'
 import { SummaryPanel, TotalsList } from '@/components/shop/totals'
 import { getCartStart, getCurrentCart } from '@/lib/queries/shop'
 import { plainCart } from '@/lib/shop/plain'
+import { AgainNotice } from './_components/again-notice'
 import { CartLineRow } from './_components/cart-line-row'
 import { DiscountCode } from './_components/discount-code'
 
@@ -14,8 +15,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations('Cart'))('title') }
 }
 
-export default async function CartPage() {
-  const [t, tTotals, format, locale, cart, start] = await Promise.all([
+export default async function CartPage({ searchParams }: PageProps<'/[locale]/cart'>) {
+  const [{ again, full }, t, tTotals, format, locale, cart, start] = await Promise.all([
+    searchParams,
     getTranslations('Cart'),
     getTranslations('Totals'),
     getFormatter(),
@@ -37,6 +39,7 @@ export default async function CartPage() {
         <PageTitle>{t('title')}</PageTitle>
         {start && <p className="mt-tight text-muted-foreground">{t('started', { date: format.dateTime(start, 'day') })}</p>}
       </div>
+      {typeof again === 'string' && <AgainNotice number={again} full={String(full ?? '').split(',')} lines={cart.lines} />}
       <div className="grid items-start gap-panel lg:grid-cols-[minmax(0,1fr)_390px] lg:gap-section">
         <ul className="border-b border-border">
           {cart.lines.map((line) => (

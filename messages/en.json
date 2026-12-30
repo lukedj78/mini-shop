@@ -92,7 +92,10 @@
     "unknown": "This code doesn’t exist.",
     "expired": "This code has expired.",
     "noLongerValid": "The code {code} has expired: the discount no longer applies.",
-    "checkout": "Go to payment"
+    "checkout": "Go to payment",
+    "again": "The designs of order {number} are in the cart, at today’s prices.",
+    "againGone": "{names} {count, plural, one {is no longer for sale and was not added} other {are no longer for sale and were not added}}.",
+    "againFull": "At the maximum of 99 copies, so not all were added: {names}."
   },
   "Totals": {
     "title": "Summary",
@@ -235,7 +238,10 @@
     "copiesAt": "{copies, plural, one {# copy} other {# copies}} at {price}",
     "download": "Download",
     "downloadNamed": "Download the file of {name}",
-    "file": "Mini Shop, sample file\n\nDesign: {name}\nOrder: {number}\nCopies allowed: {copies, number}\n"
+    "file": "Mini Shop, sample file\n\nDesign: {name}\nOrder: {number}\nCopies allowed: {copies, number}\n",
+    "again": "Buy again",
+    "againText": "Puts these designs back in the cart, at today’s prices.",
+    "againNone": "None of these designs is still for sale, so they can’t be bought again."
   },
   "Assistant": {
     "open": "Assistant",

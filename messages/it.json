@@ -92,7 +92,10 @@
     "unknown": "Questo codice non esiste.",
     "expired": "Questo codice è scaduto.",
     "noLongerValid": "Il codice {code} è scaduto: lo sconto non vale più.",
-    "checkout": "Vai al pagamento"
+    "checkout": "Vai al pagamento",
+    "again": "I progetti dell’ordine {number} sono nel carrello, ai prezzi di oggi.",
+    "againGone": "{names} {count, plural, one {non è più in vendita e non è stato aggiunto} other {non sono più in vendita e non sono stati aggiunti}}.",
+    "againFull": "Al massimo di 99 copie, quindi non tutte aggiunte: {names}."
   },
   "Totals": {
     "title": "Riepilogo",
@@ -235,7 +238,10 @@
     "copiesAt": "{copies, plural, one {# copia} other {# copie}} da {price}",
     "download": "Scarica",
     "downloadNamed": "Scarica il file di {name}",
-    "file": "Mini Shop, file dimostrativo\n\nProgetto: {name}\nOrdine: {number}\nCopie consentite: {copies, number}\n"
+    "file": "Mini Shop, file dimostrativo\n\nProgetto: {name}\nOrdine: {number}\nCopie consentite: {copies, number}\n",
+    "again": "Ricompra",
+    "againText": "Rimette questi progetti nel carrello, ai prezzi di oggi.",
+    "againNone": "Nessuno di questi progetti è ancora in vendita: non si possono ricomprare."
   },
   "Assistant": {
     "open": "Assistente",

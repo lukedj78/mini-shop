@@ -435,6 +435,16 @@ in every sprint. The rest runs at every release.
   4. Aprire `/?sort=drago`
 - **Expected:** si parte da «Vetrina». Per prezzo la prima è la Trottola, poi il Paralume a coste. Per voto il Razzo è primo e gli altri restano nell'ordine della vetrina. La ricerca mostra la Torre prima del Portapenne, anche in inglese e dopo il ricaricamento. L'ordine che non esiste mostra la vetrina. La scelta in uso è sempre sottolineata
 
+### ricomprare-ordine — ricomprare un ordine già fatto
+
+- **Must:** no
+- **From:** US-13
+- **Given:** chi ha un ordine con il Vaso a spirale (2 copie) e la Trottola (1 copia), telefono, sito in italiano; nel carrello c'è già una Trottola
+- **Steps:**
+  1. Aprire l'ordine da «I miei ordini» e premere «Ricompra»
+  2. Togliere la Trottola dal carrello
+- **Expected:** si apre il carrello con 2 copie del Vaso e 2 della Trottola, ai prezzi del catalogo. Un avviso in cima dice da quale ordine arrivano. Tolta la Trottola, l'avviso sparisce. Niente è stato pagato
+
 ### lingua-inglese — tutto il percorso in inglese
 
 - **Must:** no

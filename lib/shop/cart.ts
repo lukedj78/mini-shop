@@ -1,7 +1,7 @@
 import { and, asc, eq, notExists, sql } from 'drizzle-orm'
 import type { Locale } from '@/i18n/routing'
 import type { Database } from '@/lib/db/open'
-import { cartLines, carts, discountCodes, products } from '@/lib/db/schema'
+import { cartLines, carts, discountCodes, orderLines, orders, products } from '@/lib/db/schema'
 import { nameIn } from './catalogue'
 import { totalsOf, type Totals } from './totals'
 
@@ -87,20 +87,60 @@ export function addToCart(db: Database, cartId: string, productId: string, now =
       if (!tx.select({ id: products.id }).from(products).where(eq(products.id, productId)).get()) return 'unknown'
       const line = tx.select({ copies: cartLines.copies }).from(cartLines).where(lineIs(cartId, productId)).get()
       if (line && line.copies >= MAX_COPIES) return 'full'
-      // An emptied cart keeps its row, and the code on it: it starts again now.
-      const linesInCart = tx.select({ id: cartLines.productId }).from(cartLines).where(eq(cartLines.cartId, cartId))
-      tx.insert(carts)
-        .values({ id: cartId, createdAt: now })
-        .onConflictDoUpdate({ target: carts.id, set: { createdAt: now }, setWhere: notExists(linesInCart) })
-        .run()
-      tx.insert(cartLines)
-        .values({ cartId, productId, copies: 1, addedAt: now })
-        .onConflictDoUpdate({
-          target: [cartLines.cartId, cartLines.productId],
-          set: { copies: sql`${cartLines.copies} + 1` },
-        })
-        .run()
+      putInCart(tx, cartId, productId, 1, now)
       return null
+    },
+    { behavior: 'immediate' },
+  )
+}
+
+function putInCart(tx: Pick<Database, 'select' | 'insert'>, cartId: string, productId: string, copies: number, now: Date) {
+  // An emptied cart keeps its row, and the code on it: it starts again now.
+  const linesInCart = tx.select({ id: cartLines.productId }).from(cartLines).where(eq(cartLines.cartId, cartId))
+  tx.insert(carts)
+    .values({ id: cartId, createdAt: now })
+    .onConflictDoUpdate({ target: carts.id, set: { createdAt: now }, setWhere: notExists(linesInCart) })
+    .run()
+  tx.insert(cartLines)
+    .values({ cartId, productId, copies, addedAt: now })
+    .onConflictDoUpdate({
+      target: [cartLines.cartId, cartLines.productId],
+      set: { copies: sql`${cartLines.copies} + ${copies}` },
+    })
+    .run()
+}
+
+export type BuyAgainRefusal = 'unknown' | 'gone'
+
+/**
+ * Puts the projects of an order of this person in the cart again, with the copies of the order on top of those already
+ * there, and says which ones stopped at the most a cart can hold. The cart always counts today's prices. Refused for an
+ * order that isn't theirs, as if it didn't exist, and when none of its projects is on sale any more.
+ */
+export function buyAgain(
+  db: Database,
+  { userId, number, cartId }: { userId: string; number: number; cartId: string },
+  now = new Date(),
+): { ok: true; full: string[] } | { ok: false; reason: BuyAgainRefusal } {
+  return db.transaction(
+    (tx) => {
+      const bought = tx
+        .select({ productId: orderLines.productId, copies: orderLines.copies, onSale: products.id, inCart: cartLines.copies })
+        .from(orders)
+        .innerJoin(orderLines, eq(orderLines.orderNumber, orders.number))
+        .leftJoin(products, eq(products.id, orderLines.productId))
+        .leftJoin(cartLines, and(eq(cartLines.productId, orderLines.productId), eq(cartLines.cartId, cartId)))
+        .where(and(eq(orders.number, number), eq(orders.userId, userId)))
+        .orderBy(asc(orderLines.position))
+        .all()
+      if (bought.length === 0) return { ok: false, reason: 'unknown' }
+      const lines = bought.filter(({ onSale }) => onSale !== null)
+      if (lines.length === 0) return { ok: false, reason: 'gone' }
+      for (const { productId, copies, inCart } of lines) {
+        const added = Math.min(copies, MAX_COPIES - (inCart ?? 0))
+        if (added > 0) putInCart(tx, cartId, productId, added, now)
+      }
+      return { ok: true, full: lines.filter(({ copies, inCart }) => copies + (inCart ?? 0) > MAX_COPIES).map(({ productId }) => productId) }
     },
     { behavior: 'immediate' },
   )
