@@ -85,7 +85,7 @@ Provare i casi vicini prima di chiedere la lettura ha aiutato: il secondo agente
 
 Dal 30 dicembre 2026 al 12 gennaio 2027. Obiettivo: chi guarda un progetto torna dov'era, e trova un'alternativa anche parlando con l'assistente. 2 issue, 3 punti, 6 ore stimate. Le due funzioni le ha approvate chi mantiene il progetto il 30 dicembre 2026 (#217); previste per la 1.5.0.
 
-- P3: @A, @B
+- P3: #236, #237
 - Fuori dal conto: #234, il disegno deformato nell'anteprima di un collegamento condiviso
 - Libro di prova: `docs/test-book/sprint-4.md`
 
