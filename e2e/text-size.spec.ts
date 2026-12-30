@@ -120,7 +120,7 @@ for (const size of [24, 32]) {
 /** The words of the titles that go on to another line, which a reader sees cut in two. */
 const cutWords = (page: Page) =>
   page.evaluate(() =>
-    [...document.querySelectorAll('h1, h2')].flatMap((title) => {
+    [...document.querySelectorAll('h1, h2, h3')].flatMap((title) => {
       const texts = document.createTreeWalker(title, NodeFilter.SHOW_TEXT)
       const cut: string[] = []
       while (texts.nextNode()) {
@@ -173,6 +173,20 @@ test('with the text twice as large the conversation keeps half of a small phone'
   await panel.getByLabel('La tua domanda').fill('Quanto costa la trottola?')
   await panel.getByRole('button', { name: 'Invia' }).click()
   await expect(panel.getByRole('link', { name: /Trottola/ }).first()).toBeInViewport()
+  // The project's card: its words are whole and inside it.
+  const outside = () =>
+    panel.getByRole('link', { name: /Trottola/ }).first().evaluate((card) => {
+      const words = document.createRange()
+      words.selectNodeContents(card)
+      return [...words.getClientRects()].some(({ right }) => right > card.getBoundingClientRect().right)
+    })
+  expect(await outside()).toBe(false)
+  await panel.getByLabel('La tua domanda').fill('Quanto costa l’ingranaggio?')
+  await panel.getByRole('button', { name: 'Invia' }).click()
+  const caption = panel.getByRole('link', { name: /Ingranaggio/ }).getByText('di stampa')
+  await expect(caption).toBeVisible()
+  // On one line: "1 h 10 min di stampa".
+  expect(await caption.evaluate((text) => text.getBoundingClientRect().height / parseFloat(getComputedStyle(text).lineHeight))).toBeLessThan(1.5)
   await expect(panel.getByRole('button', { name: 'Invia' })).toBeInViewport()
 })
 

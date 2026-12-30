@@ -25,7 +25,7 @@ export async function ProjectGrid({ products }: { products: Product[] }) {
       {/* Each card takes four rows of the grid and shares them with those beside it: picture, words, price and Add,
           notice. A notice makes its row taller without moving the prices and buttons above it. The space between one
           card and the next is the card's own, as a gap of the grid would also part its rows. */}
-      <ul className="-mb-panel grid grid-cols-2 gap-x-item md:-mb-section md:gap-x-panel lg:grid-cols-4">
+      <ul className="-mb-panel grid grid-cols-2 gap-x-item narrow:grid-cols-1 md:-mb-section md:gap-x-panel lg:grid-cols-4">
         {products.map((product) => (
           <li key={product.id} id={product.id} className="row-span-4 grid scroll-mt-row grid-cols-1 grid-rows-subgrid pb-panel md:pb-section">
             {/* A drawing's row can be taller than the plate. The row is centred on the plate, and so is the drawing; the

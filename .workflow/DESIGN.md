@@ -136,7 +136,7 @@ Una famiglia in due larghezze, entrambe su Google Fonts: **Barlow** per titoli e
 
 ## Layout
 
-La tavola di apertura occupa tutta la larghezza; il resto sta in 1200 px. Catalogo a quattro colonne da desktop, due su telefono. Carrello e pagamento hanno il riepilogo a destra da desktop. Su telefono nel carrello sta sotto; nel pagamento sta sopra il modulo, così si vede che cosa si paga prima di scrivere la carta. Spazio di base 15 px tra gli elementi, 90 px tra le sezioni.
+La tavola di apertura occupa tutta la larghezza; il resto sta in 1200 px. Catalogo a quattro colonne da desktop, due su telefono, una dove lo schermo è largo meno di 15 rem, cioè su un telefono con il testo molto grande; lì anche nei gruppi di altri progetti il nome va sotto la tavola. Carrello e pagamento hanno il riepilogo a destra da desktop. Su telefono nel carrello sta sotto; nel pagamento sta sopra il modulo, così si vede che cosa si paga prima di scrivere la carta. Spazio di base 15 px tra gli elementi, 90 px tra le sezioni.
 
 ## Elevation & Depth
 
