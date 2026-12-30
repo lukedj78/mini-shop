@@ -99,7 +99,7 @@ const COUNTS: Record<string, number> = {
 }
 /** "2 ore", "un’ora", "3,5 hours", with the minutes after them: "3 ore e 20 minuti", "3h20". Not "half an hour". */
 const HOURS = new RegExp(`(?<!half )\\b(\\d+(?:[.,]\\d+)?|${Object.keys(COUNTS).join('|')})(?: and a half)?\\s*['’]?\\s*(?:or(?:[ae]|ette)\\b|hours?\\b|h(?=\\d|\\b))(?:\\s*(?:e|and|,)?\\s*(\\d+)(?=\\s*min|\\s*$|\\?))?`)
-const AND_HALF = /(?:or[ae]|hours?|\dh?) (?:e mezz|and a half|and half an hour)|\band a half hours?\b/
+const AND_HALF = /(?:or[ae]|hours?|\d ?h?) (?:e mezz|and a half|and half an hour)|\band a half hours?\b/
 
 /** The longest print asked for: "meno di un'ora", "due ore e mezza", "in 40 minuti". Never under a minute, the least the catalogue can be asked for. */
 function timeLimit(question: string) {
@@ -171,41 +171,52 @@ const REVIEWS =
 const BUYERS =
   /\b((chi|(persone|clienti|gente|altri|quanti|quelli|coloro|qualcuno|nessuno)( che)?) (lo |la |l['’])?(ha|hanno)( \w+| gi[aà])? (comprat|acquistat|ordinat)[oaie])\b|\b((those|people|customers|others|(any|some|every|no)(one|body))( who| that)?|who)( has| have|['’]ve|['’]s)?( already| just| \w+ly)? (bought|purchased|ordered)\b/g
 
-/** "What did others buy?", with who bought it after the verb or inside it. */
+/** "What did others buy?", with who bought it after the verb, inside it or left out: "what is usually bought with the vase?". */
 const BOUGHT_BY =
-  /\b(?:ha|hanno) (?:comprat|acquistat|ordinat)[oaie] (?:anche )?(?:(?:gli|le|la|i) )?(?:altr[ie](?: clienti| persone)?|clienti|persone|gente)\b|\b(?:did|do|have) (?:the )?(?:others?(?: people| customers| buyers)?|people|customers)(?: also| else)? (?:buy|bought|order|ordered|purchased?)\b/g
-/** What those people bought or usually buy: "hanno comprato", "comprano", "compra la gente". Not "the order", which is a thing. */
+  /\b(?:ha|hanno) (?:\p{L}+ )?(?:comprat|acquistat|ordinat)[oaie] (?:anche )?(?:(?:gli|le|la|i) )?(?:altr[ie](?: clienti| persone)?|clienti|persone|gente)\b|\b(?:viene|vengono) (?:\p{L}+ )?(?:comprat|acquistat|ordinat)[oaie]\b|\b(?:did|do|does|have) (?:the )?(?:others?(?: people| customers| buyers)?|people|customers|every(?:one|body)(?: else)?)(?: also| else)? (?:buy|bought|order|ordered|purchased?)\b|\b(?:is|are|was|were|gets?) (?:\p{L}+ )?(?:bought|purchased)\b(?= (?:together )?with)/gu
+/** What those people bought or usually buy: "hanno già comprato", "comprano", "compra la gente". Not "the order", which is a thing. */
 const THEY_BUY =
-  /\b(ha|hanno) (\w+ )?(comprat|acquistat|ordinat)[oaie]\b|\b(compr|acquist|ordin)ano\b|\b(compra|acquista|ordina)(?= (\w+ ){0,2}(la gente|chi)\b)|(?<=\b(la gente|chi) (\w+ )?)(compra|acquista|ordina)\b|(?<!\b(the|an|this|that|your|last|latest) )\b(buys?|bought|orders?|ordered|purchase[sd]?)\b/g
+  /\b(ha|hanno) (\p{L}+ )?(comprat|acquistat|ordinat)[oaie]\b|\b(compr|acquist|ordin)ano\b|(?<!\b(the|an|this|that|your|last|latest|which|what) )\b(buys?|bought|orders?|ordered|purchase[sd]?)\b(?! \d)/gu
+/** "Cosa compra la gente?": after "chi" or "la gente" it is others who buy, alone it may ask the assistant to. */
+const HE_BUYS = /\b(compra|acquista|ordina)\b/g
 /** Other people, wherever the question names them: "gli altri cosa hanno comprato?", "what do people usually buy?". */
-const OTHERS = /\b(gli altri|le altre|altri clienti|altre persone|la gente|le persone|i clienti|chi (compra|acquista|ordina)|others|people|(other )?(customers|buyers)|who (buys?|orders?))\b/
-const WHAT = /\b(cosa|che|quali|what|which)\b/
-/** "What can people buy here?" asks what is for sale. */
-const MAY = /\b(può|possono|can|could|should|may)\b/
+const OTHERS = /\b(gli altri|le altre|altri clienti|altre persone|la gente|le persone|i clienti|chi (compra|acquista|ordina)|others|people|every(one|body)|(other )?(customers|buyers)|who (buys?|orders?))\b/
+const WHAT = /\b(cosa|cos['’]altro|che|quali|what|which)\b/
+/** "What can people buy here?" asks what is for sale, "can you tell me what people buy?" does not. */
+const MAY = /\bpuò(?!\p{L})|\b(possono|should|may|(can|could)(?! you\b))\b/u
 
 /** What the person asking bought or paid: then the question is about their orders, whoever else it names. */
 const ONESELF =
-  /\b(ho|abbiamo)( \p{L}+)? (comprat|acquistat|ordinat|pagat|spes)|\b(mio|mia|miei|mie|my|our)\b|\b(i|we)(['’]ve)?( \p{L}+)? (buy|bought|order|ordered|purchased?|pay|paid|spend|spent)\b/u
+  /\b(ho|abbiamo)( \p{L}+)? (comprat|acquistat|ordinat|pagat|spes)|\b(mio|mia|miei|mie|my|our)\b|\b(i|we)(['’]ve)?( \p{L}+)? (buy|bought|order|ordered|purchased?|pay|paid|spend|spent|make|made|placed?)\b/u
+
+/** The name of a project and little else, as the reply to "Similar to which design?". Its price would be another question. */
+const isName = (reply: string) => NAMED.some(([words]) => words.test(reply)) && !/\?|quant|cost|prezz|price|how much/.test(reply) && !BUY.test(reply) && !aboutOrders(reply)
 
 /** Whether the question is about orders already placed, and not about placing one. */
 const aboutOrders = (question: string) =>
   !AHEAD.test(question) &&
   (PAST.test(question) || (ORDERS.test(question) && (orderNumber(question) !== undefined || TELL.test(question) || !BUY.test(question))))
 
-export function answer({ messages, lastUserMessage, toolResults }: MockModelRequest): MockModelResponse {
+export function answer({ messages, userMessages, lastUserMessage, toolResults }: MockModelRequest): MockModelResponse {
   const locale: Locale = messages.findLast(({ text }) => /"locale":\s*"(it|en)"/.test(text))?.text.match(/"locale":\s*"(it|en)"/)?.[1] === 'en' ? 'en' : 'it'
   const t = TEXT[locale]
-  const asWritten = (lastUserMessage ?? '').toLowerCase()
+  const asked = messages.findLastIndex(({ role }) => role === 'user')
+  const last = (lastUserMessage ?? '').toLowerCase()
+  // The reply to "Similar to which design?" goes on with the question before it, with the time it may have named.
+  const wasAskedWhich = messages.slice(0, asked).findLast(({ role }) => role === 'assistant')?.text.includes(t.similarToWhich)
+  // Every message comes with one that only says the language of the page.
+  const before = userMessages.filter((text) => !/"locale":/.test(text)).at(-2)?.toLowerCase()
+  const asWritten = wasAskedWhich && before && isName(last) ? `${before} ${last}` : last
   const people = (_: string, italian?: string) => (italian ? 'la gente' : 'people')
   const ofBuyers = asWritten.replace(BUYERS, people)
-  const ofOthers = ONESELF.test(asWritten) ? ofBuyers : asWritten.replace(BOUGHT_BY, (found) => people(found, /^(ha|hanno)/.exec(found)?.[0])).replace(BUYERS, people)
   const oneself = ONESELF.test(asWritten)
+  const ofOthers = oneself ? ofBuyers : asWritten.replace(BOUGHT_BY, (found) => people(found, /^(ha|hanno|vien|veng)/.exec(found)?.[0])).replace(BUYERS, people)
   const ofOthersBuying = !oneself && OTHERS.test(ofOthers) && WHAT.test(ofOthers) && !MAY.test(ofOthers) && !REVIEWS.test(ofOthers)
   // Taking away what they bought leaves a question about the project they bought it with.
-  const question = !oneself && (ofOthers !== asWritten || ofOthersBuying) ? ofOthers.replace(THEY_BUY, '') : ofOthers
+  const withoutTheirs = !oneself && (ofOthers !== asWritten || ofOthersBuying) ? ofOthers.replace(THEY_BUY, '') : ofOthers
+  const question = ofOthersBuying ? withoutTheirs.replace(HE_BUYS, '') : withoutTheirs
   const whatTheyBought = question !== ofBuyers
   // Tool results of earlier questions are still in the conversation: only those after the last question count.
-  const asked = messages.findLastIndex(({ role }) => role === 'user')
   const result = messages.slice(asked + 1).some(({ role }) => role === 'tool') ? toolResults.at(-1) : undefined
 
   const named = NAMED.filter(([words]) => words.test(question)).map(([, id]) => id)

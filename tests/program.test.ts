@@ -45,6 +45,7 @@ describe('the assistant’s program', () => {
     ['Something that prints in half an hour', 30],
     ['Che cosa si stampa in 3 ore e 20 minuti?', 200],
     ['Che cosa si stampa in 3h e mezza?', 210],
+    ['Che cosa si stampa in 3 h e mezza?', 210],
     ['Che cosa si stampa in 3,5 ore?', 210],
     ['Something that prints in an hour and 30 minutes', 90],
     ['Qualcosa che si stampa in sette ore e mezza', 450],
@@ -171,6 +172,26 @@ describe('the assistant’s program', () => {
       expect(ask('E gli altri cosa hanno comprato?')).toEqual({ text: expect.stringMatching(/^Posso consigliarti/) })
     })
 
+    describe('after it has asked which project', () => {
+      const reply = (before: string, question: string) => {
+        const { messages, ...rest } = request(question)
+        const which = answer(request(before)).text as string
+        return answer({ ...rest, messages: [...messages.slice(0, 1), { role: 'user', text: before }, { role: 'assistant', text: which }, ...messages], userMessages: ['{"locale": "it"}', before, '{"locale": "it"}', question] })
+      }
+
+      it.each([
+        ['Fammi vedere progetti simili', 'Vaso a spirale', undefined],
+        ['Hai qualcosa di simile, in meno di 2 ore?', 'Al vaso', 120],
+      ])('goes on with the question: %s, %s', (before, question, maxPrintMinutes) => {
+        expect(reply(before, question)).toMatchObject({ toolCalls: [{ name: 'find_projects', input: { likeId: 'vaso-a-spirale', maxPrintMinutes } }] })
+      })
+
+      it('answers another question for what it is', () => {
+        expect(reply('Fammi vedere progetti simili', 'Quanto costa il vaso?')).toEqual({ toolCalls: [{ name: 'find_projects', input: { locale: 'it' } }] })
+        expect(reply('Fammi vedere progetti simili', 'Che cosa ho comprato?')).toMatchObject({ toolCalls: [{ name: 'read_orders' }] })
+      })
+    })
+
     it('sends to the catalogue for what people wrote', () => {
       expect(ask('Che cosa dicono le recensioni del vaso?', 'it', rated('it', VASE)).text).toMatch(/si legge nella sua pagina\.$/)
       expect(ask('Chi ha recensito il vaso?', 'it', rated('it', VASE)).text).toMatch(/si legge nella sua pagina\.$/)
@@ -243,6 +264,14 @@ describe('the assistant’s program', () => {
       ['it', 'Cosa comprano gli altri insieme al vaso?'],
       ['it', 'Cosa compra la gente con il vaso?'],
       ['it', 'Che cosa compra chi compra il vaso?'],
+      ['it', 'Che cosa hanno già comprato gli altri con il vaso?'],
+      ['it', 'Che cosa ha già comprato chi ha comprato il vaso?'],
+      ['it', 'Cos’altro compra chi compra il vaso?'],
+      ['it', 'Chi compra il vaso cosa compra di solito?'],
+      ['it', 'Cosa viene acquistato di solito con il vaso?'],
+      ['en', 'Can you tell me what people usually buy with the vase?'],
+      ['en', 'What is usually bought with the vase?'],
+      ['en', 'What did everyone else buy with the vase?'],
       ['en', 'What do people usually buy with the vase?'],
       ['en', 'What do people who buy the vase also buy?'],
       ['en', 'Can you tell me what people who bought the vase also bought?'],
@@ -264,6 +293,7 @@ describe('the assistant’s program', () => {
       ['it', 'Chi ha comprato il vaso ha comprato quello che ho comprato io?'],
       ['it', 'Mi dici che cosa ho comprato?'],
       ['en', 'Can you tell me what I bought?'],
+      ['en', 'Which orders did I make for other people?'],
     ] as const)('still takes what I bought for an order of mine: %s, %s', (locale, question) => {
       expect(ask(question, locale)).toMatchObject({ toolCalls: [{ name: 'read_orders' }] })
     })
