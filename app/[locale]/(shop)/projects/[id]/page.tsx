@@ -8,9 +8,10 @@ import { Stars } from '@/components/shop/stars'
 import { SummaryPanel } from '@/components/shop/totals'
 import { getReviewerOf, getReviews, getScores } from '@/lib/queries/reviews'
 import { getUser } from '@/lib/queries/session'
-import { getFavourites, getProducts } from '@/lib/queries/shop'
+import { getAlsoBought, getFavourites, getProducts } from '@/lib/queries/shop'
 import { AddButton } from '../../_components/add-button'
 import { FavouriteButton } from '../../_components/favourite-button'
+import { OtherProjects } from './_components/other-projects'
 import { OwnReview, UnsentReview } from './_components/own-review'
 
 type Props = PageProps<'/[locale]/projects/[id]'>
@@ -27,13 +28,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProjectPage({ params }: Props) {
   const { id, name, description, printMinutes, priceCents } = await findProject(params)
-  const [t, tCatalogue, format, favourites, reviews, scores] = await Promise.all([
+  const [t, tCatalogue, tRelated, format, favourites, reviews, scores, bought] = await Promise.all([
     getTranslations('Reviews'),
     getTranslations('Catalogue'),
+    getTranslations('Related'),
     getFormatter(),
     getFavourites(),
     getReviews(id),
     getScores(),
+    getAlsoBought(id),
   ])
   const score = scores.get(id)
   const said = score && { average: format.number(score.average, 'score'), count: score.count }
@@ -92,6 +95,7 @@ export default async function ProjectPage({ params }: Props) {
           <p className="border-y border-border-muted py-row text-muted-foreground">{t('none')}</p>
         )}
       </div>
+      <OtherProjects heading={tRelated('alsoBought')} products={bought} />
     </>
   )
 }

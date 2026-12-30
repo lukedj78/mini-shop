@@ -39,3 +39,4 @@ Screens, routes, roles and states come from `docs/wireframes/screen-inventory.md
 - [US-13 — Come cliente, voglio ricomprare un ordine già fatto, così ritrovo gli stessi progetti nel carrello senza cercarli.](./US-13-ricomprare-un-ordine.md)
 - [US-14 — Come visitatore, voglio che l'assistente tenga conto delle recensioni, così scelgo anche in base a chi ha già stampato.](./US-14-il-voto-nelle-risposte.md)
 - [US-15 — Come visitatore, voglio una pagina per ogni progetto, così lo guardo bene prima di comprarlo e posso condividerne l'indirizzo.](./US-15-la-pagina-di-un-progetto.md)
+- [US-18 — Come visitatore, voglio vedere che cosa ha comprato anche chi ha comprato un progetto, così scopro progetti che stanno bene insieme.](./US-18-ha-comprato-anche.md)
