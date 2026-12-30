@@ -2,11 +2,11 @@ import { asc } from 'drizzle-orm'
 import { formats } from '@/i18n/formats'
 import type { Locale } from '@/i18n/routing'
 import type { Database } from '@/lib/db/open'
-import { products } from '@/lib/db/schema'
+import { products, type Label } from '@/lib/db/schema'
 import type { Score } from './reviews'
 
-/** `name` is in the language of the page, `names` in every language: a search finds them all. */
-export type Product = { id: string; name: string; names: string[]; description: string; printMinutes: number; priceCents: number }
+/** `name` is in the language of the page, `names` in every language: a search finds them all. `labels` are for the shop alone, no page writes them. */
+export type Product = { id: string; name: string; names: string[]; description: string; printMinutes: number; priceCents: number; labels: Label[] }
 
 /** A name saved in both languages, in the one asked for. */
 export const nameIn = (locale: Locale, row: { nameIt: string; nameEn: string }) => (locale === 'it' ? row.nameIt : row.nameEn)
@@ -24,6 +24,7 @@ export function listProducts(db: Database, locale: Locale): Product[] {
       description: locale === 'it' ? row.descriptionIt : row.descriptionEn,
       printMinutes: row.printMinutes,
       priceCents: row.priceCents,
+      labels: row.labels,
     }))
 }
 

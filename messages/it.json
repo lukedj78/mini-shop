@@ -185,7 +185,8 @@
     "totalChangedText": "Non hai pagato niente. Controlla il riepilogo e conferma il nuovo totale."
   },
   "Related": {
-    "alsoBought": "Chi ha comprato questo ha comprato anche"
+    "alsoBought": "Chi ha comprato questo ha comprato anche",
+    "similar": "Progetti simili"
   },
   "Share": {
     "share": "Condividi",

@@ -22,6 +22,13 @@
       "when": 1798581821485,
       "tag": "0002_reviews",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1798644037080,
+      "tag": "0003_product_labels",
+      "breakpoints": true
     }
   ]
 }

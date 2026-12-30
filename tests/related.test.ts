@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { user } from '@/lib/db/auth-schema'
 import { openDatabase, type Database } from '@/lib/db/open'
 import { orderLines, orders } from '@/lib/db/schema'
-import { listProducts } from '@/lib/shop/catalogue'
-import { alsoBought } from '@/lib/shop/related'
+import { listProducts, type Product } from '@/lib/shop/catalogue'
+import { alsoBought, similarTo } from '@/lib/shop/related'
 
 const [VASE, GEAR, SHADE, KNOB, PENS] = ['vaso-a-spirale', 'ingranaggio-a-sedici-denti', 'paralume-a-coste', 'manopola-zigrinata', 'portapenne-esagonale']
 
@@ -55,5 +55,38 @@ describe('what the people who bought a project bought too', () => {
   it('leaves out what is no longer on sale, and makes room for the next', () => {
     for (const person of ['a', 'b', 'c']) buy(person, VASE, 'lampada-sparita', GEAR, SHADE, KNOB)
     expect(ids(VASE)).toEqual([GEAR, SHADE, KNOB])
+  })
+})
+
+describe('the projects like another', () => {
+  const all = listProducts(openDatabase(':memory:'), 'it')
+  const ids = (products: Product[], productId: string, shown: Product[] = []) => similarTo(products, productId, shown).map(({ id }) => id)
+
+  it('share a label, the most in common first and then the closest', () => {
+    expect(ids(all, VASE)).toEqual([SHADE, 'razzo-da-scrivania', PENS])
+    expect(ids(all, GEAR)).toEqual([KNOB])
+    // Three of the four that are for the home, for the desk or decorate: the furthest stays out.
+    expect(ids(all, 'razzo-da-scrivania')).toHaveLength(3)
+  })
+
+  it('leave out what the page already shows', () => {
+    expect(ids(all, VASE, all.filter(({ id }) => id === SHADE))).toEqual(['razzo-da-scrivania', PENS])
+    expect(ids(all, GEAR, all.filter(({ id }) => id === KNOB))).toEqual([])
+  })
+
+  it('are none for a project without labels, or with nobody like it', () => {
+    expect(ids(all.map((product) => ({ ...product, labels: [] })), VASE)).toEqual([])
+    expect(ids(all.filter(({ id }) => id !== KNOB), GEAR)).toEqual([])
+    expect(ids(all, 'nothing')).toEqual([])
+  })
+
+  it('measure time and price alike and in proportion, and follow the shop when they are as far', () => {
+    const like = (id: string, printMinutes: number, priceCents: number): Product => ({ ...all[0]!, id, printMinutes, priceCents, labels: ['game'] })
+    // Half and double are as far; half more of both is further, though fewer minutes and cents away than the double.
+    const made = [like('this', 100, 100), like('both', 150, 150), like('double-price', 100, 200), like('double-time', 200, 100), like('half-time', 50, 100)]
+    expect(ids(made, 'this')).toEqual(['double-price', 'double-time', 'half-time'])
+    // One more label in common counts more than any distance.
+    const far = { ...like('far', 5000, 5000), labels: ['game', 'home'] as Product['labels'] }
+    expect(ids([...made, far].map((each) => (each.id === 'this' ? { ...each, labels: far.labels } : each)), 'this')[0]).toBe('far')
   })
 })
