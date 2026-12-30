@@ -10,10 +10,11 @@ import { getPathname } from '@/i18n/navigation'
 import { appUrl } from '@/lib/env'
 import { getReviewerOf, getReviews, getScores } from '@/lib/queries/reviews'
 import { getUser } from '@/lib/queries/session'
-import { getFavourites, getProducts } from '@/lib/queries/shop'
+import { getAlsoBought, getFavourites, getProducts } from '@/lib/queries/shop'
 import { PREVIEW } from '@/lib/shop/preview'
 import { AddButton } from '../../_components/add-button'
 import { FavouriteButton } from '../../_components/favourite-button'
+import { OtherProjects } from './_components/other-projects'
 import { OwnReview, UnsentReview } from './_components/own-review'
 import { ShareButton } from './_components/share-button'
 
@@ -48,14 +49,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProjectPage({ params }: Props) {
   const { id, name, description, printMinutes, priceCents } = await findProject(params)
-  const [t, tCatalogue, format, locale, favourites, reviews, scores] = await Promise.all([
+  const [t, tCatalogue, tRelated, format, locale, favourites, reviews, scores, bought] = await Promise.all([
     getTranslations('Reviews'),
     getTranslations('Catalogue'),
+    getTranslations('Related'),
     getFormatter(),
     getLocale(),
     getFavourites(),
     getReviews(id),
     getScores(),
+    getAlsoBought(id),
   ])
   const score = scores.get(id)
   const said = score && { average: format.number(score.average, 'score'), count: score.count }
@@ -99,7 +102,7 @@ export default async function ProjectPage({ params }: Props) {
           <ReviewerPanel productId={id} name={name} />
         </div>
         {reviews.length > 0 ? (
-          <ul className="border-b border-border-muted">
+          <ul aria-labelledby="recensioni" className="border-b border-border-muted">
             {reviews.map(({ stars, author, createdAt, comment }, index) => (
               <li key={index} className="flex flex-col gap-tight border-t border-border-muted py-row">
                 <div className="flex flex-wrap items-center gap-x-item gap-y-1">
@@ -115,6 +118,7 @@ export default async function ProjectPage({ params }: Props) {
           <p className="border-y border-border-muted py-row text-muted-foreground">{t('none')}</p>
         )}
       </div>
+      <OtherProjects heading={tRelated('alsoBought')} products={bought} />
     </>
   )
 }

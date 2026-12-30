@@ -49,7 +49,7 @@ test('who bought a project signs in from its reviews, and what they write is the
 
   const visitor = await (await browser.newContext()).newPage()
   await visitor.goto(pageOf(id))
-  const review = visitor.getByRole('main').getByRole('listitem')
+  const review = visitor.getByRole('list', { name: 'Recensioni' }).getByRole('listitem')
   await expect(review).toHaveCount(1)
   await expect(review).toContainText('Luce calda.')
   await expect(review.getByRole('heading', { name: 'Prova' })).toBeVisible()
@@ -112,7 +112,7 @@ test('a review is written from the order, changed and deleted by who wrote it, a
   await expect(page.getByRole('link', { name: 'Voto medio 5 · 1 recensione' })).toBeVisible()
   await expect(page.getByRole('radio', { name: '1 stella' })).toBeFocused()
   expect(reviewsOf(email)).toEqual([])
-  await expect(page.getByRole('main').getByRole('listitem')).toHaveText(/Quella dell’altro\./)
+  await expect(page.getByRole('list', { name: 'Recensioni' }).getByRole('listitem')).toHaveText(/Quella dell’altro\./)
 })
 
 test('who has not bought it reads why, and a request sent around the page is refused', async ({ page, browser, baseURL }) => {

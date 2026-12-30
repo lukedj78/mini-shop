@@ -184,6 +184,9 @@
     "totalChanged": "The total has changed: it’s now {total}.",
     "totalChangedText": "You paid nothing. Check the summary and confirm the new total."
   },
+  "Related": {
+    "alsoBought": "People who bought this also bought"
+  },
   "Share": {
     "share": "Share",
     "copied": "Address copied",
