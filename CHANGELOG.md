@@ -1,5 +1,41 @@
 # Versioni
 
+## 1.5.0 — 30 dicembre 2026
+
+Raccoglie quattro giri di lavoro: le versioni 1.2.0, 1.3.0 e 1.4.0 non sono mai uscite.
+
+Novità:
+
+- Ogni progetto ha una pagina sua, con disegno, descrizione, tempo di stampa, prezzo e recensioni. Da lì si può condividere, con un’anteprima per chi riceve il collegamento.
+- Chi ha comprato un progetto può recensirlo con un voto e un commento, e poi modificare o eliminare la recensione. Il catalogo mostra il voto medio.
+- Un cuore su ogni progetto lo mette tra i preferiti, anche senza entrare. La pagina «Preferiti» li raccoglie (#94).
+- Il catalogo si ordina per prezzo o per voto (#187) e si filtra per tempo di stampa (#224). «Torna al catalogo» lo ritrova com’era (#236).
+- «Ricompra» rimette nel carrello i progetti di un ordine già fatto (#197).
+- La pagina di un progetto propone progetti simili (#227) e quelli comprati anche dagli altri, senza dire quante persone né chi (#226).
+- L’assistente conosce i voti (#198) e propone progetti simili a uno (#237).
+
+Corretto:
+
+- Un progetto tolto dalla vendita mentre il catalogo è aperto non sparisce più senza un avviso (#154, #178).
+- L’avviso delle 99 copie non sposta più prezzi e pulsanti della riga (#158).
+- Con il testo ingrandito il pagamento resta nello schermo di un telefono piccolo, e il negozio segue il carattere scelto nel browser (#161, #177).
+- Dopo l’accesso si torna alla pagina degli ordini che era stata chiesta (#162, #174).
+- La ricerca trova un nome scritto con due spazi di seguito (#163).
+
+Da sapere prima di aggiornare:
+
+- Al primo avvio il database si aggiorna da solo. Ordini e carrelli restano. Prima di aggiornare conviene copiare la cartella `data/`.
+- Le recensioni sono pubbliche e compaiono subito, con il nome dell’account di chi le scrive.
+- Il collegamento di un progetto che l’assistente e gli agenti esterni ricevono ora porta alla pagina del progetto.
+
+Problemi noti:
+
+- L’assistente legge «più di 3 ore» come «al massimo 3 ore» (#248).
+- Se si chiede il prezzo di due progetti insieme, l’assistente risponde per uno solo (#256). Non capisce ancora alcune domande su che cosa comprano gli altri (#246), e se si chiede qualcosa di simile a un progetto non più in vendita non domanda a quale (#258).
+- Con due tocchi su «Invia» la domanda parte, ma compare l’errore «Scrivi una domanda.» (#254).
+- Se la sessione è finita, «Scarica» ed «Esporta in CSV» non scaricano niente e non lo spiegano: basta entrare di nuovo (#255).
+- Su un telefono piccolo con il testo al 200% alcuni titoli si spezzano a metà parola (#253) e alla conversazione con l’assistente resta poco spazio (#257).
+
 ## 1.1.0 — 29 dicembre 2026
 
 Novità:
