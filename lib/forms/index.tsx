@@ -78,14 +78,15 @@ function RatingField({ label, ...props }: RatingFieldProps) {
 }
 
 type Sendable = {
-  state: { fieldMeta: object }
+  state: { fieldMeta: object; isSubmitting: boolean }
   setFieldMeta: (name: never, update: (meta: { errorMap: object }) => never) => void
   handleSubmit: () => Promise<void>
 }
 
-/** Sends the form. What the server refused last time may be fine by now, so its answers are dropped and it is asked again. */
+/** Sends the form, once at a time: pressed again while it leaves, it would send what is left of it. What the server refused last time may be fine by now, so its answers are dropped and it is asked again. */
 export function sendForm(form: unknown) {
   const { state, setFieldMeta, handleSubmit } = form as Sendable
+  if (state.isSubmitting) return
   for (const name of Object.keys(state.fieldMeta)) {
     setFieldMeta(name as never, (meta) => ({ ...meta, errorMap: { ...meta.errorMap, onSubmit: undefined } }) as never)
   }
