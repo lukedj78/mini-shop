@@ -21,9 +21,9 @@ export async function typeCode(page: Page, code: string) {
 }
 
 /** Makes a new account and leaves the page at `next`. Every test has its own, so they can run together. */
-export async function register(page: Page, next = '/', email = `prova-${crypto.randomUUID()}@example.com`) {
+export async function register(page: Page, next = '/', email = `prova-${crypto.randomUUID()}@example.com`, name = 'Prova') {
   await page.goto(`/register?next=${encodeURIComponent(next)}`)
-  await page.getByLabel('Nome').fill('Prova')
+  await page.getByLabel('Nome').fill(name)
   await page.getByLabel('Email').fill(email)
   await page.getByRole('button', { name: 'Ricevi un codice' }).click()
   await typeCode(page, await readCode(page))

@@ -46,7 +46,7 @@ export default async function ReviewsPage({ params }: Props) {
           </div>
         </div>
       </div>
-      <div className="grid items-start gap-panel lg:grid-cols-[minmax(0,1fr)_390px] lg:gap-section">
+      <div className="grid grid-cols-1 items-start gap-panel lg:grid-cols-[minmax(0,1fr)_390px] lg:gap-section">
         {/* First, so a phone shows what the person can do before a long list. */}
         <div className="lg:order-last">
           <ReviewerPanel productId={id} name={name} />
