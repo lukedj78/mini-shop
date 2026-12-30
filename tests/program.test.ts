@@ -182,9 +182,24 @@ describe('the assistant’s program', () => {
       it.each([
         ['Fammi vedere progetti simili', 'Vaso a spirale', undefined],
         ['Hai qualcosa di simile, in meno di 2 ore?', 'Al vaso', 120],
+        ['Hai qualcosa di simile in meno di 4 ore?', 'Al vaso, in meno di 1 ora', 60],
+        ['Fammi vedere progetti simili', 'Vaso a spirale, grazie', undefined],
+        ['Fammi vedere progetti simili', 'Il vaso ma non il razzo', undefined],
+        ['Show me something similar', 'The spiral vase, please', undefined],
       ])('goes on with the question: %s, %s', (before, question, maxPrintMinutes) => {
         expect(reply(before, question)).toMatchObject({ toolCalls: [{ name: 'find_projects', input: { likeId: 'vaso-a-spirale', maxPrintMinutes } }] })
       })
+
+      it.each((['it', 'en'] as const).flatMap((locale) => listProducts(database, locale).map(({ id, name }) => [name, id])))('knows every project by its name: %s', (name, likeId) => {
+        expect(reply('Fammi vedere progetti simili', name)).toMatchObject({ toolCalls: [{ name: 'find_projects', input: { likeId } }] })
+      })
+
+      it.each(['Dimmi del vaso', 'Lascia stare, dimmi solo del razzo', 'cosa dice la gente del vaso', 'come è fatto il vaso', 'Never mind, tell me about the rocket', 'how long does the vase take', 'Show me the vase'])(
+        'does not take another request for the name: %s',
+        (question) => {
+          expect(reply('Fammi vedere progetti simili', question)).toEqual({ toolCalls: [{ name: 'find_projects', input: { locale: 'it' } }] })
+        },
+      )
 
       it('answers another question for what it is', () => {
         expect(reply('Fammi vedere progetti simili', 'Quanto costa il vaso?')).toEqual({ toolCalls: [{ name: 'find_projects', input: { locale: 'it' } }] })
@@ -272,6 +287,20 @@ describe('the assistant’s program', () => {
       ['en', 'Can you tell me what people usually buy with the vase?'],
       ['en', 'What is usually bought with the vase?'],
       ['en', 'What did everyone else buy with the vase?'],
+      ['it', 'Cosa hanno comprato tutti con il vaso?'],
+      ['it', 'Cosa è stato acquistato con il vaso?'],
+      ['it', 'Che cosa è stato comprato insieme al vaso?'],
+      ['it', 'Cosa si compra di solito con il vaso?'],
+      ['it', 'Cosa comprano gli utenti con il vaso?'],
+      ['it', 'Chi compra il vaso compra anche altro?'],
+      ['it', 'Che altro ha comprato chi ha preso il vaso?'],
+      ['en', 'What’s usually bought with the vase?'],
+      ['en', "What's often bought together with the vase?"],
+      ['en', 'What has been bought with the vase?'],
+      ['en', 'What else was ordered with the vase?'],
+      ['en', 'Tell me what others bought with the vase'],
+      ['en', 'Can you tell me what other customers bought with the vase?'],
+      ['en', 'What do other shoppers buy with the vase?'],
       ['en', 'What do people usually buy with the vase?'],
       ['en', 'What do people who buy the vase also buy?'],
       ['en', 'Can you tell me what people who bought the vase also bought?'],
@@ -292,8 +321,14 @@ describe('the assistant’s program', () => {
       ['en', 'Have I ordered something like the vase?'],
       ['it', 'Chi ha comprato il vaso ha comprato quello che ho comprato io?'],
       ['it', 'Mi dici che cosa ho comprato?'],
+      ['it', 'Ho per caso già comprato il vaso?'],
       ['en', 'Can you tell me what I bought?'],
       ['en', 'Which orders did I make for other people?'],
+      ['it', 'Il vaso comprato ieri, quando arriva?'],
+      ['it', 'Appena ordinato il vaso, dov’è?'],
+      ['en', 'Where is the vase bought yesterday?'],
+      ['en', 'Just ordered the vase, how much was it?'],
+      ['en', 'What did customers order in order 1001?'],
     ] as const)('still takes what I bought for an order of mine: %s, %s', (locale, question) => {
       expect(ask(question, locale)).toMatchObject({ toolCalls: [{ name: 'read_orders' }] })
     })
@@ -357,6 +392,12 @@ describe('the assistant’s program', () => {
       ['en', 'Is there an alternative way to pay for the vase?'],
       ['en', 'Is there anything like a discount for the vase?'],
       ['it', 'Posso pagare il vaso con PayPal o simili?'],
+      ['it', 'Compra quello che comprano gli altri'],
+      ['it', 'Che cosa riceve chi compra il vaso?'],
+      ['en', 'How do customers buy the vase?'],
+      ['en', 'What can people buy here?'],
+      ['en', 'What to buy for people who love chess?'],
+      ['en', 'Can you buy what other customers bought?'],
     ] as const)('still says where one pays: %s, %s', (locale, question) => {
       expect(ask(question, locale).text).toContain('](/cart)')
     })

@@ -167,30 +167,49 @@ const BEST_RATED =
 const REVIEWS =
   /recensi|comment|(?<!\btu[ao] (\w+ )?)(\bopinion|\bparer[ei]\b)(?<!\byour (\w+ )?opinion)|\b(dicono|pensano)\b|\bhanno (detto|scritto|pensato)\b|\bsi dice (di|de|su)|\b(dice|pensa)\b.*\bla gente\b|\bla gente\b.*\b(dice|pensa)\b|\breview(s|ed)?\b|\bfeedback\b|\b(people|customers|buyers|users|others|they|(any|some|every)(one|body))\b.*\b(say(s|ing)?|said|think(s|ing)?|thought)\b/
 
-/** "Who bought it" is other people, not an order of one's own: read as "people", the question is about the project. */
-const BUYERS =
-  /\b((chi|(persone|clienti|gente|altri|quanti|quelli|coloro|qualcuno|nessuno)( che)?) (lo |la |l['’])?(ha|hanno)( \w+| gi[aà])? (comprat|acquistat|ordinat)[oaie])\b|\b((those|people|customers|others|(any|some|every|no)(one|body))( who| that)?|who)( has| have|['’]ve|['’]s)?( already| just| \w+ly)? (bought|purchased|ordered)\b/g
-
-/** "What did others buy?", with who bought it after the verb, inside it or left out: "what is usually bought with the vase?". */
-const BOUGHT_BY =
-  /\b(?:ha|hanno) (?:\p{L}+ )?(?:comprat|acquistat|ordinat)[oaie] (?:anche )?(?:(?:gli|le|la|i) )?(?:altr[ie](?: clienti| persone)?|clienti|persone|gente)\b|\b(?:viene|vengono) (?:\p{L}+ )?(?:comprat|acquistat|ordinat)[oaie]\b|\b(?:did|do|does|have) (?:the )?(?:others?(?: people| customers| buyers)?|people|customers|every(?:one|body)(?: else)?)(?: also| else)? (?:buy|bought|order|ordered|purchased?)\b|\b(?:is|are|was|were|gets?) (?:\p{L}+ )?(?:bought|purchased)\b(?= (?:together )?with)/gu
-/** What those people bought or usually buy: "hanno già comprato", "comprano", "compra la gente". Not "the order", which is a thing. */
-const THEY_BUY =
-  /\b(ha|hanno) (\p{L}+ )?(comprat|acquistat|ordinat)[oaie]\b|\b(compr|acquist|ordin)ano\b|(?<!\b(the|an|this|that|your|last|latest|which|what) )\b(buys?|bought|orders?|ordered|purchase[sd]?)\b(?! \d)/gu
-/** "Cosa compra la gente?": after "chi" or "la gente" it is others who buy, alone it may ask the assistant to. */
-const HE_BUYS = /\b(compra|acquista|ordina)\b/g
-/** Other people, wherever the question names them: "gli altri cosa hanno comprato?", "what do people usually buy?". */
-const OTHERS = /\b(gli altri|le altre|altri clienti|altre persone|la gente|le persone|i clienti|chi (compra|acquista|ordina)|others|people|every(one|body)|(other )?(customers|buyers)|who (buys?|orders?))\b/
-const WHAT = /\b(cosa|cos['’]altro|che|quali|what|which)\b/
-/** "What can people buy here?" asks what is for sale, "can you tell me what people buy?" does not. */
-const MAY = /\bpuò(?!\p{L})|\b(possono|should|may|(can|could)(?! you\b))\b/u
-
-/** What the person asking bought or paid: then the question is about their orders, whoever else it names. */
+/**
+ * What was bought, by anyone: "ha comprato", "comprano", "è stato acquistato", "bought". Only the person asking has orders here,
+ * so unless they say that they bought it themselves the question is about other people.
+ */
+const BOUGHT = /\b((ha|hanno|è|viene|vengono) )?((\p{L}+ )?stat[oaie] )?(\p{L}+ )?(comprat|acquistat|ordinat)[oaie]\b|\b(compr|acquist|ordin)ano\b|\b(bought|purchased|ordered)\b/gu
+/** What the person asking bought or paid, whoever else the question names: "ho comprato", "did I buy", "my". */
 const ONESELF =
-  /\b(ho|abbiamo)( \p{L}+)? (comprat|acquistat|ordinat|pagat|spes)|\b(mio|mia|miei|mie|my|our)\b|\b(i|we)(['’]ve)?( \p{L}+)? (buy|bought|order|ordered|purchased?|pay|paid|spend|spent|make|made|placed?)\b/u
+  /\b(ho|abbiamo)( \p{L}+){0,3} (comprat|acquistat|ordinat|pagat|spes)|\b(mi sono|ci siamo) (comprat|ordinat)|\b(mio|mia|miei|mie|my|our)\b|\b(i|we)(['’]ve)?( \p{L}+)? (buy|bought|order|ordered|purchased?|pay|paid|spend|spent|make|made|placed?)\b/u
+/** The same, without saying who: "già comprato, quando arriva?", "where is the vase bought yesterday?". */
+const UNSAID = /^((appena|già|just|already) )?(comprat|acquistat|ordinat|bought|purchased|ordered)|\bdov['’]|\barriv|\bspedi|\bconsegn|\bieri\b|\bwhere\b|\bdeliver|\bship|\byesterday\b/
+/** An order, the thing: it is of the person asking even beside what was bought. */
+const AN_ORDER = /\bordin[ei]\b|\b(the|an|this|that|your|last|latest|which|what) orders?\b|\border(s|ed)? \d/
+/** Other people, wherever the question names them: "gli altri cosa comprano?", "what do people usually buy?", "cosa si compra con…?". */
+const OTHERS =
+  /\b(gli altri|le altre|altri|la gente|persone|clienti|utenti|tutti|qualcuno|nessuno|chi|quanti|others?|people|(any|some|every|no)(one|body)|customers|buyers|users|shoppers|who|those)\b|\bsi (compra|acquista|ordina)\b(?=.*\b(con|insieme)\b)/
+/** "Cosa compra la gente?", "what do people buy?": the same words also ask the assistant to buy. */
+const BUYS = /\b(si )?(compra|acquista|ordina)\b|\b(buys?|orders?|purchases?)\b/g
+const WHAT = /\b(cosa|cos['’]altro|che|quali|altro|what|which)\b/
+/** What one can buy, needs or gets: "what can people buy here?", "what to buy for people who love chess?". Not "can you tell me what people buy?". */
+const MAY = /\bpuò(?!\p{L})|\b(possono|should|may|(can|could)(?! you\b)|riceve|happens|needs?|(?<!\b(like|love|tend) )to (buy|order))\b/u
+/** "Compra quello che comprano gli altri", "can you buy…": asked of the assistant. */
+const DO_BUY = /^((puoi|mi|please|can you|could you) )*(compra|acquista|ordina|buy|order)/
 
-/** The name of a project and little else, as the reply to "Similar to which design?". Its price would be another question. */
-const isName = (reply: string) => NAMED.some(([words]) => words.test(reply)) && !/\?|quant|cost|prezz|price|how much/.test(reply) && !BUY.test(reply) && !aboutOrders(reply)
+/** The question without what others bought: what is left is about the project they bought. */
+function withoutOthersBuying(question: string) {
+  const others = OTHERS.test(question)
+  if (ONESELF.test(question) || AN_ORDER.test(question) || (!others && UNSAID.test(question))) return question
+  const usually = others && WHAT.test(question) && !MAY.test(question) && !DO_BUY.test(question)
+  const left = question.replace(BOUGHT, '').replace(usually ? BUYS : '', '')
+  // "What does who bought it think?" stays a question about what people think.
+  return left === question ? question : left.replace(/\b(chi|qualcuno|nessuno)\b/g, 'la gente').replace(/\b(those|who)\b/g, 'people')
+}
+
+/** The words a reply may have beside the name of a project: the rest of its name, a time limit, a few small ones. */
+const BESIDE = new Set(
+  `spirale spiral sedici denti sixteen tooth ribbed coste zigrinata knurled esagonale hexagonal pen holder da scrivania desk degli scacchi top spinning
+  a al allo alla all ai agli alle il lo la l i gli le un uno una del della dei di the to an my mio mia
+  ok sì si yes magari forse direi maybe grazie per favore thanks thank you please ma non but not e o and or
+  in meno entro massimo max min minuti minutes ora ore h hour hours half mezz mezza mezzo under less than within ${Object.keys(COUNTS).join(' ')}`.split(/\s+/),
+)
+/** The name of a project and little else, as the reply to "Similar to which design?". Anything more is another question. */
+const isName = (reply: string) =>
+  NAMED.some(([words]) => words.test(reply)) && (reply.match(/[\p{L}\d]+/gu) ?? []).every((word) => BESIDE.has(word) || /^\d+h?$/.test(word) || NAMED.some(([words]) => words.test(word)))
 
 /** Whether the question is about orders already placed, and not about placing one. */
 const aboutOrders = (question: string) =>
@@ -207,20 +226,13 @@ export function answer({ messages, userMessages, lastUserMessage, toolResults }:
   // Every message comes with one that only says the language of the page.
   const before = userMessages.filter((text) => !/"locale":/.test(text)).at(-2)?.toLowerCase()
   const asWritten = wasAskedWhich && before && isName(last) ? `${before} ${last}` : last
-  const people = (_: string, italian?: string) => (italian ? 'la gente' : 'people')
-  const ofBuyers = asWritten.replace(BUYERS, people)
-  const oneself = ONESELF.test(asWritten)
-  const ofOthers = oneself ? ofBuyers : asWritten.replace(BOUGHT_BY, (found) => people(found, /^(ha|hanno|vien|veng)/.exec(found)?.[0])).replace(BUYERS, people)
-  const ofOthersBuying = !oneself && OTHERS.test(ofOthers) && WHAT.test(ofOthers) && !MAY.test(ofOthers) && !REVIEWS.test(ofOthers)
-  // Taking away what they bought leaves a question about the project they bought it with.
-  const withoutTheirs = !oneself && (ofOthers !== asWritten || ofOthersBuying) ? ofOthers.replace(THEY_BUY, '') : ofOthers
-  const question = ofOthersBuying ? withoutTheirs.replace(HE_BUYS, '') : withoutTheirs
-  const whatTheyBought = question !== ofBuyers
+  const question = withoutOthersBuying(asWritten)
+  const whatTheyBought = question !== asWritten && WHAT.test(asWritten) && !REVIEWS.test(question)
   // Tool results of earlier questions are still in the conversation: only those after the last question count.
   const result = messages.slice(asked + 1).some(({ role }) => role === 'tool') ? toolResults.at(-1) : undefined
 
   const named = NAMED.filter(([words]) => words.test(question)).map(([, id]) => id)
-  const limit = timeLimit(question)
+  const limit = timeLimit(last) ?? timeLimit(question)
   // Like a project asked for by name: that is the question, even if the project was bought or is to be.
   const similar = similarAsked(question)
   if (similar) {
