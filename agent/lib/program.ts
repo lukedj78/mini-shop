@@ -26,11 +26,19 @@ const TASTES: [RegExp, string[]][] = [
   [/piccol|veloc|consigli|suggeri|propon|cerco|stampar|small|quick|fast|recommend|suggest|looking for|print/, ['trottola', 'manopola-zigrinata', 'torre-degli-scacchi']],
 ]
 
+type Rating = NonNullable<PlainProject['rating']>
+
 const TEXT = {
   it: {
     hello: 'Posso consigliarti un progetto da stampare o dirti dei tuoi ordini. Che cosa cerchi?',
     recommend: ({ name, printMinutes, description }: PlainProject) => `Ti consiglio ${name}: si stampa in ${duration('it', printMinutes)}. ${description}`,
     about: ({ name, price, printMinutes, description }: PlainProject) => `${name} costa ${price} a copia e si stampa in ${duration('it', printMinutes)}. ${description}`,
+    rated: ({ average, reviews }: Rating) => `Voto medio ${average} su 5, con ${reviews} ${reviews === 1 ? 'recensione' : 'recensioni'}.`,
+    best: ({ name, printMinutes }: PlainProject, { average, reviews }: Rating) =>
+      `Il più apprezzato è ${name}: ${average} su 5, con ${reviews} ${reviews === 1 ? 'recensione' : 'recensioni'}. Si stampa in ${duration('it', printMinutes)}.`,
+    noRatings: 'Nessun progetto ha ancora recensioni, quindi non so dirti qual è il più apprezzato.',
+    noRatingsWithin: (minutes: number) => `Tra i progetti che si stampano in ${duration('it', minutes)} o meno nessuno ha ancora recensioni.`,
+    comments: 'Che cosa ne dicono le persone non lo vedo: si legge aprendo le sue recensioni nel catalogo.',
     howToGet: 'Per aggiungere un progetto usa il pulsante nel catalogo: io posso solo consigliare.',
     buy: 'Io posso solo consigliare: non compro e non cambio il carrello. Aggiungi i progetti dal [catalogo](/#progetti), poi trovi il codice sconto e il pagamento nel [carrello](/cart).',
     tooFast: (minutes: number) => `Nessun progetto si stampa in ${duration('it', minutes)} o meno.`,
@@ -47,6 +55,12 @@ const TEXT = {
     hello: 'I can recommend a design to print or tell you about your orders. What are you looking for?',
     recommend: ({ name, printMinutes, description }: PlainProject) => `I recommend ${name}: it prints in ${duration('en', printMinutes)}. ${description}`,
     about: ({ name, price, printMinutes, description }: PlainProject) => `${name} costs ${price} a copy and prints in ${duration('en', printMinutes)}. ${description}`,
+    rated: ({ average, reviews }: Rating) => `Average rating ${average} out of 5, from ${reviews} ${reviews === 1 ? 'review' : 'reviews'}.`,
+    best: ({ name, printMinutes }: PlainProject, { average, reviews }: Rating) =>
+      `The best rated is ${name}: ${average} out of 5, from ${reviews} ${reviews === 1 ? 'review' : 'reviews'}. It prints in ${duration('en', printMinutes)}.`,
+    noRatings: 'No design has reviews yet, so I can’t tell you which is the best rated.',
+    noRatingsWithin: (minutes: number) => `None of the designs that print in ${duration('en', minutes)} or less has reviews yet.`,
+    comments: 'I can’t see what people say about it: open its reviews in the catalogue to read them.',
     howToGet: 'To add a design, use the button in the catalogue: I can only recommend.',
     buy: 'I can only recommend: I don’t buy and I don’t change the cart. Add designs from the [catalogue](/#progetti), then find the discount code and the payment in the [cart](/cart).',
     tooFast: (minutes: number) => `No design prints in ${duration('en', minutes)} or less.`,
@@ -94,6 +108,11 @@ const BUY = /compra|acquista\b|aggiung|metti|togli|carrello|sconto|codice|\bpaga
 /** What is still to be done, whatever else the question names: "what code can I use on my order?" */
 const AHEAD = /metti|aggiung|togli|carrello|\bcart\b|\badd\b|\bremove\b|applic(?!at)|\bapply\b|prossim|\bnext\b|(posso|can i) us|come (si|posso|faccio a|devo) (pag|compr|ordin)|how (to|do i|can i|should i) (pay|buy|order)|compra.*(di nuovo|ancora)|(buy|order)\b.*\bagain\b/
 
+/** "Which one is the best rated?" */
+const BEST_RATED =
+  /pi[uù] (apprezzat|amat|votat|piaciut)|(meglio|pi[uù]) (recensit|valutat)|(vot[oi]|valutazion[ei]|recension[ei]) (pi[uù] alt|miglior)|miglior[ei]? (vot[oi]|recension|valutazion)|piac(e|iono) di pi[uù]|(best|top|highest)[- ](average[- ])?(rated|reviewed|rating|reviews)|rated (the )?highest|most (loved|liked|appreciated)/
+const REVIEWS = /recensi|comment|\breviews?\b/
+
 /** Whether the question is about orders already placed, and not about placing one. */
 const aboutOrders = (question: string) =>
   !AHEAD.test(question) &&
@@ -123,16 +142,26 @@ export function answer({ messages, lastUserMessage, toolResults }: MockModelRequ
   const named = NAMED.filter(([words]) => words.test(question)).map(([, id]) => id)
   const wanted = TASTES.filter(([words]) => words.test(question)).flatMap(([, ids]) => ids)
   const limit = timeLimit(question)
+  // A project asked for by name is the answer, whatever else the question says of it.
+  const bestRated = named.length === 0 && BEST_RATED.test(question)
   if (result?.name === 'show_project') return { text: t.howToGet }
   if (!result) {
-    if (named.length === 0 && wanted.length === 0 && limit === undefined) return { text: t.hello }
+    if (!bestRated && named.length === 0 && wanted.length === 0 && limit === undefined) return { text: t.hello }
+    if (bestRated) return { toolCalls: [{ name: 'find_projects', input: { locale, maxPrintMinutes: limit, bestRatedFirst: true } }] }
     // Asked for by name, a project is found however long it takes to print: the reply says it.
     return { toolCalls: [{ name: 'find_projects', input: { locale, maxPrintMinutes: named.length > 0 ? undefined : limit } }] }
   }
   const { projects } = result.output as { projects: PlainProject[] }
+  const card = ({ id }: PlainProject) => [{ name: 'show_project', input: { locale, id } }]
+  if (bestRated && projects[0]) {
+    const [best] = projects
+    if (!best.rating) return { text: limit === undefined ? t.noRatings : t.noRatingsWithin(limit) }
+    return { text: t.best(best, best.rating), toolCalls: card(best) }
+  }
   const first = (ids: string[]) => ids.map((id) => projects.find((project) => project.id === id)).find(Boolean)
   const requested = first(named)
   const best = requested ?? first(wanted) ?? projects[0]
   if (!best) return { text: t.tooFast(limit ?? 1) }
-  return { text: requested ? t.about(best) : t.recommend(best), toolCalls: [{ name: 'show_project', input: { locale, id: best.id } }] }
+  const text = [requested ? t.about(best) : t.recommend(best), best.rating && t.rated(best.rating), requested && best.rating && REVIEWS.test(question) && t.comments]
+  return { text: text.filter(Boolean).join(' '), toolCalls: card(best) }
 }

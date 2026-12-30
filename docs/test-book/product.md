@@ -445,6 +445,17 @@ in every sprint. The rest runs at every release.
   2. Togliere la Trottola dal carrello
 - **Expected:** si apre il carrello con 2 copie del Vaso e 2 della Trottola, ai prezzi del catalogo. Un avviso in cima dice da quale ordine arrivano. Tolta la Trottola, l'avviso sparisce. Niente è stato pagato
 
+### assistente-voto — il voto nelle risposte dell'assistente
+
+- **Must:** no
+- **From:** US-14
+- **Given:** chi visita, computer, sito in italiano; il Vaso a spirale ha una recensione da 5 stelle con un commento, gli altri progetti nessuna
+- **Steps:**
+  1. Aprire l'assistente e chiedere «Qual è il più apprezzato?»
+  2. Chiedere «Quanto costa la trottola?»
+  3. Chiedere «Che cosa dicono le recensioni del vaso?»
+- **Expected:** il più apprezzato è il Vaso, con 5 su 5 e 1 recensione, anche nella scheda. Della Trottola non dice niente sul voto. Non riporta il commento: dice dove leggerlo
+
 ### lingua-inglese — tutto il percorso in inglese
 
 - **Must:** no

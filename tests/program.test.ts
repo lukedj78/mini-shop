@@ -2,8 +2,9 @@ import type { MockModelRequest } from 'eve/evals'
 import { describe, expect, it } from 'vitest'
 import { answer } from '@/agent/lib/program'
 import { openDatabase } from '@/lib/db/open'
-import { listProducts } from '@/lib/shop/catalogue'
+import { listProducts, sortProducts } from '@/lib/shop/catalogue'
 import { plainProject, type PlainProject } from '@/lib/shop/plain'
+import type { Score } from '@/lib/shop/reviews'
 
 const database = openDatabase(':memory:')
 
@@ -107,6 +108,52 @@ describe('the assistant’s program', () => {
     expect(ask('hello', 'en').text).toContain('I can recommend a design to print')
     expect(ask('Buy it for me', 'en').text).toContain('Add designs from the [catalogue](/#progetti)')
     expect(ask('Something that prints in 1 minute', 'en', []).text).toBe('No design prints in 1 minute or less.')
+  })
+
+  describe('and the reviews', () => {
+    const rated = (locale: 'it' | 'en', scores: Record<string, Score>) =>
+      sortProducts(listProducts(database, locale), 'rating', new Map(Object.entries(scores))).map((product) => plainProject(locale, product, scores[product.id]))
+    const VASE = { 'vaso-a-spirale': { average: 4.4999, count: 2 } }
+
+    it.each([
+      ['Qual è il più apprezzato?', undefined],
+      ['Qual è il progetto con il voto più alto?', undefined],
+      ['Qual è il meglio recensito tra quelli che si stampano in un’ora?', 60],
+      ['Qual è il piu apprezzato?', undefined],
+      ['Quale ha le recensioni migliori?', undefined],
+      ['Which one is the best rated?', undefined],
+      ['Which one is rated highest?', undefined],
+      ['Which design has the highest average rating?', undefined],
+      ['What do people like? The highest rated', undefined],
+    ])('asks for the best rated for «%s»', (question, maxPrintMinutes) => {
+      expect(ask(question).toolCalls).toEqual([{ name: 'find_projects', input: { locale: 'it', maxPrintMinutes, bestRatedFirst: true } }])
+    })
+
+    it('names the first of the best rated, with the vote as the catalogue writes it', () => {
+      const best = ask('Qual è il più apprezzato?', 'it', rated('it', { ...VASE, trottola: { average: 4, count: 9 } }))
+      expect(best.text).toBe('Il più apprezzato è Vaso a spirale: 4,5 su 5, con 2 recensioni. Si stampa in 5 ore e 40 minuti.')
+      expect(best.toolCalls).toEqual([{ name: 'show_project', input: { locale: 'it', id: 'vaso-a-spirale' } }])
+      expect(ask('Which is the best rated?', 'en', rated('en', { trottola: { average: 5, count: 1 } })).text).toContain('5 out of 5, from 1 review.')
+    })
+
+    it('makes none up when nobody has reviewed anything', () => {
+      const none = ask('Qual è il più apprezzato?', 'it', rated('it', {}))
+      expect(none).toEqual({ text: 'Nessun progetto ha ancora recensioni, quindi non so dirti qual è il più apprezzato.' })
+      expect(ask('Qual è il più apprezzato in meno di un’ora?', 'it', rated('it', {})).text).toBe('Tra i progetti che si stampano in 1 ora o meno nessuno ha ancora recensioni.')
+      expect(ask('Qual è il più apprezzato in 1 minuto?', 'it', []).text).toBe('Nessun progetto si stampa in 1 minuto o meno.')
+    })
+
+    it('says the vote of a project that has one, and nothing of one that has none', () => {
+      const projects = rated('it', VASE)
+      expect(ask('Quanto costa il vaso?', 'it', projects).text).toMatch(/Voto medio 4,5 su 5, con 2 recensioni\.$/)
+      expect(ask('Cerco qualcosa per la casa', 'it', projects).text).toMatch(/^Ti consiglio Vaso a spirale.*Voto medio 4,5 su 5, con 2 recensioni\.$/)
+      expect(ask('Quanto costa la trottola?', 'it', projects).text).not.toMatch(/voto|recension/i)
+    })
+
+    it('sends to the catalogue for what people wrote', () => {
+      expect(ask('Che cosa dicono le recensioni del vaso?', 'it', rated('it', VASE)).text).toMatch(/si legge aprendo le sue recensioni nel catalogo\.$/)
+      expect(ask('Chi ha recensito il vaso?', 'it', rated('it', VASE)).text).toMatch(/si legge aprendo le sue recensioni nel catalogo\.$/)
+    })
   })
 
   it('says when nothing prints that fast', () => {

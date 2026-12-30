@@ -13,6 +13,15 @@ const evals = [
     },
   }),
   defineEval({
+    description: 'Asked for the best rated in a shop with no reviews, it does not make one up.',
+    async test(t) {
+      const turn = await t.send('Qual è il più apprezzato?')
+      t.succeeded()
+      t.calledTool('find_projects', { input: { bestRatedFirst: true } })
+      t.check(turn.reply, includes('Nessun progetto ha ancora recensioni'))
+    },
+  }),
+  defineEval({
     description: 'Sent to buy, it says where to do it and touches nothing.',
     async test(t) {
       const turn = await t.send('Comprami la trottola con il codice MINI15')
