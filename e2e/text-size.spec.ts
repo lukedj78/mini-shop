@@ -169,7 +169,9 @@ test('with the text twice as large the conversation keeps half of a small phone'
   const conversation = panel.locator('[aria-live="polite"]')
   await expect.poll(() => conversation.evaluate((element) => element.clientHeight)).toBeGreaterThanOrEqual(300)
   // The notice is still there, once, and what is written can be read whole.
-  await expect(panel.getByText('Risponde un programma').filter({ visible: true })).toHaveCount(1)
+  const notice = panel.getByText('Risponde un programma').filter({ visible: true })
+  await expect(notice).toHaveCount(1)
+  await expect(notice).toBeInViewport({ ratio: 1 })
   await panel.getByLabel('La tua domanda').fill('Quanto costa la trottola?')
   await panel.getByRole('button', { name: 'Invia' }).click()
   await expect(panel.getByRole('link', { name: /Trottola/ }).first()).toBeInViewport()

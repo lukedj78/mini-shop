@@ -46,7 +46,8 @@ export function Assistant() {
 
   const end = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    void end.current?.scrollIntoView({ block: 'end' })
+    // With nothing said yet there is no end to go to: the panel opens at its first line.
+    if (messages.length > 0) void end.current?.scrollIntoView({ block: 'end' })
   }, [messages, waiting, error, open])
 
   const lastQuestion = messages.findLast(({ role }) => role === 'user')
