@@ -92,20 +92,23 @@ function duration(locale: Locale, minutes: number) {
   return [hours > 0 && `${hours} ${hours === 1 ? words.hour : words.hours}`, rest > 0 && `${rest} ${rest === 1 ? words.minute : words.minutes}`].filter(Boolean).join(words.and)
 }
 
-/** The hours people write in words. */
-const HOURS = new Map(Object.entries({ due: 2, tre: 3, quattro: 4, cinque: 5, sei: 6, two: 2, three: 3, four: 4, five: 5, six: 6 }))
+/** The numbers of hours people write in words. */
+const WORDS = 'un una an one due two tre three quattro four cinque five sei six sette seven otto eight nove nine dieci ten'.split(' ')
+const COUNTS = new Map([1, 1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10].map((count, at) => [WORDS[at], count]))
+/** "2 ore", "un’ora", "3,5 hours", with the minutes after them: "3 ore e 20 minuti", "3h20". Not "half an hour". */
+const HOURS = new RegExp(`(?<!half )\\b(\\d+(?:[.,]\\d+)?|${WORDS.join('|')})(?: and a half)?\\s*['’]?\\s*(?:or[ae]\\b|hours?\\b|h(?=\\d|\\b))(?:\\s*(?:e|and|,)?\\s*(\\d+)(?=\\s*min|\\s*$|\\?))?`)
+const AND_HALF = /(?:or[ae]|hours?|\dh?) (?:e mezz|and a half|and half an hour)|\band a half hours?\b/
 
-/** "meno di un'ora", "due ore", "in 40 minuti": digits, or a few hours in words. Never under a minute, the least the catalogue can be asked for. */
+/** The longest print asked for: "meno di un'ora", "due ore e mezza", "in 40 minuti". Never under a minute, the least the catalogue can be asked for. */
 function timeLimit(question: string) {
-  // "3 ore e mezza", "three and a half hours": the half counts too.
-  const half = /\b(or[ae]|hours?) (e mezz[ao]|and a half)\b|\band a half hours?\b/.test(question) ? 30 : 0
-  const [, count, unit] = /(\d+)(?: and a half)?\s*(or[ae]|h\b|hours?|min)/.exec(question) ?? []
-  if (count) return Math.max(1, unit === 'min' ? Number(count) : Number(count) * 60 + half)
-  const [, word] = /\b([a-z]+)(?: and a half)? (?:ore|hours)\b/.exec(question) ?? []
-  const hours = word && HOURS.get(word)
-  if (hours) return hours * 60 + half
-  if (/mezz.?ora|half an hour/.test(question)) return 30
-  return /un.?ora\b|an hour|one hour|one and a half hours/.test(question) ? 60 + half : undefined
+  const [, count, minutes] = HOURS.exec(question) ?? []
+  if (count) {
+    const hours = COUNTS.get(count) ?? Number(count.replace(',', '.'))
+    return Math.max(1, Math.round(hours * 60) + (minutes ? Number(minutes) : AND_HALF.test(question) ? 30 : 0))
+  }
+  const [, only] = /(\d+)\s*min/.exec(question) ?? []
+  if (only) return Math.max(1, Number(only))
+  return /mezz(a |.)?ora|half an hour/.test(question) ? 30 : undefined
 }
 
 /**
@@ -126,8 +129,8 @@ const BUY = /compra|acquista\b|aggiung|metti|togli|carrello|sconto|codice|\bpaga
 /** What is still to be done, whatever else the question names: "what code can I use on my order?" */
 const AHEAD = /metti|aggiung|togli|carrello|\bcart\b|\badd\b|\bremove\b|applic(?!at)|\bapply\b|prossim|\bnext\b|(posso|can i) us|come (si|posso|faccio a|devo) (pag|compr|ordin)|how (to|do i|can i|should i) (pay|buy|order)|compra.*(di nuovo|ancora)|(buy|order)\b.*\bagain\b/
 
-/** "Anything similar?", not "PayPal or similar". */
-const SIMILAR = /(?<!\bo )\bsimil[ei]\b|somigli|(?<!\bor )\bsimilar\b/
+/** "Anything similar?" */
+const SIMILAR = /\bsimil[ei]\b|somigli|\bsimilar\b/
 /** The same, but only beside a project's name and when nothing is paid or bought: "something like a toy" asks for advice, "an alternative to the card for the vase" how to pay. */
 const LIKE = /\balternativ[ae]\b|\balternatives?\b|\b(something|anything|more|ones?|projects?|designs?) like\b/
 /** Before the name of a project to leave out: "but not the rocket". */
@@ -135,7 +138,11 @@ const EXCEPT = /\b(non|tranne|eccetto|salvo|esclus[oa]|a parte|oltre|senza|not|b
 
 /** The project others must be like, and those not wanted: "I like the vase, anything similar but not the rocket?". */
 function similarAsked(question: string) {
-  const asked = SIMILAR.exec(question) ?? (BUY.test(question) || aboutOrders(question) ? null : LIKE.exec(question))
+  const similar = SIMILAR.exec(question)
+  const buying = BUY.test(question)
+  // "Can I pay for the vase with PayPal or similar?" is about paying.
+  const besides = buying && similar && /\b(o|or) $/.test(question.slice(0, similar.index))
+  const asked = besides ? null : (similar ?? (buying || aboutOrders(question) ? null : LIKE.exec(question)))
   if (!asked) return undefined
   const named = NAMED.flatMap(([words, id]) => ({ id, at: question.search(words) }))
     .filter(({ at }) => at >= 0)
@@ -158,9 +165,14 @@ const REVIEWS =
 const BUYERS =
   /\b((chi|(persone|clienti|gente|altri|quanti|quelli|coloro|qualcuno|nessuno)( che)?) (lo |la |l['’])?(ha|hanno)( \w+| gi[aà])? (comprat|acquistat|ordinat)[oaie])\b|\b((those|people|customers|others|(any|some|every|no)(one|body))( who| that)?|who)( has| have|['’]ve|['’]s)?( already| just| \w+ly)? (bought|purchased|ordered)\b/g
 
-/** What those people bought besides, unless the question is about oneself too. */
+/** "What did others buy?", with who bought it after the verb or inside it. */
+const BOUGHT_BY =
+  /\b(?:ha|hanno) (?:comprat|acquistat|ordinat)[oaie] (?:anche )?(?:(?:gli|le|la|i) )?(?:altr[ie](?: clienti| persone)?|clienti|persone|gente)\b|\b(?:did|do|have) (?:the )?(?:others?(?: people| customers| buyers)?|people|customers)(?: also| else)? (?:buy|bought|order|ordered|purchased?)\b/g
+/** What those people bought besides. */
 const THEY_BOUGHT = /\b(ha|hanno) (anche |poi )?(comprat|acquistat|ordinat)[oaie]\b|\b(compr|acquist|ordin)ano\b|\b(buy|bought|order|ordered|purchased?)\b/g
-const ONESELF = /\b(i|my|me|we|our|ho|abbiamo|mio|mia|miei|mie|mi)\b/
+/** What the person asking bought or paid: then the question is about their orders, whoever else it names. */
+const ONESELF =
+  /\b(ho|abbiamo)( \p{L}+)? (comprat|acquistat|ordinat|pagat|spes)|\b(mio|mia|miei|mie|my|our)\b|\b(i|we)(['’]ve)?( \p{L}+)? (buy|bought|order|ordered|purchased?|pay|paid|spend|spent)\b/u
 
 /** Whether the question is about orders already placed, and not about placing one. */
 const aboutOrders = (question: string) =>
@@ -171,8 +183,11 @@ export function answer({ messages, lastUserMessage, toolResults }: MockModelRequ
   const locale: Locale = messages.findLast(({ text }) => /"locale":\s*"(it|en)"/.test(text))?.text.match(/"locale":\s*"(it|en)"/)?.[1] === 'en' ? 'en' : 'it'
   const t = TEXT[locale]
   const asWritten = (lastUserMessage ?? '').toLowerCase()
-  const ofBuyers = asWritten.replace(BUYERS, (_, italian) => (italian ? 'la gente' : 'people'))
-  const question = ofBuyers === asWritten || ONESELF.test(ofBuyers) ? ofBuyers : ofBuyers.replace(THEY_BOUGHT, '')
+  const people = (_: string, italian?: string) => (italian ? 'la gente' : 'people')
+  const ofBuyers = asWritten.replace(BUYERS, people)
+  const ofOthers = ONESELF.test(asWritten) ? ofBuyers : asWritten.replace(BOUGHT_BY, (found) => people(found, /^(ha|hanno)/.exec(found)?.[0])).replace(BUYERS, people)
+  // Taking away what they bought leaves a question about the project they bought it with.
+  const question = ofOthers === asWritten || ONESELF.test(asWritten) ? ofOthers : ofOthers.replace(THEY_BOUGHT, '')
   const whatTheyBought = question !== ofBuyers
   // Tool results of earlier questions are still in the conversation: only those after the last question count.
   const asked = messages.findLastIndex(({ role }) => role === 'user')
