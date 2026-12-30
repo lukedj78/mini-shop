@@ -33,6 +33,7 @@ const TEXT = {
     hello: 'Posso consigliarti un progetto da stampare o dirti dei tuoi ordini. Che cosa cerchi?',
     recommend: ({ name, printMinutes, description }: PlainProject) => `Ti consiglio ${name}: si stampa in ${duration('it', printMinutes)}. ${description}`,
     about: ({ name, price, printMinutes, description }: PlainProject) => `${name} costa ${price} a copia e si stampa in ${duration('it', printMinutes)}. ${description}`,
+    aboutMany: ({ name, price, printMinutes }: PlainProject) => `${name} costa ${price} a copia e si stampa in ${duration('it', printMinutes)}.`,
     rated: ({ average, reviews }: Rating) => `Voto medio ${average} su 5, con ${reviews} ${reviews === 1 ? 'recensione' : 'recensioni'}.`,
     best: ({ name, printMinutes }: PlainProject, { average, reviews }: Rating) =>
       `Il più apprezzato è ${name}: ${average} su 5, con ${reviews} ${reviews === 1 ? 'recensione' : 'recensioni'}. Si stampa in ${duration('it', printMinutes)}.`,
@@ -44,6 +45,7 @@ const TEXT = {
     similarToWhich: 'A quale progetto deve somigliare? Dimmi il nome, per esempio Vaso a spirale.',
     comments: 'Che cosa ne dicono le persone non lo vedo: si legge nella sua pagina.',
     bought: 'Che cosa hanno comprato gli altri non lo vedo: quando si può dire, è scritto nella sua pagina.',
+    boughtByOthers: 'Che cosa hanno comprato gli altri non lo vedo. Posso consigliarti un progetto: che cosa cerchi?',
     howToGet: 'Per aggiungere un progetto usa il pulsante nel catalogo: io posso solo consigliare.',
     buy: 'Io posso solo consigliare: non compro e non cambio il carrello. Aggiungi i progetti dal [catalogo](/#progetti), poi trovi il codice sconto e il pagamento nel [carrello](/cart).',
     noneWithin: (time: Time) => `Nessun progetto si stampa in ${timeAsked('it', time)}.`,
@@ -60,6 +62,7 @@ const TEXT = {
     hello: 'I can recommend a design to print or tell you about your orders. What are you looking for?',
     recommend: ({ name, printMinutes, description }: PlainProject) => `I recommend ${name}: it prints in ${duration('en', printMinutes)}. ${description}`,
     about: ({ name, price, printMinutes, description }: PlainProject) => `${name} costs ${price} a copy and prints in ${duration('en', printMinutes)}. ${description}`,
+    aboutMany: ({ name, price, printMinutes }: PlainProject) => `${name} costs ${price} a copy and prints in ${duration('en', printMinutes)}.`,
     rated: ({ average, reviews }: Rating) => `Average rating ${average} out of 5, from ${reviews} ${reviews === 1 ? 'review' : 'reviews'}.`,
     best: ({ name, printMinutes }: PlainProject, { average, reviews }: Rating) =>
       `The best rated is ${name}: ${average} out of 5, from ${reviews} ${reviews === 1 ? 'review' : 'reviews'}. It prints in ${duration('en', printMinutes)}.`,
@@ -71,6 +74,7 @@ const TEXT = {
     similarToWhich: 'Similar to which design? Tell me its name, for example Spiral vase.',
     comments: 'I can’t see what people say about it: you can read it on its page.',
     bought: 'I can’t see what others bought: when it can be told, it is on its page.',
+    boughtByOthers: 'I can’t see what others bought. I can recommend a design: what are you looking for?',
     howToGet: 'To add a design, use the button in the catalogue: I can only recommend.',
     buy: 'I can only recommend: I don’t buy and I don’t change the cart. Add designs from the [catalogue](/#progetti), then find the discount code and the payment in the [cart](/cart).',
     noneWithin: (time: Time) => `No design prints in ${timeAsked('en', time)}.`,
@@ -235,6 +239,18 @@ const EXCEPT = /\b(non|tranne|eccetto|salvo|esclus[oa]|a parte|oltre|senza|not|b
 
 const PAYING = /\bpag(o|a|are|amento|amenti)\b|\bpay(ing|ment|ments)?\b/
 
+/** The projects a question names, in its order. */
+const namedIn = (question: string) =>
+  NAMED.flatMap(([words, id]) => ({ id, at: question.search(words) }))
+    .filter(({ at }) => at >= 0)
+    .toSorted((a, b) => a.at - b.at)
+
+/** Those of them it does not leave out: "the vase, not the rocket". Left out all of them, they are all it is about. */
+function wantedOf(question: string, named: { id: string; at: number }[]) {
+  const wanted = named.filter(({ at }) => !EXCEPT.test(question.slice(0, at)))
+  return wanted.length > 0 ? wanted : named
+}
+
 /** The project others must be like, and those not wanted: "I like the vase, anything similar but not the rocket?". */
 function similarAsked(question: string) {
   const similar = SIMILAR.exec(question)
@@ -245,12 +261,9 @@ function similarAsked(question: string) {
   const besides = before && PAYING.test(question) && !NAMED.some(([words]) => words.test(before))
   const asked = besides ? null : (similar ?? (buying || aboutOrders(question) ? null : LIKE.exec(question)))
   if (!asked) return undefined
-  const named = NAMED.flatMap(([words, id]) => ({ id, at: question.search(words) }))
-    .filter(({ at }) => at >= 0)
-    .toSorted((a, b) => a.at - b.at)
-  const wanted = named.filter(({ at }) => !EXCEPT.test(question.slice(0, at)))
+  const named = namedIn(question)
   // "Besides the vase, anything similar?" names only the model.
-  const models = wanted.length > 0 ? wanted : named
+  const models = wantedOf(question, named)
   const model = models.find(({ at }) => at > asked.index) ?? models.at(-1)
   return model && { likeId: model.id, without: named.filter((each) => !models.includes(each)).map(({ id }) => id) }
 }
@@ -264,7 +277,7 @@ const REVIEWS =
 
 /** What was bought, by anyone: "ha già comprato", "comprano", "è stato acquistato", "bought". */
 const BOUGHT =
-  /\b((ha|hanno|viene|vengono) (\p{L}+ )?)?((già|anche|poi|stat[oaie]) )*(comprat|acquistat|ordinat)[oaie]\b|\b(compr|acquist|ordin)ano\b|\b((already|also|just|usually|often) )?(bought|purchased|ordered)\b/gu
+  /\b((ha|hanno|viene|vengono) (\p{L}+ )?)?((già|anche|poi|stat[oaie]) )*((comprat|acquistat|ordinat|pagat)[oaie]|speso)\b|\b(compr|acquist|ordin)ano\b|\b((already|also|just|usually|often) )?(bought|purchased|ordered|paid|spent)\b/gu
 /** What the person asking bought or paid, whoever else the question names: "ho comprato", "did I buy", "my". */
 const ONESELF =
   /\b(ho|abbiamo|avevo|avevamo)( \p{L}+){0,3} (comprat|acquistat|ordinat|pagat|spes)|\b(mi sono|ci siamo) (comprat|ordinat)|\b(mio|mia|miei|mie|my|our)\b|\b(i|we)(( have| had|['’](ve|d))( \p{L}+){0,2}| \p{L}+)? (buy|bought|order|ordered|purchased?|pay|paid|spend|spent|make|made|placed?)\b/u
@@ -272,17 +285,21 @@ const ONESELF =
 const AN_ORDER = /\bordin[ei]\b|\b(the|an|this|that|your|last|latest|which|what) orders?\b|\border(s|ed)? \d/
 /** Other people, wherever the question names them: "gli altri cosa comprano?", "cosa hanno comprato?", "what do people usually buy?". */
 const OTHERS =
-  /\b(altri(?! (progett|ordin|acquist))|altre persone|le altre(?! )|gente|persone|client[ei]|utenti|tutti(?! (i|gli|quelli)\b)|qualcuno|nessuno|(qualcun|nessun) altro|chi (altro |altri )?(lo |la |l['’])?(ha (\p{L}+ )?(comprat|acquistat|ordinat|pres|scelt)[oaie]|compra|acquista|ordina|prende|sceglie)|da chi|others|people|(any|some|every|no)(one|body)|customers?|buyers|users|shoppers|who(['’]s|['’]ve)?( \p{L}+){0,2} (buys?|bought|orders?|ordered|purchased?))\b|\bhanno (\p{L}+ )?(comprat|acquistat|ordinat)|\b(compr|acquist|ordin)ano\b/u
-/** Whom one asks about a purchase of one's own, not who bought. */
-const SERVICE = /\b(servizio|assistenza) clienti\b|\bcustomer (service|support|care)\b/g
+  /\b(altri(?! (progett|ordin|acquist))|altre persone|le altre(?! )|gente|persone|client[ei]|utenti|tutti(?! (i|gli|quelli)\b)|qualcuno|nessuno|(qualcun|nessun) altro|chi (altro |altri )?(lo |la |l['’])?(ha (\p{L}+ )?(comprat|acquistat|ordinat|pagat|pres|scelt)[oaie]|compra|acquista|ordina|prende|sceglie)|da chi|da (molt|tant|poch|parecch)[ieh]+(?! (giorn|settiman|mes|temp|or[ae]|ann))|others|people|(any|some|every|no)(one|body)|customers?|buyers|users|shoppers|who(['’]s|['’]ve)?( \p{L}+){0,2} (buys?|bought|orders?|ordered|purchased?))\b|\bhanno (\p{L}+ )?(comprat|acquistat|ordinat)|\b(compr|acquist|ordin)ano\b/u
+/** Whom one asks about a purchase of one's own, not who bought: "qualcuno mi sa dire dov'è…". */
+const SERVICE = /\b(servizio|assistenza) clienti\b|\bcustomer (service|support|care)\b|\b(qualcuno|nessuno) (mi |ci )?(sa|può|riesce|saprebbe|potrebbe|aiuta|dice)(?!\p{L})|\b(can|could|will|would) (any|some)(one|body)( please)? (tell|help|say|show|explain)\b/gu
 /** What is bought in general, by nobody in particular: "cosa si compra con il vaso?", "what's usually bought with the vase?", "il più comprato". */
 const IN_GENERAL =
-  /\bdi solito\b|\bspesso\b|\binsieme\b|\b(viene|vengono) (\p{L}+ )?(comprat|acquistat|ordinat)|\b(cosa|cos['’]altro|che|quale|quali)\b.*\b(comprat|acquistat|ordinat)[oaie] con (il|lo|la|i|gli|le|un|una|l['’])|\bsi (compra|acquista|ordina)\b.*\bcon (il|lo|la|un|una|l['’])(?! ?carta)|\bcon (il|lo|la|un|una|l['’])(?! ?carta).*\bsi (compra|acquista|ordina)\b|\bpi[uù] (comprat|acquistat|ordinat)|\bordinat[ie] (per|dal)\b|\busually\b|\boften\b|\btogether\b|\b(what|which)\b.*\b(bought|purchased|ordered) with (the|a|an)\b|\bmost (often )?(bought|purchased|ordered)\b|\bordered by\b/u
+  /\bdi solito\b|\bspesso\b|\bquante volte\b|\bhow many times\b|\bhow often\b|\binsieme\b|\b(viene|vengono) (\p{L}+ )?(comprat|acquistat|ordinat)|\b(cosa|cos['’]altro|che|quale|quali)\b.*\b(comprat|acquistat|ordinat)[oaie] con (il|lo|la|i|gli|le|un|una|l['’])|\bsi (compra|acquista|ordina)\b.*\bcon (il|lo|la|un|una|l['’])(?! ?carta)|\bcon (il|lo|la|un|una|l['’])(?! ?carta).*\bsi (compra|acquista|ordina)\b|\bpi[uù] (comprat|acquistat|ordinat)|\bordinat[ie] (per|dal)\b|\busually\b|\boften\b|\btogether\b|\b(what|which)\b.*\b(bought|purchased|ordered) with (the|a|an)\b|\bmost (often )?(bought|purchased|ordered)\b|\bordered by\b/u
 /** The purchase of a day, its price, a parcel on its way: of the person asking, even with "insieme" or "with the" beside it. */
 const UNSAID = /\ba che punto\b|\bche fine\b|\bwhat happened\b|\bdov['’]|\barriv|\bspedi|\bconsegn|\bieri\b|\bscors[oa]\b|\bcost(at|av)[oaie]\b|\bcost\b|\bprezzo aveva\b|\bstato d|\bpartit[oaie]\b|\bscont|\bwhere\b|\bhow much\b|\bstatus\b|\bdiscount|\bdeliver|\bship|\byesterday\b|\blast (week|month)\b/
 /** "Cosa compra la gente?", "what do people buy?": the same words also ask the assistant to buy. */
 const BUYS = /\b(si )?(compra|acquista|ordina)\b|\b(buys?|buying|orders?|purchases?)\b/g
 const WHAT = /\b(cosa|cos['’]altro|che|quale|quali|altro|what|which)\b/
+/** "Did anyone else buy the vase?", "how much do people pay for it?": asked of what others do, not to the assistant. */
+const DO_OTHERS = /(?<!\bhow )\b(did|do|does|has|have) (?!i\b|we\b|you\b).*\b(buy|order|purchase)\b/
+/** What others bought is what the question is after: "quante volte è stato comprato?", "è stato comprato da molti?", "did anyone buy it?". Not "costs how much, the vase people bought?". */
+const HOW_MANY = /\bquant[eio] (volte|persone|client[ei]|altri)\b|\bquant[oie] (hanno|ha|viene) (\p{L}+ )?(pagat|speso|comprat|acquistat|ordinat)|\bhow many\b|\bhow often\b|\bhow much (did|do|have)\b|(?<!\p{L})(è|sono) (già )?stat[oaie] (già )?(comprat|acquistat|ordinat)[oaie] da\b|^(did|do|does|has|have|was|were|is|are) (?!i\b|we\b|you\b)|^(qualcuno|nessuno|qualcun altro|altri|gli altri) (ha|hanno|lo|la|l['’])/u
 /** What one can buy, needs or gets: "what can people buy here?", "what to buy for people who love chess?". Not "can you tell me what people buy?". */
 const MAY = /\bpuò(?!\p{L})|\b(possono|should|may|(can|could)(?! you\b)|would you|riceve|succede|happens|needs?|(?<!\b(like|love|tend) )to (buy|order))\b/u
 /** "Compra quello che comprano gli altri", "can you buy…": asked of the assistant. */
@@ -295,8 +312,8 @@ const DO_BUY = /^((puoi|mi|please|can you|could you) )*(compra|acquista|ordina|b
 function withoutOthersBuying(question: string) {
   const others = OTHERS.test(question.replace(SERVICE, ''))
   if (ONESELF.test(question) || AN_ORDER.test(question) || (!others && (!IN_GENERAL.test(question) || UNSAID.test(question)))) return question
-  const usually = WHAT.test(question) && !MAY.test(question) && !DO_BUY.test(question)
-  const left = question.replace(BOUGHT, '').replace(usually ? BUYS : '', '')
+  const usually = (WHAT.test(question) || DO_OTHERS.test(question)) && !MAY.test(question) && !DO_BUY.test(question)
+  const left = question.replace(BOUGHT, '').replace(usually ? BUYS : '', '').replace(/\bhow much (did|do|does)\b/.test(question) ? /\b(pay|spend)\b/g : '', '')
   // "What does who bought it think?" stays a question about what people think.
   return left === question ? question : left.replace(/\b(chi|qualcuno|nessuno)\b/g, 'la gente').replace(/\b(those who|those|who)\b/g, 'people')
 }
@@ -321,8 +338,8 @@ export function answer({ messages, userMessages, lastUserMessage, toolResults }:
   const locale: Locale = messages.findLast(({ text }) => /"locale":\s*"(it|en)"/.test(text))?.text.match(/"locale":\s*"(it|en)"/)?.[1] === 'en' ? 'en' : 'it'
   const t = TEXT[locale]
   const asked = messages.findLastIndex(({ role }) => role === 'user')
-  // One space at most, so that a long run of them costs the patterns nothing.
-  const plain = (text = '') => text.toLowerCase().replace(/\s+/g, ' ').trim()
+  // One space at most, and no more than the box takes: the patterns read a question, not a book.
+  const plain = (text = '') => text.toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 500)
   const last = plain(lastUserMessage ?? '')
   // The reply to "Similar to which design?" goes on with the question before it, with the time it may have named.
   const wasAskedWhich = messages.slice(0, asked).findLast(({ role }) => role === 'assistant')?.text.includes(t.similarToWhich)
@@ -330,11 +347,11 @@ export function answer({ messages, userMessages, lastUserMessage, toolResults }:
   const before = userMessages.filter((text) => !/"locale":/.test(text)).at(-2)
   const asWritten = wasAskedWhich && before && isName(last) ? `${plain(before)} ${last}` : last
   const question = withoutOthersBuying(asWritten)
-  const whatTheyBought = question !== asWritten && WHAT.test(asWritten) && !REVIEWS.test(question)
+  const whatTheyBought = question !== asWritten && (WHAT.test(asWritten) || HOW_MANY.test(asWritten)) && !REVIEWS.test(question)
   // Tool results of earlier questions are still in the conversation: only those after the last question count.
   const result = messages.slice(asked + 1).some(({ role }) => role === 'tool') ? toolResults.at(-1) : undefined
 
-  const named = NAMED.filter(([words]) => words.test(question)).map(([, id]) => id)
+  const named = wantedOf(question, namedIn(question)).map(({ id }) => id)
   const time = printTime(last) ?? printTime(question)
   // Like a project asked for by name: that is the question, even if the project was bought or is to be.
   // The project named in the reply is the one, whatever the question before it named: that one may not be on sale.
@@ -370,7 +387,7 @@ export function answer({ messages, userMessages, lastUserMessage, toolResults }:
   const bestRated = named.length === 0 && BEST_RATED.test(question)
   if (result?.name === 'show_project') return { text: t.howToGet }
   if (!result) {
-    if (!bestRated && named.length === 0 && wanted.length === 0 && !time) return { text: t.hello }
+    if (!bestRated && named.length === 0 && wanted.length === 0 && !time) return { text: whatTheyBought ? t.boughtByOthers : t.hello }
     if (bestRated) return { toolCalls: [{ name: 'find_projects', input: { locale, ...within(time), bestRatedFirst: true } }] }
     // Asked for by name, a project is found however long it takes to print: the reply says it.
     return { toolCalls: [{ name: 'find_projects', input: { locale, ...within(named.length > 0 ? undefined : time) } }] }
@@ -384,6 +401,11 @@ export function answer({ messages, userMessages, lastUserMessage, toolResults }:
   }
   const first = (ids: string[]) => ids.map((id) => projects.find((project) => project.id === id)).find(Boolean)
   const requested = first(named)
+  const all = named.flatMap((id) => projects.find((project) => project.id === id) ?? [])
+  if (all.length > 1) {
+    const each = all.map((project) => [t.aboutMany(project), project.rating && t.rated(project.rating)].filter(Boolean).join(' '))
+    return { text: [...each, all.some(({ rating }) => rating) && REVIEWS.test(question) && t.comments, whatTheyBought && t.bought].filter(Boolean).join(' '), toolCalls: all.flatMap(card) }
+  }
   const best = requested ?? first(wanted) ?? projects[0]
   if (!best) return { text: t.noneWithin(time ?? { max: 1 }) }
   const text = [requested ? t.about(best) : t.recommend(best), best.rating && t.rated(best.rating), requested && best.rating && REVIEWS.test(question) && t.comments, requested && whatTheyBought && t.bought]

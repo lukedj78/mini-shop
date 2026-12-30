@@ -25,6 +25,8 @@ function request(question: string, locale = 'it', found?: PlainProject[]): MockM
   }
 }
 
+const projects = (locale: 'it' | 'en') => listProducts(database, locale).map((product) => plainProject(locale, product))
+
 const ask = (question: string, locale?: string, found?: PlainProject[]) => answer(request(question, locale, found))
 
 describe('the assistant’s program', () => {
@@ -136,7 +138,8 @@ describe('the assistant’s program', () => {
     'Massimo 3 ore, più di 3 ore non posso',
     'Little more than an hour',
     'Non hai niente che non superi le 3 ore?',
-    'Non hai niente che non superi le 3 ore?Un regalo veloce senza metterci più di 2 ore',
+    'Non hai niente che non superi le 3 ore?',
+    'Un regalo veloce senza metterci più di 2 ore',
     'Senza impiegare più di 3 ore',
     'Senza perderci più di un’ora',
     'Senza stare più di 2 ore ad aspettare',
@@ -307,6 +310,22 @@ describe('the assistant’s program', () => {
     expect(ask(question, 'en').toolCalls?.[0]).not.toMatchObject({ input: { number: expect.any(Number) } })
   })
 
+  it.each([
+    ['it', 'Quanto costano la trottola e il vaso?', ['trottola', 'vaso-a-spirale']],
+    ['it', 'Quanto costa il vaso a spirale e la trottola?', ['vaso-a-spirale', 'trottola']],
+    ['it', 'Meglio il vaso o la trottola?', ['vaso-a-spirale', 'trottola']],
+    ['it', 'Quanto costano trottola, vaso e razzo?', ['trottola', 'vaso-a-spirale', 'razzo-da-scrivania']],
+    ['en', 'How much are the vase and the spinning top?', ['vaso-a-spirale', 'trottola']],
+    // Named to be left out.
+    ['it', 'Quanto costa il vaso, non la trottola?', ['vaso-a-spirale']],
+    ['it', 'Oltre al vaso, quanto costa la trottola?', ['trottola']],
+  ] as const)('speaks of every project the question names, in its order: %s, %s', (locale, question, ids) => {
+    const found = projects(locale)
+    const { text, toolCalls } = ask(question, locale, found)
+    expect(toolCalls?.map(({ input }) => (input as { id: string }).id)).toEqual(ids)
+    for (const { id, name, price } of found) expect(text?.includes(`${name} ${locale === 'it' ? 'costa' : 'costs'} ${price}`), id).toBe((ids as readonly string[]).includes(id))
+  })
+
   it('answers in the language of the page', () => {
     expect(ask('hello', 'en').text).toMatch(/^I can recommend/)
     expect(ask('What did I buy? Show my orders', 'en').toolCalls).toMatchObject([{ input: { locale: 'en' } }])
@@ -377,9 +396,54 @@ describe('the assistant’s program', () => {
       expect(performance.now() - started).toBeLessThan(500)
     })
 
+    it('reads no more of a question than the box takes', () => {
+      const started = performance.now()
+      ask(`${'a'.repeat(100_000)} simile`)
+      expect(performance.now() - started).toBeLessThan(500)
+    })
+
     it('does not take what others bought for an order either when no project is named', () => {
-      expect(ask('Che cosa hanno comprato gli altri?')).toEqual({ text: expect.stringMatching(/^Posso consigliarti/) })
-      expect(ask('E gli altri cosa hanno comprato?')).toEqual({ text: expect.stringMatching(/^Posso consigliarti/) })
+      expect(ask('Che cosa hanno comprato gli altri?')).toEqual({ text: expect.stringMatching(/^Che cosa hanno comprato gli altri non lo vedo/) })
+      expect(ask('E gli altri cosa hanno comprato?')).toEqual({ text: expect.stringMatching(/^Che cosa hanno comprato gli altri non lo vedo/) })
+    })
+
+    it.each([
+      ['it', 'Quante volte è stato comprato il vaso?'],
+      ['it', 'Quanto hanno pagato gli altri il vaso?'],
+      ['it', 'Il vaso è stato comprato da molti?'],
+      ['it', 'Gli altri quanto hanno speso per il vaso?'],
+      ['it', 'Quanti hanno comprato il vaso?'],
+      ['it', 'Qualcuno ha già comprato il vaso?'],
+      ['en', 'Did anyone else buy the vase?'],
+      ['en', 'Do many people buy the vase?'],
+      ['en', 'How much did others pay for the vase?'],
+      ['en', 'How many times has the vase been bought?'],
+      ['en', 'Was the vase bought by many people?'],
+    ] as const)('says of a project that it does not see who bought it: %s, %s', (locale, question) => {
+      const found = projects(locale)
+      expect(ask(question, locale)).toEqual({ toolCalls: [{ name: 'find_projects', input: { locale } }] })
+      expect(ask(question, locale, found).text).toMatch(locale === 'it' ? /^Vaso a spirale costa .*gli altri non lo vedo/ : /^Spiral vase costs .*can’t see what others bought/)
+    })
+
+    it.each([
+      ['it', 'Qualcuno mi sa dire dov’è il vaso comprato ieri?'],
+      ['it', 'Quante volte ho comprato il vaso?'],
+      ['it', 'Quanto ho pagato il vaso?'],
+      ['it', 'Il vaso è stato comprato?'],
+      ['it', 'È stato ordinato da molti giorni il vaso, quando arriva?'],
+      ['en', 'Can anyone tell me where the vase I bought is?'],
+      ['en', 'Did I pay for the vase?'],
+    ] as const)('still looks among the orders of who asks: %s, %s', (locale, question) => {
+      expect(ask(question, locale)).toMatchObject({ toolCalls: [{ name: 'read_orders' }] })
+    })
+
+    it.each([
+      ['en', 'Can someone help me buy the vase?'],
+      ['en', 'Does anyone pay with PayPal?'],
+      ['en', 'How much do I pay for the vase?'],
+      ['it', 'Qualcuno mi aiuta a comprare il vaso?'],
+    ] as const)('and still says where one buys: %s, %s', (locale, question) => {
+      expect(ask(question, locale)).toEqual({ text: expect.stringMatching(/^(Io posso solo consigliare|I can only recommend)/) })
     })
 
     describe('after it has asked which project', () => {
