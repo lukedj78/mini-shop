@@ -52,6 +52,13 @@
     "none": "No design is called “{name}”.",
     "all": "See all designs"
   },
+  "Sort": {
+    "label": "Sort by",
+    "shop": "Featured",
+    "price-low": "Lowest price",
+    "price-high": "Highest price",
+    "rating": "Highest rating"
+  },
   "Favourites": {
     "title": "Favourites",
     "mark": "{name} in favourites",
