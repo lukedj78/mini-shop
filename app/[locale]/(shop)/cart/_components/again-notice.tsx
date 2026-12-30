@@ -18,7 +18,7 @@ export async function AgainNotice({ number, full, lines }: { number: string; ful
   const onSale = new Set(products.map(({ id }) => id))
   const copies = new Map(lines.map((line) => [line.productId, line.copies]))
   const back = order.lines.filter(({ productId }) => onSale.has(productId))
-  if (back.some(({ productId }) => !copies.has(productId))) return null
+  if (back.length === 0 || back.some(({ productId }) => !copies.has(productId))) return null
   const gone = order.lines.filter(({ productId }) => !onSale.has(productId))
   const stopped = back.filter(({ productId }) => full.includes(productId) && copies.get(productId) === MAX_COPIES)
   const named = (found: CartLine[]) => ({ count: found.length, names: format.list(found.map(({ name }) => name)) })

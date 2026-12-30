@@ -51,9 +51,14 @@ test('what is no longer on sale is named, and an order with nothing on sale has 
   await expect(page.getByRole('main').getByText('lampada-sparita e vaso-sparito non sono più in vendita e non sono stati aggiunti.')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Carrello 1' })).toBeVisible()
 
-  await page.goto(`/orders/${buy(email, 'lampada-sparita')}`)
+  const none = buy(email, 'lampada-sparita')
+  await page.goto(`/orders/${none}`)
   await expect(page.getByText('Nessuno di questi progetti è ancora in vendita')).toBeVisible()
   await expect(again(page)).toHaveCount(0)
+  // Nor does the cart, which holds something else, say that they are in it.
+  await page.goto(`/cart?again=${none}`)
+  await expect(page.getByRole('heading', { name: 'Carrello' })).toBeVisible()
+  await expect(page.getByText(`ordine ${none}`)).toHaveCount(0)
 })
 
 test('another person’s order says nothing in the cart, and who is signed out is asked to sign in', async ({ page, browser }) => {

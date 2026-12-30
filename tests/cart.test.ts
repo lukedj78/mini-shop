@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { openDatabase, type Database } from '@/lib/db/open'
-import { discountCodes, orderLines, products } from '@/lib/db/schema'
+import { discountCodes, orderLines, orders, products } from '@/lib/db/schema'
 import { addToCart, applyCode, buyAgain, cartStart, getCart, removeCode, removeFromCart, setCopies } from '@/lib/shop/cart'
 
 const CART = 'cart-1'
@@ -148,6 +148,12 @@ describe('buying an order again', () => {
     again()
     expect(inCart()).toEqual([[KNOB, 15], [ROCKET, 4]])
     expect(getCart(db, CART, 'it').discountCode).toBe('MINI15')
+  })
+
+  it('does not bring back the code of the order', () => {
+    db.update(orders).set({ discountCode: 'MINI15', discountPercent: 15 }).where(eq(orders.number, 1001)).run()
+    again()
+    expect(getCart(db, CART, 'it')).toMatchObject({ discountCode: null, discountCents: 0 })
   })
 
   it('stops at 99 copies, and names only what did not all fit', () => {
