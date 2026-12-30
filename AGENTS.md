@@ -123,8 +123,13 @@ The board says what is happening now. Move the issue in the same step as the wor
 
 - **Before the first change**, a new feature as much as a bug: In Progress (the label `status: in progress`). It is the first step, not one to
   catch up on with the pull request: the user looks there to see who is on what. Already in progress by someone else: take another.
+  A bug that `bug-fix` has taken carries `fix: in progress`, which counts the same.
 - **Pull request opened**: In Review (the label `status: in review`), with `Closes #<n>` in the description. A part of the work: `Refs` instead.
+- **Then say where it stands**, in one comment on the issue that is rewritten at each step, never a new one (`flow.py say`): the pull request, what
+  is missing, what has to be decided. When a person has to choose, the merge included, also the label `needs decision`; off with the answer.
 - **Merged** into the branch the work goes to: Done. Closing words alone do not always do it: check.
+  With a test book (`docs/test-book/`) it is not Done yet: it stays open (the label `status: in testing`) until another agent has tried it on the
+  running app. It works: the tester says what it tried and closes it. It does not: back to Todo with the reason. Nobody else closes it.
 - **Stopped or dropped**: back to Todo, with a comment that says what is left.
 - **Blocked**: the `blocked` label and a comment, `Waits for: <the issue, or the thing and by when>`.
 
