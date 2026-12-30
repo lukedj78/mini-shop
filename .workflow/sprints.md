@@ -64,5 +64,4 @@ Dal 30 dicembre 2026 al 12 gennaio 2027. Obiettivo: chi guarda un progetto ne tr
 ## Fuori dallo sprint
 
 - Progetti simili con un modello AI: tra le idee, da riparlarne verso i 50 progetti
-
 - #15, ricerca per nome, prevista per la 1.1.0
