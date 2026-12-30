@@ -28,7 +28,7 @@ export async function ProjectGrid({ products }: { products: Product[] }) {
         {products.map((product) => (
           <li key={product.id} id={product.id} className="row-span-4 grid scroll-mt-row grid-cols-1 grid-rows-subgrid pb-panel md:pb-section">
             <div data-surface="plate" className="relative grid h-45 place-items-center overflow-hidden md:h-71">
-              <Image src={`/art/${product.id}.svg`} alt="" width={400} height={400} unoptimized className="h-2/3 w-auto max-w-7/8 object-contain" />
+              <Image src={`/art/${product.id}.svg`} alt="" width={400} height={400} unoptimized className="h-2/3 max-h-54 w-auto max-w-7/8 object-contain md:max-h-85" />
               <FavouriteButton productId={product.id} name={product.name} marked={marked.has(product.id)} />
             </div>
             <div className="mt-snug flex flex-col gap-hair md:mt-item">
