@@ -7,9 +7,9 @@
 | A1 | Catalogo | `/` | visitor | US-1, US-11, US-12, US-15 | — |
 | A2 | Carrello | `/cart` | visitor | US-1, US-2, US-13 | E, Er, S |
 | A3 | Pagina non trovata | `*` | visitor | US-5 | — |
-| A4 | Ricerca nel catalogo (1.1.0) | `/?q=` | visitor | US-6, US-12 | E |
-| A5 | Assistente | `/` | visitor | US-8, US-9, US-14 | Er |
-| A6 | Preferiti (1.2.0) | `/favourites` | visitor | US-10 | E |
+| A4 | Ricerca nel catalogo (1.1.0) | `/?q=` | visitor | US-6, US-12, US-15 | E |
+| A5 | Assistente | `/` | visitor | US-8, US-9, US-14, US-15 | Er |
+| A6 | Preferiti (1.2.0) | `/favourites` | visitor | US-10, US-15 | E |
 | A7 | Pagina di un progetto, con le recensioni (1.3.0) | `/projects/[id]` | visitor, customer | US-11, US-15 | E, Er, S |
 
 ## B — Accesso
@@ -26,7 +26,7 @@
 |---|---|---|---|---|---|
 | C1 | Pagamento | `/checkout` | customer | US-4 | Er |
 | C2 | I miei ordini | `/orders` | customer | US-5 | E |
-| C3 | Dettaglio dell'ordine | `/orders/[id]` | customer | US-4, US-5, US-11, US-13 | S |
+| C3 | Dettaglio dell'ordine | `/orders/[id]` | customer | US-4, US-5, US-11, US-13, US-15 | S |
 | C4 | Ricevuta dell'ordine | `/orders/[id]/receipt` | customer | US-5 | — |
 
 Le schermate delle recensioni (A7, A1 e C3) sono in `docs/wireframes/png/`, non sulla lavagna: approvate da chi mantiene il progetto il 29 dicembre 2026. `A7-desktop` e `A7-phone` mostrano chi ha comprato, `A7-published` la recensione appena pubblicata, `A7-visitor` chi non è entrato.
