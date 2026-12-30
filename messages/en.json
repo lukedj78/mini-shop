@@ -197,6 +197,8 @@
     "published": "Your review is published.",
     "saved": "Your review has changed.",
     "deleted": "Your review is deleted.",
+    "notPublished": "Your session ended, so your review was not published. Sign in again and what you wrote will be here.",
+    "notDeleted": "Your session ended, so your review was not deleted. Sign in again to delete it.",
     "publishedOn": "Published on {date}",
     "edit": "Edit",
     "delete": "Delete",

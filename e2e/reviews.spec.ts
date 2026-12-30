@@ -138,6 +138,92 @@ test('who has not bought it reads why, and a request sent around the page is ref
   await stranger.context().close()
 })
 
+/** From the panel of the project, back in with the same account or another one. */
+async function signInAgain(page: Page, email: string, id: string) {
+  await page.getByRole('main').getByRole('link', { name: 'Entra', exact: true }).click()
+  await page.getByLabel('Email').fill(email)
+  await page.getByRole('button', { name: 'Ricevi un codice' }).click()
+  await page.getByRole('textbox', { name: 'Codice' }).fill(await readCode(page))
+  await page.getByRole('button', { name: 'Entra', exact: true }).click()
+  await page.getByRole('link', { name: 'Non ora' }).click()
+  await expect(page).toHaveURL(pageOf(id))
+}
+
+for (const ends of ['when it is sent', 'in another tab']) {
+  test(`a review whose session ends ${ends} says it did not go out, and is still there after signing in`, async ({ page }) => {
+    const id = 'razzo-da-scrivania'
+    const email = await register(page)
+    buy(email, id)
+    await page.goto(pageOf(id))
+    await page.getByRole('radio', { name: '4 stelle' }).click()
+    await page.getByLabel('Commento, se vuoi').fill('Bello.\nE dritto.')
+    await page.context().clearCookies()
+    if (ends === 'when it is sent') await page.getByRole('button', { name: 'Pubblica' }).click()
+    else await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+    const lost = page.getByRole('main').getByText('la recensione non è stata pubblicata')
+    await expect(lost).toBeVisible()
+    expect(reviewsOf(email)).toEqual([])
+    await page.reload()
+    await expect(lost).toBeVisible()
+
+    await signInAgain(page, email, id)
+    await expect(page.getByRole('radio', { name: '4 stelle' })).toBeChecked()
+    await expect(page.getByLabel('Commento, se vuoi')).toHaveValue('Bello.\nE dritto.')
+    await page.getByRole('button', { name: 'Pubblica' }).click()
+    await expect(mine(page).getByRole('button', { name: 'Modifica' })).toBeFocused()
+    expect(reviewsOf(email)).toEqual([{ product_id: id, stars: 4 }])
+
+    // A change is kept too, and once cancelled it does not come back.
+    await page.getByRole('button', { name: 'Modifica' }).click()
+    await page.getByRole('radio', { name: '2 stelle' }).click()
+    await page.context().clearCookies()
+    await page.getByRole('button', { name: 'Salva' }).click()
+    await expect(lost).toBeVisible()
+    await signInAgain(page, email, id)
+    await expect(page.getByRole('radio', { name: '2 stelle' })).toBeChecked()
+    await page.getByRole('button', { name: 'Annulla' }).click()
+    await expect(mine(page).getByRole('img', { name: '4 su 5' })).toBeVisible()
+    await page.reload()
+    await expect(mine(page).getByRole('img', { name: '4 su 5' })).toBeVisible()
+
+    // A deletion says it did not happen.
+    await page.getByRole('button', { name: 'Elimina' }).click()
+    await page.context().clearCookies()
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Elimina' }).click()
+    await expect(page.getByRole('main').getByText('la recensione non è stata eliminata')).toBeVisible()
+    expect(reviewsOf(email)).toHaveLength(1)
+  })
+}
+
+test('what one person wrote is not there for another, nor after leaving the page while signed in', async ({ page, browser }) => {
+  const id = 'razzo-da-scrivania'
+  const next = await browser.newPage()
+  const other = await register(next)
+  await next.close()
+  buy(other, id)
+  buy(await register(page), id)
+  const comment = page.getByLabel('Commento, se vuoi')
+  await page.goto(pageOf(id))
+  await comment.fill('Ci ho ripensato.')
+  await page.getByRole('link', { name: 'Torna al catalogo' }).click()
+  await expect(page).toHaveURL(`/#${id}`)
+  await page.context().clearCookies()
+  await page.goto(pageOf(id))
+  await expect(page.getByRole('main').getByRole('link', { name: 'Entra', exact: true })).toBeVisible()
+  await expect(page.getByText('non è stata pubblicata')).toHaveCount(0)
+
+  buy(await register(page), id)
+  await page.goto(pageOf(id))
+  await comment.fill('Solo mio.')
+  await page.context().clearCookies()
+  await page.getByRole('radio', { name: '4 stelle' }).click()
+  await page.getByRole('button', { name: 'Pubblica' }).click()
+  await expect(page.getByText('non è stata pubblicata')).toBeVisible()
+  await signInAgain(page, other, id)
+  await expect(comment).toHaveValue('')
+  expect(await page.evaluate(() => JSON.stringify(sessionStorage))).not.toContain('Solo mio.')
+})
+
 // Links kept from when the reviews had a page of their own.
 for (const [path, enter, name] of [
   ['', 'Entra', 'Trottola'],
