@@ -300,7 +300,7 @@ const SERVICE = new RegExp(
   [
     /\b(servizio|assistenza) clienti\b|\bcustomer (service|support|care)\b/u,
     /\b(sono|come)( un[ao]?)?( vostr[oa])? cliente\b|\b(i['’]?m|i am|as) an? (\p{L}+ )?customer\b/u,
-    /\b(qualcuno|nessuno)( di voi| qui| che)* ((mi|ci)|(lo )?(sa|saprebbe|può|potrebbe|riesce|controll\p{L}+|verific\p{L}+|conferm\p{L}+|spieg\p{L}+))(?!\p{L})|\bmi sa dire qualcuno\b|(?<!\p{L})c['’]è (qualcuno|nessuno)( qui)?(?=[?!.]|, (?!oltre|che\b))/u,
+    /\b(qualcuno|nessuno)( di voi| qui| che)* ((mi|ci)|(lo )?(sa|saprebbe|può|potrebbe|riesce|controll\p{L}+|verific\p{L}+|conferm\p{L}+|spieg\p{L}+))(?!\p{L})|\bmi sa dire qualcuno\b|(?<!\p{L})c['’]è (qualcuno|nessuno)( qui)?(?=[?!.]|, (?![^?!.]*\b(che|ad?) (ha|hanno|abbia|abbiano|aver)\b))/u,
     /\b(any|some|no)(one|body)( please| here| there)? (tell|help|say|show|explain|confirm|check|see|look|know|sent|told|answered|replied)\b|\b(any|some)(one|body) there\b/u,
   ]
     .map(({ source }) => source)
@@ -316,7 +316,8 @@ const PAID_BY_OTHERS = new RegExp(
     `\\bpagat[oaie] da(gli|lle|lla|i)? (${PEOPLE.source})\\b`,
     // "How do people pay?" is about paying here: only what they paid, or how much they pay, is of others.
     '\\b(others|(other )?(people|customers|buyers)|everyone|everybody|(any|some)(one|body) else)( have| has| usually| already)* (paid|spent)\\b',
-    '\\bhow much (do|does|did) (others|(\\p{L}+ )?(people|customers|buyers)|everyone|everybody|(any|some)(one|body) else)( usually)? (pay|spend)\\b(?! (for )?(shipping|delivery))',
+    '\\b(what|how much|why) did (the )?(others|(other )?(people|customers|buyers)) (usually )?(pay|spend)\\b(?! with)',
+    '\\bhow much (do|does|did) (the )?(others|other (people|customers|buyers)|(\\p{L}+ )?(people|customers|buyers)|everyone|everybody|(any|some)(one|body) else)( usually)? (pay|spend)\\b(?!.*\\b(ship|deliver|post(age|al)|fees?|checkout|paypal|card|cash|vat|tax))',
   ].join('|'),
   'u',
 )
