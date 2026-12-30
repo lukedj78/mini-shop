@@ -122,6 +122,12 @@ Before saying a feature works, prove it on the running app with this project's v
   (Ingranaggio a sedici denti), on a phone and on a computer.
 - A browser test looks inside the list or the region it is about, by its accessible name, never through the whole page: another box added
   later must not break it.
+- A change to how the assistant reads questions (`agent/lib/program.ts`): before asking for a review, compare its answers with those of
+  `develop` on a few hundred questions, in both languages, and look at every one that changed. A word added for one loses another.
+
+## Merging
+
+- Run `gitflow.py ready` alone, never piped into another command, which hides its refusal. Merge only when it exits with 0.
 
 <!-- BEGIN:scrum-flow -->
 ## Issues on GitHub: whoever does the work moves them

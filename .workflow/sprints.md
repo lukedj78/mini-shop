@@ -89,6 +89,26 @@ Dal 30 dicembre 2026 al 12 gennaio 2027. Obiettivo: chi guarda un progetto torna
 - Fuori dal conto: #234, il disegno deformato nell'anteprima di un collegamento condiviso
 - Libro di prova: `docs/test-book/sprint-4.md`
 
+### Verifica
+
+Obiettivo raggiunto il 30 dicembre 2026, il primo giorno: 2 issue, 3 punti, nessuna riportata.
+
+- «Torna al catalogo» riporta al filtro, alla ricerca e all'ordine che si erano scelti, e al progetto da cui si era partiti.
+- L'assistente propone fino a tre progetti simili a quello che gli si nomina, anche entro un tempo.
+- Corretti tre errori: il disegno schiacciato nell'anteprima dei collegamenti (#234), le mezz'ore ignorate dall'assistente (#241), gli acquisti degli altri presi per i propri ordini (#242).
+
+Libro di prova: 22 casi su 22 superati. La prova libera ha trovato quattro errori: #245, #246, #247, #248.
+
+Tutto è su `develop`, non ancora pubblicato: la versione che si usa è la 1.1.0.
+
+### Retrospettiva
+
+Guardare la pagina con il disegno più alto, regola nata nello sprint 3, qui non è servita: nessun disegno è uscito dal riquadro.
+
+- La #244 è tornata indietro sei volte. Ogni parola aggiunta per una domanda ne faceva sbagliare un'altra vicina, e si è fermata solo confrontando le risposte di prima e di dopo su un elenco fisso → scrivere in `AGENTS.md` che chi cambia come l'assistente legge le domande fa quel confronto prima di chiedere la lettura. proposta
+- La #243 è stata unita da un agente anche se `gitflow.py ready` diceva di no: il comando era seguito da un altro, che ha nascosto il rifiuto → scrivere in `AGENTS.md` che quel comando si lancia da solo e si unisce solo se finisce bene. proposta
+- Il controllo della #240 si è fermato dopo 15 minuti mentre scaricava il browser, e gli agenti non possono rilanciarlo → dare a quel passaggio un limite suo, di pochi minuti, e un secondo tentativo. proposta
+
 ## Fuori dallo sprint
 
 - Sfogliare il catalogo per tipo: tra le idee dopo lo Sprint 3 (#217), non scelta per ora
