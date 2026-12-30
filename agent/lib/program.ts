@@ -177,15 +177,17 @@ const ONESELF =
 const AN_ORDER = /\bordin[ei]\b|\b(the|an|this|that|your|last|latest|which|what) orders?\b|\border(s|ed)? \d/
 /** Other people, wherever the question names them: "gli altri cosa comprano?", "cosa hanno comprato?", "what do people usually buy?". */
 const OTHERS =
-  /\b(altri(?! (progett|ordin|acquist))|altre persone|le altre(?! )|gente|persone|client[ei]|utenti|tutti(?! (i|gli|quelli)\b)|qualcuno|nessuno|(qualcun|nessun) altro|chi (lo |la |l['’])?(ha (\p{L}+ )?(comprat|acquistat|ordinat|pres)[oaie]|compra|acquista|ordina)|others|people|(any|some|every|no)(one|body)|customers?|buyers|users|shoppers|who(['’]s|['’]ve)?( \p{L}+){0,2} (buys?|bought|orders?|ordered|purchased?))\b|\bhanno (\p{L}+ )?(comprat|acquistat|ordinat)|\b(compr|acquist|ordin)ano\b/u
+  /\b(altri(?! (progett|ordin|acquist))|altre persone|le altre(?! )|gente|persone|client[ei]|utenti|tutti(?! (i|gli|quelli)\b)|qualcuno|nessuno|(qualcun|nessun) altro|chi (altro |altri )?(lo |la |l['’])?(ha (\p{L}+ )?(comprat|acquistat|ordinat|pres|scelt)[oaie]|compra|acquista|ordina|prende|sceglie)|da chi|others|people|(any|some|every|no)(one|body)|customers?|buyers|users|shoppers|who(['’]s|['’]ve)?( \p{L}+){0,2} (buys?|bought|orders?|ordered|purchased?))\b|\bhanno (\p{L}+ )?(comprat|acquistat|ordinat)|\b(compr|acquist|ordin)ano\b/u
+/** Whom one asks about a purchase of one's own, not who bought. */
+const SERVICE = /\b(servizio|assistenza) clienti\b|\bcustomer (service|support|care)\b/g
 /** What is bought in general, by nobody in particular: "cosa si compra con il vaso?", "what's usually bought with the vase?", "il più comprato". */
 const IN_GENERAL =
-  /\bdi solito\b|\bspesso\b|\binsieme\b|\b(cosa|cos['’]altro|che|quali)\b.*\b(comprat|acquistat|ordinat)[oaie] con (il|lo|la|i|gli|le|un|una|l['’])|\bsi (compra|acquista|ordina)\b.*\bcon (il|lo|la|un|una|l['’])(?! ?carta)|\bcon (il|lo|la|un|una|l['’])(?! ?carta).*\bsi (compra|acquista|ordina)\b|\bpi[uù] (comprat|acquistat|ordinat)|\bordinat[ie] (per|dal)\b|\busually\b|\boften\b|\btogether\b|\b(what|which)\b.*\b(bought|purchased|ordered) with (the|a|an)\b|\bmost (often )?(bought|purchased|ordered)\b|\bordered by\b/
+  /\bdi solito\b|\bspesso\b|\binsieme\b|\b(viene|vengono) (\p{L}+ )?(comprat|acquistat|ordinat)|\b(cosa|cos['’]altro|che|quale|quali)\b.*\b(comprat|acquistat|ordinat)[oaie] con (il|lo|la|i|gli|le|un|una|l['’])|\bsi (compra|acquista|ordina)\b.*\bcon (il|lo|la|un|una|l['’])(?! ?carta)|\bcon (il|lo|la|un|una|l['’])(?! ?carta).*\bsi (compra|acquista|ordina)\b|\bpi[uù] (comprat|acquistat|ordinat)|\bordinat[ie] (per|dal)\b|\busually\b|\boften\b|\btogether\b|\b(what|which)\b.*\b(bought|purchased|ordered) with (the|a|an)\b|\bmost (often )?(bought|purchased|ordered)\b|\bordered by\b/u
 /** The purchase of a day, its price, a parcel on its way: of the person asking, even with "insieme" or "with the" beside it. */
-const UNSAID = /\bdov['’]|\barriv|\bspedi|\bconsegn|\bieri\b|\bscors[oa]\b|\bcost(at|av)[oaie]\b|\bstato d|\bpartit[oaie]\b|\bscont|\bwhere\b|\bhow much\b|\bstatus\b|\bdiscount|\bdeliver|\bship|\byesterday\b|\blast (week|month)\b/
+const UNSAID = /\ba che punto\b|\bche fine\b|\bwhat happened\b|\bdov['’]|\barriv|\bspedi|\bconsegn|\bieri\b|\bscors[oa]\b|\bcost(at|av)[oaie]\b|\bcost\b|\bprezzo aveva\b|\bstato d|\bpartit[oaie]\b|\bscont|\bwhere\b|\bhow much\b|\bstatus\b|\bdiscount|\bdeliver|\bship|\byesterday\b|\blast (week|month)\b/
 /** "Cosa compra la gente?", "what do people buy?": the same words also ask the assistant to buy. */
 const BUYS = /\b(si )?(compra|acquista|ordina)\b|\b(buys?|buying|orders?|purchases?)\b/g
-const WHAT = /\b(cosa|cos['’]altro|che|quali|altro|what|which)\b/
+const WHAT = /\b(cosa|cos['’]altro|che|quale|quali|altro|what|which)\b/
 /** What one can buy, needs or gets: "what can people buy here?", "what to buy for people who love chess?". Not "can you tell me what people buy?". */
 const MAY = /\bpuò(?!\p{L})|\b(possono|should|may|(can|could)(?! you\b)|would you|riceve|succede|happens|needs?|(?<!\b(like|love|tend) )to (buy|order))\b/u
 /** "Compra quello che comprano gli altri", "can you buy…": asked of the assistant. */
@@ -196,7 +198,7 @@ const DO_BUY = /^((puoi|mi|please|can you|could you) )*(compra|acquista|ordina|b
  * here, and what was bought is theirs unless the question names others or asks what is bought in general.
  */
 function withoutOthersBuying(question: string) {
-  const others = OTHERS.test(question)
+  const others = OTHERS.test(question.replace(SERVICE, ''))
   if (ONESELF.test(question) || AN_ORDER.test(question) || (!others && (!IN_GENERAL.test(question) || UNSAID.test(question)))) return question
   const usually = WHAT.test(question) && !MAY.test(question) && !DO_BUY.test(question)
   const left = question.replace(BOUGHT, '').replace(usually ? BUYS : '', '')
@@ -224,12 +226,14 @@ export function answer({ messages, userMessages, lastUserMessage, toolResults }:
   const locale: Locale = messages.findLast(({ text }) => /"locale":\s*"(it|en)"/.test(text))?.text.match(/"locale":\s*"(it|en)"/)?.[1] === 'en' ? 'en' : 'it'
   const t = TEXT[locale]
   const asked = messages.findLastIndex(({ role }) => role === 'user')
-  const last = (lastUserMessage ?? '').toLowerCase()
+  // One space at most, so that a long run of them costs the patterns nothing.
+  const plain = (text = '') => text.toLowerCase().replace(/\s+/g, ' ').trim()
+  const last = plain(lastUserMessage ?? '')
   // The reply to "Similar to which design?" goes on with the question before it, with the time it may have named.
   const wasAskedWhich = messages.slice(0, asked).findLast(({ role }) => role === 'assistant')?.text.includes(t.similarToWhich)
   // Every message comes with one that only says the language of the page.
-  const before = userMessages.filter((text) => !/"locale":/.test(text)).at(-2)?.toLowerCase()
-  const asWritten = wasAskedWhich && before && isName(last) ? `${before} ${last}` : last
+  const before = userMessages.filter((text) => !/"locale":/.test(text)).at(-2)
+  const asWritten = wasAskedWhich && before && isName(last) ? `${plain(before)} ${last}` : last
   const question = withoutOthersBuying(asWritten)
   const whatTheyBought = question !== asWritten && WHAT.test(asWritten) && !REVIEWS.test(question)
   // Tool results of earlier questions are still in the conversation: only those after the last question count.

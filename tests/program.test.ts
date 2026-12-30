@@ -167,6 +167,12 @@ describe('the assistant’s program', () => {
       expect(ask('Quanto costa la trottola?', 'it', projects).text).not.toMatch(/voto|recension/i)
     })
 
+    it('reads a question full of spaces at once', () => {
+      const started = performance.now()
+      ask(`Un regalo in 3${' '.repeat(50_000)}giorni`)
+      expect(performance.now() - started).toBeLessThan(500)
+    })
+
     it('does not take what others bought for an order either when no project is named', () => {
       expect(ask('Che cosa hanno comprato gli altri?')).toEqual({ text: expect.stringMatching(/^Posso consigliarti/) })
       expect(ask('E gli altri cosa hanno comprato?')).toEqual({ text: expect.stringMatching(/^Posso consigliarti/) })
@@ -264,6 +270,8 @@ describe('the assistant’s program', () => {
       ['it', 'Quanta gente ha comprato il vaso?'],
       ['it', 'C’è gente che ha già comprato il vaso?'],
       ['it', 'Qualcun altro ha comprato il vaso?'],
+      ['it', 'Chi altro ha comprato il vaso?'],
+      ['it', 'Da chi è stato comprato il vaso?'],
       ['it', 'Nessun altro ha comprato il vaso?'],
       ['it', 'Un altro cliente ha comprato il vaso?'],
       ['en', 'Has another customer bought the vase?'],
@@ -299,6 +307,8 @@ describe('the assistant’s program', () => {
       ['it', 'Cosa hanno comprato con il vaso?'],
       ['en', 'What are people buying with the vase?'],
       ['it', 'Cosa hanno comprato tutti con il vaso?'],
+      ['it', 'Cosa ha comprato chi ha scelto il vaso?'],
+      ['it', 'Quale progetto viene comprato con il vaso?'],
       ['it', 'Cosa è stato acquistato con il vaso?'],
       ['it', 'Che cosa è stato comprato insieme al vaso?'],
       ['it', 'Cosa si compra di solito con il vaso?'],
@@ -358,6 +368,11 @@ describe('the assistant’s program', () => {
       ['en', 'How much was the vase bought with the discount?'],
       ['en', 'How much was the vase ordered with the rocket?'],
       ['en', 'Who do I contact about the vase purchased?'],
+      ['it', 'Come contatto il servizio clienti per il vaso acquistato?'],
+      ['en', 'How do I contact customer service about the vase purchased?'],
+      ['it', 'A che punto è il vaso ordinato insieme alla trottola?'],
+      ['it', 'Che fine ha fatto il vaso ordinato con la trottola?'],
+      ['en', 'What happened to the vase ordered with the rocket?'],
       ['en', 'Can you tell me what I bought?'],
       ['en', 'Which orders did I make for other people?'],
       ['it', 'Il vaso comprato ieri, quando arriva?'],
