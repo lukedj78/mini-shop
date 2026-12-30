@@ -50,10 +50,47 @@ describe('the assistant’s program', () => {
     ['Something that prints in an hour and 30 minutes', 90],
     ['Qualcosa che si stampa in sette ore e mezza', 450],
     ['Qualcosa da stampare in 0 minuti', 1],
+    ['Che cosa si stampa in un’ora e un quarto?', 75],
+    ['Che cosa si stampa in due ore e tre quarti?', 165],
+    ['Che cosa si stampa in tre quarti d’ora?', 45],
+    ['Something that prints in an hour and a quarter', 75],
+    ['Something that prints in a quarter of an hour', 15],
+    ['Che cosa si stampa in non più di 3 ore?', 180],
+    ['Something that doesn’t take more than 2 hours', 120],
     ['Quanto costa la trottola?', undefined],
     ['How much is the desk rocket?', undefined],
   ])('looks in the catalogue for «%s»', (question, maxPrintMinutes) => {
     expect(ask(question).toolCalls).toEqual([{ name: 'find_projects', input: { locale: 'it', maxPrintMinutes } }])
+  })
+
+  it.each([
+    ['it', 'Che cosa si stampa in più di 3 ore?', { minPrintMinutes: 181 }],
+    ['it', 'Qualcosa oltre le 3 ore', { minPrintMinutes: 181 }],
+    ['it', 'Più di mezz’ora', { minPrintMinutes: 31 }],
+    ['it', 'Almeno 3 ore di stampa', { minPrintMinutes: 180 }],
+    ['it', 'Un progetto da 3 ore o più', { minPrintMinutes: 180 }],
+    ['it', 'Più di un’ora ma meno di 3 ore', { minPrintMinutes: 61, maxPrintMinutes: 180 }],
+    ['it', 'Il più votato tra quelli da più di 3 ore', { minPrintMinutes: 181, bestRatedFirst: true }],
+    ['it', 'Qualcosa di simile al vaso in più di 3 ore', { minPrintMinutes: 181, likeId: 'vaso-a-spirale' }],
+    ['en', 'Something like the vase that takes more than 3 hours', { minPrintMinutes: 181, likeId: 'vaso-a-spirale' }],
+    ['en', 'Something that takes at least 90 minutes', { minPrintMinutes: 90 }],
+  ])('asks for longer prints, %s: «%s»', (locale, question, input) => {
+    expect(ask(question, locale).toolCalls).toEqual([{ name: 'find_projects', input: { locale, ...input } }])
+  })
+
+  it.each([
+    ['it', 'Più di 9 ore', 'Nessun progetto si stampa in più di 9 ore.'],
+    ['it', 'Almeno 9 ore', 'Nessun progetto si stampa in 9 ore o più.'],
+    ['it', 'Simile al vaso, in più di 9 ore', 'Nessun progetto simile si stampa in più di 9 ore.'],
+    ['en', 'More than 9 hours but under 10 hours', 'No design prints in more than 9 hours and 10 hours or less.'],
+  ])('says so when nothing takes that long, %s: «%s»', (locale, question, text) => {
+    expect(ask(question, locale, []).text).toBe(text)
+  })
+
+  it('asks which project when the one named is not on sale', () => {
+    const asked = request('Hai qualcosa di simile alla trottola?', 'it', [])
+    const [found] = asked.toolResults
+    expect(answer({ ...asked, toolResults: [{ ...found!, output: { projects: [], notOnSale: true } }] })).toEqual({ text: 'A quale progetto deve somigliare? Dimmi il nome, per esempio Vaso a spirale.' })
   })
 
   it.each([
