@@ -7,6 +7,7 @@ import { readSort, readTime } from '@/lib/shop/catalogue'
 import { Catalogue } from './_components/catalogue'
 import { GoneNotice } from './_components/gone-notice'
 import { Hero } from './_components/hero'
+import { RememberCatalogue } from './_components/last-catalogue'
 import { SearchResults } from './_components/search-results'
 
 export default async function CatalogPage({ params, searchParams }: PageProps<'/[locale]'>) {
@@ -19,6 +20,7 @@ export default async function CatalogPage({ params, searchParams }: PageProps<'/
   if (searched)
     return (
       <PageBody>
+        <RememberCatalogue view={view} />
         {/* A new search starts without the last one's notice. */}
         <GoneNotice key={searched}>
           <SearchResults name={searched} view={view} />
@@ -27,6 +29,7 @@ export default async function CatalogPage({ params, searchParams }: PageProps<'/
     )
   return (
     <>
+      <RememberCatalogue view={view} />
       <Hero />
       <PageBody>
         <GoneNotice>

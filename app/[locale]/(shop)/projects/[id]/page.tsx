@@ -14,6 +14,7 @@ import { getAlsoBought, getFavourites, getProducts, getSimilar } from '@/lib/que
 import { PREVIEW } from '@/lib/shop/preview'
 import { AddButton } from '../../_components/add-button'
 import { FavouriteButton } from '../../_components/favourite-button'
+import { BackToCatalogue } from '../../_components/last-catalogue'
 import { OtherProjects } from './_components/other-projects'
 import { OwnReview, UnsentReview } from './_components/own-review'
 import { ShareButton } from './_components/share-button'
@@ -66,9 +67,7 @@ export default async function ProjectPage({ params }: Props) {
   return (
     <>
       <div className="flex flex-col items-start gap-tight">
-        <ButtonLink href={`/#${id}`} variant="link-ink" className="min-h-11">
-          {t('back')}
-        </ButtonLink>
+        <BackToCatalogue productId={id}>{t('back')}</BackToCatalogue>
         <div className="grid grid-cols-1 items-center gap-row self-stretch lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-section">
           <div data-surface="plate" className="relative grid h-75 place-items-center overflow-hidden md:h-120">
             <Image src={`/art/${id}.svg`} alt="" width={400} height={400} unoptimized className="h-56.25 w-auto max-w-7/8 object-contain md:h-90" />
