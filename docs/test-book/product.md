@@ -413,6 +413,17 @@ in every sprint. The rest runs at every release.
   3. Premere «Elimina» e confermare
 - **Expected:** il voto e la media cambiano subito e la data resta la prima. Con «Annulla» la recensione resta. Dopo la conferma sparisce, torna il modulo vuoto e il catalogo non mostra più niente sotto il Razzo
 
+### recensione-sessione-finita — la recensione non si perde se la sessione finisce
+
+- **Must:** no
+- **From:** US-11
+- **Given:** `ada@example.com`, telefono, sito in italiano, nessuna recensione sul Razzo da scrivania
+- **Steps:**
+  1. Aprire le recensioni del Razzo, scegliere 4 stelle e scrivere un commento
+  2. In un'altra scheda premere «Esci», tornare alla prima e, se il modulo c'è ancora, premere «Pubblica»
+  3. Premere «Entra» e rientrare con lo stesso account
+- **Expected:** un avviso dice che la recensione non è stata pubblicata, e nelle recensioni non compare. Dopo l'accesso ci sono ancora le 4 stelle e il commento, da pubblicare
+
 ### recensione-chi-non-ha-comprato — chi non ha comprato non può recensire
 
 - **Must:** no

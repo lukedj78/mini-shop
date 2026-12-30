@@ -11,7 +11,7 @@ import { getUser } from '@/lib/queries/session'
 import { getFavourites, getProducts } from '@/lib/queries/shop'
 import { AddButton } from '../../_components/add-button'
 import { FavouriteButton } from '../../_components/favourite-button'
-import { OwnReview } from './_components/own-review'
+import { OwnReview, UnsentReview } from './_components/own-review'
 
 type Props = PageProps<'/[locale]/projects/[id]'>
 
@@ -102,6 +102,7 @@ async function ReviewerPanel({ productId, name }: { productId: string; name: str
   if (!user)
     return (
       <SummaryPanel title={t('buyersTitle')}>
+        <UnsentReview productId={productId} />
         <p>{t('buyersText')}</p>
         <ButtonLink href={{ pathname: '/login', query: { next: `/projects/${productId}#recensioni` } }} className="self-start">
           {t('enter')}
@@ -122,6 +123,7 @@ async function ReviewerPanel({ productId, name }: { productId: string; name: str
         key={user.id}
         productId={productId}
         project={name}
+        account={user.id}
         author={user.name}
         own={own && { stars: own.stars, comment: own.comment ?? '', date: format.dateTime(own.createdAt, 'day') }}
       />
