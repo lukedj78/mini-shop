@@ -48,7 +48,8 @@ test('every drawing of the catalogue is whole on its plate', async ({ page }) =>
       await page.setViewportSize({ width, height: 800 })
       await page.goto('/')
       const drawings = page.locator('li [data-surface="plate"] img')
-      await expect(drawings).toHaveCount(8)
+      // Not a count: other tests take projects off sale for a moment, in the same shop.
+      await expect(drawings.first()).toBeVisible()
       const cut = await drawings.evaluateAll(async (images: HTMLImageElement[]) => {
         for (const image of images) image.loading = 'eager'
         await Promise.all(images.map((image) => image.decode()))
