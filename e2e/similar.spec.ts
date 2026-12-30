@@ -25,6 +25,25 @@ test('a project shows those like it, and never twice the same one', async ({ pag
   await page.goto('/projects/vaso-a-spirale')
   await expect(page.getByRole('list', { name: 'Chi ha comprato questo ha comprato anche' }).getByRole('heading', { name: 'Paralume a coste' })).toBeVisible()
   await expect(names).toHaveText(['Razzo da scrivania', 'Portapenne esagonale'])
+
+  // The assistant names it all the same: leaving it out would tell what others bought.
+  await page.addStyleTag({ content: 'html { font-size: 100% }' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  const panel = page.getByRole('dialog', { name: 'Assistente' })
+  const ask = async (question: string) => {
+    await page.getByLabel('La tua domanda').fill(question)
+    await page.getByRole('button', { name: 'Invia' }).click()
+  }
+  await page.getByRole('button', { name: 'Assistente' }).click()
+  await ask('Hai qualcosa di simile al Vaso a spirale?')
+  await expect(panel.getByText('I più simili sono Paralume a coste, Razzo da scrivania e Portapenne esagonale.')).toBeVisible()
+  await expect(panel.getByRole('link', { name: /di stampa/ })).toHaveText([/^Paralume a coste/, /^Razzo da scrivania/, /^Portapenne esagonale/])
+  await expect(panel.getByText('io posso solo consigliare')).toBeVisible()
+  await expect(panel).not.toContainText('comprato')
+  await ask('E qualcosa di simile al vaso in meno di un’ora?')
+  await expect(panel.getByText('Nessun progetto simile si stampa in 1 ora o meno.')).toBeVisible()
+  await panel.getByRole('link', { name: /^Paralume a coste/ }).press('Enter')
+  await expect(page).toHaveURL('/projects/paralume-a-coste')
 })
 
 test('a similar project opens from the keyboard, in the language of the page', async ({ page }) => {

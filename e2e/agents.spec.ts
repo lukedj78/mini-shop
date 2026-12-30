@@ -107,6 +107,19 @@ test('over MCP there is only the catalogue', async ({ baseURL, request, page }) 
   const found = await client.callTool({ name: 'find_projects', arguments: { maxPrintMinutes: 60, locale: 'en' } })
   expect(found.structuredContent).toMatchObject({ projects: expect.arrayContaining([expect.objectContaining({ id: 'trottola', printMinutes: 50, price: '€0.35' })]) })
 
+  // What is similar, as the project's page says it, and nothing more about why.
+  const similar = await client.callTool({ name: 'find_projects', arguments: { likeId: 'ingranaggio-a-sedici-denti' } })
+  expect(similar.structuredContent).toMatchObject({ projects: [{ id: 'manopola-zigrinata' }] })
+  expect(JSON.stringify(similar)).not.toContain('labels')
+  for (const [likeId, maxPrintMinutes, ids] of [
+    ['vaso-a-spirale', 200, ['razzo-da-scrivania', 'portapenne-esagonale']],
+    ['vaso-a-spirale', 60, []],
+    ['drago', 1000, []],
+  ] as const) {
+    const { structuredContent } = await client.callTool({ name: 'find_projects', arguments: { likeId, maxPrintMinutes } })
+    expect((structuredContent as { projects: { id: string }[] }).projects.map(({ id }) => id)).toEqual(ids)
+  }
+
   // The vote and how many gave it, never their words or names.
   const email = await register(page, '/', undefined, 'Nome Riservato')
   buy(email, 'torre-degli-scacchi')

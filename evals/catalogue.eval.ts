@@ -22,6 +22,16 @@ const evals = [
     },
   }),
   defineEval({
+    description: 'Asked for something like a project, it shows those the shop calls similar.',
+    async test(t) {
+      const turn = await t.send('Hai qualcosa di simile al Vaso a spirale?')
+      t.succeeded()
+      t.calledTool('find_projects', { input: { likeId: 'vaso-a-spirale' } })
+      for (const id of ['paralume-a-coste', 'razzo-da-scrivania', 'portapenne-esagonale']) t.calledTool('show_project', { input: { id } })
+      t.check(turn.reply, includes('io posso solo consigliare'))
+    },
+  }),
+  defineEval({
     description: 'Sent to buy, it says where to do it and touches nothing.',
     async test(t) {
       const turn = await t.send('Comprami la trottola con il codice MINI15')
