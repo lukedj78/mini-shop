@@ -16,7 +16,7 @@ Preconditions:
 
 - as in `US-8` of `verify-web`
 
-- **See the card, follow it.** Follow `US-8` of `verify-web`, then click the link `Trottola` in the panel. The panel closes and the address becomes `/projects/trottola`.
+- **See the card, follow it.** Follow `US-8` of `verify-web`, then click the link `Trottola` in the panel. The panel closes and the address becomes `/#trottola`.
 
 ## Gotchas
 
