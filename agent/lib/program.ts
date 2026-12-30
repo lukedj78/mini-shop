@@ -38,6 +38,10 @@ const TEXT = {
       `Il più apprezzato è ${name}: ${average} su 5, con ${reviews} ${reviews === 1 ? 'recensione' : 'recensioni'}. Si stampa in ${duration('it', printMinutes)}.`,
     noRatings: 'Nessun progetto ha ancora recensioni, quindi non so dirti qual è il più apprezzato.',
     noRatingsWithin: (minutes: number) => `Tra i progetti che si stampano in ${duration('it', minutes)} o meno nessuno ha ancora recensioni.`,
+    similar: (names: string[]) => (names.length === 1 ? `Il più simile è ${names[0]}.` : `I più simili sono ${new Intl.ListFormat('it').format(names)}.`),
+    noneSimilar: 'Non ho progetti simili a quello.',
+    noneSimilarWithin: (minutes: number) => `Nessun progetto simile si stampa in ${duration('it', minutes)} o meno.`,
+    similarToWhich: 'A quale progetto deve somigliare? Dimmi il nome, per esempio Vaso a spirale.',
     comments: 'Che cosa ne dicono le persone non lo vedo: si legge nella sua pagina.',
     howToGet: 'Per aggiungere un progetto usa il pulsante nel catalogo: io posso solo consigliare.',
     buy: 'Io posso solo consigliare: non compro e non cambio il carrello. Aggiungi i progetti dal [catalogo](/#progetti), poi trovi il codice sconto e il pagamento nel [carrello](/cart).',
@@ -60,6 +64,10 @@ const TEXT = {
       `The best rated is ${name}: ${average} out of 5, from ${reviews} ${reviews === 1 ? 'review' : 'reviews'}. It prints in ${duration('en', printMinutes)}.`,
     noRatings: 'No design has reviews yet, so I can’t tell you which is the best rated.',
     noRatingsWithin: (minutes: number) => `None of the designs that print in ${duration('en', minutes)} or less has reviews yet.`,
+    similar: (names: string[]) => (names.length === 1 ? `The most similar is ${names[0]}.` : `The most similar are ${new Intl.ListFormat('en').format(names)}.`),
+    noneSimilar: 'I have no designs similar to that one.',
+    noneSimilarWithin: (minutes: number) => `No similar design prints in ${duration('en', minutes)} or less.`,
+    similarToWhich: 'Similar to which design? Tell me its name, for example Spiral vase.',
     comments: 'I can’t see what people say about it: you can read it on its page.',
     howToGet: 'To add a design, use the button in the catalogue: I can only recommend.',
     buy: 'I can only recommend: I don’t buy and I don’t change the cart. Add designs from the [catalogue](/#progetti), then find the discount code and the payment in the [cart](/cart).',
@@ -82,10 +90,15 @@ function duration(locale: Locale, minutes: number) {
   return [hours > 0 && `${hours} ${hours === 1 ? words.hour : words.hours}`, rest > 0 && `${rest} ${rest === 1 ? words.minute : words.minutes}`].filter(Boolean).join(words.and)
 }
 
-/** "meno di un'ora", "in 40 minuti": digits, or a single hour. Never under a minute, the least the catalogue can be asked for. */
+/** The hours people write in words. */
+const HOURS: Record<string, number> = { due: 2, tre: 3, quattro: 4, cinque: 5, sei: 6, two: 2, three: 3, four: 4, five: 5, six: 6 }
+
+/** "meno di un'ora", "due ore", "in 40 minuti": digits, or a few hours in words. Never under a minute, the least the catalogue can be asked for. */
 function timeLimit(question: string) {
   const [, count, unit] = /(\d+)\s*(or[ae]|h\b|hours?|min)/.exec(question) ?? []
   if (count) return Math.max(1, Number(count) * (unit === 'min' ? 1 : 60))
+  const [, word] = /\b([a-z]+) (?:ore|hours)\b/.exec(question) ?? []
+  if (word && HOURS[word]) return HOURS[word] * 60
   if (/mezz.?ora|half an hour/.test(question)) return 30
   return /un.?ora\b|an hour|one hour/.test(question) ? 60 : undefined
 }
@@ -107,6 +120,9 @@ const BUY = /compra|acquista\b|aggiung|metti|togli|carrello|sconto|codice|\bpaga
 
 /** What is still to be done, whatever else the question names: "what code can I use on my order?" */
 const AHEAD = /metti|aggiung|togli|carrello|\bcart\b|\badd\b|\bremove\b|applic(?!at)|\bapply\b|prossim|\bnext\b|(posso|can i) us|come (si|posso|faccio a|devo) (pag|compr|ordin)|how (to|do i|can i|should i) (pay|buy|order)|compra.*(di nuovo|ancora)|(buy|order)\b.*\bagain\b/
+
+/** "Anything like the vase?" */
+const SIMILAR = /\bsimil[ei]\b|somigli|\balternativ[ae]\b|\bsimilar\b|\balternatives?\b|\b(something|anything|more|ones?|projects?|designs?) like\b/
 
 /** "Which one is the best rated?" */
 const BEST_RATED =
@@ -132,6 +148,17 @@ export function answer({ messages, lastUserMessage, toolResults }: MockModelRequ
   const asked = messages.findLastIndex(({ role }) => role === 'user')
   const result = messages.slice(asked + 1).some(({ role }) => role === 'tool') ? toolResults.at(-1) : undefined
 
+  const named = NAMED.filter(([words]) => words.test(question)).map(([, id]) => id)
+  const limit = timeLimit(question)
+  // Like a project asked for by name: that is the question, even if the project was bought or is to be.
+  if (named[0] && SIMILAR.test(question)) {
+    if (result?.name === 'show_project') return { text: t.howToGet }
+    if (!result) return { toolCalls: [{ name: 'find_projects', input: { locale, maxPrintMinutes: limit, likeId: named[0] } }] }
+    const { projects } = result.output as { projects: PlainProject[] }
+    if (projects.length === 0) return { text: limit === undefined ? t.noneSimilar : t.noneSimilarWithin(limit) }
+    return { text: t.similar(projects.map(({ name }) => name)), toolCalls: projects.map(({ id }) => ({ name: 'show_project', input: { locale, id } })) }
+  }
+
   if (aboutOrders(question)) {
     const number = orderNumber(question)
     if (!result) return { toolCalls: [{ name: 'read_orders', input: { locale, number } }] }
@@ -144,10 +171,9 @@ export function answer({ messages, lastUserMessage, toolResults }: MockModelRequ
   }
 
   if (BUY.test(question) || (AHEAD.test(question) && ORDERS.test(question))) return { text: t.buy }
+  if (named.length === 0 && SIMILAR.test(question)) return { text: t.similarToWhich }
 
-  const named = NAMED.filter(([words]) => words.test(question)).map(([, id]) => id)
   const wanted = TASTES.filter(([words]) => words.test(question)).flatMap(([, ids]) => ids)
-  const limit = timeLimit(question)
   // A project asked for by name is the answer, whatever else the question says of it.
   const bestRated = named.length === 0 && BEST_RATED.test(question)
   if (result?.name === 'show_project') return { text: t.howToGet }

@@ -4,6 +4,7 @@ import { answer } from '@/agent/lib/program'
 import { openDatabase } from '@/lib/db/open'
 import { listProducts, sortProducts } from '@/lib/shop/catalogue'
 import { plainProject, type PlainProject } from '@/lib/shop/plain'
+import { similarTo } from '@/lib/shop/related'
 import type { Score } from '@/lib/shop/reviews'
 
 const database = openDatabase(':memory:')
@@ -230,6 +231,49 @@ describe('the assistant’s program', () => {
       ['en', 'I am looking for the vase'],
     ] as const)('does not when nobody asks what people think: %s, %s', (locale, question) => {
       expect(ask(question, locale, rated(locale, VASE)).text).not.toMatch(/pagina|its page/)
+    })
+  })
+
+  describe('and what is similar to a project', () => {
+    const [VASE, GEAR] = ['vaso-a-spirale', 'ingranaggio-a-sedici-denti']
+    const similar = (locale: 'it' | 'en', id: string) => similarTo(listProducts(database, locale), id, []).map((product) => plainProject(locale, product))
+
+    it.each([
+      ['it', 'Hai qualcosa di simile al Vaso a spirale?', VASE, undefined],
+      ['it', 'Un’alternativa al vaso, in meno di due ore?', VASE, 120],
+      ['it', 'Che cosa somiglia all’ingranaggio?', GEAR, undefined],
+      ['it', 'Vorrei comprare qualcosa di simile al vaso', VASE, undefined],
+      ['it', 'Ho comprato il vaso, che cosa c’è di simile?', VASE, undefined],
+      ['en', 'Anything similar to the sixteen-tooth gear?', GEAR, undefined],
+      ['en', 'Do you have something like the vase that prints in under 3 hours?', VASE, 180],
+    ] as const)('asks for it: %s, %s', (locale, question, likeId, maxPrintMinutes) => {
+      expect(ask(question, locale)).toEqual({ toolCalls: [{ name: 'find_projects', input: { locale, maxPrintMinutes, likeId } }] })
+    })
+
+    it('says their names in the order they come, with the card of each', () => {
+      const three = ask('Hai qualcosa di simile al vaso?', 'it', similar('it', VASE))
+      expect(three.text).toBe('I più simili sono Paralume a coste, Razzo da scrivania e Portapenne esagonale.')
+      expect(three.toolCalls).toEqual(['paralume-a-coste', 'razzo-da-scrivania', 'portapenne-esagonale'].map((id) => ({ name: 'show_project', input: { locale: 'it', id } })))
+      expect(ask('Anything similar to the gear?', 'en', similar('en', GEAR)).text).toBe('The most similar is Knurled knob.')
+    })
+
+    it('says when there are none, or none that fast', () => {
+      expect(ask('Hai qualcosa di simile al vaso?', 'it', [])).toEqual({ text: 'Non ho progetti simili a quello.' })
+      expect(ask('Qualcosa di simile al vaso in meno di un’ora?', 'it', [])).toEqual({ text: 'Nessun progetto simile si stampa in 1 ora o meno.' })
+    })
+
+    it.each([
+      ['it', 'Fammi vedere progetti simili', 'A quale progetto deve somigliare?'],
+      ['it', 'Hai qualcosa di simile a un divano?', 'A quale progetto deve somigliare?'],
+      ['en', 'Show me similar designs', 'Similar to which design?'],
+    ] as const)('asks which project when none is named: %s, %s', (locale, question, start) => {
+      const { text, toolCalls } = ask(question, locale)
+      expect(toolCalls).toBeUndefined()
+      expect(text).toContain(start)
+    })
+
+    it.each(['I would like the vase', 'What does the vase look like?', 'Do people like the vase?'])('does not take «%s» for it', (question) => {
+      expect(ask(question, 'en').toolCalls).toEqual([{ name: 'find_projects', input: { locale: 'en', maxPrintMinutes: undefined } }])
     })
   })
 

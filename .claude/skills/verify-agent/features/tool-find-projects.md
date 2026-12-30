@@ -7,6 +7,7 @@ Lists the projects on sale with price, print time, average rating and number of 
 - `find-all` no filter: eight projects
 - `find-fast` a time limit
 - `find-best` with `bestRatedFirst`, the order of «Voto più alto» in the catalogue
+- `find-like` with `likeId`, the projects similar to one, as «Progetti simili» on its page
 - `find-mcp` the only tool listed over MCP
 
 ## How to get to it (user POV)
@@ -31,7 +32,11 @@ Preconditions:
 
 - **The votes.** With `"arguments":{"bestRatedFirst":true}` the projects somebody has reviewed come first. `rating` is `null` for the others, and never holds a comment or a name.
 
+- **What is similar.** With `"arguments":{"likeId":"vaso-a-spirale"}` come back, in this order, `paralume-a-coste`, `razzo-da-scrivania` and `portapenne-esagonale`; with `"maxPrintMinutes":200` too, only the last two. No label is ever returned.
+
 ## Gotchas
+
+- The page leaves out of «Progetti simili» what is already in «Chi ha comprato questo ha comprato anche»; the tool does not, or the missing name would tell what others bought.
 
 - A new shop has no reviews: every `rating` is `null` until somebody publishes one (`US-12` of `verify-web` does).
 
