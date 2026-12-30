@@ -119,6 +119,29 @@ Gli agenti sono tre, con permessi diversi:
   - Acceptance: l'ordine vale anche nella ricerca. Resta quando cerco, cambio lingua, ricarico o condivido l'indirizzo; il negozio non lo ricorda alla visita dopo. Un indirizzo con un ordine che non esiste mostra la vetrina.
   - Acceptance: la pagina «Preferiti» non cambia: resta dall'ultimo aggiunto.
 
+- **US-13.** Come cliente, voglio ricomprare un ordine già fatto, così ritrovo gli stessi progetti nel carrello senza cercarli. Prevista per la 1.3.0. (L'idea e le copie che si sommano le ha approvate chi mantiene il progetto il 30 dicembre 2026; dove è scritto «scelto dagli agenti», no.)
+  - Acceptance: nel dettaglio di un ordine «Ricompra» mette nel carrello tutti i suoi progetti ancora in vendita, con le stesse copie, e apre il carrello. Le copie si sommano a quelle già presenti.
+  - Acceptance: valgono i prezzi di oggi, non quelli dell'ordine. Il codice sconto dell'ordine non torna; quello già nel carrello resta. (Il codice: scelto dagli agenti.)
+  - Acceptance: nel carrello un avviso dice da quale ordine arrivano i progetti e nomina quelli non più in vendita, che non sono stati aggiunti.
+  - Acceptance: un progetto non supera le 99 copie: si ferma lì e l'avviso lo nomina. (Scelto dagli agenti: è il limite che il carrello ha già.)
+  - Acceptance: se nessun progetto dell'ordine è ancora in vendita, al posto del pulsante una frase lo spiega. (Scelto dagli agenti.)
+  - Acceptance: si ricompra solo un ordine proprio; quello di un'altra persona risulta inesistente. «Ricompra» non paga niente: si passa sempre dal carrello e dal pagamento.
+
+- **US-14.** Come visitatore, voglio che l'assistente tenga conto delle recensioni, così scelgo anche in base a chi ha già stampato. Prevista per la 1.3.0. (L'idea, e il fatto che i commenti non si riportano, li ha approvati chi mantiene il progetto il 30 dicembre 2026; dove è scritto «scelto dagli agenti», no.)
+  - Acceptance: quando l'assistente parla di un progetto recensito dice il voto medio e il numero di recensioni, uguali a quelli del catalogo. Se non ha recensioni non dice niente.
+  - Acceptance: a «qual è il più apprezzato?» risponde con il progetto che il catalogo mette primo per «Voto più alto». Se nessun progetto ha recensioni lo dice, e non ne inventa uno. (A parità vale la regola di US-12: scelto dagli agenti.)
+  - Acceptance: non riporta i commenti né i nomi di chi li ha scritti: i suoi strumenti non glieli danno. Per leggerli rimanda al progetto.
+  - Acceptance: la scheda del progetto nella conversazione mostra il voto medio e il numero di recensioni. (Scelto dagli agenti.)
+  - Acceptance: vale in italiano e in inglese. Anche un agente esterno, che cerca nel catalogo via MCP, legge voto medio e numero: sono già pubblici. (Scelto dagli agenti.)
+
+- **US-15.** Come visitatore, voglio una pagina per ogni progetto, così lo guardo bene prima di comprarlo e posso condividerne l'indirizzo. Prevista per la 1.3.0. (Una pagina sola, con le recensioni dentro, l'ha scelta chi mantiene il progetto il 30 dicembre 2026; dove è scritto «scelto dagli agenti», no.)
+  - Acceptance: ogni progetto in vendita ha un indirizzo suo, che si apre senza entrare. La pagina mostra disegno, nome, descrizione, tempo di stampa, prezzo di una copia, il cuore dei preferiti, il pulsante per il carrello e le recensioni.
+  - Acceptance: prende il posto della pagina delle recensioni. Tutte le regole di US-11 restano, e i vecchi indirizzi delle recensioni portano alla pagina nuova.
+  - Acceptance: si apre dal disegno e dal nome nel catalogo, nella ricerca e nei preferiti, e dalla scheda che mostra l'assistente. Il voto medio e i collegamenti dell'ordine la aprono alle recensioni. (I punti da cui si apre: scelto dagli agenti.)
+  - Acceptance: il pulsante aggiunge una copia, con gli stessi avvisi del catalogo. Da «Aggiungi» si resta sulla pagina. (Scelto dagli agenti.)
+  - Acceptance: un progetto non più in vendita, o che non esiste, mostra «Pagina non trovata», come oggi.
+  - Acceptance: non ci sono dati nuovi: materiale, misure e difficoltà restano fuori.
+
 ## Non-goals
 
 - Pagamenti veri, dati di carte vere, email, resi.
@@ -161,3 +184,6 @@ Gli agenti sono tre, con permessi diversi:
 | 2026-12-29 | Preferiti (#94) | add | Richiesta di un cliente; serve anche a provare il flusso con una funzione nuova. Non contraddice i Non-goals e non sposta altro lavoro | chi mantiene il progetto |
 | 2026-12-29 | Recensioni sui progetti (#182) | add | Serve a provare feature-build su una funzione vera. Era tra i Non-goals: tolta di proposito. Non sposta altro lavoro | chi mantiene il progetto |
 | 2026-12-29 | Ordinare il catalogo per prezzo o voto (#187) | add | Usa il voto delle recensioni appena arrivate e riprova feature-build dopo le correzioni. Non contraddice i Non-goals e non sposta altro lavoro | chi mantiene il progetto |
+| 2026-12-30 | Ricomprare un ordine (#196) | add | Approvata tra le idee dopo lo Sprint 1: chi finisce le copie oggi deve ricercare ogni progetto. Non contraddice i Non-goals e non sposta altro lavoro | chi mantiene il progetto |
+| 2026-12-30 | L'assistente tiene conto delle recensioni (#196) | add | Approvata tra le idee dopo lo Sprint 1: le recensioni ci sono e l'assistente non le conosce. Può solo leggere, come prima. Non sposta altro lavoro | chi mantiene il progetto |
+| 2026-12-30 | Una pagina per ogni progetto (#196) | add | Approvata tra le idee dopo lo Sprint 1. Tra tre strade scelta una pagina sola, recensioni comprese; scartate la stessa pagina con dati di stampa nuovi e il solo pulsante per condividere. Non contraddice i Non-goals e non sposta altro lavoro | chi mantiene il progetto |

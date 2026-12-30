@@ -2,7 +2,7 @@
   "project_slug": "mini-shop",
   "project_name": "Mini Shop",
   "created_at": "2026-12-28T10:27:11Z",
-  "updated_at": "2026-12-29T23:42:13Z",
+  "updated_at": "2026-12-30T07:46:18Z",
   "phase": "scaffolded",
   "contract_version": 1,
   "stack": {
@@ -253,10 +253,23 @@
       ],
       "phase_before": "scaffolded",
       "phase_after": null
+    },
+    {
+      "skill": "prd-from-idea",
+      "ran_at": "2026-12-30T07:46:18Z",
+      "inputs": {
+        "scope_change": "Ricomprare, voto nell'assistente, pagina di un progetto (#196)"
+      },
+      "outputs": [
+        "PRD.md",
+        "tasks.md"
+      ],
+      "phase_before": "scaffolded",
+      "phase_after": null
     }
   ],
   "meta_digest": {
-    "sha256": "4b533b2accf627ea",
+    "sha256": "3dafd070fa241b6d",
     "checked_phase": "scaffolded"
   },
   "inventory": {
