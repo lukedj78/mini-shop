@@ -138,6 +138,36 @@
   - Area: catalog
   - Risk: low
 
+### US-13: Come cliente, voglio ricomprare un ordine già fatto, così ritrovo gli stessi progetti nel carrello senza cercarli
+
+- [ ] **Ricomprare un ordine** — «Ricompra» nel dettaglio dell'ordine rimette i progetti nel carrello, ai prezzi di oggi, per la 1.3.0
+  - Acceptance: stesse copie dell'ordine, sommate a quelle già nel carrello e mai oltre 99; un avviso nel carrello nomina i progetti non più in vendita e quelli fermi a 99; se nessuno è in vendita una frase sostituisce il pulsante; il codice dell'ordine non torna; solo sui propri ordini
+  - Files likely touched: `app/[locale]/(shop)/orders/[number]/page.tsx`, `app/[locale]/(shop)/cart/page.tsx`, `lib/shop/cart.ts`, `lib/server/cart.ts`, `messages/it.json`, `messages/en.json`
+  - Estimated: 5h
+  - Priority: P3
+  - Area: cart
+  - Risk: medium
+
+### US-14: Come visitatore, voglio che l'assistente tenga conto delle recensioni, così scelgo anche in base a chi ha già stampato
+
+- [ ] **Far leggere all'assistente il voto dei progetti** — Voto medio e numero di recensioni nelle risposte e nella scheda, per la 1.3.0
+  - Acceptance: dice voto e numero uguali al catalogo, niente se non ci sono recensioni; «qual è il più apprezzato?» segue l'ordine «Voto più alto»; senza recensioni lo dice; mai commenti né nomi; in italiano e in inglese, e anche via MCP
+  - Files likely touched: `agent/tools/find_projects.ts`, `agent/tools/show_project.ts`, `agent/instructions.md`, `agent/lib/program.ts`, `components/assistant/answer.tsx`, `lib/shop/plain.ts`, `evals/`
+  - Estimated: 3h
+  - Priority: P3
+  - Area: assistant
+  - Risk: low
+
+### US-15: Come visitatore, voglio una pagina per ogni progetto, così lo guardo bene prima di comprarlo e posso condividerne l'indirizzo
+
+- [ ] **Una pagina per ogni progetto** — Disegno, descrizione, tempo di stampa, prezzo, carrello e recensioni a un solo indirizzo, al posto della pagina delle recensioni, per la 1.3.0
+  - Acceptance: si apre senza entrare, da catalogo, ricerca, preferiti, ordine e assistente; mostra anche il cuore; le regole delle recensioni restano; i vecchi indirizzi portano alla pagina nuova; un progetto non in vendita non ha la pagina; nessun dato nuovo
+  - Files likely touched: `app/[locale]/(shop)/projects/[id]/`, `app/[locale]/(shop)/_components/project-grid.tsx`, `app/[locale]/(shop)/orders/[number]/page.tsx`, `components/assistant/answer.tsx`, `lib/shop/plain.ts`, `lib/auth/destination.ts`, `messages/it.json`, `messages/en.json`
+  - Estimated: 12h
+  - Priority: P3
+  - Area: catalog
+  - Risk: medium
+
 ## Non-goals (do NOT do)
 
 - Pagamenti veri, email, resi

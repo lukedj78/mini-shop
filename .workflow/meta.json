@@ -2,7 +2,7 @@
   "project_slug": "mini-shop",
   "project_name": "Mini Shop",
   "created_at": "2026-12-28T10:27:11Z",
-  "updated_at": "2026-12-29T23:42:13Z",
+  "updated_at": "2026-12-30T07:46:18Z",
   "phase": "scaffolded",
   "contract_version": 1,
   "stack": {
@@ -253,10 +253,23 @@
       ],
       "phase_before": "scaffolded",
       "phase_after": null
+    },
+    {
+      "skill": "prd-from-idea",
+      "ran_at": "2026-12-30T07:46:18Z",
+      "inputs": {
+        "scope_change": "Ricomprare, voto nell'assistente, pagina di un progetto (#196)"
+      },
+      "outputs": [
+        "PRD.md",
+        "tasks.md"
+      ],
+      "phase_before": "scaffolded",
+      "phase_after": null
     }
   ],
   "meta_digest": {
-    "sha256": "4b533b2accf627ea",
+    "sha256": "faad0803005bf2d1",
     "checked_phase": "scaffolded"
   },
   "inventory": {
@@ -294,9 +307,12 @@
       "46c31b620aa8": "#15",
       "2252c4f21ab3": "#94",
       "a9f8bcab2465": "#182",
-      "3f886df055f7": "#187"
+      "3f886df055f7": "#187",
+      "90527ff4a8ad": "#197",
+      "fb80640498cc": "#198",
+      "8e58d1bbc6fa": "#199"
     },
-    "last_synced_at": "2026-12-29T23:42:10Z",
+    "last_synced_at": "2026-12-30T07:46:36Z",
     "project": {
       "repo": "lukedj78/mini-shop"
     },
@@ -304,7 +320,10 @@
     "task_revs": {
       "2252c4f21ab3": "aaa837153eb8",
       "a9f8bcab2465": "231166af989a",
-      "3f886df055f7": "00fa99086915"
+      "3f886df055f7": "00fa99086915",
+      "90527ff4a8ad": "27aeba588950",
+      "fb80640498cc": "b6a3ba6532f5",
+      "8e58d1bbc6fa": "4f6c371a4665"
     }
   },
   "stack_config": {
