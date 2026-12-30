@@ -66,7 +66,7 @@ L'interfaccia è in italiano e in inglese; la lingua predefinita è l'italiano.
 
 ## Agent authority
 
-L'assistente del negozio non paga e non cambia niente. Anche l'agente del browser di chi visita può usare le pagine, con i limiti qui sotto (deciso il 30 dicembre 2026).
+> Assumed: chi può fare cosa — è deciso che l'assistente del negozio non paga e non cambia niente; le righe sull'agente del browser sono una proposta.
 
 Gli agenti sono tre, con permessi diversi:
 
