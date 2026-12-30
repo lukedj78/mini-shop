@@ -224,6 +224,23 @@ test('what one person wrote is not there for another, nor after leaving the page
   expect(await page.evaluate(() => JSON.stringify(sessionStorage))).not.toContain('Solo mio.')
 })
 
+test('nor after leaving on purpose', async ({ page }) => {
+  const id = 'razzo-da-scrivania'
+  const email = await register(page)
+  buy(email, id)
+  await page.goto(pageOf(id))
+  await page.getByLabel('Commento, se vuoi').fill('Solo mio.')
+  await page.getByRole('radio', { name: '4 stelle' }).click()
+  await page.context().clearCookies()
+  await page.getByRole('button', { name: 'Pubblica' }).click()
+  await signInAgain(page, email, id)
+  await expect(page.getByLabel('Commento, se vuoi')).toHaveValue('Solo mio.')
+  await page.goto('/orders')
+  await page.getByRole('button', { name: 'Esci' }).click()
+  await expect(page).not.toHaveURL('/orders')
+  expect(await page.evaluate(() => JSON.stringify(sessionStorage))).not.toContain('Solo mio.')
+})
+
 test('nor for another who has not bought the project', async ({ page, browser }) => {
   const id = 'razzo-da-scrivania'
   const next = await browser.newPage()
