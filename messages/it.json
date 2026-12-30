@@ -52,6 +52,13 @@
     "none": "Nessun progetto si chiama «{name}».",
     "all": "Vedi tutti i progetti"
   },
+  "Sort": {
+    "label": "Ordina per",
+    "shop": "Vetrina",
+    "price-low": "Prezzo più basso",
+    "price-high": "Prezzo più alto",
+    "rating": "Voto più alto"
+  },
   "Favourites": {
     "title": "Preferiti",
     "mark": "{name} tra i preferiti",

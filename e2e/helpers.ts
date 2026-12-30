@@ -79,6 +79,13 @@ export function reviewsOf(email: string) {
   return found
 }
 
+/** Writes a review of this project by this person, as if they had published it. */
+export function review(email: string, productId: string, stars: number) {
+  const db = new Sqlite(process.env.E2E_DATABASE_FILE, { timeout: 5000 })
+  db.prepare('insert into reviews (product_id, user_id, stars, created_at) select ?, id, ?, ? from user where email = ?').run(productId, stars, Date.now(), email)
+  db.close()
+}
+
 /** Puts every project of this page's cart at 99 copies, the most there can be. */
 export async function fillCart(page: Page) {
   const id = (await page.context().cookies()).find((cookie) => cookie.name === 'mini-shop-cart')?.value

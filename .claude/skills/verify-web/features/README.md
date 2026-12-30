@@ -35,3 +35,4 @@ Screens, routes, roles and states come from `docs/wireframes/screen-inventory.md
 - [US-6 — Come visitatore, voglio cercare un progetto per nome, così lo trovo subito.](./US-6-cercare-un-progetto-per-nome.md)
 - [US-10 — Come visitatore, voglio segnare i progetti che mi piacciono, così li ritrovo senza cercarli.](./US-10-segnare-i-preferiti.md)
 - [US-11 — Come cliente, voglio recensire i progetti che ho comprato, così chi visita sa come si stampano prima di comprarli.](./US-11-recensire-i-progetti-comprati.md)
+- [US-12 — Come visitatore, voglio ordinare il catalogo per prezzo o per voto, così trovo prima il progetto che fa per me.](./US-12-ordinare-il-catalogo.md)

@@ -423,6 +423,18 @@ in every sprint. The rest runs at every release.
   2. Entrare come `ada@example.com`, che non ha comprato la Trottola
 - **Expected:** dopo l'accesso si torna alla stessa pagina, che dice «Non hai comprato questo progetto» e perché; non c'è nessun modulo
 
+### ordinare-catalogo — ordinare il catalogo per prezzo e per voto
+
+- **Must:** no
+- **From:** US-12
+- **Given:** chi visita, telefono, sito in italiano; il Razzo da scrivania ha una recensione da 4 stelle, gli altri progetti nessuna
+- **Steps:**
+  1. Aprire il catalogo e premere «Prezzo più basso», poi «Prezzo più alto»
+  2. Premere «Voto più alto»
+  3. Cercare «or», premere «Prezzo più basso», cambiare lingua e ricaricare
+  4. Aprire `/?sort=drago`
+- **Expected:** si parte da «Vetrina». Per prezzo la prima è la Trottola, poi il Paralume a coste. Per voto il Razzo è primo e gli altri restano nell'ordine della vetrina. La ricerca mostra la Torre prima del Portapenne, anche in inglese e dopo il ricaricamento. L'ordine che non esiste mostra la vetrina. La scelta in uso è sempre sottolineata
+
 ### lingua-inglese — tutto il percorso in inglese
 
 - **Must:** no
