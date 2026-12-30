@@ -136,7 +136,10 @@ function ReviewForm({ productId, project, account, author, own, draft, onDone, o
       onSend()
       sent.current = true
       // The schema has already asked for a vote. After a refusal the page is drawn again, and the panel says why.
-      const result = await publishReview({ productId, stars: stars ?? 0, comment })
+      const result = await publishReview({ productId, stars: stars ?? 0, comment }).catch((error) => {
+        sent.current = false
+        throw error
+      })
       if (result.ok) sent.current = false
       // Signed out, the panel that takes the form's place says it and keeps the words.
       if (!result.ok) return result.reason === 'signedOut' ? undefined : announce(t('notBoughtText'))
@@ -145,8 +148,7 @@ function ReviewForm({ productId, project, account, author, own, draft, onDone, o
     },
   })
   const leave = useEffectEvent(() => {
-    if (sent.current) press()
-    if (!form.state.isDefaultValue) leaveForm({ productId, account, draft: form.state.values })
+    if (!form.state.isDefaultValue || sent.current) leaveForm({ productId, account, draft: form.state.values }, sent.current)
   })
   useLayoutEffect(() => () => leave(), [])
   return (

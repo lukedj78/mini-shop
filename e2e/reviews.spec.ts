@@ -203,6 +203,23 @@ for (const ends of ['when it is sent', 'in another tab']) {
   })
 }
 
+test('a review that broke on the way does not take the focus when the session ends later, elsewhere', async ({ page }) => {
+  const id = 'razzo-da-scrivania'
+  buy(await register(page), id)
+  await page.goto(pageOf(id))
+  await page.getByRole('radio', { name: '4 stelle' }).click()
+  await page.context().setOffline(true)
+  await page.getByRole('button', { name: 'Pubblica' }).click()
+  await expect(page.getByText('Qualcosa non ha funzionato.')).toBeVisible()
+  await page.context().setOffline(false)
+  const back = page.getByRole('link', { name: 'Torna al catalogo' })
+  await back.focus()
+  await page.context().clearCookies()
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await expect(page.getByText('la recensione non è stata pubblicata')).toBeVisible()
+  await expect(back).toBeFocused()
+})
+
 test('what one person wrote is not there for another, nor after leaving the page while signed in', async ({ page, browser }) => {
   const id = 'razzo-da-scrivania'
   const next = await browser.newPage()

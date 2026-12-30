@@ -64,10 +64,13 @@ export function takePress() {
   return was
 }
 
-export function leaveForm(unsent: Unsent) {
+/** `sent`: it goes away because it was being sent. */
+export function leaveForm(unsent: Unsent, sent: boolean) {
   leaving = unsent
+  pressed = sent
   setTimeout(() => {
     if (leaving === unsent) leaving = null
+    if (sent) pressed = false
   })
 }
 
