@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { readCode } from './helpers'
+import { buy, readCode, register } from './helpers'
 
 test.use({ viewport: { width: 320, height: 640 } })
 
@@ -42,3 +42,20 @@ for (const t of LANGUAGES) {
     expect.soft(await offScreen(page), 'receipt').toBe(0)
   })
 }
+
+test('a long name or word on a project’s reviews stays on a small phone, in a new review and a changed one', async ({ page }) => {
+  const id = 'trottola'
+  const word = 'x'.repeat(44)
+  buy(await register(page, '/', undefined, 'Lunghissimo'.repeat(5)), id)
+  await page.goto(`/projects/${id}/reviews`)
+  const comment = page.getByLabel('Commento, se vuoi')
+  await expect(comment).toBeVisible()
+  expect.soft(await offScreen(page), 'long name').toBe(0)
+  await page.getByRole('radio', { name: '4 stelle' }).click()
+  await comment.fill(word)
+  expect.soft(await offScreen(page), 'new').toBe(0)
+  await page.getByRole('button', { name: 'Pubblica' }).click()
+  await page.getByRole('button', { name: 'Modifica' }).click()
+  await expect(comment).toHaveValue(word)
+  expect.soft(await offScreen(page), 'edit').toBe(0)
+})
