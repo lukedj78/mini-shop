@@ -76,6 +76,9 @@
     "unmarked": "{name} non è più tra i preferiti.",
     "gone": "{name} non è più in vendita.",
     "open": "I tuoi preferiti ({count})",
+    "addAll": "Aggiungi tutti al carrello",
+    "allInCart": "Sono già tutti nel carrello.",
+    "toCart": "Vai al carrello",
     "emptyTitle": "Nessun preferito",
     "emptyText": "Premi il cuore su un progetto per ritrovarlo qui.",
     "emptyAction": "Vai al catalogo"
@@ -103,6 +106,8 @@
     "expired": "Questo codice è scaduto.",
     "noLongerValid": "Il codice {code} è scaduto: lo sconto non vale più.",
     "checkout": "Vai al pagamento",
+    "favourites": "{added, plural, =0 {I tuoi preferiti erano già tutti nel carrello.} one {# progetto aggiunto dai preferiti.} other {# progetti aggiunti dai preferiti.}}",
+    "favouritesThere": "{count, plural, one {# c’era già, con le sue copie.} other {# c’erano già, con le loro copie.}}",
     "again": "I progetti dell’ordine {number} sono nel carrello, ai prezzi di oggi.",
     "againGone": "{names} {count, plural, one {non è più in vendita e non è stato aggiunto} other {non sono più in vendita e non sono stati aggiunti}}.",
     "againFull": "Al massimo di 99 copie, quindi non tutte aggiunte: {names}."

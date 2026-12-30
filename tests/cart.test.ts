@@ -2,7 +2,7 @@ import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { openDatabase, type Database } from '@/lib/db/open'
 import { discountCodes, orderLines, orders, products } from '@/lib/db/schema'
-import { addToCart, applyCode, buyAgain, cartStart, getCart, removeCode, removeFromCart, setCopies } from '@/lib/shop/cart'
+import { addMissing, addToCart, applyCode, buyAgain, cartStart, getCart, removeCode, removeFromCart, setCopies } from '@/lib/shop/cart'
 
 const CART = 'cart-1'
 const GEAR = 'ingranaggio-a-sedici-denti'
@@ -115,6 +115,21 @@ describe('the cart', () => {
     applyCode(db, CART, 'MINI15')
     applyCode(db, CART, 'DIECI')
     expect(getCart(db, CART, 'it')).toMatchObject({ discountCode: 'DIECI', discountPercent: 10 })
+  })
+})
+
+describe('adding several projects at once', () => {
+  it('puts in one copy of what is on sale and missing, and leaves the rest as it is', () => {
+    const db = openDatabase(':memory:')
+    const inCart = () => getCart(db, CART, 'it').lines.map(({ productId, copies }) => [productId, copies])
+    addToCart(db, CART, KNOB)
+    setCopies(db, CART, KNOB, 4)
+    applyCode(db, CART, 'MINI15')
+    expect(addMissing(db, CART, [GEAR, KNOB, 'nothing'])).toBe(1)
+    expect(inCart()).toEqual([[KNOB, 4], [GEAR, 1]])
+    expect(getCart(db, CART, 'it').discountCode).toBe('MINI15')
+    expect(addMissing(db, CART, [GEAR, KNOB])).toBe(0)
+    expect(inCart()).toEqual([[KNOB, 4], [GEAR, 1]])
   })
 })
 

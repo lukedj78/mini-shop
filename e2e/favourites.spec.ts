@@ -124,3 +124,47 @@ test('on a small phone the favourites open from the catalogue', async ({ page })
   await expect(page.getByRole('heading', { level: 3 })).toHaveText(['Trottola'])
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
 })
+
+test('all the favourites go in the cart with one button, without those already there', async ({ page }) => {
+  const main = page.getByRole('main')
+  const all = main.getByRole('button', { name: 'Aggiungi tutti al carrello' })
+  const mark = async (name: string, count: number) => {
+    await page.getByRole('button', heart(name)).click()
+    await expect(page.getByRole('link', { name: `Preferiti ${count}` })).toBeVisible()
+  }
+  await page.goto('/')
+  await mark('Trottola', 1)
+  await page.goto('/favourites')
+  await expect(page.getByRole('heading', { level: 3 })).toHaveText(['Trottola'])
+  await expect(all).toHaveCount(0)
+  for (const count of [1, 2]) {
+    await page.getByRole('button', { name: 'Aggiungi Trottola' }).click()
+    await expect(page.getByRole('link', { name: `Carrello ${count}` })).toBeVisible()
+  }
+
+  await page.goto('/')
+  await mark('Vaso a spirale', 2)
+  await mark('Razzo da scrivania', 3)
+  await page.goto('/favourites')
+  await all.dblclick()
+  await expect(page).toHaveURL('/cart?favourites=2')
+  await expect(page.getByRole('link', { name: 'Carrello 4' })).toBeVisible()
+  await expect(main.getByRole('textbox', { name: 'Copie di Trottola' }).or(main.getByRole('spinbutton', { name: 'Copie di Trottola' }))).toHaveValue('2')
+  await expect(main.getByText('2 progetti aggiunti dai preferiti.')).toBeVisible()
+  await expect(main.getByText('1 c’era già, con le sue copie.')).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: '2 progetti aggiunti dai preferiti. 1 c’era già' })).toBeAttached()
+
+  // They are still marked, and there is nothing left to add.
+  await page.goto('/en/favourites')
+  await expect(page.getByRole('heading', { level: 3 })).toHaveCount(3)
+  await expect(main.getByRole('button', { name: 'Add them all to the cart' })).toHaveCount(0)
+  await expect(main.getByText('They are all in the cart already.')).toBeVisible()
+  await main.getByRole('link', { name: 'Go to the cart' }).click()
+  await expect(page).toHaveURL('/en/cart')
+
+  // The notice goes as soon as one of them does, and an address made up says nothing.
+  await page.goto('/cart?favourites=2')
+  await page.getByRole('button', { name: 'Togli Trottola' }).click()
+  await expect(page.getByRole('link', { name: 'Carrello 2' })).toBeVisible()
+  await expect(main.getByText('aggiunti dai preferiti')).toHaveCount(0)
+})

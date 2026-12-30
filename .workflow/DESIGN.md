@@ -159,6 +159,7 @@ Tutto ad angolo vivo. Pulsanti e campi 3 px. Solo i contrassegni sono arrotondat
 - **Condividi:** collegamento in inchiostro sotto il prezzo nella pagina di un progetto; quando l'indirizzo è copiato il testo diventa «Indirizzo copiato».
 - **Altri progetti:** nella pagina di un progetto, sotto le recensioni, due gruppi con il titolo grande leggero: prima «Chi ha comprato questo ha comprato anche», poi «Progetti simili». Fino a tre schede in riga con tavola, nome e prezzo, senza pulsante. Su telefono scorrono una sotto l'altra, con la tavola piccola a sinistra.
 - **Avviso di un ordine ricomprato:** in cima al carrello, riquadro con il bordo verde: il titolo dice da quale ordine arrivano i progetti, sotto, in inchiostro, una riga nomina quelli non più in vendita e una quelli fermi a 99 copie.
+- **Tutti i preferiti nel carrello:** in «Preferiti» un pulsante a destra del titolo, su telefono sotto; quando sono già nel carrello, al suo posto una frase con un collegamento in inchiostro. Nel carrello l'avviso ha lo stesso riquadro di un ordine ricomprato.
 - **Assistente:** pannello a destra da desktop, tutta la pagina su telefono. Le sue risposte sono testo semplice, quelle di chi scrive hanno il fondo velo.
 
 ## Do's and Don'ts

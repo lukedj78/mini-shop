@@ -76,6 +76,9 @@
     "unmarked": "{name} is no longer in your favourites.",
     "gone": "{name} is no longer for sale.",
     "open": "Your favourites ({count})",
+    "addAll": "Add them all to the cart",
+    "allInCart": "They are all in the cart already.",
+    "toCart": "Go to the cart",
     "emptyTitle": "No favourites yet",
     "emptyText": "Press the heart on a design to find it here.",
     "emptyAction": "Go to the catalogue"
@@ -103,6 +106,8 @@
     "expired": "This code has expired.",
     "noLongerValid": "The code {code} has expired: the discount no longer applies.",
     "checkout": "Go to payment",
+    "favourites": "{added, plural, =0 {Your favourites were all in the cart already.} one {# design added from your favourites.} other {# designs added from your favourites.}}",
+    "favouritesThere": "{count, plural, one {# was there already, with its copies.} other {# were there already, with their copies.}}",
     "again": "The designs of order {number} are in the cart, at today’s prices.",
     "againGone": "{names} {count, plural, one {is no longer for sale and was not added} other {are no longer for sale and were not added}}.",
     "againFull": "At the maximum of 99 copies, so not all were added: {names}."
