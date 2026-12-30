@@ -184,6 +184,11 @@
     "totalChanged": "The total has changed: it’s now {total}.",
     "totalChangedText": "You paid nothing. Check the summary and confirm the new total."
   },
+  "Share": {
+    "share": "Share",
+    "copied": "Address copied",
+    "byHand": "Copy the address from here"
+  },
   "Reviews": {
     "heading": "Reviews",
     "back": "Back to the catalogue",

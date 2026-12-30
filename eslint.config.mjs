@@ -7,6 +7,8 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   ...designSystemConfig,
+  // A shared link's picture: its <img> is drawn into a PNG on the server, no browser ever loads it.
+  { files: ["app/api/preview/**"], rules: { "@next/next/no-img-element": "off" } },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
