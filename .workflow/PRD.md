@@ -142,6 +142,24 @@ Gli agenti sono tre, con permessi diversi:
   - Acceptance: il pulsante aggiunge una copia, con gli stessi avvisi del catalogo. Da «Aggiungi» si resta sulla pagina. (Scelto dagli agenti.)
   - Acceptance: un progetto non più in vendita, o che non esiste, mostra «Pagina non trovata», come oggi.
   - Acceptance: non ci sono dati nuovi: materiale, misure e difficoltà restano fuori.
+- **US-16.** Come visitatore, voglio filtrare il catalogo per tempo di stampa, così trovo che cosa posso stampare nel tempo che ho. Prevista per la 1.4.0. (Le quattro funzioni dello sprint 3 le ha approvate chi mantiene il progetto il 30 dicembre 2026; dove è scritto «scelto dagli agenti», no.)
+  - Acceptance: sopra i progetti, accanto a «Ordina per», c'è «Tempo di stampa» con «Tutti», «Fino a 1 ora», «Fino a 3 ore» e «Più di 3 ore». «Fino a 3 ore» comprende anche i progetti da meno di un'ora; un progetto da 3 ore esatte sta in «Fino a 3 ore». (Le fasce: scelto dagli agenti.)
+  - Acceptance: il filtro si somma alla ricerca e all'ordine, e resta quando cambio uno di questi, cambio lingua, ricarico o condivido l'indirizzo. Il negozio non lo ricorda alla visita dopo. Un indirizzo con una fascia che non esiste mostra tutti i progetti. (Scelto dagli agenti.)
+  - Acceptance: il titolo dice quanti progetti si vedono. Se non ce n'è nessuno, una frase lo dice e un collegamento toglie il filtro.
+- **US-17.** Come visitatore, voglio condividere un progetto con un pulsante, così lo mando a chi potrebbe volerlo. Prevista per la 1.4.0.
+  - Acceptance: nella pagina di un progetto «Condividi» apre la condivisione del telefono. Dove non c'è copia l'indirizzo e lo dice. Se nemmeno la copia riesce, mostra l'indirizzo da copiare a mano. Chi chiude la condivisione senza inviare non vede errori. (Scelto dagli agenti.)
+  - Acceptance: l'indirizzo condiviso è quello del progetto nella lingua della pagina, senza altro.
+  - Acceptance: chi riceve il collegamento vede in anteprima il disegno, il nome e il prezzo. (Scelto dagli agenti.)
+  - Acceptance: le condivisioni non si contano, come dicono i Non-goals.
+- **US-18.** Come visitatore, voglio vedere che cosa ha comprato anche chi ha comprato un progetto, così scopro progetti che stanno bene insieme. Prevista per la 1.4.0.
+  - Acceptance: nella pagina di un progetto, sotto le recensioni, «Chi ha comprato questo ha comprato anche» mostra fino a tre progetti in vendita, con disegno, nome e prezzo. Ognuno porta alla sua pagina.
+  - Acceptance: un progetto compare solo se almeno tre persone diverse hanno comprato tutti e due, anche in ordini separati. Prima viene quello comprato insieme da più persone; a pari numero vale l'ordine della vetrina. Se nessuno ci arriva, il riquadro non c'è. (Il numero tre: scelto dagli agenti. Serve anche a non far capire che cosa ha comprato una persona sola.)
+  - Acceptance: la pagina non dice quante persone, né chi. L'assistente e gli agenti esterni non ricevono questo dato. (Scelto dagli agenti.)
+- **US-19.** Come visitatore, voglio vedere progetti simili a quello che guardo, così trovo un'alternativa senza tornare al catalogo. Prevista per la 1.4.0.
+  - Acceptance: ogni progetto ha una o più etichette: casa, scrivania, decorazione, gioco, meccanica. Le etichette degli otto progetti di oggi sono: Vaso a spirale e Paralume a coste, casa e decorazione; Portapenne esagonale, casa e scrivania; Razzo da scrivania, scrivania, decorazione e gioco; Torre degli scacchi e Trottola, gioco; Ingranaggio a sedici denti e Manopola zigrinata, meccanica. (L'elenco e l'assegnazione: scelto dagli agenti.)
+  - Acceptance: in fondo alla pagina di un progetto «Progetti simili» ne mostra fino a tre con almeno un'etichetta in comune. Prima chi ha più etichette in comune; a pari numero chi ha tempo di stampa e prezzo più vicini, poi l'ordine della vetrina. Senza nessuno simile il riquadro non c'è.
+  - Acceptance: un progetto che è già in «Chi ha comprato questo ha comprato anche» non si ripete qui. Le etichette non si vedono nella pagina. (Scelto dagli agenti.)
+  - Acceptance: la somiglianza si calcola in un punto solo del codice, così si può sostituire senza toccare la pagina.
 
 ## Non-goals
 
@@ -188,3 +206,8 @@ Gli agenti sono tre, con permessi diversi:
 | 2026-12-30 | Ricomprare un ordine (#196) | add | Approvata tra le idee dopo lo Sprint 1: chi finisce le copie oggi deve ricercare ogni progetto. Non contraddice i Non-goals e non sposta altro lavoro | chi mantiene il progetto |
 | 2026-12-30 | L'assistente tiene conto delle recensioni (#196) | add | Approvata tra le idee dopo lo Sprint 1: le recensioni ci sono e l'assistente non le conosce. Può solo leggere, come prima. Non sposta altro lavoro | chi mantiene il progetto |
 | 2026-12-30 | Una pagina per ogni progetto (#196) | add | Approvata tra le idee dopo lo Sprint 1. Tra tre strade scelta una pagina sola, recensioni comprese; scartate la stessa pagina con dati di stampa nuovi e il solo pulsante per condividere. Non contraddice i Non-goals e non sposta altro lavoro | chi mantiene il progetto |
+| 2026-12-30 | Filtro per tempo di stampa (#217) | add | Approvata tra le idee dopo lo Sprint 2: oggi solo l'assistente risponde a «che cosa stampo in un'ora?». Non contraddice i Non-goals e non sposta altro lavoro | chi mantiene il progetto |
+| 2026-12-30 | Condividere un progetto (#217) | add | Approvata tra le idee dopo lo Sprint 2: ogni progetto ha un indirizzo suo. Senza conteggi, che i Non-goals escludono | chi mantiene il progetto |
+| 2026-12-30 | «Chi ha comprato questo ha comprato anche» (#217) | add | Approvata tra le idee dopo lo Sprint 2, a condizione che si veda solo con abbastanza ordini. Non contraddice i Non-goals | chi mantiene il progetto |
+| 2026-12-30 | Progetti simili (#217) | add | Chiesta da chi mantiene il progetto insieme alla precedente: funziona anche con pochi ordini. Si parte dalle etichette | chi mantiene il progetto |
+| 2026-12-30 | Progetti simili con un modello AI (#217) | defer | Con 8 progetti non si può capire se consiglia meglio delle etichette. Un modello trasformerebbe nome, descrizione ed etichette in numeri quando si aggiunge un progetto, e la pagina leggerebbe una lista già pronta. Da riparlarne verso i 50 progetti: è una stima | chi mantiene il progetto |

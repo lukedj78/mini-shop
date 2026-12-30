@@ -155,6 +155,9 @@ Tutto ad angolo vivo. Pulsanti e campi 3 px. Solo i contrassegni sono arrotondat
 - **Recensioni:** elenco con un bordo sottile tra una e l'altra; la propria sta a destra in un riquadro velo largo 390 px, su telefono sopra l'elenco. Se la sessione finisce prima di pubblicare, nel riquadro dell'invito a entrare un avviso con il bordo rosso lo dice, sopra il testo.
 - **Ordina per:** una riga di collegamenti in didascalia sopra i progetti, a 28 px l'uno dall'altro; quello in uso è in inchiostro con una sottolineatura di 2 px, gli altri in grigio. Su telefono l'etichetta sta sopra e i collegamenti vanno su due colonne, a 32 px.
 - **Pagina di un progetto:** tavola a sinistra, alta 480 px, con il cuore in alto a destra; accanto, al centro in verticale, didascalia con il tempo di stampa, nome, descrizione, stelle con il voto, poi un bordo sottile, prezzo e pulsante. Sotto, le recensioni. Su telefono una colonna sola, con la tavola alta 300 px.
+- **Tempo di stampa:** una riga di collegamenti come «Ordina per», subito sotto, con gli stessi caratteri e la stessa sottolineatura.
+- **Condividi:** collegamento in inchiostro accanto a al prezzo nella pagina di un progetto; quando l'indirizzo è copiato il testo diventa «Indirizzo copiato».
+- **Altri progetti:** nella pagina di un progetto, sotto le recensioni, due gruppi con il titolo grande leggero: prima «Chi ha comprato questo ha comprato anche», poi «Progetti simili». Fino a tre schede in riga con tavola, nome e prezzo, senza pulsante. Su telefono scorrono una sotto l'altra, con la tavola piccola a sinistra.
 - **Avviso di un ordine ricomprato:** in cima al carrello, riquadro con il bordo verde: il titolo dice da quale ordine arrivano i progetti, sotto, in inchiostro, una riga nomina quelli non più in vendita e una quelli fermi a 99 copie.
 - **Assistente:** pannello a destra da desktop, tutta la pagina su telefono. Le sue risposte sono testo semplice, quelle di chi scrive hanno il fondo velo.
 
