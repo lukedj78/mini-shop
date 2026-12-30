@@ -50,9 +50,18 @@ Tutto è su `develop`, non ancora pubblicato: la versione che si usa è la 1.1.0
 
 Le proposte dello sprint 1 hanno funzionato: il giro di prove unico ha provato anche le 14 issue rimaste indietro, e la regola sulle pull request con soli requisiti è corretta in dev-flow.
 
-- Ogni pull request di dev-flow si ferma perché la lettura di sicurezza non apre i pacchetti compressi, e la domanda arriva ogni volta a chi mantiene il progetto → considerarli letti quando lo script conferma che sono uguali ai sorgenti già letti. proposta
-- Il secondo agente ha rimandato indietro tutte e quattro le correzioni (#208, #209, #212, #214), sempre per un caso accanto a quello segnalato → chi corregge prova da sé, prima di chiedere la lettura, le domande e gli stati vicini, e li scrive nella pull request. proposta
+- Ogni pull request di dev-flow si ferma perché la lettura di sicurezza non apre i pacchetti compressi, e la domanda arriva ogni volta a chi mantiene il progetto → considerarli letti quando lo script conferma che sono uguali ai sorgenti già letti. approvata, in dev-flow #150
+- Il secondo agente ha rimandato indietro tutte e quattro le correzioni (#208, #209, #212, #214), sempre per un caso accanto a quello segnalato → chi corregge prova da sé, prima di chiedere la lettura, le domande e gli stati vicini, e li scrive nella pull request. approvata, in dev-flow #150
+
+## Sprint 3 — Scoprire altri progetti dalla pagina di uno
+
+Dal 30 dicembre 2026 al 12 gennaio 2027. Obiettivo: chi guarda un progetto ne trova altri adatti, e chi sfoglia sceglie in base al tempo che ha. 4 issue, 9 punti, 17 ore stimate. Le quattro funzioni le ha approvate chi mantiene il progetto il 30 dicembre 2026 (#217); previste per la 1.4.0.
+
+- P3: #224, #225, #226, #227
+- #227 dopo #226: stanno nella stessa parte della pagina
+- Libro di prova: `docs/test-book/sprint-3.md`
 
 ## Fuori dallo sprint
 
+- Progetti simili con un modello AI: tra le idee, da riparlarne verso i 50 progetti
 - #15, ricerca per nome, prevista per la 1.1.0

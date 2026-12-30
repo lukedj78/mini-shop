@@ -4,13 +4,13 @@
 
 | ID | Screen | Route | Roles | Stories | States |
 |---|---|---|---|---|---|
-| A1 | Catalogo | `/` | visitor | US-1, US-11, US-12, US-15 | — |
+| A1 | Catalogo | `/` | visitor | US-1, US-11, US-12, US-15, US-16 | E |
 | A2 | Carrello | `/cart` | visitor | US-1, US-2, US-13 | E, Er, S |
 | A3 | Pagina non trovata | `*` | visitor | US-5 | — |
-| A4 | Ricerca nel catalogo (1.1.0) | `/?q=` | visitor | US-6, US-12, US-15 | E |
+| A4 | Ricerca nel catalogo (1.1.0) | `/?q=` | visitor | US-6, US-12, US-15, US-16 | E |
 | A5 | Assistente | `/` | visitor | US-8, US-9, US-14, US-15 | Er |
 | A6 | Preferiti (1.2.0) | `/favourites` | visitor | US-10, US-15 | E |
-| A7 | Pagina di un progetto, con le recensioni (1.3.0) | `/projects/[id]` | visitor, customer | US-11, US-15 | E, Er, S |
+| A7 | Pagina di un progetto, con le recensioni (1.3.0) | `/projects/[id]` | visitor, customer | US-11, US-15, US-17, US-18, US-19 | E, Er, S |
 
 ## B — Accesso
 

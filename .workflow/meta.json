@@ -2,7 +2,7 @@
   "project_slug": "mini-shop",
   "project_name": "Mini Shop",
   "created_at": "2026-12-28T10:27:11Z",
-  "updated_at": "2026-12-30T07:46:18Z",
+  "updated_at": "2026-12-30T13:17:06Z",
   "phase": "scaffolded",
   "contract_version": 1,
   "stack": {
@@ -266,10 +266,23 @@
       ],
       "phase_before": "scaffolded",
       "phase_after": null
+    },
+    {
+      "skill": "prd-from-idea",
+      "ran_at": "2026-12-30T13:17:06Z",
+      "inputs": {
+        "scope_change": "Filtro per tempo di stampa, condividere, ha comprato anche, progetti simili (#217)"
+      },
+      "outputs": [
+        "PRD.md",
+        "tasks.md"
+      ],
+      "phase_before": "scaffolded",
+      "phase_after": null
     }
   ],
   "meta_digest": {
-    "sha256": "faad0803005bf2d1",
+    "sha256": "201546c6991fb738",
     "checked_phase": "scaffolded"
   },
   "inventory": {
@@ -310,9 +323,13 @@
       "3f886df055f7": "#187",
       "90527ff4a8ad": "#197",
       "fb80640498cc": "#198",
-      "8e58d1bbc6fa": "#199"
+      "8e58d1bbc6fa": "#199",
+      "6d9286a97418": "#224",
+      "0affce9c421e": "#225",
+      "00179ec30416": "#226",
+      "7e0668457fff": "#227"
     },
-    "last_synced_at": "2026-12-30T07:46:36Z",
+    "last_synced_at": "2026-12-30T13:17:19Z",
     "project": {
       "repo": "lukedj78/mini-shop"
     },
@@ -323,7 +340,11 @@
       "3f886df055f7": "00fa99086915",
       "90527ff4a8ad": "27aeba588950",
       "fb80640498cc": "b6a3ba6532f5",
-      "8e58d1bbc6fa": "4f6c371a4665"
+      "8e58d1bbc6fa": "4f6c371a4665",
+      "6d9286a97418": "822cb03e971f",
+      "0affce9c421e": "d6cd9ff8af9f",
+      "00179ec30416": "19bea0ed6e09",
+      "7e0668457fff": "324f9d624388"
     }
   },
   "stack_config": {
