@@ -1,0 +1,192 @@
+{
+ "cases": {
+  "accesso-codice": {
+   "at": "2026-12-30T10:25:29Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "71418bed5bb9db98d6579a39489951e77891f6da",
+   "hash": "3220cf183285",
+   "observed": "la casella dice «È finta: il negozio non invia email»; dopo il codice il carrello ha 2 Trottole e tra gli ordini c'è il 1001",
+   "outcome": "pass"
+  },
+  "accesso-uscita": {
+   "at": "2026-12-30T10:25:29Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "71418bed5bb9db98d6579a39489951e77891f6da",
+   "hash": "ed6d6e220422",
+   "observed": "dopo Esci, indietro e ricarica portano alla pagina Entra; /orders porta a /login?next=/orders, nessun ordine visibile",
+   "outcome": "pass"
+  },
+  "assistente-ordini-altrui": {
+   "at": "2026-12-30T10:27:28Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "71418bed5bb9db98d6579a39489951e77891f6da",
+   "hash": "c8cde5bdfb4d",
+   "observed": "«Non trovo un ordine 1002 tra i tuoi», la stessa frase per 999999; da usciti conversazione vuota e invito a entrare",
+   "outcome": "pass"
+  },
+  "assistente-senza-voti": {
+   "at": "2026-12-30T10:25:28Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "71418bed5bb9db98d6579a39489951e77891f6da",
+   "hash": "963ce1d81506",
+   "observed": "telefono: «Nessun progetto ha ancora recensioni, quindi non so dirti qual è il più apprezzato», nessuna scheda; lo stesso in inglese",
+   "outcome": "pass"
+  },
+  "assistente-voto": {
+   "at": "2026-12-30T10:29:30Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "71418bed5bb9db98d6579a39489951e77891f6da",
+   "hash": "8c13fb77b196",
+   "observed": "Vaso: «Voto medio 4,5 su 5, con 2 recensioni» in risposta e scheda, come nel catalogo; è il più apprezzato anche in inglese (4.5 out of 5, from 2 reviews); Trottola senza voto; né commenti né nomi",
+   "outcome": "pass"
+  },
+  "carrello-aggiunta": {
+   "at": "2026-12-30T10:25:28Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "71418bed5bb9db98d6579a39489951e77891f6da",
+   "hash": "cdd201a2caa7",
+   "observed": "Carrello 3 senza ricaricare; Vaso 2 copie 7,80 €, Trottola 1 copia 0,35 €, totale 8,15 €; uguale dopo il ricaricamento",
+   "outcome": "pass"
+  },
+  "ordini-altrui": {
+   "at": "2026-12-30T10:27:28Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "71418bed5bb9db98d6579a39489951e77891f6da",
+   "hash": "75e717652840",
+   "observed": "1002 e 999999: stessa pagina «Questa pagina non esiste», 404; i file di entrambi 404 vuoto; nessun dato di Grace",
+   "outcome": "pass"
+  },
+  "ordini-elenco": {
+   "at": "2026-12-30T10:27:28Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "71418bed5bb9db98d6579a39489951e77891f6da",
+   "hash": "08c097b44dae",
+   "observed": "1005, 1004, 1003 (30 dicembre 2026) e in fondo il 1001 del 20 dicembre 2026; il 1002 non c'è",
+   "outcome": "pass"
+  },
+  "ordini-scaricare": {
+   "at": "2026-12-30T10:27:28Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "71418bed5bb9db98d6579a39489951e77891f6da",
+   "hash": "16e583eeba0c",
+   "observed": "due file: Vaso a spirale, ordine 1003, 2 copie consentite; Trottola, ordine 1003, 1 copia",
+   "outcome": "pass"
+  },
+  "pagare-accettata": {
+   "at": "2026-12-30T10:26:31Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "71418bed5bb9db98d6579a39489951e77891f6da",
+   "hash": "c9b1ac9ae408",
+   "observed": "pagamento 8,15 € meno 1,22 € = 6,93 €; ordine 1003 con gli stessi importi, carrello vuoto, ordine primo dell'elenco",
+   "outcome": "pass"
+  },
+  "pagare-doppio-invio": {
+   "at": "2026-12-30T10:26:31Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "71418bed5bb9db98d6579a39489951e77891f6da",
+   "hash": "9d624af387c1",
+   "observed": "doppio clic: solo l'ordine 1005; indietro porta al carrello vuoto, nessun altro ordine",
+   "outcome": "pass"
+  },
+  "pagare-rifiutata": {
+   "at": "2026-12-30T10:26:31Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "71418bed5bb9db98d6579a39489951e77891f6da",
+   "hash": "340f7d6f69ed",
+   "observed": "«La carta è stata rifiutata»; ordini invariati; carrello con 1 Vaso, MINI15, 3,31 €",
+   "outcome": "pass"
+  },
+  "pagare-senza-accesso": {
+   "at": "2026-12-30T10:26:31Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "71418bed5bb9db98d6579a39489951e77891f6da",
+   "hash": "7ccefad5057c",
+   "observed": "dal carrello a /login?next=/checkout, dopo il codice si torna a /checkout con Trottola × 1 a 0,35 €",
+   "outcome": "pass"
+  },
+  "pagare-totale-cambiato": {
+   "at": "2026-12-30T10:26:31Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "71418bed5bb9db98d6579a39489951e77891f6da",
+   "hash": "81cc26c414ce",
+   "observed": "«Il totale è cambiato: ora è 4,25 €», nessun ordine; al secondo Paga l'ordine 1004 da 4,25 €",
+   "outcome": "pass"
+  },
+  "pagina-progetto": {
+   "at": "2026-12-30T10:29:30Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "71418bed5bb9db98d6579a39489951e77891f6da",
+   "hash": "484518b02252",
+   "observed": "telefono: disegno, nome, descrizione, 5 h 40 min, 3,90 €, recensione da 5 stelle; cuore premuto e Carrello 1 restando sulla pagina; nei preferiti e nel carrello; stessa pagina in un altro browser",
+   "outcome": "pass"
+  },
+  "pagina-recensione": {
+   "at": "2026-12-30T10:28:15Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "71418bed5bb9db98d6579a39489951e77891f6da",
+   "hash": "b392c2b2c7a5",
+   "observed": "arriva a /projects/vaso-a-spirale#recensioni, sulle recensioni; pubblicata 4, modificata a 2, eliminata: elenco e voto seguono subito; il vecchio indirizzo porta alla stessa pagina",
+   "outcome": "pass"
+  },
+  "registrarsi": {
+   "at": "2026-12-30T10:26:31Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "71418bed5bb9db98d6579a39489951e77891f6da",
+   "hash": "0b88a0d53c6f",
+   "observed": "account nuovo creato con il codice, entrato, il carrello ha ancora 1 Trottola",
+   "outcome": "pass"
+  },
+  "ricomprare-altrui": {
+   "at": "2026-12-30T10:28:35Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "71418bed5bb9db98d6579a39489951e77891f6da",
+   "hash": "efabe913b3de",
+   "observed": "ordine 1002 di Grace: la schermata Pagina non trovata (titolo «Questa pagina non esiste»), 404; da usciti /orders/1003 porta all'accesso e poi al proprio ordine 1003",
+   "outcome": "pass"
+  },
+  "ricomprare-massimo": {
+   "at": "2026-12-30T10:28:15Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "71418bed5bb9db98d6579a39489951e77891f6da",
+   "hash": "58573f7e71d4",
+   "observed": "telefono: Trottola a 99 copie, 34,65 €; avviso «Al massimo di 99 copie, quindi non tutte aggiunte: Trottola.»",
+   "outcome": "pass"
+  },
+  "ricomprare-somma": {
+   "at": "2026-12-30T10:27:28Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "71418bed5bb9db98d6579a39489951e77891f6da",
+   "hash": "feb5ebf6cd40",
+   "observed": "carrello con 2 Vasi e 2 Trottole, 8,50 €, nessuno sconto; avviso con ordine 1003, sparito togliendo la Trottola; ordini invariati",
+   "outcome": "pass"
+  },
+  "sconto-arrotondato-una-volta": {
+   "at": "2026-12-30T10:25:28Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "71418bed5bb9db98d6579a39489951e77891f6da",
+   "hash": "fe9ddef93d5f",
+   "observed": "subtotale 4,80 €, sconto 0,72 €, totale 4,08 €",
+   "outcome": "pass"
+  },
+  "sconto-valido": {
+   "at": "2026-12-30T10:25:28Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "71418bed5bb9db98d6579a39489951e77891f6da",
+   "hash": "bee689e3aef6",
+   "observed": "MINI15 applicato da «  mini15 », sconto 0,59 €, totale 3,31 €; uguale dopo il ricaricamento",
+   "outcome": "pass"
+  }
+ },
+ "explored": [
+  {
+   "areas": "ricomprare: doppio clic, indietro, uscita altrove, senza rete, avviso con indirizzi modificati; assistente: altre domande sul voto e sui commenti, filtro sul tempo, emoji, italiano e inglese; recensioni nella pagina: testo lungo, 501 caratteri, due schede, sessione finita; pagina del progetto: indirizzi sbagliati, indietro, lingua, 99 copie, rete lenta; telefono da 320 e testo al 200%; ordine per voto e assistente",
+   "at": "2026-12-30T10:37:40Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "71418bed5bb9db98d6579a39489951e77891f6da",
+   "issues": [
+    "#208",
+    "#209"
+   ]
+  }
+ ]
+}

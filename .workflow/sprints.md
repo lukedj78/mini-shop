@@ -34,6 +34,25 @@ Dal 30 dicembre 2026 all'11 gennaio 2027. Obiettivo: chi ha già comprato ricomp
 
 - P3: #197, #198, #199
 
+### Verifica
+
+Obiettivo raggiunto il 30 dicembre 2026, il primo giorno: 3 issue, 10 punti, nessuna riportata.
+
+- Dal dettaglio di un ordine «Ricompra» rimette nel carrello gli stessi progetti.
+- L'assistente dice voto medio e numero di recensioni, e risponde a «qual è il più apprezzato?».
+- Ogni progetto ha una pagina sua, con le recensioni dentro e un indirizzo da condividere.
+
+Libro di prova: 22 casi su 22 superati. Esplorando sono usciti #208 e #209, e correggendoli #212 e #214. I primi tre sono corretti e provati.
+
+Tutto è su `develop`, non ancora pubblicato: la versione che si usa è la 1.1.0.
+
+### Retrospettiva
+
+Le proposte dello sprint 1 hanno funzionato: il giro di prove unico ha provato anche le 14 issue rimaste indietro, e la regola sulle pull request con soli requisiti è corretta in dev-flow.
+
+- Ogni pull request di dev-flow si ferma perché la lettura di sicurezza non apre i pacchetti compressi, e la domanda arriva ogni volta a chi mantiene il progetto → considerarli letti quando lo script conferma che sono uguali ai sorgenti già letti. proposta
+- Il secondo agente ha rimandato indietro tutte e quattro le correzioni (#208, #209, #212, #214), sempre per un caso accanto a quello segnalato → chi corregge prova da sé, prima di chiedere la lettura, le domande e gli stati vicini, e li scrive nella pull request. proposta
+
 ## Fuori dallo sprint
 
 - #15, ricerca per nome, prevista per la 1.1.0

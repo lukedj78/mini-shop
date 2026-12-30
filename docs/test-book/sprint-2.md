@@ -1,6 +1,6 @@
 # Test book — sprint-2
 
-Stage: draft
+Stage: final
 Scope: sprint
 
 ## Contents
