@@ -27,8 +27,13 @@ export async function ProjectGrid({ products }: { products: Product[] }) {
       <ul className="-mb-panel grid grid-cols-2 gap-x-item md:-mb-section md:gap-x-panel lg:grid-cols-4">
         {products.map((product) => (
           <li key={product.id} id={product.id} className="row-span-4 grid scroll-mt-row grid-cols-1 grid-rows-subgrid pb-panel md:pb-section">
-            <div data-surface="plate" className="relative grid h-45 place-items-center overflow-hidden md:h-71">
-              <Image src={`/art/${product.id}.svg`} alt="" width={400} height={400} unoptimized className="h-2/3 max-h-54 w-auto max-w-7/8 object-contain md:max-h-85" />
+            {/* A drawing's row can be taller than the plate. The row is centred on the plate, and so is the drawing; the
+                empty box beside it keeps the row at least as tall as the plate, as the drawing's height is a share of it. */}
+            <div
+              data-surface="plate"
+              className="relative grid h-45 content-center place-items-center overflow-hidden before:col-start-1 before:row-start-1 before:h-45 md:h-71 md:before:h-71"
+            >
+              <Image src={`/art/${product.id}.svg`} alt="" width={400} height={400} unoptimized className="col-start-1 row-start-1 h-2/3 max-h-54 w-auto max-w-7/8 object-contain md:max-h-85" />
               <FavouriteButton productId={product.id} name={product.name} marked={marked.has(product.id)} />
             </div>
             <div className="mt-snug flex flex-col gap-hair md:mt-item">

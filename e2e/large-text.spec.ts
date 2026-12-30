@@ -39,7 +39,7 @@ for (const t of LANGUAGES) {
 }
 
 // A plate is a fixed height and its column is not: each drawing has to fit it, whatever the column and the browser's text size.
-test('every drawing of the catalogue is whole on its plate', async ({ page }) => {
+test('every drawing of the catalogue is whole and in the middle of its plate', async ({ page }) => {
   const browserText = await page.context().newCDPSession(page)
   await browserText.send('Page.enable')
   for (const size of [16, 24]) {
@@ -50,7 +50,7 @@ test('every drawing of the catalogue is whole on its plate', async ({ page }) =>
       const drawings = page.locator('li [data-surface="plate"] img')
       // Not a count: other tests take projects off sale for a moment, in the same shop.
       await expect(drawings.first()).toBeVisible()
-      const cut = await drawings.evaluateAll(async (images: HTMLImageElement[]) => {
+      const wrong = await drawings.evaluateAll(async (images: HTMLImageElement[]) => {
         for (const image of images) image.loading = 'eager'
         await Promise.all(images.map((image) => image.decode()))
         return images.flatMap((image) => {
@@ -59,10 +59,12 @@ test('every drawing of the catalogue is whole on its plate', async ({ page }) =>
           const plate = image.parentElement!.getBoundingClientRect()
           const height = image.naturalHeight * Math.min(box.width / image.naturalWidth, box.height / image.naturalHeight)
           const past = Math.round(box.top + (box.height + height) / 2 - plate.bottom)
-          return past > 0 ? [`${image.getAttribute('src')} is cut by ${past}`] : []
+          const low = Math.round(box.top + box.height / 2 - (plate.top + plate.height / 2))
+          const name = image.getAttribute('src')
+          return [...(past > 0 ? [`${name} is cut by ${past}`] : []), ...(low !== 0 ? [`${name} is ${low} below the middle`] : [])]
         })
       })
-      expect.soft(cut, `text ${size}, window ${width}`).toEqual([])
+      expect.soft(wrong, `text ${size}, window ${width}`).toEqual([])
     }
   }
 })
