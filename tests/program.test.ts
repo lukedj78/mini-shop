@@ -138,7 +138,6 @@ describe('the assistant’s program', () => {
     'Massimo 3 ore, più di 3 ore non posso',
     'Little more than an hour',
     'Non hai niente che non superi le 3 ore?',
-    'Non hai niente che non superi le 3 ore?',
     'Un regalo veloce senza metterci più di 2 ore',
     'Senza impiegare più di 3 ore',
     'Senza perderci più di un’ora',
@@ -319,6 +318,9 @@ describe('the assistant’s program', () => {
     // Named to be left out.
     ['it', 'Quanto costa il vaso, non la trottola?', ['vaso-a-spirale']],
     ['it', 'Oltre al vaso, quanto costa la trottola?', ['trottola']],
+    ['it', 'Oltre al vaso e alla trottola, quanto costa il razzo?', ['razzo-da-scrivania']],
+    ['it', 'Voglio la trottola, non il vaso né il razzo', ['trottola']],
+    ['en', 'I don’t want the vase, how much is the rocket?', ['razzo-da-scrivania']],
   ] as const)('speaks of every project the question names, in its order: %s, %s', (locale, question, ids) => {
     const found = projects(locale)
     const { text, toolCalls } = ask(question, locale, found)
@@ -433,6 +435,22 @@ describe('the assistant’s program', () => {
       ['it', 'È stato ordinato da molti giorni il vaso, quando arriva?'],
       ['en', 'Can anyone tell me where the vase I bought is?'],
       ['en', 'Did I pay for the vase?'],
+      // Whoever is asked for help, what is paid is of the person asking.
+      ['it', 'Qualcuno controlla se il vaso è stato pagato?'],
+      ['it', 'Nessuno mi ha spedito il vaso pagato ieri'],
+      ['it', 'C’è qualcuno? Il vaso pagato ieri non arriva'],
+      ['it', 'Qualcuno mi conferma che il vaso è stato pagato?'],
+      ['it', 'Sono un vostro cliente, quanto è stato pagato il vaso?'],
+      ['it', 'C’è qualcuno che mi sa dire dov’è il vaso comprato ieri?'],
+      ['it', 'Il vaso è stato ordinato da pochi minuti, si può annullare?'],
+      ['it', 'Il vaso e la trottola sono stati pagati insieme?'],
+      ['it', 'Quante volte è stato pagato il vaso?'],
+      ['en', 'Does anyone know if the vase was paid?'],
+      ['en', 'Is anyone there? The vase was paid yesterday and never arrived'],
+      ['en', 'Can anyone check if the vase was paid?'],
+      ['en', 'Nobody sent me the vase paid yesterday'],
+      ['en', 'I’m a customer, was the vase paid?'],
+      ['en', 'Was the vase paid together with the rocket?'],
     ] as const)('still looks among the orders of who asks: %s, %s', (locale, question) => {
       expect(ask(question, locale)).toMatchObject({ toolCalls: [{ name: 'read_orders' }] })
     })
