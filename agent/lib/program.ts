@@ -113,11 +113,11 @@ const BEST_RATED =
   /pi[uù] (apprezzat|amat|votat|piaciut)|(meglio|pi[uù]) (recensit|valutat)|(vot[oi]|valutazion[ei]|recension[ei]) (pi[uù] alt|miglior)|miglior[ei]? (vot[oi]|recension|valutazion)|piac(e|iono) di pi[uù]|(best|top|highest)[- ](average[- ])?(rated|reviewed|rating|reviews)|rated (the )?highest|most (loved|liked|appreciated)/
 /** "Who reviewed it?", "What do people say about it?": what others think of a project, not what the assistant thinks. */
 const REVIEWS =
-  /recensi|comment|(?<!\btu[ao] (\w+ )?)(\bopinion|\bparer[ei]\b)(?<!\byour (\w+ )?opinion)|\b(dicono|pensano)\b|\bhanno (detto|scritto|pensato)\b|\bsi dice (di|de|su)|\b(dice|pensa) la gente\b|\bla gente\b.*\b(dice|pensa)\b|\breview(s|ed)?\b|\bfeedback\b|\b(people|customers|buyers|users|others|they|(any|some|every)(one|body))\b.*\b(say(s|ing)?|said|think(s|ing)?|thought)\b/
+  /recensi|comment|(?<!\btu[ao] (\w+ )?)(\bopinion|\bparer[ei]\b)(?<!\byour (\w+ )?opinion)|\b(dicono|pensano)\b|\bhanno (detto|scritto|pensato)\b|\bsi dice (di|de|su)|\b(dice|pensa)\b.*\bla gente\b|\bla gente\b.*\b(dice|pensa)\b|\breview(s|ed)?\b|\bfeedback\b|\b(people|customers|buyers|users|others|they|(any|some|every)(one|body))\b.*\b(say(s|ing)?|said|think(s|ing)?|thought)\b/
 
 /** "Who bought it" is other people, not an order of one's own: read as "people", the question is about the project. */
 const BUYERS =
-  /\b(chi|(gente|persone|clienti|quelli|coloro) che) (lo |la |l['’])?(ha|hanno)( gi[aà])? (comprat|acquistat|ordinat)[oaie]\b|\b((those|people|customers|others|(any|some|every)(one|body)) (who|that)|who)( has| have|['’]ve|['’]s)?( already)? (bought|purchased|ordered)\b/g
+  /\b((chi|(\w+ )?(persone|clienti|gente|altri|quelli|coloro|qualcuno|nessuno)( che)?) (lo |la |l['’])?(ha|hanno)( \w+| gi[aà])? (comprat|acquistat|ordinat)[oaie])\b|\b((those|people|customers|others|(any|some|every|no)(one|body))( who| that)?|who)( has| have|['’]ve|['’]s)?( already| just| \w+ly)? (bought|purchased|ordered)\b/g
 
 /** Whether the question is about orders already placed, and not about placing one. */
 const aboutOrders = (question: string) =>
