@@ -1,6 +1,8 @@
 import type { MockModelRequest, MockModelResponse } from 'eve/evals'
 import type { Locale } from '@/i18n/routing'
 import type { PlainOrder, PlainProject } from '@/lib/shop/plain'
+import { COUNT, COUNTS } from './numbers'
+import { affordable, priceAsked, spending, type Spending } from './spending'
 
 // The assistant's fixed answers. It works as a language model would: it reads the question, asks a tool, and writes
 // from what the tool returned. It never states a fact of its own about a project or an order.
@@ -40,7 +42,7 @@ const TEXT = {
     noRatings: 'Nessun progetto ha ancora recensioni, quindi non so dirti qual è il più apprezzato.',
     noRatingsWithin: (time: Time) => `Tra i progetti che si stampano in ${timeAsked('it', time)} nessuno ha ancora recensioni.`,
     similar: (names: string[], { cheaper, limit }: Spending) => {
-      const [one, many] = limit ? [' a quel prezzo', ' a quel prezzo'] : cheaper ? [' che costa meno', ' che costano meno'] : ['', '']
+      const [one, many] = limit ? [' entro quel prezzo', ' entro quel prezzo'] : cheaper ? [' che costa meno', ' che costano meno'] : ['', '']
       return names.length === 1 ? `Il più simile${one} è ${names[0]}.` : `I più simili${many} sono ${new Intl.ListFormat('it').format(names)}.`
     },
     noneSimilarFor: (spending: Spending, time?: Time) => `Nessun progetto simile costa ${priceAsked('it', spending)}${time ? ` e si stampa in ${timeAsked('it', time)}` : ''}.`,
@@ -73,7 +75,7 @@ const TEXT = {
     noRatings: 'No design has reviews yet, so I can’t tell you which is the best rated.',
     noRatingsWithin: (time: Time) => `None of the designs that print in ${timeAsked('en', time)} has reviews yet.`,
     similar: (names: string[], { cheaper, limit }: Spending) => {
-      const [one, many] = limit ? [' at that price', ' at that price'] : cheaper ? [' that costs less', ' that cost less'] : ['', '']
+      const [one, many] = limit ? [' within that price', ' within that price'] : cheaper ? [' that costs less', ' that cost less'] : ['', '']
       return names.length === 1 ? `The most similar${one} is ${names[0]}.` : `The most similar${many} are ${new Intl.ListFormat('en').format(names)}.`
     },
     noneSimilarFor: (spending: Spending, time?: Time) => `No similar design costs ${priceAsked('en', spending)}${time ? ` and prints in ${timeAsked('en', time)}` : ''}.`,
@@ -104,12 +106,6 @@ function duration(locale: Locale, minutes: number) {
   return [hours > 0 && `${hours} ${hours === 1 ? words.hour : words.hours}`, rest > 0 && `${rest} ${rest === 1 ? words.minute : words.minutes}`].filter(Boolean).join(words.and)
 }
 
-/** The numbers of hours people write in words. */
-const COUNTS: Record<string, number> = {
-  un: 1, una: 1, an: 1, one: 1, due: 2, two: 2, tre: 3, three: 3, quattro: 4, four: 4, cinque: 5, five: 5,
-  sei: 6, six: 6, sette: 7, seven: 7, otto: 8, eight: 8, nove: 9, nine: 9, dieci: 10, ten: 10,
-}
-const COUNT = `\\d+(?:[.,]\\d+)?|${Object.keys(COUNTS).join('|')}`
 /** A half or some quarters of an hour, said alone or after the hours. */
 const PART = "mezz(?:[ao] |[^\\p{L}\\d])?ora\\b|(?:tre|3) quarti d.ora|un quarto d.ora|half an hour|(?:three|3) quarters of an hour|(?:a |one )?quarter of an hour"
 /** "2 ore", "un’ora", "3,5 hours", with all that follows them: "3 ore e 20 minuti", "3h20", "un’ora e un quarto", "two and a half hours". One time, whole. */
@@ -218,62 +214,6 @@ function timeAsked(locale: Locale, { max, min, over }: Time) {
   const least = min && (over ? `${it ? 'più di' : 'more than'} ${duration(locale, min)}` : `${duration(locale, min)} ${it ? 'o più' : 'or more'}`)
   const most = max && `${duration(locale, max)} ${it ? 'o meno' : 'or less'}`
   return [least, most].filter(Boolean).join(it ? ' e ' : ' and ')
-}
-
-/** An amount of euros: "3 euro", "2,45 €", "€3", "3 euro e 50", "due euro e mezzo", "80 centesimi". */
-const AMOUNT = new RegExp(
-  `(?:€\\s?(\\d+(?:[.,]\\d{1,2})?)(?![.,]?\\d)|(?<![\\d.,])\\b(${COUNT}) ?(?:€|eur(?:o|os)?\\b)(?: (?:e|and) (?:(\\d{1,2})\\b(?! ?(?:min|or[ae]|h\\b|hour))|(mezzo|a half)\\b))?|\\b(\\d+) ?(?:cent|cents|centesimi)\\b)`,
-  'gu',
-)
-/** Before the most to spend, that price left out: "sotto i 3 euro", "che costi meno di 3 euro". */
-const UNDER = /(?:\b(?:sotto|meno di|inferiore a|under|below|less than|cheaper than)(?: (?:i|ai|gli|agli|the))?|< ?)\s*$/
-/** The same, that price included: "al massimo 3 euro", "fino a 3 euro", "non più di 3 euro". */
-const UP_TO =
-  /\b(?:al massimo|massimo|max|fino a|entro|budget(?: (?:di|è|of|is))?|non (?:più|oltre|sopra)(?: di)?|non super\p{L}*|up to|at most|a maximum of|maximum|within|(?:no|not) (?:more than|over|above))(?: (?:i|ai|gli|agli|the))?\s*$/u
-/** The money at hand is the most to spend too: "ho 3 euro", "spendere 3 euro", "for 3 euros". */
-const MONEY_AT_HAND = /(?:\b(?:ho|abbiamo|con|spendere|have|got|spend|for|with)|['’]ve(?: got)?)(?: (?:solo|soli|circa|only|just|about))?\s*$/
-/** After it: "3 euro al massimo", "3 euros or less". */
-const OR_LESS = /^\s*(?:al massimo|massimo|max\b|o meno|at most|or less|or under|tops)/
-/** "Non meno di 3 euro" is the least, not the most. */
-const AT_LEAST = /\b(?:non|no|not) (?:sotto|meno di|under|below|less than)(?: (?:i|ai|gli|agli|the))?\s*$/
-
-/** Not a wish to spend less: "non è troppo caro", "it doesn't have to be cheaper". */
-const NOT_THAT = /(?:\b(?:non|not)|n['’]t) (?:(?:è|sia|is|be|deve|devono|need|have|has|must) (?:essere |to be |be )?)?(?:necessariamente |per forza |necessarily )?/u
-
-/** "Più economico", "che costi meno", "cheaper", "the vase is too expensive": less than the project named. */
-const CHEAPER = new RegExp(
-  `(?<!${NOT_THAT.source})(?:${/(?:\bpi[uù] (?:economic|convenient)\p{L}*|\bmeno (?:car[oaie]\b|costos\p{L}*)|\bcost\p{L}* (?:di |un po['’]? (?:di )?)?meno\b|\bspend\p{L}* (?:di )?meno\b|\ba (?:un )?prezzo (?:pi[uù] basso|minore|inferiore)|\bcheaper\b|\bless expensive\b|\bmore affordable\b|\bcost(?:s|ing)? (?:a bit |a little )?less\b|\bspend less\b|\b(?:for|at) (?:less|a lower price)\b(?! than (?:an?|one|two|three|\d)))|(?:\btroppo (?:car[oaie]|costos[oaie])\b|\btoo (?:expensive|dear|pricey)\b|\bcosta troppo\b|\bcosts too much\b)/u.source})`,
-  'u',
-)
-
-/** What the person wants to spend: less than the project named, or no more than an amount in cents. `under` when the amount itself is too much. */
-type Spending = { cheaper?: boolean; limit?: { cents: number; under: boolean } }
-
-function spending(question: string): Spending {
-  const amounts = [...question.matchAll(AMOUNT)].slice(0, 9).flatMap((match) => {
-    const [whole, before = '', count = '', and, half, cents] = match
-    const text = question.slice(Math.max(0, match.index - AROUND), match.index)
-    const after = question.slice(match.index + whole.length)
-    const under = UNDER.test(text) && !AT_LEAST.test(text)
-    if (!under && !UP_TO.test(text) && !MONEY_AT_HAND.test(text) && !OR_LESS.test(after)) return []
-    const euros = COUNTS[count] ?? Number((before || count || '0').replace(',', '.'))
-    return [{ text: match, cents: Math.max(1, cents ? Number(cents) : Math.round(euros * 100) + (and ? Number(and) : half ? 50 : 0)), under }]
-  })
-  const [limit] = amounts
-  // "Che costi meno di 3 euro" says how much: it is not less than the project.
-  const rest = limit ? question.slice(0, limit.text.index).replace(/(?:\b(?:cost|spend)\p{L}* |\b(?:for|at) )?\b(?:meno di(?: (?:i|gli))?|less than|cheaper than)\s*$/u, '') + question.slice(limit.text.index + limit.text[0].length) : question
-  return { cheaper: CHEAPER.test(rest) || undefined, limit: limit && { cents: limit.cents, under: limit.under } }
-}
-
-/** What the catalogue is asked for: under 3 euros is 2.99 or less. */
-const affordable = ({ cheaper, limit }: Spending) => ({ ...(cheaper && { cheaper }), ...(limit && { maxPriceCents: Math.max(1, limit.cents - (limit.under ? 1 : 0)) }) })
-
-/** "Meno", "meno di 3,00 €", "3,00 € o meno": how the replies say the price that was asked for. */
-function priceAsked(locale: Locale, { limit }: Spending) {
-  const it = locale === 'it'
-  if (!limit) return it ? 'meno' : 'less'
-  const price = new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' }).format(limit.cents / 100)
-  return limit.under ? `${it ? 'meno di' : 'less than'} ${price}` : `${price} ${it ? 'o meno' : 'or less'}`
 }
 
 /**
@@ -422,7 +362,7 @@ const BESIDE = new Set(
   a al allo alla all ai agli alle il lo la l i gli le un uno una del della dei di the to an my mio mia
   ok sì si yes magari forse direi maybe grazie per favore thanks thank you please ma non but not e o and or come like quello quella one
   in meno più piu oltre almeno minimo su quarto quarti d quarter quarters of a more over at least longer entro massimo max min minuti minutes ora ore h hour hours half mezz mezza mezzo under less than within
-  sotto below up euro euros cent cents centesimi economico economica cheaper caro cara costa costi ${Object.keys(COUNTS).join(' ')}`.split(/\s+/),
+  sotto below up fino no che euro euros cent cents centesimi economico economica cheaper costi ${Object.keys(COUNTS).join(' ')}`.split(/\s+/),
 )
 /** The name of a project and little else, as the reply to "Similar to which design?". Anything more is another question. */
 const isName = (reply: string) =>
@@ -452,7 +392,8 @@ export function answer({ messages, userMessages, lastUserMessage, toolResults }:
 
   const named = wantedOf(question, namedIn(question)).map(({ id }) => id)
   const time = printTime(last) ?? printTime(question)
-  const spent = { ...spending(question), ...(asWritten !== last && spending(last).limit && { limit: spending(last).limit }) }
+  // What the reply to "Similar to which design?" says goes before what was said earlier.
+  const spent = { ...spending(question), ...spending(last) }
   // Like a project asked for by name: that is the question, even if the project was bought or is to be.
   // The project named in the reply is the one, whatever the question before it named: that one may not be on sale.
   const chosen = asWritten === last ? undefined : similarAsked(`simile ${last}`)
