@@ -732,6 +732,71 @@ describe('the assistant’s program', () => {
       expect(ask(question, locale)).toEqual({ toolCalls: [{ name: 'find_projects', input: { locale, maxPrintMinutes, likeId } }] })
     })
 
+    it.each([
+      // Less than the project named.
+      ['it', 'Hai qualcosa di simile al Vaso a spirale, ma più economico?', { cheaper: true }],
+      ['it', 'Qualcosa di simile al vaso che costi meno', { cheaper: true }],
+      ['it', 'Un’alternativa meno cara al vaso?', { cheaper: true }],
+      ['it', 'Il vaso è troppo caro, hai qualcosa di simile?', { cheaper: true }],
+      ['it', 'Il vaso costa 3,90 euro, c’è qualcosa di simile che costa meno?', { cheaper: true }],
+      ['it', 'Vorrei spendere meno: qualcosa di simile al vaso?', { cheaper: true }],
+      ['en', 'Anything like the spiral vase but cheaper?', { cheaper: true }],
+      ['en', 'Something similar to the vase that costs less', { cheaper: true }],
+      ['en', 'The vase is too expensive, any alternative?', { cheaper: true }],
+      ['en', 'A less expensive alternative to the vase?', { cheaper: true }],
+      // An amount, left out or included.
+      ['it', 'Qualcosa di simile al vaso sotto i 3 euro', { maxPriceCents: 299 }],
+      ['it', 'Qualcosa di simile al vaso sotto i 2,30 €?', { maxPriceCents: 229 }],
+      ['it', 'Qualcosa di simile al vaso che costi meno di 3 euro', { maxPriceCents: 299 }],
+      ['it', 'Simile al vaso, meno di tre euro', { maxPriceCents: 299 }],
+      ['it', 'Simile al vaso, al massimo 2,45 euro', { maxPriceCents: 245 }],
+      ['it', 'Simile al vaso, fino a 2 euro e 50', { maxPriceCents: 250 }],
+      ['it', 'Simile al vaso, 3 euro al massimo', { maxPriceCents: 300 }],
+      ['it', 'Simile al vaso, non più di 3 euro', { maxPriceCents: 300 }],
+      ['it', 'Ho 3 euro, hai qualcosa di simile al vaso?', { maxPriceCents: 300 }],
+      ['it', 'Qualcosa di simile al vaso sotto gli 80 centesimi', { maxPriceCents: 79 }],
+      ['en', 'Something like the vase under €3', { maxPriceCents: 299 }],
+      ['en', 'Something like the vase for less than 3 euros', { maxPriceCents: 299 }],
+      ['en', 'Similar to the vase, up to 2.45 euros', { maxPriceCents: 245 }],
+      ['en', 'Similar to the vase, 3 euros or less', { maxPriceCents: 300 }],
+      ['en', 'Similar to the vase, no more than €3.50', { maxPriceCents: 350 }],
+      // With the time too.
+      ['it', 'Qualcosa di simile al vaso sotto i 3 euro e in meno di tre ore', { maxPriceCents: 299, maxPrintMinutes: 180 }],
+      ['en', 'Like the vase but cheaper, something similar in under 3 hours', { cheaper: true, maxPrintMinutes: 180 }],
+      // Not a price to stay under.
+      ['it', 'Qualcosa di simile al vaso, non meno di 3 euro', {}],
+      ['it', 'Qualcosa di simile al vaso, più di 3 euro', {}],
+      ['it', 'Il vaso costa 3,90 euro, hai qualcosa di simile?', {}],
+      ['it', 'Il vaso non è troppo caro, hai qualcosa di simile?', {}],
+      ['it', 'Qualcosa di simile al vaso, non deve essere più economico', {}],
+      ['en', 'Similar to the vase, over 3 euros', {}],
+      ['en', 'Similar to the vase, it doesn’t have to be cheaper', {}],
+      ['en', 'Similar to the vase that takes less than 3 hours', { maxPrintMinutes: 180 }],
+    ] as const)('minds what one wants to spend: %s, %s', (locale, question, input) => {
+      expect(ask(question, locale)).toEqual({ toolCalls: [{ name: 'find_projects', input: { locale, likeId: VASE, ...input } }] })
+    })
+
+    it('keeps the price when it had to ask which project', () => {
+      const before = 'Hai qualcosa di simile ma più economico, sotto i 3 euro?'
+      const messages = [
+        { role: 'user', text: before },
+        { role: 'assistant', text: 'A quale progetto deve somigliare? Dimmi il nome, per esempio Vaso a spirale.' },
+        { role: 'user', text: 'Il vaso' },
+      ]
+      expect(answer({ messages, userMessages: [before, 'Il vaso'], lastUserMessage: 'Il vaso', toolResults: [] } as unknown as MockModelRequest)).toEqual({
+        toolCalls: [{ name: 'find_projects', input: { locale: 'it', cheaper: true, maxPriceCents: 299, likeId: VASE } }],
+      })
+    })
+
+    it('says which cost less, or that none does', () => {
+      const [rocket, holder] = similar('it', VASE).slice(1) as [PlainProject, PlainProject]
+      expect(ask('Simile al vaso ma più economico', 'it', [rocket, holder]).text).toBe('I più simili che costano meno sono Razzo da scrivania e Portapenne esagonale.')
+      expect(ask('Simile al vaso sotto i 2,30 euro', 'it', [rocket]).text).toBe('Il più simile a quel prezzo è Razzo da scrivania.')
+      expect(ask('Simile alla trottola ma più economico', 'it', []).text).toBe('Nessun progetto simile costa meno.')
+      expect(ask('Similar to the spinning top, under €0.30 and in under an hour', 'en', []).text).toBe('No similar design costs less than €0.30 and prints in 1 hour or less.')
+      expect(ask('Simile alla trottola, al massimo 30 centesimi', 'it', []).text).toMatch(/^Nessun progetto simile costa 0,30.€ o meno\.$/)
+    })
+
     it('says their names in the order they come, with the card of each', () => {
       const three = ask('Hai qualcosa di simile al vaso?', 'it', similar('it', VASE))
       expect(three.text).toBe('I più simili sono Paralume a coste, Razzo da scrivania e Portapenne esagonale.')
