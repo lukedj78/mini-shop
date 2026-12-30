@@ -167,44 +167,48 @@ const BEST_RATED =
 const REVIEWS =
   /recensi|comment|(?<!\btu[ao] (\w+ )?)(\bopinion|\bparer[ei]\b)(?<!\byour (\w+ )?opinion)|\b(dicono|pensano)\b|\bhanno (detto|scritto|pensato)\b|\bsi dice (di|de|su)|\b(dice|pensa)\b.*\bla gente\b|\bla gente\b.*\b(dice|pensa)\b|\breview(s|ed)?\b|\bfeedback\b|\b(people|customers|buyers|users|others|they|(any|some|every)(one|body))\b.*\b(say(s|ing)?|said|think(s|ing)?|thought)\b/
 
-/**
- * What was bought, by anyone: "ha comprato", "comprano", "è stato acquistato", "bought". Only the person asking has orders here,
- * so unless they say that they bought it themselves the question is about other people.
- */
-const BOUGHT = /\b((ha|hanno|è|viene|vengono) )?((\p{L}+ )?stat[oaie] )?(\p{L}+ )?(comprat|acquistat|ordinat)[oaie]\b|\b(compr|acquist|ordin)ano\b|\b(bought|purchased|ordered)\b/gu
+/** What was bought, by anyone: "ha già comprato", "comprano", "è stato acquistato", "bought". */
+const BOUGHT =
+  /\b((ha|hanno|viene|vengono) (\p{L}+ )?)?((già|anche|poi|stat[oaie]) )*(comprat|acquistat|ordinat)[oaie]\b|\b(compr|acquist|ordin)ano\b|\b((already|also|just|usually|often) )?(bought|purchased|ordered)\b/gu
 /** What the person asking bought or paid, whoever else the question names: "ho comprato", "did I buy", "my". */
 const ONESELF =
-  /\b(ho|abbiamo)( \p{L}+){0,3} (comprat|acquistat|ordinat|pagat|spes)|\b(mi sono|ci siamo) (comprat|ordinat)|\b(mio|mia|miei|mie|my|our)\b|\b(i|we)(['’]ve)?( \p{L}+)? (buy|bought|order|ordered|purchased?|pay|paid|spend|spent|make|made|placed?)\b/u
-/** The same, without saying who: "già comprato, quando arriva?", "where is the vase bought yesterday?". */
-const UNSAID = /^((appena|già|just|already) )?(comprat|acquistat|ordinat|bought|purchased|ordered)|\bdov['’]|\barriv|\bspedi|\bconsegn|\bieri\b|\bwhere\b|\bdeliver|\bship|\byesterday\b/
+  /\b(ho|abbiamo|avevo|avevamo)( \p{L}+){0,3} (comprat|acquistat|ordinat|pagat|spes)|\b(mi sono|ci siamo) (comprat|ordinat)|\b(mio|mia|miei|mie|my|our)\b|\b(i|we)(( have| had|['’](ve|d))( \p{L}+){0,2}| \p{L}+)? (buy|bought|order|ordered|purchased?|pay|paid|spend|spent|make|made|placed?)\b/u
 /** An order, the thing: it is of the person asking even beside what was bought. */
 const AN_ORDER = /\bordin[ei]\b|\b(the|an|this|that|your|last|latest|which|what) orders?\b|\border(s|ed)? \d/
-/** Other people, wherever the question names them: "gli altri cosa comprano?", "what do people usually buy?", "cosa si compra con…?". */
+/** Other people, wherever the question names them: "gli altri cosa comprano?", "cosa hanno comprato?", "what do people usually buy?". */
 const OTHERS =
-  /\b(gli altri|le altre|altri|la gente|persone|clienti|utenti|tutti|qualcuno|nessuno|chi|quanti|others?|people|(any|some|every|no)(one|body)|customers|buyers|users|shoppers|who|those)\b|\bsi (compra|acquista|ordina)\b(?=.*\b(con|insieme)\b)/
+  /\b(altri(?! (progett|ordin|acquist))|altre persone|le altre(?! )|la gente|persone|clienti|utenti|tutti(?! (i|gli|quelli)\b)|qualcuno|nessuno|chi|quanti|others|people|(any|some|every|no)(one|body)|customers|buyers|users|shoppers|who)\b|\bhanno (\p{L}+ )?(comprat|acquistat|ordinat)|\b(compr|acquist|ordin)ano\b/u
+/** What is bought in general, by nobody in particular: "cosa si compra con il vaso?", "what's usually bought with the vase?", "il più comprato". */
+const IN_GENERAL =
+  /\bdi solito\b|\bspesso\b|\binsieme\b|\b(comprat|acquistat|ordinat)[oaie] con (il|lo|la|i|gli|le|un|una|l['’])|\bsi (compra|acquista|ordina)\b.*\bcon (il|lo|la|un|una|l['’])(?! ?carta)|\bcon (il|lo|la|un|una|l['’])(?! ?carta).*\bsi (compra|acquista|ordina)\b|\bpi[uù] (comprat|acquistat|ordinat)|\bordinat[ie] (per|dal)\b|\busually\b|\boften\b|\btogether\b|\b(bought|purchased|ordered) with (the|a|an)\b|\bmost (often )?(bought|purchased|ordered)\b|\bordered by\b/
+/** The purchase of a day or a parcel on its way is of the person asking, even with "insieme" or "with the" beside it. */
+const UNSAID = /\bdov['’]|\barriv|\bspedi|\bconsegn|\bieri\b|\bscors[oa]\b|\bwhere\b|\bdeliver|\bship|\byesterday\b|\blast (week|month)\b/
 /** "Cosa compra la gente?", "what do people buy?": the same words also ask the assistant to buy. */
-const BUYS = /\b(si )?(compra|acquista|ordina)\b|\b(buys?|orders?|purchases?)\b/g
+const BUYS = /\b(si )?(compra|acquista|ordina)\b|\b(buys?|buying|orders?|purchases?)\b/g
 const WHAT = /\b(cosa|cos['’]altro|che|quali|altro|what|which)\b/
 /** What one can buy, needs or gets: "what can people buy here?", "what to buy for people who love chess?". Not "can you tell me what people buy?". */
-const MAY = /\bpuò(?!\p{L})|\b(possono|should|may|(can|could)(?! you\b)|riceve|happens|needs?|(?<!\b(like|love|tend) )to (buy|order))\b/u
+const MAY = /\bpuò(?!\p{L})|\b(possono|should|may|(can|could)(?! you\b)|would you|riceve|succede|happens|needs?|(?<!\b(like|love|tend) )to (buy|order))\b/u
 /** "Compra quello che comprano gli altri", "can you buy…": asked of the assistant. */
 const DO_BUY = /^((puoi|mi|please|can you|could you) )*(compra|acquista|ordina|buy|order)/
 
-/** The question without what others bought: what is left is about the project they bought. */
+/**
+ * The question without what others bought: what is left is about the project they bought. Only the person asking has orders
+ * here, and what was bought is theirs unless the question names others or asks what is bought in general.
+ */
 function withoutOthersBuying(question: string) {
   const others = OTHERS.test(question)
-  if (ONESELF.test(question) || AN_ORDER.test(question) || (!others && UNSAID.test(question))) return question
-  const usually = others && WHAT.test(question) && !MAY.test(question) && !DO_BUY.test(question)
+  if (ONESELF.test(question) || AN_ORDER.test(question) || (!others && (!IN_GENERAL.test(question) || UNSAID.test(question)))) return question
+  const usually = WHAT.test(question) && !MAY.test(question) && !DO_BUY.test(question)
   const left = question.replace(BOUGHT, '').replace(usually ? BUYS : '', '')
   // "What does who bought it think?" stays a question about what people think.
-  return left === question ? question : left.replace(/\b(chi|qualcuno|nessuno)\b/g, 'la gente').replace(/\b(those|who)\b/g, 'people')
+  return left === question ? question : left.replace(/\b(chi|qualcuno|nessuno)\b/g, 'la gente').replace(/\b(those who|those|who)\b/g, 'people')
 }
 
 /** The words a reply may have beside the name of a project: the rest of its name, a time limit, a few small ones. */
 const BESIDE = new Set(
   `spirale spiral sedici denti sixteen tooth ribbed coste zigrinata knurled esagonale hexagonal pen holder da scrivania desk degli scacchi top spinning
   a al allo alla all ai agli alle il lo la l i gli le un uno una del della dei di the to an my mio mia
-  ok sì si yes magari forse direi maybe grazie per favore thanks thank you please ma non but not e o and or
+  ok sì si yes magari forse direi maybe grazie per favore thanks thank you please ma non but not e o and or come like quello quella one
   in meno entro massimo max min minuti minutes ora ore h hour hours half mezz mezza mezzo under less than within ${Object.keys(COUNTS).join(' ')}`.split(/\s+/),
 )
 /** The name of a project and little else, as the reply to "Similar to which design?". Anything more is another question. */
