@@ -282,7 +282,7 @@
     }
   ],
   "meta_digest": {
-    "sha256": "be156d44b5095ede",
+    "sha256": "201546c6991fb738",
     "checked_phase": "scaffolded"
   },
   "inventory": {
@@ -341,10 +341,10 @@
       "90527ff4a8ad": "27aeba588950",
       "fb80640498cc": "b6a3ba6532f5",
       "8e58d1bbc6fa": "4f6c371a4665",
-      "6d9286a97418": "ce2822aeebc6",
-      "0affce9c421e": "592e0fb5102a",
+      "6d9286a97418": "822cb03e971f",
+      "0affce9c421e": "d6cd9ff8af9f",
       "00179ec30416": "19bea0ed6e09",
-      "7e0668457fff": "0405e62be26a"
+      "7e0668457fff": "324f9d624388"
     }
   },
   "stack_config": {
