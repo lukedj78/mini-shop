@@ -45,7 +45,7 @@ export async function addFavourites() {
   // Emptied in another tab: the page drawn again says so.
   if (favourites.length === 0) return
   const added = addMissing(getDb(), await ensureCartId(), favourites.map(({ id }) => id))
-  redirect({ href: { pathname: '/cart', query: { favourites: added } }, locale })
+  redirect({ href: { pathname: '/cart', query: { favourites: added, there: favourites.length - added } }, locale })
 }
 
 export async function changeCopies(id: string, count: number): Promise<ActionResult<'invalid'>> {

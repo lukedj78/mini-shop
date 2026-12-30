@@ -5,14 +5,15 @@ import { getFavourites } from '@/lib/queries/shop'
 import type { CartLine } from '@/lib/shop/cart'
 
 /**
- * After «Add them all» among the favourites: how many went in, and how many were there. The address only brings the first
- * number: without every favourite in the cart, or with a number they can't give, it says nothing.
+ * After «Add them all» among the favourites: how many went in, and how many were there. It checks what the address says
+ * against the favourites and the cart, so it is gone as soon as one of the two changes.
  */
-export async function FavouritesNotice({ added, lines }: { added: number; lines: CartLine[] }) {
+export async function FavouritesNotice({ added: addedText, there: thereText, lines }: { added: string; there: string; lines: CartLine[] }) {
+  if (![addedText, thereText].every((text) => /^\d{1,4}$/.test(text))) return null
+  const [added, there] = [Number(addedText), Number(thereText)]
   const [t, favourites] = await Promise.all([getTranslations('Cart'), getFavourites()])
   const inCart = new Set(lines.map(({ productId }) => productId))
-  const there = favourites.length - added
-  if (favourites.length === 0 || !favourites.every(({ id }) => inCart.has(id)) || !Number.isInteger(added) || added < 0 || there < 0) return null
+  if (favourites.length === 0 || favourites.length !== added + there || !favourites.every(({ id }) => inCart.has(id))) return null
   const title = t('favourites', { added })
   const rest = added > 0 && there > 0 && t('favouritesThere', { count: there })
   return (
