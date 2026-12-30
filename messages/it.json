@@ -35,7 +35,8 @@
     "retry": "Riprova"
   },
   "Catalogue": {
-    "title": "{count, plural, =8 {Otto progetti} one {Un progetto} other {# progetti}}",
+    "title": "{count, plural, =2 {Due progetti} =3 {Tre progetti} =4 {Quattro progetti} =5 {Cinque progetti} =6 {Sei progetti} =7 {Sette progetti} =8 {Otto progetti} one {Un progetto} other {# progetti}}",
+    "noneInTime": "Nessun progetto si stampa in questo tempo.",
     "perCopy": "Il prezzo vale per una copia da stampare.",
     "printTime": "{hours, plural, =0 {} other {# h }}{minutes, plural, =0 {} other {# min }}di stampa",
     "add": "Aggiungi",
@@ -49,6 +50,7 @@
     "submit": "Cerca",
     "title": "Catalogo",
     "found": "{count, plural, one {Un progetto} other {# progetti}} con «{name}» nel nome.",
+    "noneInTime": "Nessun progetto con «{name}» nel nome si stampa in questo tempo.",
     "none": "Nessun progetto si chiama «{name}».",
     "all": "Vedi tutti i progetti"
   },
@@ -58,6 +60,14 @@
     "price-low": "Prezzo più basso",
     "price-high": "Prezzo più alto",
     "rating": "Voto più alto"
+  },
+  "Time": {
+    "label": "Tempo di stampa",
+    "all": "Tutti",
+    "1h": "Fino a 1 ora",
+    "3h": "Fino a 3 ore",
+    "over-3h": "Più di 3 ore",
+    "clear": "Vedi tutti i tempi di stampa"
   },
   "Favourites": {
     "title": "Preferiti",
