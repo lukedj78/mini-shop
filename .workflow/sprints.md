@@ -61,6 +61,26 @@ Dal 30 dicembre 2026 al 12 gennaio 2027. Obiettivo: chi guarda un progetto ne tr
 - #227 dopo #226: stanno nella stessa parte della pagina
 - Libro di prova: `docs/test-book/sprint-3.md`
 
+### Verifica
+
+Obiettivo raggiunto il 30 dicembre 2026, il primo giorno: 4 issue, 9 punti, nessuna riportata.
+
+- Il catalogo si filtra per tempo di stampa, insieme alla ricerca e all'ordine.
+- «Condividi» manda un progetto a qualcuno, e il collegamento mostra disegno, nome e prezzo.
+- La pagina di un progetto mostra che cosa hanno comprato le stesse persone, quando sono almeno tre.
+- «Progetti simili» ne propone fino a tre anche senza ordini.
+
+Libro di prova: 24 casi su 24 superati. L'esplorazione è stata breve e non ha trovato errori. Il pannello di condivisione di un telefono vero non l'ha provato nessuno.
+
+Tutto è su `develop`, non ancora pubblicato: la versione che si usa è la 1.1.0.
+
+### Retrospettiva
+
+Provare i casi vicini prima di chiedere la lettura ha aiutato: il secondo agente ha rimandato indietro due pull request su quattro, nello sprint 2 erano tutte.
+
+- Nella #231 due disegni alti uscivano dal riquadro e coprivano il nome: chi l'ha costruita aveva guardato solo progetti con il disegno basso → prima di chiedere la lettura, guardare la pagina con il disegno più alto e il nome più lungo. proposta
+- Un riquadro nuovo ha rotto prove di altre funzioni, perché cercavano in tutta la pagina: una volta nella #231, due nella #232 → scrivere in `AGENTS.md` che una prova cerca dentro l'elenco con il suo nome. proposta
+
 ## Fuori dallo sprint
 
 - Progetti simili con un modello AI: tra le idee, da riparlarne verso i 50 progetti
