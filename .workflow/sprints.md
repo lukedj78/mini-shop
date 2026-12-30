@@ -15,6 +15,25 @@ Entrata a sprint iniziato: #182, le recensioni (US-11), decisa da chi mantiene i
 
 Entrata a sprint iniziato: #187, l'ordinamento del catalogo (US-12), decisa da chi mantiene il progetto il 29 dicembre 2026 e prevista per la 1.2.0. Rischio basso. Non sposta altro lavoro.
 
+### Verifica
+
+Obiettivo raggiunto: il negozio è completo, dal catalogo all'ordine, con l'assistente. Chiuso il 30 dicembre 2026, undici giorni prima della data: 16 issue, 40 punti, nessuna riportata. Sono pubblicate le versioni 1.0.0 e 1.1.0; preferiti, recensioni e ordinamento aspettano la 1.2.0.
+
+Si può sfogliare e ordinare il catalogo, cercare, segnare i preferiti, comprare con la carta di prova, scaricare i file, recensire quello che si è comprato e chiedere all'assistente.
+
+Lo sprint non ha avuto un suo libro di prova. Le issue concluse provate a parte sono 21, una rimandata indietro (#133); 15 aspettano ancora una prova.
+
+### Retrospettiva
+
+- 15 issue concluse non le ha provate nessuno dopo l'unione → un giro di prove unico prima di chiudere lo sprint 2. proposta
+- Una pull request con soli requisiti fa risultare «in lavorazione» issue che nessuno ha cominciato → correggere la regola in dev-flow. proposta
+
+## Sprint 2 — Comprare di nuovo e scegliere meglio
+
+Dal 30 dicembre 2026 all'11 gennaio 2027. Obiettivo: chi ha già comprato ricompra senza cercare, e chi sceglie vede tutto di un progetto in una pagina. 3 issue, 10 punti, 20 ore stimate. Le tre idee le ha scelte chi mantiene il progetto il 30 dicembre 2026 (#196); previste per la 1.3.0.
+
+- P3: #197, #198, #199
+
 ## Fuori dallo sprint
 
 - #15, ricerca per nome, prevista per la 1.1.0
