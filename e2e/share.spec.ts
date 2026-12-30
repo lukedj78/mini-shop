@@ -99,3 +99,41 @@ test('a shared link shows the drawing, the name and the price, in its language',
   }
   for (const wrong of ['/api/preview/it/drago', '/api/preview/fr/trottola', '/api/preview/it/..%2Fhero']) expect((await request.get(wrong)).status()).toBe(404)
 })
+
+test('the drawing in the preview keeps its proportions, wide or tall', async ({ page }) => {
+  await page.goto('/')
+  for (const id of ['trottola', 'vaso-a-spirale', 'razzo-da-scrivania']) {
+    const { shown, wanted } = await page.evaluate(async (id) => {
+      const load = async (src: string) => {
+        const image = new Image()
+        image.src = src
+        await image.decode()
+        return image
+      }
+      // How far the lines reach in the half of the picture that holds the drawing.
+      const reach = (paint: (context: CanvasRenderingContext2D) => void) => {
+        const canvas = Object.assign(document.createElement('canvas'), { width: 640, height: 630 })
+        const context = canvas.getContext('2d')!
+        context.fillStyle = '#141414'
+        context.fillRect(0, 0, 640, 630)
+        paint(context)
+        const { data } = context.getImageData(0, 0, 640, 630)
+        const [across, down] = [new Set<number>(), new Set<number>()]
+        data.forEach((red, at) => {
+          if (at % 4 || red <= 60) return
+          across.add((at / 4) % 640)
+          down.add(Math.floor(at / 4 / 640))
+        })
+        return { width: Math.max(...across) - Math.min(...across), height: Math.max(...down) - Math.min(...down) }
+      }
+      const [preview, drawing] = await Promise.all([load(`/api/preview/it/${id}`), load(`/art/${id}.svg`)])
+      const scale = Math.min(560 / drawing.naturalWidth, 510 / drawing.naturalHeight)
+      return {
+        shown: reach((context) => context.drawImage(preview, 0, 0)),
+        wanted: reach((context) => context.drawImage(drawing, 60, 60, drawing.naturalWidth * scale, drawing.naturalHeight * scale)),
+      }
+    }, id)
+    expect(Math.abs(shown.width - wanted.width), `${id}: ${JSON.stringify({ shown, wanted })}`).toBeLessThan(6)
+    expect(Math.abs(shown.height - wanted.height), `${id}: ${JSON.stringify({ shown, wanted })}`).toBeLessThan(6)
+  }
+})
