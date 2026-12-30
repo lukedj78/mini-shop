@@ -300,7 +300,7 @@ const SERVICE = new RegExp(
   [
     /\b(servizio|assistenza) clienti\b|\bcustomer (service|support|care)\b/u,
     /\b(sono|come)( un[ao]?)?( vostr[oa])? cliente\b|\b(i['’]?m|i am|as) an? (\p{L}+ )?customer\b/u,
-    /\b(qualcuno|nessuno)( di voi| qui| che)* ((mi|ci)|(lo )?(sa|può|riesce|controll\p{L}+|verific\p{L}+|conferm\p{L}+|spieg\p{L}+))(?!\p{L})|\bmi sa dire qualcuno\b|(?<!\p{L})c['’]è (qualcuno|nessuno)(?! che)/u,
+    /\b(qualcuno|nessuno)( di voi| qui| che)* ((mi|ci)|(lo )?(sa|saprebbe|può|potrebbe|riesce|controll\p{L}+|verific\p{L}+|conferm\p{L}+|spieg\p{L}+))(?!\p{L})|\bmi sa dire qualcuno\b|(?<!\p{L})c['’]è (qualcuno|nessuno)( qui)?(?=[?!.]|, (?!oltre|che\b))/u,
     /\b(any|some|no)(one|body)( please| here| there)? (tell|help|say|show|explain|confirm|check|see|look|know|sent|told|answered|replied)\b|\b(any|some)(one|body) there\b/u,
   ]
     .map(({ source }) => source)
@@ -308,12 +308,19 @@ const SERVICE = new RegExp(
   'gu',
 )
 /** What others paid: "quanto hanno pagato gli altri?", "how much did people pay?". Said of a project alone, "è stato pagato?", it is of who asks. */
-const PEOPLE = /(gli |le |la )?(altri|altre persone|altri clienti|gente|persone|clienti|qualcun altro)/
+const PEOPLE = /(tutti |tutte )?(gli |le |la )?(altri clienti|altri|altre persone|gente|persone|clienti|qualcun altro)/
 const PAID_BY_OTHERS = new RegExp(
-  `\\b(ha|hanno) (\\p{L}+ )?(pagato|speso) (${PEOPLE.source})\\b|\\b(${PEOPLE.source}) (\\p{L}+ )?(ha|hanno) (\\p{L}+ )?(pagato|speso)\\b|\\b(others|(other )?(people|customers|buyers))( have| has| usually)? (paid|spent|pay|spend)\\b`,
+  [
+    `\\b(ha|hanno) (\\p{L}+ )?(pagato|speso) (\\p{L}+['’]? ){0,3}(${PEOPLE.source})\\b`,
+    `\\b(${PEOPLE.source}|qualcuno) (\\p{L}+ )?(ha|hanno) (\\p{L}+ )?(pagato|speso)\\b`,
+    `\\bpagat[oaie] da(gli|lle|lla|i)? (${PEOPLE.source})\\b`,
+    // "How do people pay?" is about paying here: only what they paid, or how much they pay, is of others.
+    '\\b(others|(other )?(people|customers|buyers)|everyone|everybody|(any|some)(one|body) else)( have| has| usually| already)* (paid|spent)\\b',
+    '\\bhow much (do|does|did) (others|(\\p{L}+ )?(people|customers|buyers)|everyone|everybody|(any|some)(one|body) else)( usually)? (pay|spend)\\b(?! (for )?(shipping|delivery))',
+  ].join('|'),
   'u',
 )
-const PAID = /\b(ha |hanno )?(pagato|speso)\b|\b(paid|spent|pay|spend)\b/g
+const PAID = /\b(ha |hanno |stat[oaie] )?(pagat[oaie]|speso)\b|\b(paid|spent|pay|spend)\b/g
 /** What is bought in general, by nobody in particular: "cosa si compra con il vaso?", "what's usually bought with the vase?", "il più comprato". */
 const IN_GENERAL =
   /\bdi solito\b|\bspesso\b|\bquante volte\b|\bhow many times\b|\bhow often\b|\binsieme\b|\b(viene|vengono) (\p{L}+ )?(comprat|acquistat|ordinat)|\b(cosa|cos['’]altro|che|quale|quali)\b.*\b(comprat|acquistat|ordinat)[oaie] con (il|lo|la|i|gli|le|un|una|l['’])|\bsi (compra|acquista|ordina)\b.*\bcon (il|lo|la|un|una|l['’])(?! ?carta)|\bcon (il|lo|la|un|una|l['’])(?! ?carta).*\bsi (compra|acquista|ordina)\b|\bpi[uù] (comprat|acquistat|ordinat)|\bordinat[ie] (per|dal)\b|\busually\b|\boften\b|\btogether\b|\b(what|which)\b.*\b(bought|purchased|ordered) with (the|a|an)\b|\bmost (often )?(bought|purchased|ordered)\b|\bordered by\b/u
