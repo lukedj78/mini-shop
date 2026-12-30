@@ -159,6 +159,20 @@ test('the notice names every project no longer on sale, and goes away at the nex
   await page.getByRole('button', { name: 'Cerca' }).click()
   await expect(page.getByRole('button', { name: 'Aggiungi Vaso a spirale' })).toBeVisible()
   await expect(notice).toHaveCount(0)
+
+  // A heart and an «Aggiungi», in either order, the second pressed before the answer to the first: both are named.
+  for (const [first, second] of [
+    ['Paralume a coste tra i preferiti', 'Aggiungi Portapenne esagonale'],
+    ['Aggiungi Portapenne esagonale', 'Paralume a coste tra i preferiti'],
+  ]) {
+    await page.goto('/')
+    await goneAtNextPress(page, ['paralume-a-coste', 'portapenne-esagonale'], new Promise<void>((resolve) => (answer = resolve)))
+    await page.getByRole('button', { name: first, exact: true }).click()
+    await page.getByRole('button', { name: second, exact: true }).click()
+    answer()
+    await expect(notice).toContainText('Paralume a coste non è più in vendita.')
+    await expect(notice).toContainText('Portapenne esagonale non è più in vendita.')
+  }
 })
 
 test('an empty number goes back to the saved copies', async ({ page }) => {
