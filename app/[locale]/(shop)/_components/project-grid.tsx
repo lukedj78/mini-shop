@@ -3,6 +3,7 @@ import { getFormatter, getLocale, getTranslations } from 'next-intl/server'
 import { ReadTool } from '@/components/agent/read-tool'
 import { ButtonLink } from '@/components/shop/button-link'
 import { Icon } from '@/components/ui/icon'
+import { Link } from '@/i18n/navigation'
 import { getScores } from '@/lib/queries/reviews'
 import { getFavourites } from '@/lib/queries/shop'
 import type { Product } from '@/lib/shop/catalogue'
@@ -34,13 +35,19 @@ export async function ProjectGrid({ products }: { products: Product[] }) {
               className="relative grid h-45 content-center place-items-center overflow-hidden before:col-start-1 before:row-start-1 before:h-45 md:h-71 md:before:h-71"
             >
               <Image src={`/art/${product.id}.svg`} alt="" width={400} height={400} unoptimized className="col-start-1 row-start-1 h-2/3 max-h-54 w-auto max-w-7/8 object-contain md:max-h-85" />
+              {/* The same address as the name under it: once is enough for the keyboard and for screen readers. */}
+              <Link href={`/projects/${product.id}`} tabIndex={-1} aria-hidden className="absolute inset-0" />
               <FavouriteButton productId={product.id} name={product.name} marked={marked.has(product.id)} />
             </div>
             <div className="mt-snug flex flex-col gap-hair md:mt-item">
               <p className="caption-label text-muted-foreground">
                 {t('printTime', { hours: Math.floor(product.printMinutes / 60), minutes: product.printMinutes % 60 })}
               </p>
-              <h3 className="text-heading-sm leading-heading-sm">{product.name}</h3>
+              <h3 className="text-heading-sm leading-heading-sm">
+                <Link href={`/projects/${product.id}`} className="text-foreground no-underline hover:underline">
+                  {product.name}
+                </Link>
+              </h3>
               <p className="text-caption leading-snug text-muted-foreground">{product.description}</p>
               <ProjectScore productId={product.id} name={product.name} score={scores.get(product.id)} />
             </div>
@@ -64,7 +71,7 @@ async function ProjectScore({ productId, name, score }: { productId: string; nam
   return (
     <div className="flex items-center gap-1.5">
       <Icon name="star" size={18} filled />
-      <ButtonLink href={`/projects/${productId}/reviews`} variant="link-ink" className="min-h-11 wrap-anywhere tabular-nums" aria-label={t('cardNamed', { ...said, name })}>
+      <ButtonLink href={`/projects/${productId}#recensioni`} variant="link-ink" className="min-h-11 wrap-anywhere tabular-nums" aria-label={t('cardNamed', { ...said, name })}>
         {t('card', said)}
       </ButtonLink>
     </div>

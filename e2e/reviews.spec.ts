@@ -3,7 +3,7 @@ import { browserAgent, question } from './browser-agent'
 import { buy, readCode, register, reviewsOf } from './helpers'
 
 // The shop of the run is the same for every test: each has a project of its own, so the averages are its own too.
-const pageOf = (id: string) => `/projects/${id}/reviews`
+const pageOf = (id: string) => `/projects/${id}#recensioni`
 const mine = (page: Page) => page.getByRole('region', { name: 'La tua recensione' })
 
 async function publish(page: Page, stars: number, comment = '') {
@@ -88,7 +88,7 @@ test('a review is written from the order, changed and deleted by who wrote it, a
   await page.getByRole('button', { name: 'Pubblica' }).dblclick()
   await expect(mine(page).getByRole('button', { name: 'Modifica' })).toBeVisible()
   expect(reviewsOf(email)).toEqual([{ product_id: id, stars: 2 }])
-  await expect(page.getByText('3,5 su 5, 2 recensioni')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Voto medio 3,5 · 2 recensioni' })).toBeVisible()
   await page.goto(`/orders/${order}`)
   await page.getByRole('link', { name: `La tua recensione di ${id}` }).click()
 
@@ -100,7 +100,7 @@ test('a review is written from the order, changed and deleted by who wrote it, a
   await page.getByRole('button', { name: 'Modifica' }).click()
   await page.getByRole('radio', { name: '4 stelle' }).click()
   await page.getByRole('button', { name: 'Salva' }).click()
-  await expect(page.getByText('4,5 su 5, 2 recensioni')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Voto medio 4,5 · 2 recensioni' })).toBeVisible()
 
   await page.getByRole('button', { name: 'Elimina' }).click()
   const dialog = page.getByRole('alertdialog', { name: 'Eliminare la tua recensione?' })
@@ -109,7 +109,7 @@ test('a review is written from the order, changed and deleted by who wrote it, a
   expect(reviewsOf(email)).toHaveLength(1)
   await page.getByRole('button', { name: 'Elimina' }).click()
   await dialog.getByRole('button', { name: 'Elimina' }).click()
-  await expect(page.getByText('5 su 5, 1 recensione')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Voto medio 5 · 1 recensione' })).toBeVisible()
   await expect(page.getByRole('radio', { name: '1 stella' })).toBeFocused()
   expect(reviewsOf(email)).toEqual([])
   await expect(page.getByRole('main').getByRole('listitem')).toHaveText(/Quella dell’altro\./)
@@ -138,8 +138,22 @@ test('who has not bought it reads why, and a request sent around the page is ref
   await stranger.context().close()
 })
 
-test('a project that is not on sale has no reviews page', async ({ page }) => {
-  expect((await page.goto(pageOf('non-piu-in-vendita')))?.status()).toBe(404)
+// Links kept from when the reviews had a page of their own.
+for (const [path, enter, name] of [
+  ['', 'Entra', 'Trottola'],
+  ['/en', 'Sign in', 'Spinning top'],
+] as const) {
+  test(`the old address of the reviews leads to them, also after signing in, from ${path || '/'}`, async ({ page }) => {
+    await page.goto(`${path}/projects/trottola/reviews`)
+    await expect(page).toHaveURL(`${path}/projects/trottola#recensioni`)
+    await expect(page.getByRole('heading', { level: 1, name })).toBeVisible()
+    await expect(page.getByRole('main').getByRole('link', { name: enter, exact: true })).toBeVisible()
+  })
+}
+
+test('an old link to sign in and review leads to the reviews', async ({ page }) => {
+  await register(page, '/projects/trottola/reviews', undefined, 'Prova', '/projects/trottola#recensioni')
+  await expect(page.getByRole('heading', { level: 1, name: 'Trottola' })).toBeVisible()
 })
 
 test('the browser’s agent publishes, changes and deletes only if the person allows it', async ({ page }) => {

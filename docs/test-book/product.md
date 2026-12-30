@@ -419,7 +419,7 @@ in every sprint. The rest runs at every release.
 - **From:** US-11
 - **Given:** chi visita, computer, sito in italiano
 - **Steps:**
-  1. Aprire `/projects/trottola/reviews` e premere «Entra» nel riquadro
+  1. Aprire `/projects/trottola` e premere «Entra» nel riquadro
   2. Entrare come `ada@example.com`, che non ha comprato la Trottola
 - **Expected:** dopo l'accesso si torna alla stessa pagina, che dice «Non hai comprato questo progetto» e perché; non c'è nessun modulo
 
@@ -455,6 +455,19 @@ in every sprint. The rest runs at every release.
   2. Chiedere «Quanto costa la trottola?»
   3. Chiedere «Che cosa dicono le recensioni del vaso?»
 - **Expected:** il più apprezzato è il Vaso, con 5 su 5 e 1 recensione, anche nella scheda. Della Trottola non dice niente sul voto. Non riporta il commento: dice dove leggerlo
+
+### pagina-progetto — la pagina di un progetto
+
+- **Must:** no
+- **From:** US-15
+- **Given:** chi visita, telefono, sito in italiano; il Vaso a spirale ha una recensione
+- **Steps:**
+  1. Nel catalogo premere il nome del Vaso, poi «Torna al catalogo» e il suo disegno
+  2. Premere «Aggiungi» e il cuore
+  3. Tornare al catalogo e premere il voto medio del Vaso
+  4. Aprire `/projects/vaso-a-spirale/reviews`
+  5. Aprire `/projects/non-esiste`
+- **Expected:** nome e disegno aprono la stessa pagina, con disegno, descrizione, tempo, prezzo e recensioni. «Aggiungi» e il cuore lasciano sulla pagina. Il voto e il vecchio indirizzo la aprono alle recensioni. L'ultimo indirizzo dice che la pagina non esiste
 
 ### lingua-inglese — tutto il percorso in inglese
 

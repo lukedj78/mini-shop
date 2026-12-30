@@ -29,7 +29,7 @@ test('recommends a project with its price and a link, and keeps talking on the n
   await expect(panel.getByText('io posso solo consigliare')).toBeVisible()
   // Between the two there is its vote, when another test has reviewed it.
   await panel.getByRole('link', { name: /^Trottola 50 min di stampa .*0,35\s€$/ }).click()
-  await expect(page).toHaveURL('/#trottola')
+  await expect(page).toHaveURL('/projects/trottola')
   await expect(panel).toBeHidden()
   await open(page)
   await expect(panel.getByText('Ti consiglio Trottola')).toBeVisible()

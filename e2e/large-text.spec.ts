@@ -39,32 +39,37 @@ for (const t of LANGUAGES) {
 }
 
 // A plate is a fixed height and its column is not: each drawing has to fit it, whatever the column and the browser's text size.
-test('every drawing of the catalogue is whole and in the middle of its plate', async ({ page }) => {
-  const browserText = await page.context().newCDPSession(page)
-  await browserText.send('Page.enable')
-  for (const size of [16, 24]) {
-    await browserText.send('Page.setFontSizes', { fontSizes: { standard: size } })
-    for (const width of [640, 767, 768, 1023, 1280]) {
-      await page.setViewportSize({ width, height: 800 })
-      await page.goto('/')
-      const drawings = page.locator('li [data-surface="plate"] img')
-      // Not a count: other tests take projects off sale for a moment, in the same shop.
-      await expect(drawings.first()).toBeVisible()
-      const wrong = await drawings.evaluateAll(async (images: HTMLImageElement[]) => {
-        for (const image of images) image.loading = 'eager'
-        await Promise.all(images.map((image) => image.decode()))
-        return images.flatMap((image) => {
-          // What is painted: the file's own shape, contained in the image's box.
-          const box = image.getBoundingClientRect()
-          const plate = image.parentElement!.getBoundingClientRect()
-          const height = image.naturalHeight * Math.min(box.width / image.naturalWidth, box.height / image.naturalHeight)
-          const past = Math.round(box.top + (box.height + height) / 2 - plate.bottom)
-          const low = Math.round(box.top + box.height / 2 - (plate.top + plate.height / 2))
-          const name = image.getAttribute('src')
-          return [...(past > 0 ? [`${name} is cut by ${past}`] : []), ...(low !== 0 ? [`${name} is ${low} below the middle`] : [])]
+for (const [where, path, plate] of [
+  ['the catalogue', '/', 'li [data-surface="plate"]'],
+  ['a project’s page', '/projects/vaso-a-spirale', 'main [data-surface="plate"]'],
+] as const) {
+  test(`every drawing of ${where} is whole and in the middle of its plate`, async ({ page }) => {
+    const browserText = await page.context().newCDPSession(page)
+    await browserText.send('Page.enable')
+    for (const size of [16, 24]) {
+      await browserText.send('Page.setFontSizes', { fontSizes: { standard: size } })
+      for (const width of [640, 767, 768, 1023, 1280]) {
+        await page.setViewportSize({ width, height: 800 })
+        await page.goto(path)
+        const drawings = page.locator(`${plate} img`)
+        // Not a count: other tests take projects off sale for a moment, in the same shop.
+        await expect(drawings.first()).toBeVisible()
+        const wrong = await drawings.evaluateAll(async (images: HTMLImageElement[]) => {
+          for (const image of images) image.loading = 'eager'
+          await Promise.all(images.map((image) => image.decode()))
+          return images.flatMap((image) => {
+            // What is painted: the file's own shape, contained in the image's box.
+            const box = image.getBoundingClientRect()
+            const plate = image.parentElement!.getBoundingClientRect()
+            const height = image.naturalHeight * Math.min(box.width / image.naturalWidth, box.height / image.naturalHeight)
+            const past = Math.round(box.top + (box.height + height) / 2 - plate.bottom)
+            const low = Math.round(box.top + box.height / 2 - (plate.top + plate.height / 2))
+            const name = image.getAttribute('src')
+            return [...(past > 0 ? [`${name} is cut by ${past}`] : []), ...(low !== 0 ? [`${name} is ${low} below the middle`] : [])]
+          })
         })
-      })
-      expect.soft(wrong, `text ${size}, window ${width}`).toEqual([])
+        expect.soft(wrong, `text ${size}, window ${width}`).toEqual([])
+      }
     }
-  }
-})
+  })
+}

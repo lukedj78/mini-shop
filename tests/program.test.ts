@@ -151,8 +151,8 @@ describe('the assistant’s program', () => {
     })
 
     it('sends to the catalogue for what people wrote', () => {
-      expect(ask('Che cosa dicono le recensioni del vaso?', 'it', rated('it', VASE)).text).toMatch(/si legge aprendo le sue recensioni nel catalogo\.$/)
-      expect(ask('Chi ha recensito il vaso?', 'it', rated('it', VASE)).text).toMatch(/si legge aprendo le sue recensioni nel catalogo\.$/)
+      expect(ask('Che cosa dicono le recensioni del vaso?', 'it', rated('it', VASE)).text).toMatch(/si legge nella sua pagina\.$/)
+      expect(ask('Chi ha recensito il vaso?', 'it', rated('it', VASE)).text).toMatch(/si legge nella sua pagina\.$/)
     })
   })
 
