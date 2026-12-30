@@ -117,7 +117,7 @@ const REVIEWS =
 
 /** "Who bought it" is other people, not an order of one's own: read as "people", the question is about the project. */
 const BUYERS =
-  /\b((chi|(\w+ )?(persone|clienti|gente|altri|quelli|coloro|qualcuno|nessuno)( che)?) (lo |la |l['’])?(ha|hanno)( \w+| gi[aà])? (comprat|acquistat|ordinat)[oaie])\b|\b((those|people|customers|others|(any|some|every|no)(one|body))( who| that)?|who)( has| have|['’]ve|['’]s)?( already| just| \w+ly)? (bought|purchased|ordered)\b/g
+  /\b((chi|(persone|clienti|gente|altri|quanti|quelli|coloro|qualcuno|nessuno)( che)?) (lo |la |l['’])?(ha|hanno)( \w+| gi[aà])? (comprat|acquistat|ordinat)[oaie])\b|\b((those|people|customers|others|(any|some|every|no)(one|body))( who| that)?|who)( has| have|['’]ve|['’]s)?( already| just| \w+ly)? (bought|purchased|ordered)\b/g
 
 /** Whether the question is about orders already placed, and not about placing one. */
 const aboutOrders = (question: string) =>
