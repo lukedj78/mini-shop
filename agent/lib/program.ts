@@ -111,7 +111,9 @@ const AHEAD = /metti|aggiung|togli|carrello|\bcart\b|\badd\b|\bremove\b|applic(?
 /** "Which one is the best rated?" */
 const BEST_RATED =
   /pi[uù] (apprezzat|amat|votat|piaciut)|(meglio|pi[uù]) (recensit|valutat)|(vot[oi]|valutazion[ei]|recension[ei]) (pi[uù] alt|miglior)|miglior[ei]? (vot[oi]|recension|valutazion)|piac(e|iono) di pi[uù]|(best|top|highest)[- ](average[- ])?(rated|reviewed|rating|reviews)|rated (the )?highest|most (loved|liked|appreciated)/
-const REVIEWS = /recensi|comment|\breviews?\b/
+/** "Who reviewed it?", "What do people say about it?": what others think of a project, not what the assistant thinks. */
+const REVIEWS =
+  /recensi|comment|opinion|\bparer[ei]\b|\b(dicono|pensano)\b|\bsi dice\b|\b(dice|pensa) la gente\b|\breview(s|ed)?\b|\bfeedback\b|\b(people|customers|buyers|others|anyone|everyone)\b.*\b(says?|said|thinks?|thought)\b/
 
 /** Whether the question is about orders already placed, and not about placing one. */
 const aboutOrders = (question: string) =>
