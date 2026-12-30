@@ -10,7 +10,7 @@ export function Hero() {
         <div className="flex flex-col items-start gap-panel">
           <h1 className="text-display leading-display font-light tracking-display text-balance">{t('title')}</h1>
           <p className="max-w-[40ch] text-subheading leading-subheading text-muted-foreground">{t('text')}</p>
-          <ButtonLink href="#progetti" className="max-w-full whitespace-normal">{t('action')}</ButtonLink>
+          <ButtonLink href="#progetti">{t('action')}</ButtonLink>
         </div>
         <Image
           src="/art/hero.svg"

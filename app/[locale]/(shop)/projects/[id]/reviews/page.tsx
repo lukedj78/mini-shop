@@ -35,7 +35,7 @@ export default async function ReviewsPage({ params }: Props) {
         </ButtonLink>
         <div className="flex flex-wrap items-center gap-item self-stretch md:gap-panel">
           <Thumbnail productId={id} className="size-24 md:size-37" />
-          <div className="flex min-w-min grow basis-0 flex-col gap-tight">
+          <div className="flex min-w-0 grow basis-[min-content] flex-col gap-tight">
             <PageTitle>{name}</PageTitle>
             {score && (
               <div className="flex flex-wrap items-center gap-x-snug gap-y-1">

@@ -8,5 +8,5 @@ export function PageBody({ children }: { children: React.ReactNode }) {
 }
 
 export function PageTitle({ children }: { children: React.ReactNode }) {
-  return <h1 className="text-heading-lg leading-heading-lg font-light">{children}</h1>
+  return <h1 className="max-w-full text-heading-lg leading-heading-lg font-light">{children}</h1>
 }

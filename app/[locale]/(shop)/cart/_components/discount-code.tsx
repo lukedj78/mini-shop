@@ -19,7 +19,7 @@ export function DiscountCode({ applied, expired }: { applied: string | null; exp
     )
   }
   return (
-    <div className="flex items-center justify-between gap-item">
+    <div className="flex flex-wrap items-center justify-between gap-x-item">
       <p role="status">{t('applied', { code: applied })}</p>
       <Button
         variant="link-ink"

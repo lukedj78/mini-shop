@@ -97,7 +97,7 @@ async function PageLinks({ page, pages }: { page: number; pages: number }) {
 async function AccountActions({ back }: { back: string }) {
   const t = await getTranslations('Orders')
   return (
-    <div className="flex gap-row">
+    <div className="flex flex-wrap justify-end gap-x-row">
       <ButtonLink variant="link-ink" className="min-h-11" href={{ pathname: '/passkey', query: { next: back } }}>
         {t('addPasskey')}
       </ButtonLink>

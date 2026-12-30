@@ -1591,10 +1591,6 @@
 [data-theme="mini-shop"] body {
   overflow-wrap: break-word;
 }
-/* In a narrow column, a button or link that may wrap gives way too: with large text its longest word can be wider. */
-[data-theme="mini-shop"] .c-button {
-  overflow-wrap: anywhere;
-}
 
 /* A caption: the condensed face in capitals, a few words at most (DESIGN.md, Typography). */
 @utility caption-label {

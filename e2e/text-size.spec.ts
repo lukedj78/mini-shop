@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { fillCart, register } from './helpers'
+import { fillCart, register, setDiscount } from './helpers'
 
 /** The browser's own setting (in Chrome: Appearance, Font size). A style added to the page doesn't stand for it. */
 async function chooseFontSize(page: Page, size: number) {
@@ -27,50 +27,94 @@ test('the text is as large as the reader chose in the browser', async ({ page })
   }
 })
 
-// The test book, `telefono-piccolo`: nothing leaves the screen. Here with "very large" text chosen in the browser.
-for (const t of [
-  { path: '', add: /^Aggiungi /, card: 'Usa la carta 4242 4242 4242 4242', pay: /^Paga /, receipt: 'Ricevuta' },
-  { path: '/en', add: /^Add /, card: 'Use the card 4242 4242 4242 4242', pay: /^Pay /, receipt: 'Receipt' },
-]) {
-  test(`with very large text no page leaves a small phone, from ${t.path || '/'}`, async ({ page }) => {
-    await register(page)
-    await page.setViewportSize({ width: 320, height: 640 })
-    await chooseFontSize(page, 24)
-    const stays = async (name: string) => {
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-      expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), name).toBe(0)
+/** What has left the screen of a phone, or the button around it: an empty list when nothing has. */
+const gone = (page: Page) =>
+  page.evaluate(() => {
+    const width = document.documentElement.clientWidth
+    const found = document.documentElement.scrollWidth > width ? [`the page, by ${document.documentElement.scrollWidth - width}`] : []
+    for (const button of document.querySelectorAll('.c-button')) {
+      const box = button.getBoundingClientRect()
+      if (!box.width || button.closest('.sr-only')) continue
+      const words = document.createRange()
+      words.selectNodeContents(button)
+      const out = [...words.getClientRects()].some((word) => word.width > 1 && (word.left < box.left - 1 || word.right > box.right + 1))
+      if (out || box.left < 0 || box.right > width) found.push(button.textContent!)
     }
-    const open = async (path: string) => {
-      await page.goto(`${t.path}${path}` || '/')
-      await stays(path || '/')
-    }
-
-    await open('')
-    const add = page.getByRole('button', { name: t.add })
-    await expect(add).toHaveCount(8)
-    for (const [index, button] of (await add.all()).entries()) {
-      await button.click()
-      await expect(page.getByRole('link', { name: new RegExp(` ${index + 1}$`) })).toBeVisible()
-    }
-    await fillCart(page)
-    for (const path of ['', '/?q=a', '/favourites', '/cart', '/checkout', '/passkey']) await open(path)
-
-    await open('/checkout')
-    await page.getByRole('button', { name: t.card }).click()
-    await page.getByRole('button', { name: t.pay }).click()
-    await expect(page).toHaveURL(/\/orders\/\d+/)
-    await stays('order')
-    await page.getByRole('link', { name: t.receipt }).click()
-    await expect(page).toHaveURL(/\/receipt/)
-    await stays('receipt')
-    await open('/orders')
-    await open('/cart')
-    await open('/projects/trottola/reviews')
-
-    // Signing in and registering are for someone who has no session.
-    await page.context().clearCookies()
-    for (const path of ['/login', '/register', '/favourites']) await open(path)
+    return found
   })
+
+// The test book, `telefono-piccolo`: nothing leaves the screen and every button can be read. Here with "very large"
+// text chosen in the browser, and with twice the usual size.
+for (const size of [24, 32]) {
+  for (const t of [
+    {
+      path: '', add: /^Aggiungi /, card: 'Usa la carta 4242 4242 4242 4242', pay: /^Paga /, receipt: 'Ricevuta', code: 'Codice sconto', apply: 'Applica',
+      applied: 'Codice SCONTOGRANDE applicato', assistant: 'Assistente', stars: '3 stelle', publish: 'Pubblica', edit: 'Modifica', passkey: 'Entra con una passkey',
+    },
+    {
+      path: '/en', add: /^Add /, card: 'Use the card 4242 4242 4242 4242', pay: /^Pay /, receipt: 'Receipt', code: 'Discount code', apply: 'Apply',
+      applied: 'Code SCONTOGRANDE applied', assistant: 'Assistant', stars: '3 stars', publish: 'Publish', edit: 'Edit', passkey: 'Sign in with a passkey',
+    },
+  ]) {
+    test(`with the browser's text at ${size} nothing leaves a small phone, from ${t.path || '/'}`, async ({ page }) => {
+      await register(page)
+      await page.setViewportSize({ width: 320, height: 640 })
+      await chooseFontSize(page, size)
+      const stays = async (name: string) => expect.soft(await gone(page), name).toEqual([])
+      const open = async (path: string) => {
+        await page.goto(`${t.path}${path}` || '/')
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+        await stays(path || '/')
+      }
+
+      for (const path of ['/cart', '/favourites', '/orders', '/nope']) await open(path)
+
+      await open('')
+      const add = page.getByRole('button', { name: t.add })
+      await expect(add).toHaveCount(8)
+      for (const [index, button] of (await add.all()).entries()) {
+        await button.click()
+        await expect(page.getByRole('link', { name: new RegExp(` ${index + 1}$`) })).toBeVisible()
+      }
+      await fillCart(page)
+      for (const path of ['', '/?q=a', '/favourites', '/passkey']) await open(path)
+
+      await open('/cart')
+      setDiscount('SCONTOGRANDE', new Date(Date.now() + 3_600_000))
+      await page.getByLabel(t.code).fill('SCONTOGRANDE')
+      await page.getByRole('button', { name: t.apply }).click()
+      await expect(page.getByText(t.applied)).toBeVisible()
+      await stays('cart with a discount')
+
+      await open('/checkout')
+      await page.getByRole('button', { name: t.card }).click()
+      await page.getByRole('button', { name: t.pay }).click()
+      await expect(page).toHaveURL(/\/orders\/\d+/)
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      await stays('order')
+      await page.getByRole('link', { name: t.receipt }).click()
+      await expect(page).toHaveURL(/\/receipt/)
+      await stays('receipt')
+      await open('/orders')
+
+      // The longest single words among the names of the projects.
+      for (const id of ['ingranaggio-a-sedici-denti', 'portapenne-esagonale']) await open(`/projects/${id}/reviews`)
+      await page.getByRole('radio', { name: t.stars }).click()
+      await page.getByRole('button', { name: t.publish }).click()
+      await expect(page.getByRole('button', { name: t.edit })).toBeVisible()
+      await stays('a published review')
+
+      await page.getByRole('button', { name: t.assistant, exact: true }).click()
+      await expect(page.getByRole('dialog')).toBeVisible()
+      // The panel slides in: it is measured where it stops.
+      await expect.poll(() => gone(page), { message: 'the assistant' }).toEqual([])
+
+      // Signing in and registering are for someone who has no session.
+      await page.context().clearCookies()
+      for (const path of ['/favourites', '/projects/paralume-a-coste/reviews', '/register', '/login']) await open(path)
+      await expect(page.getByRole('button', { name: t.passkey })).toBeVisible()
+    })
+  }
 }
 
 // DESIGN.md: on a phone the large title is at most 21% of the width, however large the text, and never under its 50px.

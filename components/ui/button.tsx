@@ -37,7 +37,8 @@ const buttonVariants = cva(
     // Relative: the pending spinner sits over the label.
     'c-button relative inline-flex items-center justify-center gap-2 min-h-(--control-height) px-5 py-0',
     'border border-transparent rounded-pill bg-transparent [font-family:inherit] [font-style:inherit] text-foreground',
-    'text-sm font-control leading-label tracking-[0] whitespace-nowrap no-underline cursor-pointer',
+    // Its words wrap when they don't fit, as with text chosen larger in the browser: the height is only a minimum.
+    'text-sm font-control leading-label tracking-[0] whitespace-normal text-center no-underline cursor-pointer',
     // Keyframery's button: colours 150ms on the out curve; a press goes to 0.96 in 90ms and springs back in
     // 260ms on the bounce curve. Every time is a base times the motion style's speed.
     '[transition:background-color_var(--motion-time)_var(--ease-out),color_var(--motion-time)_var(--ease-out),border-color_var(--motion-time)_var(--ease-out),scale_var(--press-time)_var(--ease-bounce)] motion-reduce:transition-none',

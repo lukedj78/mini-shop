@@ -74,7 +74,7 @@ export function Assistant() {
         padding="none"
         className="data-[side=right]:w-full md:data-[side=right]:w-120"
       >
-        <div className="flex items-center justify-between gap-item border-b border-border px-item py-tight md:px-panel md:py-snug">
+        <div className="flex flex-wrap items-center justify-between gap-x-item border-b border-border px-item py-tight md:px-panel md:py-snug">
           <DrawerTitle>
             <span className="text-heading leading-heading">{t('title')}</span>
           </DrawerTitle>
