@@ -174,6 +174,11 @@
     "totalChanged": "Il totale è cambiato: ora è {total}.",
     "totalChangedText": "Non hai pagato niente. Controlla il riepilogo e conferma il nuovo totale."
   },
+  "Share": {
+    "share": "Condividi",
+    "copied": "Indirizzo copiato",
+    "byHand": "Copia l’indirizzo da qui"
+  },
   "Reviews": {
     "heading": "Recensioni",
     "back": "Torna al catalogo",

@@ -30,8 +30,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // Tailwind runs as a Turbopack loader, with no PostCSS config.
   turbopack: { rules: { '*.css': { loaders: ['@tailwindcss/turbopack'], as: '*.css' } } },
-  // Read from disk when the database opens, so the build has to be told to bring them along.
-  outputFileTracingIncludes: { '/**': ['./lib/db/migrations/**'] },
+  // Read from disk when the database opens and when a link's picture is drawn, so the build has to be told to bring them along.
+  outputFileTracingIncludes: { '/**': ['./lib/db/migrations/**'], '/api/preview/**': ['./public/art/*.svg'] },
   // The reviews of a project once had a page of their own.
   redirects: async () =>
     ['', '/en'].map((prefix) => ({ source: `${prefix}/projects/:id/reviews`, destination: `${prefix}/projects/:id#recensioni`, permanent: true })),

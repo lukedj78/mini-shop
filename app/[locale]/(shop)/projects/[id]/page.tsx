@@ -1,17 +1,21 @@
 import type { Metadata } from 'next'
-import { getFormatter, getTranslations } from 'next-intl/server'
+import { getFormatter, getLocale, getTranslations } from 'next-intl/server'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { ButtonLink } from '@/components/shop/button-link'
 import { PageTitle } from '@/components/shop/page-body'
 import { Stars } from '@/components/shop/stars'
 import { SummaryPanel } from '@/components/shop/totals'
+import { getPathname } from '@/i18n/navigation'
+import { appUrl } from '@/lib/env'
 import { getReviewerOf, getReviews, getScores } from '@/lib/queries/reviews'
 import { getUser } from '@/lib/queries/session'
 import { getFavourites, getProducts } from '@/lib/queries/shop'
+import { PREVIEW } from '@/lib/shop/preview'
 import { AddButton } from '../../_components/add-button'
 import { FavouriteButton } from '../../_components/favourite-button'
 import { OwnReview, UnsentReview } from './_components/own-review'
+import { ShareButton } from './_components/share-button'
 
 type Props = PageProps<'/[locale]/projects/[id]'>
 
@@ -21,16 +25,33 @@ async function findProject(params: Props['params']) {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { name } = await findProject(params)
-  return { title: name }
+  const { id, name, description, priceCents } = await findProject(params)
+  const [format, locale] = await Promise.all([getFormatter(), getLocale()])
+  // What a shared link shows before it is opened.
+  return {
+    title: name,
+    description,
+    metadataBase: new URL(appUrl),
+    openGraph: {
+      type: 'website',
+      siteName: 'Mini Shop',
+      locale,
+      url: getPathname({ href: `/projects/${id}`, locale }),
+      title: `${name}, ${format.number(priceCents / 100, 'price')}`,
+      description,
+      images: [{ url: `/api/preview/${locale}/${id}`, alt: name, ...PREVIEW }],
+    },
+    twitter: { card: 'summary_large_image' },
+  }
 }
 
 export default async function ProjectPage({ params }: Props) {
   const { id, name, description, printMinutes, priceCents } = await findProject(params)
-  const [t, tCatalogue, format, favourites, reviews, scores] = await Promise.all([
+  const [t, tCatalogue, format, locale, favourites, reviews, scores] = await Promise.all([
     getTranslations('Reviews'),
     getTranslations('Catalogue'),
     getFormatter(),
+    getLocale(),
     getFavourites(),
     getReviews(id),
     getScores(),
@@ -65,6 +86,7 @@ export default async function ProjectPage({ params }: Props) {
             <div className="grid w-full border-t border-border">
               <AddButton productId={id} name={name} price={<p className="text-heading leading-heading tabular-nums">{format.number(priceCents / 100, 'price')}</p>} />
               <p className="mt-tight text-sm text-muted-foreground">{tCatalogue('perCopy')}</p>
+              <ShareButton key={id} path={getPathname({ href: `/projects/${id}`, locale })} name={name} />
             </div>
           </div>
         </div>
