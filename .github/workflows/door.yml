@@ -36,7 +36,7 @@ jobs:
       - &flow
         run: |
           git init -q "$RUNNER_TEMP/dev-flow" && cd "$RUNNER_TEMP/dev-flow"
-          git fetch -q --depth 1 https://github.com/lukedj78/dev-flow 36782213adca30f69c71e02f9b38f6d05e9d26c7 && git checkout -q FETCH_HEAD
+          git fetch -q --depth 1 https://github.com/lukedj78/dev-flow 5e82f76933c129173238eafe9373cb7dba5e6006 && git checkout -q FETCH_HEAD
       - id: do
         run: |
           now="$(TZ="Europe/Rome" date +%H%M)"
