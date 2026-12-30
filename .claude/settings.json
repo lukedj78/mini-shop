@@ -2,7 +2,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "^(Bash|Write|Edit|MultiEdit|NotebookEdit|mcp__.*__(merge_pull_request|enable_pr_auto_merge))$",
+        "matcher": "^(Bash|Write|Edit|MultiEdit|NotebookEdit|mcp__.*merge.*)$",
         "hooks": [
           {
             "type": "command",
