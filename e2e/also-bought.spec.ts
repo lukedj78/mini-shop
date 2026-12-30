@@ -26,10 +26,11 @@ test('a project suggests what three people bought with it, and not before', asyn
   await expect(gear).toHaveText(`Ingranaggio a sedici denti${price('1,35')}`)
 
   // Every drawing is whole on its plate, above the name.
+  await expect(page.getByRole('listitem').filter({ hasText: 'Portapenne esagonale' })).toBeVisible()
   for (const width of [768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 800 })
-    const past = await page.locator('li [data-surface="plate"] img').evaluateAll((images) => images.map((image) => Math.max(0, image.getBoundingClientRect().bottom - image.parentElement!.getBoundingClientRect().bottom)))
-    expect.soft(past, `window ${width}`).toEqual([0, 0])
+    const past = await page.locator('li [data-surface="plate"] img').evaluateAll((images) => images.filter((image) => image.getBoundingClientRect().bottom > image.parentElement!.getBoundingClientRect().bottom).map((image) => image.getAttribute('src')))
+    expect.soft(past, `window ${width}`).toEqual([])
   }
 
   // On a small phone with large text it all stays on the screen.

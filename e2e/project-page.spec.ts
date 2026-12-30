@@ -18,7 +18,7 @@ for (const t of LANGUAGES) {
     await expect(page).toHaveURL(address)
     await expect(page).toHaveTitle(`${t.name} | Mini Shop`)
     await expect(main.getByRole('heading', { level: 1, name: t.name })).toBeVisible()
-    await expect(main.locator('[data-surface="plate"] img')).toBeVisible()
+    await expect(main.locator(`[data-surface="plate"] img[src="/art/${ID}.svg"]`)).toBeVisible()
     for (const said of t.says) await expect(main.getByText(said, { exact: true })).toBeVisible()
     await expect(main.getByRole('heading', { level: 2, name: t.reviews, exact: true })).toBeVisible()
 
