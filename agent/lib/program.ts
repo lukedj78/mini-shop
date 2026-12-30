@@ -93,7 +93,7 @@ function duration(locale: Locale, minutes: number) {
 }
 
 /** The hours people write in words. */
-const HOURS: Record<string, number> = { due: 2, tre: 3, quattro: 4, cinque: 5, sei: 6, two: 2, three: 3, four: 4, five: 5, six: 6 }
+const HOURS = new Map(Object.entries({ due: 2, tre: 3, quattro: 4, cinque: 5, sei: 6, two: 2, three: 3, four: 4, five: 5, six: 6 }))
 
 /** "meno di un'ora", "due ore", "in 40 minuti": digits, or a few hours in words. Never under a minute, the least the catalogue can be asked for. */
 function timeLimit(question: string) {
@@ -102,7 +102,8 @@ function timeLimit(question: string) {
   const [, count, unit] = /(\d+)(?: and a half)?\s*(or[ae]|h\b|hours?|min)/.exec(question) ?? []
   if (count) return Math.max(1, unit === 'min' ? Number(count) : Number(count) * 60 + half)
   const [, word] = /\b([a-z]+)(?: and a half)? (?:ore|hours)\b/.exec(question) ?? []
-  if (word && HOURS[word]) return HOURS[word] * 60 + half
+  const hours = word && HOURS.get(word)
+  if (hours) return hours * 60 + half
   if (/mezz.?ora|half an hour/.test(question)) return 30
   return /un.?ora\b|an hour|one hour|one and a half hours/.test(question) ? 60 + half : undefined
 }
