@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import Sqlite from 'better-sqlite3'
 
 /** An amount as the Italian pages write it: the space before the euro sign is a non-breaking one. */
@@ -95,10 +95,18 @@ export async function fillCart(page: Page) {
 }
 
 /**
+ * For the tests that change what everyone sees in the shop of the run: Playwright starts them only when no other test is
+ * running, and nothing else starts until they end. Every other test can count and measure all the projects.
+ */
+export const ALONE = { lock: '-exclusive-' }
+
+/**
  * Takes projects off sale while this page's next presses are on their way, one press for each project, and puts them back
- * before each answer reaches the page: the shop of the run is the same for every test. Nothing is sent before `until`.
+ * before each answer reaches the page: the shop of the run is the same for every test, so the test that calls this must be
+ * declared `ALONE`. Nothing is sent before `until`.
  */
 export async function goneAtNextPress(page: Page, ids: string[], until?: Promise<void>) {
+  expect(test.info().locks, 'a test that takes a project off sale is declared ALONE').toContain(ALONE.lock)
   // Only the actions' own requests: the pages the browser loads ahead go through as they are.
   let presses = 0
   await page.route('**/*', async (route) => {

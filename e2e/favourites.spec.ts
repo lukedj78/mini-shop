@@ -1,10 +1,7 @@
 import { expect, test } from '@playwright/test'
-import { goneAtNextPress, register } from './helpers'
+import { ALONE, goneAtNextPress, register } from './helpers'
 
 const heart = (name: string) => ({ name: `${name} tra i preferiti`, exact: true })
-
-// One after the other: several of these take the rocket off sale, and two at once would find it already gone.
-test.describe.configure({ mode: 'default' })
 
 test('marks projects without an account and finds them again, the latest first', async ({ page }) => {
   await page.goto('/')
@@ -54,7 +51,7 @@ test('a project no longer for sale is neither shown nor counted', async ({ page,
 })
 
 // With one favourite the grid goes with the card, and «Nessun preferito» takes its place.
-test('why a favourite no longer on sale was not added stays on screen without the grid', async ({ page }) => {
+test('why a favourite no longer on sale was not added stays on screen without the grid', ALONE, async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', heart('Razzo da scrivania')).click()
   await page.getByRole('link', { name: 'Preferiti 1' }).click()
@@ -71,7 +68,7 @@ for (const [address, project, mark, gone] of [
   ['/', 'Razzo da scrivania', 'Razzo da scrivania tra i preferiti', 'Razzo da scrivania non è più in vendita.'],
   ['/en?q=rocket', 'Desk rocket', 'Desk rocket in favourites', 'Desk rocket is no longer for sale.'],
 ] as const) {
-  test(`why the heart of a project no longer on sale did not mark it stays on screen without its card, from ${address}`, async ({ page }) => {
+  test(`why the heart of a project no longer on sale did not mark it stays on screen without its card, from ${address}`, ALONE, async ({ page }) => {
     await page.goto(address)
     const card = page.getByRole('listitem').filter({ hasText: project })
     await goneAtNextPress(page, ['razzo-da-scrivania'])
@@ -88,7 +85,7 @@ for (const [address, project, mark, gone] of [
   ['/en?q=rocket', 'Desk rocket', 'Desk rocket in favourites', 'Desk rocket is no longer for sale.'],
   ['/favourites', 'Razzo da scrivania', 'Razzo da scrivania tra i preferiti', 'Razzo da scrivania non è più in vendita.'],
 ] as const) {
-  test(`why the card of a favourite no longer on sale went, as its heart was pressed, stays on screen, from ${address}`, async ({ page }) => {
+  test(`why the card of a favourite no longer on sale went, as its heart was pressed, stays on screen, from ${address}`, ALONE, async ({ page }) => {
     await page.goto('/')
     await page.getByRole('button', heart('Razzo da scrivania')).click()
     await expect(page.getByRole('link', { name: 'Preferiti 1' })).toBeVisible()
@@ -104,7 +101,7 @@ for (const [address, project, mark, gone] of [
 }
 
 // The server takes one action at a time: the second press is answered after the first, while its notice is just up.
-test('a heart pressed before the answer about another one does not take its notice away, one pressed after it does', async ({ page }) => {
+test('a heart pressed before the answer about another one does not take its notice away, one pressed after it does', ALONE, async ({ page }) => {
   await page.goto('/')
   const notice = page.locator('[data-slot="alert"]', { hasText: 'Razzo da scrivania non è più in vendita.' })
   let answer = () => {}

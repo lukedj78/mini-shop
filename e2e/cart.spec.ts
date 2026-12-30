@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { fillCart, goneAtNextPress, price } from './helpers'
+import { ALONE, fillCart, goneAtNextPress, price } from './helpers'
 
 test('from the catalogue to a cart with a discount', async ({ page }) => {
   await page.goto('/')
@@ -113,7 +113,7 @@ for (const [address, id, project, add, gone] of [
   ['/', 'manopola-zigrinata', 'Manopola zigrinata', 'Aggiungi Manopola zigrinata', 'Manopola zigrinata non è più in vendita.'],
   ['/en?q=rook', 'torre-degli-scacchi', 'Chess rook', 'Add Chess rook', 'Chess rook is no longer for sale.'],
 ] as const) {
-  test(`why a project no longer on sale was not added stays on screen without its card, from ${address}`, async ({ page }) => {
+  test(`why a project no longer on sale was not added stays on screen without its card, from ${address}`, ALONE, async ({ page }) => {
     await page.goto(address)
     const card = page.getByRole('listitem').filter({ hasText: project })
     await goneAtNextPress(page, [id])
@@ -126,7 +126,7 @@ for (const [address, id, project, add, gone] of [
 }
 
 // The server takes one action at a time: the second press is answered after the first, while its notice is just up.
-test('a press made before the answer about a project no longer on sale does not take its notice away', async ({ page }) => {
+test('a press made before the answer about a project no longer on sale does not take its notice away', ALONE, async ({ page }) => {
   await page.goto('/')
   const notice = page.locator('[data-slot="alert"]', { hasText: 'Ingranaggio a sedici denti non è più in vendita.' })
   let answer = () => {}
@@ -139,7 +139,7 @@ test('a press made before the answer about a project no longer on sale does not 
   await expect(notice).toBeVisible()
 })
 
-test('the notice names every project no longer on sale, and goes away at the next press and at the next search', async ({ page }) => {
+test('the notice names every project no longer on sale, and goes away at the next press and at the next search', ALONE, async ({ page }) => {
   await page.goto('/')
   const notice = page.locator('[data-slot="alert"]', { hasText: 'non è più in vendita.' })
   let answer = () => {}
