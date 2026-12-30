@@ -19,7 +19,7 @@ export async function GET(_request: Request, { params }: RouteContext<'/api/prev
   return new ImageResponse(
     // `tw`: this is a picture, drawn away from the page and its stylesheet.
     <div tw="flex h-full w-full bg-[#141414] p-[60px] text-[#F5F4F2]">
-      <img src={`data:image/svg+xml;base64,${drawing}`} alt="" width={560} height={510} />
+      <img src={`data:image/svg+xml;base64,${drawing}`} alt="" width={560} height={510} style={{ objectFit: 'contain' }} />
       <div tw="flex flex-1 flex-col justify-center pl-[60px]">
         <div tw="text-[60px] leading-tight">{project.name}</div>
         <div tw="mt-[28px] text-[40px]">{new Intl.NumberFormat(locale, formats.number.price).format(project.priceCents / 100)}</div>
