@@ -181,6 +181,7 @@ Gli agenti sono tre, con permessi diversi:
   - Acceptance: a «Hai qualcosa di simile al Vaso a spirale, ma più economico?» l'assistente propone solo i progetti simili che costano meno del Vaso, nell'ordine di US-19. Se non ce ne sono lo dice.
   - Acceptance: vale anche con un prezzo: «simile al Vaso, sotto i 3 euro». «Sotto» e «meno di» lasciano fuori il prezzo esatto, «al massimo» e «fino a» lo comprendono. (Il prezzo esatto: scelto dagli agenti.)
   - Acceptance: un numero senza unità, come «sotto i 3», può essere un prezzo o un tempo: l'assistente chiede se sono euro o ore di stampa, e poi continua con la risposta. Con i centesimi («2,45»), o se il resto della domanda lo dice («che costi meno di 3»), non lo chiede. (Scelto dagli agenti, #275.)
+  - Acceptance: vale anche «qualcosa di più economico del Vaso» e, dopo un elenco di progetti simili, «e più economico?» o «e in meno di 3 ore?», che continuano da quell'elenco. (Scelto dagli agenti, #281 e #282.)
   - Acceptance: si somma al tempo massimo di US-21. Un progetto con lo stesso prezzo non costa meno. (Scelto dagli agenti.)
   - Acceptance: contano i prezzi di una copia del catalogo, senza sconti. (Scelto dagli agenti.)
   - Acceptance: vale in italiano e in inglese. Anche un agente esterno, che cerca nel catalogo via MCP, può indicare un prezzo massimo. (Scelto dagli agenti.)
@@ -188,6 +189,7 @@ Gli agenti sono tre, con permessi diversi:
   - Acceptance: nella pagina «Preferiti» un pulsante aggiunge al carrello una copia di ogni progetto segnato.
   - Acceptance: i progetti già nel carrello non si aggiungono di nuovo: le loro copie restano quelle.
   - Acceptance: dopo si apre il carrello, dove un avviso dice quanti progetti sono stati aggiunti e quanti c'erano già. (Scelto dagli agenti: «Ricompra» fa lo stesso.)
+  - Acceptance: se un preferito è uscito dalla vendita mentre la pagina era aperta, l'avviso dice quanti non sono stati aggiunti. Se non ne resta nessuno, la pagina dice quali. (Scelto dagli agenti, #283.)
   - Acceptance: il pulsante c'è da due preferiti in su. Quando sono già tutti nel carrello, al suo posto una frase lo dice, con il collegamento al carrello. (Scelto dagli agenti.)
   - Acceptance: funziona senza account. I preferiti restano segnati e il codice sconto nel carrello resta. (Scelto dagli agenti.)
 

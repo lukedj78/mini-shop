@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function CartPage({ searchParams }: PageProps<'/[locale]/cart'>) {
-  const [{ again, full, favourites, there }, t, tTotals, format, locale, cart, start] = await Promise.all([
+  const [{ again, full, favourites, there, gone }, t, tTotals, format, locale, cart, start] = await Promise.all([
     searchParams,
     getTranslations('Cart'),
     getTranslations('Totals'),
@@ -41,7 +41,7 @@ export default async function CartPage({ searchParams }: PageProps<'/[locale]/ca
         {start && <p className="mt-tight text-muted-foreground">{t('started', { date: format.dateTime(start, 'day') })}</p>}
       </div>
       {typeof again === 'string' && <AgainNotice number={again} full={String(full ?? '').split(',')} lines={cart.lines} />}
-      {typeof favourites === 'string' && typeof there === 'string' && <FavouritesNotice added={favourites} there={there} lines={cart.lines} />}
+      {typeof favourites === 'string' && typeof there === 'string' && <FavouritesNotice added={favourites} there={there} gone={typeof gone === 'string' ? gone : '0'} lines={cart.lines} />}
       <div className="grid items-start gap-panel lg:grid-cols-[minmax(0,1fr)_390px] lg:gap-section">
         <ul className="border-b border-border">
           {cart.lines.map((line) => (

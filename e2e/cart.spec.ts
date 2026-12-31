@@ -183,6 +183,16 @@ test('an empty number goes back to the saved copies', async ({ page }) => {
   await copies.fill('')
   await copies.blur()
   await expect(copies).toHaveValue('1')
+  // One and a half, with either sign: never fifteen (#284).
+  for (const [text, number] of [['1.5', '2'], ['1,5', '2']] as const) {
+    await copies.fill('1')
+    await copies.press('Enter')
+    await expect(page.getByRole('link', { name: 'Carrello 1', exact: true })).toBeVisible()
+    await copies.fill(text)
+    await copies.press('Enter')
+    await expect(copies).toHaveValue(number)
+    await expect(page.getByRole('link', { name: `Carrello ${number}`, exact: true })).toBeVisible()
+  }
   await copies.fill('500')
   await copies.blur()
   await expect(copies).toHaveValue('99')

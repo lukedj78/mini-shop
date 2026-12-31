@@ -116,6 +116,27 @@ test('a heart pressed before the answer about another one does not take its noti
   await expect(notice).toHaveCount(0)
 })
 
+test('adding them all says how many left the sale meanwhile, or which when none is left', ALONE, async ({ page }) => {
+  const all = page.getByRole('main').getByRole('button', { name: 'Aggiungi tutti al carrello' })
+  await page.goto('/')
+  for (const name of ['Trottola', 'Razzo da scrivania']) await page.getByRole('button', heart(name)).click()
+  await expect(page.getByRole('link', { name: 'Preferiti 2' })).toBeVisible()
+  await page.goto('/favourites')
+  await goneAtNextPress(page, ['trottola', 'razzo-da-scrivania'])
+  await all.click()
+  await expect(page.locator('[data-slot="alert"]')).toContainText('Trottola non è più in vendita.')
+  await expect(page.locator('[data-slot="alert"]')).toContainText('Razzo da scrivania non è più in vendita.')
+  await expect(page).toHaveURL('/favourites')
+  await page.unrouteAll()
+
+  await page.goto('/favourites')
+  await goneAtNextPress(page, ['trottola'])
+  await all.click()
+  await expect(page).toHaveURL('/cart?favourites=1&there=0&gone=1')
+  await expect(page.getByRole('main').getByText('1 progetto aggiunto dai preferiti.')).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: '1 non è più in vendita e non è stato aggiunto.' })).toBeAttached()
+})
+
 test('on a small phone the favourites open from the catalogue', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto('/')
