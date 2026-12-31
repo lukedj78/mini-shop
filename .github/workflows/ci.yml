@@ -38,9 +38,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BASE: ${{ github.base_ref || github.ref_name }}
-        # The script of the branch it goes into. Where there is none yet, everything is checked.
+        # Only towards `develop` and `main`, with the script of that branch. Anywhere else, or where there is none yet, everything is checked.
         run: |
-          if git show "origin/$BASE:.github/ci_scope.py" > "$RUNNER_TEMP/ci_scope.py"; then
+          if [[ "$BASE" =~ ^(develop|main)$ ]] && git show "origin/$BASE:.github/ci_scope.py" > "$RUNNER_TEMP/ci_scope.py"; then
             python3 "$RUNNER_TEMP/ci_scope.py" >> "$GITHUB_OUTPUT"
           else
             echo "full=true" >> "$GITHUB_OUTPUT"
