@@ -228,6 +228,36 @@
   - Area: assistant
   - Risk: medium
 
+### US-22: Come cliente, voglio sapere se ho già comprato il progetto che guardo, così non lo ricompro per sbaglio
+
+- [ ] **Dire che un progetto è già stato comprato** — «L'hai già comprato» vicino al pulsante, con il collegamento all'ordine, per la 1.6.0
+  - Acceptance: lo vede solo chi è entrato e l'ha comprato; il collegamento porta al suo ordine più recente con quel progetto; si può ricomprare come prima; chi non è entrato o non l'ha comprato non vede niente; fuori dalla pagina del progetto non cambia niente
+  - Files likely touched: `app/[locale]/(shop)/projects/[id]/page.tsx`, `lib/shop/orders.ts`, `lib/queries/orders.ts`, `messages/it.json`, `messages/en.json`, `e2e/`
+  - Estimated: 3h
+  - Priority: P3
+  - Area: catalog
+  - Risk: medium
+
+### US-23: Come visitatore, voglio chiedere all'assistente un'alternativa che costa meno, così trovo un progetto simile per la spesa che ho in mente
+
+- [ ] **Proporre un'alternativa che costa meno** — L'assistente rispetta «più economico» e «sotto i 3 euro» tra i progetti simili, per la 1.6.0
+  - Acceptance: solo progetti simili che costano meno di quello nominato, o del prezzo detto; si somma al tempo massimo; se non ne resta nessuno lo dice; italiano e inglese; un agente esterno può indicare un prezzo massimo; le altre domande rispondono come prima
+  - Files likely touched: `agent/tools/find_projects.ts`, `agent/lib/program.ts`, `agent/instructions.md`, `evals/`, `tests/program.test.ts`
+  - Estimated: 2h
+  - Priority: P3
+  - Area: assistant
+  - Risk: low
+
+### US-24: Come visitatore, voglio mettere nel carrello tutti i miei preferiti insieme, così non li aggiungo uno alla volta
+
+- [ ] **Mettere nel carrello tutti i preferiti** — Un pulsante in «Preferiti» aggiunge una copia di ogni progetto che nel carrello non c'è, per la 1.6.0
+  - Acceptance: una copia di ogni preferito non ancora nel carrello; gli altri restano con le loro copie; si apre il carrello con un avviso; il pulsante c'è da due preferiti in su; se sono già tutti nel carrello una frase lo dice; funziona senza account
+  - Files likely touched: `app/[locale]/(shop)/favourites/`, `app/[locale]/(shop)/cart/`, `lib/shop/cart.ts`, `lib/server/cart.ts`, `messages/it.json`, `messages/en.json`, `e2e/`
+  - Estimated: 2h
+  - Priority: P3
+  - Area: cart
+  - Risk: low
+
 ## Non-goals (do NOT do)
 
 - Pagamenti veri, email, resi

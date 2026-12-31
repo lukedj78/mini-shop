@@ -38,6 +38,8 @@
     "title": "{count, plural, =2 {Due progetti} =3 {Tre progetti} =4 {Quattro progetti} =5 {Cinque progetti} =6 {Sei progetti} =7 {Sette progetti} =8 {Otto progetti} one {Un progetto} other {# progetti}}",
     "noneInTime": "Nessun progetto si stampa in questo tempo.",
     "perCopy": "Il prezzo vale per una copia da stampare.",
+    "bought": "L’hai già comprato.",
+    "boughtOrder": "Vai all’ordine {number}",
     "printTime": "{hours, plural, =0 {} other {# h }}{minutes, plural, =0 {} other {# min }}di stampa",
     "add": "Aggiungi",
     "addNamed": "Aggiungi {name}",

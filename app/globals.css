@@ -2,6 +2,9 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:is(.dark *));
+/* A screen of few lines, or of few words: a phone with large text, or on its side. Here rem is the size chosen in the browser. */
+@custom-variant short (@media (max-height: 30rem));
+@custom-variant narrow (@media (max-width: 15rem));
 
 @theme inline {
     --ease-glide: linear(0, 0.03, 0.107, 0.212, 0.33, 0.452, 0.568, 0.674, 0.767, 0.846, 0.91, 0.959, 0.997, 1.023, 1.04, 1.05, 1.054, 1.053, 1.05, 1.045, 1.039, 1.032, 1.026, 1.02, 1.014, 1.01, 1.006, 1.003, 1.001, 0.999, 0.998, 0.997, 0.997, 0.997, 0.997, 0.997, 0.998, 0.998, 0.998, 0.999, 1);
@@ -1568,7 +1571,7 @@
 @media (max-width: 767px) {
   [data-theme="mini-shop"] {
     --text-display: min(3.125rem, max(21vw, 50px));
-    --text-heading-lg: 2.125rem;
+    --text-heading-lg: min(2.125rem, max(16vw, 34px));
   }
 }
 

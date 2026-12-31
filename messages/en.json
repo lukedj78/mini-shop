@@ -38,6 +38,8 @@
     "title": "{count, plural, =2 {Two designs} =3 {Three designs} =4 {Four designs} =5 {Five designs} =6 {Six designs} =7 {Seven designs} =8 {Eight designs} one {One design} other {# designs}}",
     "noneInTime": "No design prints in this time.",
     "perCopy": "The price is for one printed copy.",
+    "bought": "You have already bought it.",
+    "boughtOrder": "Go to order {number}",
     "printTime": "{hours, plural, =0 {} other {# h }}{minutes, plural, =0 {} other {# min }}to print",
     "add": "Add",
     "addNamed": "Add {name}",

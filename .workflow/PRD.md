@@ -171,6 +171,24 @@ Gli agenti sono tre, con permessi diversi:
   - Acceptance: con un tempo massimo («simile al Vaso, in meno di due ore») propone solo i progetti che ci stanno. Se non ne resta nessuno lo dice. (Scelto dagli agenti.)
   - Acceptance: se la domanda non nomina un progetto in vendita, chiede a quale. (Scelto dagli agenti.)
   - Acceptance: vale in italiano e in inglese. Anche un agente esterno, che cerca nel catalogo via MCP, può chiedere i progetti simili: sono già pubblici. (Scelto dagli agenti.)
+- **US-22.** Come cliente, voglio sapere se ho già comprato il progetto che guardo, così non lo ricompro per sbaglio. Prevista per la 1.6.0. (Le tre funzioni dello sprint 5 le ha approvate chi mantiene il progetto il 30 dicembre 2026, con le risposte proposte; dove è scritto «scelto dagli agenti», no.)
+  - Acceptance: nella pagina di un progetto, vicino al pulsante per il carrello, chi è entrato e l'ha comprato legge «L'hai già comprato», con il collegamento all'ordine da cui scaricare i file.
+  - Acceptance: si può ricomprare lo stesso, perché si paga per copia: pulsante e prezzo non cambiano.
+  - Acceptance: con più ordini il collegamento porta al più recente. (Scelto dagli agenti.)
+  - Acceptance: chi non è entrato, o non l'ha comprato, non vede niente. Conta solo quello che ha comprato quella persona.
+  - Acceptance: vale solo nella pagina del progetto; catalogo, ricerca, preferiti e assistente non cambiano. (Scelto dagli agenti.)
+- **US-23.** Come visitatore, voglio chiedere all'assistente un'alternativa che costa meno, così trovo un progetto simile per la spesa che ho in mente. Prevista per la 1.6.0.
+  - Acceptance: a «Hai qualcosa di simile al Vaso a spirale, ma più economico?» l'assistente propone solo i progetti simili che costano meno del Vaso, nell'ordine di US-19. Se non ce ne sono lo dice.
+  - Acceptance: vale anche con un prezzo: «simile al Vaso, sotto i 3 euro». «Sotto» e «meno di» lasciano fuori il prezzo esatto, «al massimo» e «fino a» lo comprendono. (Il prezzo esatto: scelto dagli agenti.)
+  - Acceptance: si somma al tempo massimo di US-21. Un progetto con lo stesso prezzo non costa meno. (Scelto dagli agenti.)
+  - Acceptance: contano i prezzi di una copia del catalogo, senza sconti. (Scelto dagli agenti.)
+  - Acceptance: vale in italiano e in inglese. Anche un agente esterno, che cerca nel catalogo via MCP, può indicare un prezzo massimo. (Scelto dagli agenti.)
+- **US-24.** Come visitatore, voglio mettere nel carrello tutti i miei preferiti insieme, così non li aggiungo uno alla volta. Prevista per la 1.6.0.
+  - Acceptance: nella pagina «Preferiti» un pulsante aggiunge al carrello una copia di ogni progetto segnato.
+  - Acceptance: i progetti già nel carrello non si aggiungono di nuovo: le loro copie restano quelle.
+  - Acceptance: dopo si apre il carrello, dove un avviso dice quanti progetti sono stati aggiunti e quanti c'erano già. (Scelto dagli agenti: «Ricompra» fa lo stesso.)
+  - Acceptance: il pulsante c'è da due preferiti in su. Quando sono già tutti nel carrello, al suo posto una frase lo dice, con il collegamento al carrello. (Scelto dagli agenti.)
+  - Acceptance: funziona senza account. I preferiti restano segnati e il codice sconto nel carrello resta. (Scelto dagli agenti.)
 
 ## Non-goals
 
@@ -225,3 +243,6 @@ Gli agenti sono tre, con permessi diversi:
 | 2026-12-30 | Tornare al catalogo come lo si era lasciato (#217) | add | Approvata tra le idee dopo lo Sprint 3: con il filtro nuovo, tornando indietro si perde la scelta. Non contraddice i Non-goals e non sposta altro lavoro | chi mantiene il progetto |
 | 2026-12-30 | L'assistente propone progetti simili (#217) | add | Approvata tra le idee dopo lo Sprint 3: la somiglianza c'è già e l'assistente non la conosce. Può solo leggere, come prima | chi mantiene il progetto |
 | 2026-12-30 | Sfogliare il catalogo per tipo (#217) | defer | Tra le idee dopo lo Sprint 3, non scelta: con otto progetti serve poco. Le etichette ci sono già | chi mantiene il progetto |
+| 2026-12-30 | Dire che un progetto è già stato comprato (#249) | add | Approvata tra le idee dopo lo Sprint 4: si torna spesso sulle pagine dei progetti e niente avvisa. Si può ricomprare lo stesso. Non contraddice i Non-goals e non sposta altro lavoro | chi mantiene il progetto |
+| 2026-12-30 | Un'alternativa che costa meno, chiesta all'assistente (#249) | add | Approvata tra le idee dopo lo Sprint 4: oggi l'assistente ignora la richiesta e propone per primo un progetto che costa di più. Può solo leggere, come prima | chi mantiene il progetto |
+| 2026-12-30 | Tutti i preferiti nel carrello (#249) | add | Approvata tra le idee dopo lo Sprint 4: il carrello sa già aggiungere più progetti insieme. Quelli già nel carrello non si aggiungono di nuovo | chi mantiene il progetto |
