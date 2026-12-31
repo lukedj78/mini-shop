@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { getFormatter, getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import { ButtonLink } from '@/components/shop/button-link'
+import { DownloadLink } from '@/components/shop/download-link'
 import { PageBody, PageTitle } from '@/components/shop/page-body'
 import { Thumbnail } from '@/components/shop/thumbnail'
 import { SummaryPanel, TotalsList } from '@/components/shop/totals'
@@ -77,15 +78,9 @@ export default async function OrderPage({ params, searchParams }: Props) {
                 </div>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-item md:gap-panel">
-                {/* A download, not a page: nothing to prefetch, and the browser keeps the address where it is. */}
-                <ButtonLink
-                  href={`/orders/${order.number}/files/${line.productId}`}
-                  prefetch={false}
-                  download
-                  aria-label={t('downloadNamed', { name: line.name })}
-                >
+                <DownloadLink href={`/orders/${order.number}/files/${line.productId}`} aria-label={t('downloadNamed', { name: line.name })}>
                   {t('download')}
-                </ButtonLink>
+                </DownloadLink>
                 <p className="min-w-18 text-end text-heading-sm tabular-nums">{price(line.lineCents)}</p>
               </div>
             </li>
@@ -99,9 +94,9 @@ export default async function OrderPage({ params, searchParams }: Props) {
             <ButtonLink variant="link-ink" className="min-h-11" href={`/orders/${order.number}/receipt`}>
               {t('receipt')}
             </ButtonLink>
-            <ButtonLink variant="link-ink" className="min-h-11" href={`/orders/${order.number}/sheet`} prefetch={false} download>
+            <DownloadLink variant="link-ink" className="min-h-11" href={`/orders/${order.number}/sheet`}>
               {t('sheet')}
-            </ButtonLink>
+            </DownloadLink>
           </div>
         </SummaryPanel>
       </div>
