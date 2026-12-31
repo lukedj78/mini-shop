@@ -146,6 +146,8 @@ The board says what is happening now. Move the issue in the same step as the wor
 - **Merged** into the branch the work goes to: Done. Closing words alone do not always do it: check.
   With a test book (`docs/test-book/`) it is not Done yet: it stays open (the label `status: in testing`) until another agent has tried it on the
   running app. It works: the tester says what it tried and closes it. It does not: back to Todo with the reason. Nobody else closes it.
+- **The user is told in the chat too**, at once and with the link, when something is ready for them, stops or changes direction; and again at the end of each
+  turn until it is settled, because they can forget. The board alone tells nobody. The rule: `dev-flow`'s `references/telling-the-user.md`.
 - **Stopped or dropped**: back to Todo, with a comment that says what is left.
 - **Blocked**: the `blocked` label and a comment, `Waits for: <the issue, or the thing and by when>`.
 
