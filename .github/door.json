@@ -1,6 +1,5 @@
 {
   "mode": "watch",
   "high": "alone",
-  "language": "it",
-  "after_merge": ["ci.yml"]
+  "language": "it"
 }
