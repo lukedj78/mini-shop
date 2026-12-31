@@ -50,6 +50,8 @@ export function CartLineRow({ line }: { line: CartLine }) {
           <NumberInput
             min={1}
             max={99}
+            // Not the page's: there "1.5" or "1,5" is fifteen, its thousands left out. In this one both are one and a half, and round to 2.
+            locale="fr"
             value={typed}
             onValueChange={setTyped}
             onValueCommit={save}

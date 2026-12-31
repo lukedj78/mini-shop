@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { favouritesAmong, readIds, withMark } from '@/lib/shop/favourites'
+import { favouritesAmong, goneAmong, readIds, withMark } from '@/lib/shop/favourites'
 
 describe('favourites', () => {
   it('reads the cookie, whatever is in it', () => {
@@ -20,5 +20,9 @@ describe('favourites', () => {
 
   it('leaves out what is no longer for sale', () => {
     expect(favouritesAmong([{ id: 'razzo' }, { id: 'vaso' }], ['vaso', 'gone', 'razzo'])).toEqual([{ id: 'vaso' }, { id: 'razzo' }])
+  })
+
+  it('tells what left the sale while the page was open from what is no longer marked', () => {
+    expect(goneAmong([{ id: 'vaso' }, { id: 'razzo' }, { id: 'torre' }], ['vaso', 'razzo', 'old'], [{ id: 'razzo' }, { id: 'torre' }])).toEqual([{ id: 'vaso' }])
   })
 })

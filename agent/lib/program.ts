@@ -259,6 +259,17 @@ const LIKE_THAT = new RegExp(
   'u',
 )
 
+const NAME = `(?:${NAMED.map(([words]) => words.source).join('|')})`
+/** Less than a project named: "qualcosa di più economico del vaso", "anything cheaper than the spiral vase?". */
+const CHEAPER_THAN = new RegExp(
+  "(?:\\bpi[uù] (?:economic|convenient)\\p{L}*|\\bmeno (?:car|costos)[oaie]|\\bcost\\p{L}* (?:di )?meno) (?:di|del|dello|della|dei|degli|delle|dell['’]) ?(?:quel(?:lo|la|l['’])? ?|un[oa]? |tuo |vostro )?" +
+    `${NAME}|\\b(?:cheaper|less (?:expensive|pricey|costly)|cost(?:s|ing)? less|for less) than (?:\\p{L}+ ){0,3}${NAME}`,
+  'u',
+)
+/** Too dear, and something else is asked for: "il vaso costa troppo, hai di meglio?", "it's too expensive, anything cheaper?". */
+const SOMETHING_ELSE =
+  /\b(?:hai|avete|c['’]è|ci sono) (?:di meglio|altro|altri progetti)(?!\p{L})|\b(?:qualcosa|niente|nulla|qualcos['’]altro|cos['’]altro|d['’]altro|che altro|something|anything|what else|what better)\b|\b(?:un[oa]|quell[oaei]|altr[oaie]) (?:pi[uù] (?:economic|convenient)|meno (?:car|costos))|\b(?:any|some|a|the|other) (?:cheaper|less expensive)\b/u
+
 /** What it costs, or how long it takes, is asked of the project named: "un progetto come il vaso quanto costa?". */
 const HOW_MUCH = /\bquant[oa]\b/
 /** Before the name of a project to leave out: "but not the rocket". */
@@ -287,17 +298,20 @@ function wantedOf(question: string, named: { id: string; at: number }[]) {
   return wanted.length > 0 ? wanted : named
 }
 
+/** Something that costs less than the one project named. Two of them are compared: "il razzo è più economico del vaso?". */
+const cheaperAsked = (question: string) => CHEAPER_THAN.exec(question) ?? (spending(question).cheaper ? SOMETHING_ELSE.exec(question) : null)
+
 /** The project others must be like, and those not wanted: "I like the vase, anything similar but not the rocket?". */
 function similarAsked(question: string) {
+  const named = namedIn(question)
   const similar = SIMILAR.exec(question)
   const buying = BUY.test(question)
   // "Can I pay for the vase with PayPal or similar?" is about paying.
   // "Can I buy a vase or similar?" is not: there the words before "or" name a project.
   const [, before] = /((?:\S+ )?\S+) (?:o|or) $/.exec(question.slice(0, similar?.index ?? 0)) ?? []
   const besides = before && PAYING.test(question) && !NAMED.some(([words]) => words.test(before))
-  const asked = besides ? null : (similar ?? (buying || aboutOrders(question) ? null : LIKE.exec(question) ?? (HOW_MUCH.test(question) ? null : LIKE_THAT.exec(question))))
+  const asked = besides ? null : (similar ?? (buying || aboutOrders(question) ? null : LIKE.exec(question) ?? (HOW_MUCH.test(question) ? null : (LIKE_THAT.exec(question) ?? (wantedOf(question, named).length === 1 ? cheaperAsked(question) : null)))))
   if (!asked) return undefined
-  const named = namedIn(question)
   // "Besides the vase, anything similar?" names only the model.
   const models = wantedOf(question, named)
   const model = models.find(({ at }) => at > asked.index) ?? models.at(-1)
@@ -422,13 +436,22 @@ function withUnit(question: string, reply: string) {
   return `${before}${amount?.[0] ?? withItsUnit(bare, 'euro')}${after}${andTime}`
 }
 
+/** The words of what goes on with a list of similar projects: "e più economico?", "ma che costi meno di 3 euro", "and in under 3 hours?". */
+const GOING_ON = new Set([...BESIDE, ...REPLY_WORDS, ...'cheap less expensive pricey caro cara cari care costoso costosa costosi economici economiche conveniente convenienti costa costano costino spenda spendendo qualcosa qualcuno something anything any ones are there is ce ne ci hai hanno n s c cè altro altri more tra fra questi these them loro stampi stampa stampino si prints takes take do you have got i need want would like can could show find see me mi ne avete avresti avreste cerco cercavo serve mostrami mostri mostrarmi trovami fammi vedere proponimi consigliami puoi potresti some instead invece'.split(' ')])
+/** "Hai qualcosa sotto i 3 euro?" begins again, with the whole catalogue: unless it says it goes on, "e hai qualcosa…", or asks for less than something, "qualcosa di più economico?". */
+const BEGINS = /\b(?:qualcosa|something|anything|any|hai|avete|c['’]è|there|have|show|find|cerco|vorrei|mostr\p{L}*|trov\p{L}*|fammi)(?!\p{L})/u
+const LESS_THAN_THAT = /\bpi[uù] (?:economic|convenient)|\bmeno (?:car[oaie]|costos)|\bcost\p{L}* meno\b(?! di)|\bcheaper\b(?! than)|\bless (?:expensive|pricey|costly)/u
+/** It names no project, begins no other search and says nothing else. */
+const goesOn = (last: string) =>
+  (/^(?:e|ed|ma|and|but)\b/.test(last) || LESS_THAN_THAT.test(last) || !BEGINS.test(last)) && namedIn(last).length === 0 && (last.match(/[\p{L}\d]+/gu) ?? []).every((word) => GOING_ON.has(word) || /^\d+h?$/.test(word)) && Boolean(spending(last).cheaper || spending(last).limit || bareLimit(last) || printTime(last))
+
 /** Whether the question is about orders already placed, and not about placing one. */
 const aboutOrders = (question: string) =>
   !AHEAD.test(question) &&
   (PAST.test(question) || (ORDERS.test(question) && (orderNumber(question) !== undefined || TELL.test(question) || !BUY.test(question))))
 
 /** How many replies in a row are read back to the question they go on with. */
-const MOST_REPLIES = 3
+const MOST_REPLIES = 10
 
 export function answer({ messages, lastUserMessage, toolResults }: MockModelRequest): MockModelResponse {
   const locale: Locale = messages.findLast(({ text }) => /"locale":\s*"(it|en)"/.test(text))?.text.match(/"locale":\s*"(it|en)"/)?.[1] === 'en' ? 'en' : 'it'
@@ -439,24 +462,30 @@ export function answer({ messages, lastUserMessage, toolResults }: MockModelRequ
   // Every message comes with one that only says the language of the page.
   const said = messages.flatMap(({ role, text }, at) => (role === 'user' && !/"locale":/.test(text) ? [at] : []))
   /** The last message, and the question it goes on with when it is the reply to one of the assistant's: with the time or the price that one named. */
-  const read = (back = 0): { last: string; asWritten: string } => {
+  const read = (back = 0): { last: string; asWritten: string; /** The messages in it, the latest first. */ each: string[] } => {
     const at = said.at(-1 - back)
     const last = plain(back === 0 ? lastUserMessage ?? '' : messages[at ?? 0]?.text)
     const reply = messages.slice(0, at).findLast(({ role }) => role === 'assistant')?.text ?? ''
     if (back < MOST_REPLIES && said.length > back + 1) {
-      if (reply.includes(t.similarToWhich) && isName(last)) return { last, asWritten: `${read(back + 1).asWritten}, ${last}` }
-      if (EUROS_OR_HOURS.test(reply)) {
-        const before = read(back + 1)
+      const which = reply.includes(t.similarToWhich) && isName(last)
+      const unit = EUROS_OR_HOURS.test(reply)
+      const more = goesOn(last)
+      if (!which && !unit && !more) return { last, asWritten: last, each: [last] }
+      const before = read(back + 1)
+      const together = { last, asWritten: `${before.asWritten}, ${last}`, each: [last, ...before.each] }
+      if (which) return together
+      if (unit) {
         // The number may be in the reply to "Similar to which design?", which ends the question.
         const inLast = withUnit(before.last, last)
-        if (inLast) return { last: inLast, asWritten: `${before.asWritten.slice(0, -before.last.length)}${inLast}` }
+        if (inLast) return { last: inLast, asWritten: `${before.asWritten.slice(0, -before.last.length)}${inLast}`, each: [inLast, ...before.each.slice(1)] }
         const asWritten = withUnit(before.asWritten, last)
-        if (asWritten) return { last: before.last, asWritten }
+        if (asWritten) return { last: before.last, asWritten, each: before.each }
       }
+      if (more && similarAsked(withoutOthersBuying(before.asWritten))) return together
     }
-    return { last, asWritten: last }
+    return { last, asWritten: last, each: [last] }
   }
-  const { last, asWritten } = read()
+  const { last, asWritten, each } = read()
   const question = withoutOthersBuying(asWritten)
   const whatTheyBought = question !== asWritten && [WHAT, HOW_MANY, PAID_BY_OTHERS].some((asks) => asks.test(asWritten)) && !REVIEWS.test(question)
   // Tool results of earlier questions are still in the conversation: only those after the last question count.
@@ -465,8 +494,8 @@ export function answer({ messages, lastUserMessage, toolResults }: MockModelRequ
   const named = wantedOf(question, namedIn(question)).map(({ id }) => id)
   const time = printTime(last) ?? printTime(question)
   // Like a project asked for by name: that is the question, even if the project was bought or is to be.
-  // The project named in the reply is the one, whatever the question before it named: that one may not be on sale.
-  const chosen = asWritten === last ? undefined : similarAsked(`simile ${last}`)
+  // The project named in a reply, the latest, is the one, whatever the question before it named: that one may not be on sale.
+  const chosen = each.slice(0, -1).map((reply) => similarAsked(`simile ${reply}`)).find(Boolean)
   const inQuestion = similarAsked(question)
   const similar = chosen ? { ...chosen, without: [...chosen.without, ...(inQuestion?.without ?? [])] } : inQuestion
   if (similar) {
@@ -474,13 +503,14 @@ export function answer({ messages, lastUserMessage, toolResults }: MockModelRequ
     if (bare && !bare.unit && !spending(last).limit) return { text: t.eurosOrHours(bare) }
     // Twice: "che costi meno di 3 e si stampi in meno di 2".
     const settle = (text: string, again = true): string => {
-      const each = bareLimit(text)
-      const settled = each?.unit ? `${text.slice(0, each.at)}${withItsUnit(each, each.unit)}${text.slice(each.end)}` : text
+      const limit = bareLimit(text)
+      const settled = limit?.unit ? `${text.slice(0, limit.at)}${withItsUnit(limit, limit.unit)}${text.slice(limit.end)}` : text
       return again && settled !== text ? settle(settled, false) : settled
     }
-    const printing = printTime(settle(last)) ?? printTime(settle(question))
-    // What the reply to "Similar to which design?" says goes before what was said earlier.
-    const spent = { ...spending(settle(question)), ...spending(settle(last)) }
+    // What was said last goes before what was said earlier.
+    const inTurn = [...each, question].map((text) => settle(text))
+    const printing = inTurn.map(printTime).find(Boolean)
+    const spent: Spending = Object.assign({}, ...inTurn.map(spending).toReversed())
     if (result?.name === 'show_project') return { text: t.howToGet }
     if (!result) return { toolCalls: [{ name: 'find_projects', input: { locale, ...within(printing), ...affordable(spent), likeId: similar.likeId } }] }
     const found = result.output as { projects: PlainProject[]; notOnSale?: true }

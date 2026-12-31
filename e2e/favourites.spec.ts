@@ -28,7 +28,7 @@ test('marks projects without an account and finds them again, the latest first',
   await expect(page).toHaveURL('/')
 })
 
-test('favourites stay after signing in and go away after signing out', async ({ page }) => {
+test('favourites stay after signing in and go away after signing out', async ({ page, context, baseURL }) => {
   await page.goto('/')
   await page.getByRole('button', heart('Trottola')).click()
   await expect(page.getByRole('link', { name: 'Preferiti 1' })).toBeVisible()
@@ -36,10 +36,13 @@ test('favourites stay after signing in and go away after signing out', async ({ 
   await page.goto('/favourites')
   await expect(page.getByRole('heading', { level: 3 })).toHaveText(['Trottola'])
 
+  // What the cart still had to say of them goes too.
+  await context.addCookies([{ name: 'mini-shop-favourites-gone', value: encodeURIComponent('["Vaso"]'), url: baseURL! }])
   await page.goto('/orders')
   await page.getByRole('button', { name: 'Esci' }).click()
   await expect(page).toHaveURL('/')
   await expect(page.getByRole('link', { name: 'Preferiti', exact: true })).toBeVisible()
+  expect((await context.cookies()).filter(({ name }) => name.startsWith('mini-shop-favourites'))).toEqual([])
   await expect(page.getByRole('button', heart('Trottola'))).toHaveAttribute('aria-pressed', 'false')
 })
 
@@ -114,6 +117,38 @@ test('a heart pressed before the answer about another one does not take its noti
   await expect(notice).toBeVisible()
   await page.getByRole('button', heart('Vaso a spirale')).click()
   await expect(notice).toHaveCount(0)
+})
+
+test('adding them all says which left the sale meanwhile, in the cart or here when none is left', ALONE, async ({ page }) => {
+  const all = page.getByRole('main').getByRole('button', { name: 'Aggiungi tutti al carrello' })
+  await page.goto('/')
+  for (const name of ['Trottola', 'Razzo da scrivania']) await page.getByRole('button', heart(name)).click()
+  await expect(page.getByRole('link', { name: 'Preferiti 2' })).toBeVisible()
+  await page.goto('/favourites')
+  await goneAtNextPress(page, ['trottola', 'razzo-da-scrivania'])
+  await all.click()
+  await expect(page.locator('[data-slot="alert"]')).toContainText('Trottola non è più in vendita.')
+  await expect(page.locator('[data-slot="alert"]')).toContainText('Razzo da scrivania non è più in vendita.')
+  await expect(page).toHaveURL('/favourites')
+  await page.unrouteAll()
+
+  await page.goto('/favourites')
+  await goneAtNextPress(page, ['trottola'])
+  await all.click()
+  await expect(page).toHaveURL('/cart?favourites=1&there=0')
+  await expect(page.getByRole('main').getByText('1 progetto aggiunto dai preferiti.')).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: 'Trottola non è più in vendita e non è stato aggiunto.' })).toBeAttached()
+  await page.unrouteAll()
+
+  // Not said again the next time, when nothing has gone: the spinning top is back.
+  await page.goto('/')
+  await page.getByRole('button', heart('Vaso a spirale')).click()
+  await expect(page.getByRole('link', { name: 'Preferiti 3' })).toBeVisible()
+  await page.goto('/favourites')
+  await all.click()
+  await expect(page).toHaveURL('/cart?favourites=2&there=1')
+  await expect(page.getByRole('main').getByText('2 progetti aggiunti dai preferiti.')).toBeVisible()
+  await expect(page.getByRole('main').getByText('non è più in vendita')).toHaveCount(0)
 })
 
 test('on a small phone the favourites open from the catalogue', async ({ page }) => {
