@@ -1,0 +1,342 @@
+{
+  "screens": {
+    "A1": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-31T22:27:38Z",
+      "desktop": {
+        "board_sha256": "1c785a79687f972f0de9e61150d368143bd5c65b7673c95fb9a7cc64bce24cde",
+        "render_sha256": "1c785a79687f972f0de9e61150d368143bd5c65b7673c95fb9a7cc64bce24cde",
+        "delta_pct": 0.0,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "66db3b5f56dfaf583038576a470bca22a7ef23a077f0d97b77d5634b29ee531c",
+        "render_sha256": "66db3b5f56dfaf583038576a470bca22a7ef23a077f0d97b77d5634b29ee531c",
+        "delta_pct": 0.0,
+        "passed": true
+      }
+    },
+    "A2": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-31T22:27:38Z",
+      "desktop": {
+        "board_sha256": "edfc4be437a05bfdc19f8d7156a03df3065d74ab856ac7cea47292dc35eb8e3e",
+        "render_sha256": "edfc4be437a05bfdc19f8d7156a03df3065d74ab856ac7cea47292dc35eb8e3e",
+        "delta_pct": 0.0,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "da3f0242898c97a0cfcee4845d8aace659759a34b004200f4ebe2deb8500bd58",
+        "render_sha256": "da3f0242898c97a0cfcee4845d8aace659759a34b004200f4ebe2deb8500bd58",
+        "delta_pct": 0.0,
+        "passed": true
+      }
+    },
+    "A3": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-31T22:27:38Z",
+      "desktop": {
+        "board_sha256": "cc44c13f391cd19ab456db5bde5c515fca8404981357e53bd42c371b8e6ad64a",
+        "render_sha256": "cc44c13f391cd19ab456db5bde5c515fca8404981357e53bd42c371b8e6ad64a",
+        "delta_pct": 0.0,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "b9798c40fc76cbe2273fae773c07ca7ba1b93666824418306e5557fb9935d97b",
+        "render_sha256": "b9798c40fc76cbe2273fae773c07ca7ba1b93666824418306e5557fb9935d97b",
+        "delta_pct": 0.0,
+        "passed": true
+      }
+    },
+    "A4": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-31T22:27:38Z",
+      "desktop": {
+        "board_sha256": "aa59b098510d6155c193290065776f4737988f48899d70e0bc906d1f88b93c6f",
+        "render_sha256": "aa59b098510d6155c193290065776f4737988f48899d70e0bc906d1f88b93c6f",
+        "delta_pct": 0.0,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "271131045714c8ead2be5672de0d8620e462e7fbce0c333774c7fb68f223f425",
+        "render_sha256": "271131045714c8ead2be5672de0d8620e462e7fbce0c333774c7fb68f223f425",
+        "delta_pct": 0.0,
+        "passed": true
+      }
+    },
+    "A5": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-31T22:27:38Z",
+      "desktop": {
+        "board_sha256": "0c9c2db7a11a86996431afeaf86551024a05a8c2f13633389de24dcba83bec9f",
+        "render_sha256": "0c9c2db7a11a86996431afeaf86551024a05a8c2f13633389de24dcba83bec9f",
+        "delta_pct": 0.0,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "7cfae82adcf9e1acbb0732063af699faead032d9d17fc7bd9f9cb9fff50d6eb1",
+        "render_sha256": "7cfae82adcf9e1acbb0732063af699faead032d9d17fc7bd9f9cb9fff50d6eb1",
+        "delta_pct": 0.0,
+        "passed": true
+      }
+    },
+    "A7": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-31T22:27:38Z",
+      "desktop": {
+        "board_sha256": "a94dff8649a31d24c2498393a3cf8381dd347d45f4d684f7ba5aa9adfeed395c",
+        "render_sha256": "a94dff8649a31d24c2498393a3cf8381dd347d45f4d684f7ba5aa9adfeed395c",
+        "delta_pct": 0.0,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "f4f6196529e701d3e97a648ae0fce89db0a1a11bbd6df554b2719746aae6ccf1",
+        "render_sha256": "f4f6196529e701d3e97a648ae0fce89db0a1a11bbd6df554b2719746aae6ccf1",
+        "delta_pct": 0.0,
+        "passed": true
+      }
+    },
+    "B1": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-31T22:27:38Z",
+      "desktop": {
+        "board_sha256": "77143af687869fee75890963cf277572409cc3b1e311996561e0eb2dc8c129e1",
+        "render_sha256": "77143af687869fee75890963cf277572409cc3b1e311996561e0eb2dc8c129e1",
+        "delta_pct": 0.0,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "af522cbd9619bfd842ccc8daed4b0c69d8aaa2df01f9ce1545075d4b2ff262a5",
+        "render_sha256": "af522cbd9619bfd842ccc8daed4b0c69d8aaa2df01f9ce1545075d4b2ff262a5",
+        "delta_pct": 0.0,
+        "passed": true
+      }
+    },
+    "B2": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-31T22:27:38Z",
+      "desktop": {
+        "board_sha256": "9b5ed791e33a5b04ad732e3ec81ede0e55b7b3390a07fbf057403c92e52236bf",
+        "render_sha256": "9b5ed791e33a5b04ad732e3ec81ede0e55b7b3390a07fbf057403c92e52236bf",
+        "delta_pct": 0.0,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "1ddbff555bd5f07f2b719afffb83c709f196ace7de731310b120766215c7ea58",
+        "render_sha256": "1ddbff555bd5f07f2b719afffb83c709f196ace7de731310b120766215c7ea58",
+        "delta_pct": 0.0,
+        "passed": true
+      }
+    },
+    "B3": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-31T22:27:38Z",
+      "desktop": {
+        "board_sha256": "0887cb77a1ff01a9d687af9fdf677f2eca150932ff1e0a2bc9d2a2b7bd66effd",
+        "render_sha256": "0887cb77a1ff01a9d687af9fdf677f2eca150932ff1e0a2bc9d2a2b7bd66effd",
+        "delta_pct": 0.0,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "5f179a50bc50205b1d38aa81bb38db5a32705109b53bd5caea1c4ead5fc485a5",
+        "render_sha256": "5f179a50bc50205b1d38aa81bb38db5a32705109b53bd5caea1c4ead5fc485a5",
+        "delta_pct": 0.0,
+        "passed": true
+      }
+    },
+    "C1": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-31T22:27:38Z",
+      "desktop": {
+        "board_sha256": "4d725219b2646ba4691217991c3343251fd7d29692abdc770ac1ba5d6ce4eb5c",
+        "render_sha256": "4d725219b2646ba4691217991c3343251fd7d29692abdc770ac1ba5d6ce4eb5c",
+        "delta_pct": 0.0,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "994b18a8c8df0f6151af2d0bb39c78ca38a31afbd78a2eb1f5660a4052c4ee07",
+        "render_sha256": "994b18a8c8df0f6151af2d0bb39c78ca38a31afbd78a2eb1f5660a4052c4ee07",
+        "delta_pct": 0.0,
+        "passed": true
+      }
+    },
+    "C2": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-31T22:27:38Z",
+      "desktop": {
+        "board_sha256": "3804b20d2498684011f43a04b352d068e4efdcbcd493fba96802621017898267",
+        "render_sha256": "3804b20d2498684011f43a04b352d068e4efdcbcd493fba96802621017898267",
+        "delta_pct": 0.0,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "b98eb5b548a0c24f718c21a067b2444ac9bced588c05bbc1ab3c994b91e82f46",
+        "render_sha256": "b98eb5b548a0c24f718c21a067b2444ac9bced588c05bbc1ab3c994b91e82f46",
+        "delta_pct": 0.0,
+        "passed": true
+      }
+    },
+    "C3": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-31T22:27:38Z",
+      "desktop": {
+        "board_sha256": "9dbb994dbe027c3fe6b8ff6e272c5930de8b1f8c2d0b95402727916eaf58c1ee",
+        "render_sha256": "9dbb994dbe027c3fe6b8ff6e272c5930de8b1f8c2d0b95402727916eaf58c1ee",
+        "delta_pct": 0.0,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "5e06981bde244ee0f431cad16a105d6833e1054535eb48d043aa06b6ef32ef2d",
+        "render_sha256": "5e06981bde244ee0f431cad16a105d6833e1054535eb48d043aa06b6ef32ef2d",
+        "delta_pct": 0.0,
+        "passed": true
+      }
+    },
+    "A6": {
+      "waived": {
+        "reason": "Non ha mai avuto un disegno: la pagina della 1.6.0, mostrata a chi mantiene il progetto, vale come riferimento",
+        "user_said": "Sì, valgono quelle di oggi",
+        "recorded_at": "2026-12-31T22:27:38Z"
+      }
+    },
+    "C4": {
+      "waived": {
+        "reason": "Non ha mai avuto un disegno: la pagina della 1.6.0, mostrata a chi mantiene il progetto, vale come riferimento",
+        "user_said": "Sì, valgono quelle di oggi",
+        "recorded_at": "2026-12-31T22:27:38Z"
+      }
+    }
+  },
+  "boards": {
+    "A1": {
+      "desktop": "1c785a79687f972f0de9e61150d368143bd5c65b7673c95fb9a7cc64bce24cde",
+      "phone": "66db3b5f56dfaf583038576a470bca22a7ef23a077f0d97b77d5634b29ee531c",
+      "at": "2026-12-31T22:27:38Z"
+    },
+    "A2": {
+      "desktop": "edfc4be437a05bfdc19f8d7156a03df3065d74ab856ac7cea47292dc35eb8e3e",
+      "phone": "da3f0242898c97a0cfcee4845d8aace659759a34b004200f4ebe2deb8500bd58",
+      "at": "2026-12-31T22:27:38Z"
+    },
+    "A3": {
+      "desktop": "cc44c13f391cd19ab456db5bde5c515fca8404981357e53bd42c371b8e6ad64a",
+      "phone": "b9798c40fc76cbe2273fae773c07ca7ba1b93666824418306e5557fb9935d97b",
+      "at": "2026-12-31T22:27:38Z"
+    },
+    "A4": {
+      "desktop": "aa59b098510d6155c193290065776f4737988f48899d70e0bc906d1f88b93c6f",
+      "phone": "271131045714c8ead2be5672de0d8620e462e7fbce0c333774c7fb68f223f425",
+      "at": "2026-12-31T22:27:38Z"
+    },
+    "A5": {
+      "desktop": "0c9c2db7a11a86996431afeaf86551024a05a8c2f13633389de24dcba83bec9f",
+      "phone": "7cfae82adcf9e1acbb0732063af699faead032d9d17fc7bd9f9cb9fff50d6eb1",
+      "at": "2026-12-31T22:27:38Z"
+    },
+    "A7": {
+      "desktop": "a94dff8649a31d24c2498393a3cf8381dd347d45f4d684f7ba5aa9adfeed395c",
+      "phone": "f4f6196529e701d3e97a648ae0fce89db0a1a11bbd6df554b2719746aae6ccf1",
+      "at": "2026-12-31T22:27:38Z"
+    },
+    "B1": {
+      "desktop": "77143af687869fee75890963cf277572409cc3b1e311996561e0eb2dc8c129e1",
+      "phone": "af522cbd9619bfd842ccc8daed4b0c69d8aaa2df01f9ce1545075d4b2ff262a5",
+      "at": "2026-12-31T22:27:38Z"
+    },
+    "B2": {
+      "desktop": "9b5ed791e33a5b04ad732e3ec81ede0e55b7b3390a07fbf057403c92e52236bf",
+      "phone": "1ddbff555bd5f07f2b719afffb83c709f196ace7de731310b120766215c7ea58",
+      "at": "2026-12-31T22:27:38Z"
+    },
+    "B3": {
+      "desktop": "0887cb77a1ff01a9d687af9fdf677f2eca150932ff1e0a2bc9d2a2b7bd66effd",
+      "phone": "5f179a50bc50205b1d38aa81bb38db5a32705109b53bd5caea1c4ead5fc485a5",
+      "at": "2026-12-31T22:27:38Z"
+    },
+    "C1": {
+      "desktop": "4d725219b2646ba4691217991c3343251fd7d29692abdc770ac1ba5d6ce4eb5c",
+      "phone": "994b18a8c8df0f6151af2d0bb39c78ca38a31afbd78a2eb1f5660a4052c4ee07",
+      "at": "2026-12-31T22:27:38Z"
+    },
+    "C2": {
+      "desktop": "3804b20d2498684011f43a04b352d068e4efdcbcd493fba96802621017898267",
+      "phone": "b98eb5b548a0c24f718c21a067b2444ac9bced588c05bbc1ab3c994b91e82f46",
+      "at": "2026-12-31T22:27:38Z"
+    },
+    "C3": {
+      "desktop": "9dbb994dbe027c3fe6b8ff6e272c5930de8b1f8c2d0b95402727916eaf58c1ee",
+      "phone": "5e06981bde244ee0f431cad16a105d6833e1054535eb48d043aa06b6ef32ef2d",
+      "at": "2026-12-31T22:27:38Z"
+    }
+  },
+  "accepted": [
+    {
+      "change": "Le pagine della 1.6.0 sono il nuovo riferimento: portano le funzioni decise dopo i disegni (tempo di stampa, progetti simili, data del carrello, pulsanti più e meno, passkey)",
+      "screens": {
+        "A1": {
+          "desktop": 93.27,
+          "phone": 90.14
+        },
+        "A2": {
+          "desktop": 10.63,
+          "phone": 21.83
+        },
+        "A3": {
+          "desktop": 3.13,
+          "phone": 4.97
+        },
+        "A4": {
+          "desktop": 8.77,
+          "phone": 30.74
+        },
+        "A5": {
+          "desktop": 2.83,
+          "phone": 9.78
+        },
+        "A7": {
+          "desktop": 49.32,
+          "phone": 53.41
+        },
+        "B1": {
+          "desktop": 4.18,
+          "phone": 14.65
+        },
+        "B2": {
+          "desktop": 4.82,
+          "phone": 16.93
+        },
+        "B3": {
+          "desktop": 2.93,
+          "phone": 4.45
+        },
+        "C1": {
+          "desktop": 6.02,
+          "phone": 14.73
+        },
+        "C2": {
+          "desktop": 4.4,
+          "phone": 9.89
+        },
+        "C3": {
+          "desktop": 1.97,
+          "phone": 56.23
+        }
+      },
+      "asked": {
+        "question": "Accetti le schermate di oggi come nuovo riferimento?",
+        "options": [
+          {
+            "key": "accept",
+            "label": "Sì, valgono quelle di oggi: le 14 pagine di oggi diventano il riferimento, i prossimi controlli confrontano con queste"
+          },
+          {
+            "key": "fix",
+            "label": "No, c'è qualcosa da correggere: mi scrivi quale pagina e che cosa non va, la correggo e te le rimostro"
+          }
+        ]
+      },
+      "user_said": "Sì, valgono quelle di oggi",
+      "at": "2026-12-31T22:27:38Z"
+    }
+  ]
+}
