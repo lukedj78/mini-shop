@@ -179,6 +179,18 @@ test('only the conversation scrolls: the title, the way out and the question sta
   await expect(panel.getByRole('button', { name: 'Chiudi' })).toBeInViewport()
 })
 
+test('asked for a limit without a unit it asks which one, and goes on with the reply', async ({ page }) => {
+  await page.goto('/')
+  await open(page)
+  const panel = page.getByRole('dialog', { name: 'Assistente' })
+  await ask(page, 'Qualcosa di simile, sotto i 3?')
+  await expect(panel.getByText('A quale progetto deve somigliare?')).toBeVisible()
+  await ask(page, 'Il vaso')
+  await expect(panel.getByText('Intendi 3 euro o 3 ore di stampa?')).toBeVisible()
+  await ask(page, 'euro')
+  await expect(panel.getByText('I più simili entro quel prezzo sono Razzo da scrivania e Portapenne esagonale.')).toBeVisible()
+})
+
 test('sent twice in a hurry, a question leaves once', async ({ page }) => {
   await page.goto('/')
   await open(page)
@@ -191,6 +203,26 @@ test('sent twice in a hurry, a question leaves once', async ({ page }) => {
   await expect(panel.getByText('Ti consiglio')).toBeVisible()
   await expect(panel.getByText('Cerco un regalo')).toHaveCount(1)
   await expect(panel.getByRole('alert')).toHaveCount(0)
+})
+
+test('pressed again just after it left, a question brings no mistake with it', async ({ page }) => {
+  await page.goto('/')
+  await open(page)
+  const panel = page.getByRole('dialog', { name: 'Assistente' })
+  const box = page.getByLabel('La tua domanda')
+  for (const wait of [60, 300]) {
+    await box.fill('Cerco un regalo')
+    await box.press('Enter')
+    await expect(box).toHaveValue('')
+    await page.waitForTimeout(wait)
+    await box.press('Enter')
+    await expect(panel.getByText('Scrivi una domanda.')).toHaveCount(0)
+  }
+  await expect(panel.getByText('Ti consiglio')).toHaveCount(2)
+  // Later, an empty box still says what is missing.
+  await page.waitForTimeout(1000)
+  await box.press('Enter')
+  await expect(panel.getByText('Scrivi una domanda.')).toBeVisible()
 })
 
 test('signing out in another tab starts a new conversation in this one too', async ({ page, context }) => {

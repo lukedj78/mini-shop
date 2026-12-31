@@ -6,8 +6,11 @@ import { z } from 'zod'
 import { redirect } from '@/i18n/navigation'
 import { getDb } from '@/lib/db'
 import { requireUser } from '@/lib/queries/session'
-import { addToCart, applyCode, buyAgain, MAX_COPIES, removeCode, removeFromCart, setCopies, type AddRefusal, type BuyAgainRefusal, type CodeRefusal } from '@/lib/shop/cart'
+import { getFavourites, getProducts } from '@/lib/queries/shop'
+import { addMissing, addToCart, applyCode, buyAgain, MAX_COPIES, removeCode, removeFromCart, setCopies, type AddRefusal, type BuyAgainRefusal, type CodeRefusal } from '@/lib/shop/cart'
+import { goneAmong } from '@/lib/shop/favourites'
 import { ensureCartId, readCartId } from './cart-cookie'
+import { readFavouriteIds, saveGoneNames } from './favourites-cookie'
 import type { ActionResult } from './result'
 
 const productId = z.string().min(1).max(80)
@@ -35,6 +38,22 @@ export async function buyOrderAgain(number: number): Promise<{ ok: false; reason
   refresh()
   if (!result.ok) return result
   return redirect({ href: { pathname: '/cart', query: { again: parsed.data, ...(result.full.length > 0 && { full: result.full.join() }) } }, locale })
+}
+
+/**
+ * Puts this browser's favourites in the cart, without those already there, and opens the cart, which says what was added
+ * and which of those the page showed left the sale. With none left to add it stays, and answers which ones did.
+ */
+export async function addFavourites(shown: { id: string; name: string }[]): Promise<{ gone: string[] }> {
+  const parsed = z.array(z.object({ id: productId, name: z.string().min(1).max(80) })).max(200).safeParse(shown)
+  const [favourites, ids, onSale, locale] = await Promise.all([getFavourites(), readFavouriteIds(), getProducts(), getLocale()])
+  const gone = goneAmong(parsed.success ? parsed.data : [], ids, onSale).map(({ name }) => name)
+  refresh()
+  // Emptied in another tab, or all gone: the page drawn again says so.
+  if (favourites.length === 0) return { gone }
+  await saveGoneNames(gone)
+  const added = addMissing(getDb(), await ensureCartId(), favourites.map(({ id }) => id))
+  return redirect({ href: { pathname: '/cart', query: { favourites: added, there: favourites.length - added } }, locale })
 }
 
 export async function changeCopies(id: string, count: number): Promise<ActionResult<'invalid'>> {

@@ -94,6 +94,20 @@ export function addToCart(db: Database, cartId: string, productId: string, now =
   )
 }
 
+/** One copy of each of these products that is on sale and not in the cart yet: those already there keep their copies. Says how many went in. */
+export function addMissing(db: Database, cartId: string, productIds: string[], now = new Date()) {
+  return db.transaction(
+    (tx) => {
+      const missing = productIds.filter(
+        (id) => tx.select({ id: products.id }).from(products).where(eq(products.id, id)).get() && !tx.select({ copies: cartLines.copies }).from(cartLines).where(lineIs(cartId, id)).get(),
+      )
+      for (const id of missing) putInCart(tx, cartId, id, 1, now)
+      return missing.length
+    },
+    { behavior: 'immediate' },
+  )
+}
+
 function putInCart(tx: Pick<Database, 'select' | 'insert'>, cartId: string, productId: string, copies: number, now: Date) {
   // An emptied cart keeps its row, and the code on it: it starts again now.
   const linesInCart = tx.select({ id: cartLines.productId }).from(cartLines).where(eq(cartLines.cartId, cartId))

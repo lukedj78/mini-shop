@@ -90,6 +90,7 @@ export default async function ProjectPage({ params }: Props) {
             <div className="grid w-full border-t border-border">
               <AddButton productId={id} name={name} price={<p className="text-heading leading-heading tabular-nums">{format.number(priceCents / 100, 'price')}</p>} />
               <p className="mt-tight text-sm text-muted-foreground">{tCatalogue('perCopy')}</p>
+              <AlreadyBought productId={id} />
               <ShareButton key={id} path={getPathname({ href: `/projects/${id}`, locale })} name={name} />
             </div>
           </div>
@@ -124,6 +125,21 @@ export default async function ProjectPage({ params }: Props) {
   )
 }
 
+/** Under the button, for who has bought it: the files are in their order, but another copy can still be bought. */
+async function AlreadyBought({ productId }: { productId: string }) {
+  const [t, user] = await Promise.all([getTranslations('Catalogue'), getUser()])
+  const { order } = user ? await getReviewerOf(user.id, productId) : {}
+  if (order === undefined) return null
+  return (
+    <div className="flex flex-wrap items-center gap-x-snug">
+      <p>{t('bought')}</p>
+      <ButtonLink href={`/orders/${order}`} variant="link-ink" className="min-h-11 tabular-nums">
+        {t('boughtOrder', { number: String(order) })}
+      </ButtonLink>
+    </div>
+  )
+}
+
 /** The panel beside the reviews: one's own, or why there can't be one. */
 async function ReviewerPanel({ productId, name }: { productId: string; name: string }) {
   const [t, format, user] = await Promise.all([getTranslations('Reviews'), getFormatter(), getUser()])
@@ -137,8 +153,8 @@ async function ReviewerPanel({ productId, name }: { productId: string; name: str
         </ButtonLink>
       </SummaryPanel>
     )
-  const { bought, own } = await getReviewerOf(user.id, productId)
-  if (!bought)
+  const { order, own } = await getReviewerOf(user.id, productId)
+  if (order === undefined)
     return (
       <SummaryPanel title={t('notBoughtTitle')}>
         <p>{t('notBoughtText')}</p>

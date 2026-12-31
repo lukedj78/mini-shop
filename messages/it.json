@@ -38,6 +38,8 @@
     "title": "{count, plural, =2 {Due progetti} =3 {Tre progetti} =4 {Quattro progetti} =5 {Cinque progetti} =6 {Sei progetti} =7 {Sette progetti} =8 {Otto progetti} one {Un progetto} other {# progetti}}",
     "noneInTime": "Nessun progetto si stampa in questo tempo.",
     "perCopy": "Il prezzo vale per una copia da stampare.",
+    "bought": "L’hai già comprato.",
+    "boughtOrder": "Vai all’ordine {number}",
     "printTime": "{hours, plural, =0 {} other {# h }}{minutes, plural, =0 {} other {# min }}di stampa",
     "add": "Aggiungi",
     "addNamed": "Aggiungi {name}",
@@ -76,6 +78,9 @@
     "unmarked": "{name} non è più tra i preferiti.",
     "gone": "{name} non è più in vendita.",
     "open": "I tuoi preferiti ({count})",
+    "addAll": "Aggiungi tutti al carrello",
+    "allInCart": "Sono già tutti nel carrello.",
+    "toCart": "Vai al carrello",
     "emptyTitle": "Nessun preferito",
     "emptyText": "Premi il cuore su un progetto per ritrovarlo qui.",
     "emptyAction": "Vai al catalogo"
@@ -103,6 +108,8 @@
     "expired": "Questo codice è scaduto.",
     "noLongerValid": "Il codice {code} è scaduto: lo sconto non vale più.",
     "checkout": "Vai al pagamento",
+    "favourites": "{added, plural, =0 {I tuoi preferiti erano già tutti nel carrello.} one {# progetto aggiunto dai preferiti.} other {# progetti aggiunti dai preferiti.}}",
+    "favouritesThere": "{count, plural, one {# c’era già: le sue copie non cambiano.} other {# c’erano già: le loro copie non cambiano.}}",
     "again": "I progetti dell’ordine {number} sono nel carrello, ai prezzi di oggi.",
     "againGone": "{names} {count, plural, one {non è più in vendita e non è stato aggiunto} other {non sono più in vendita e non sono stati aggiunti}}.",
     "againFull": "Al massimo di 99 copie, quindi non tutte aggiunte: {names}."

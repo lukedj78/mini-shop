@@ -651,3 +651,440 @@ in every sprint. The rest runs at every release.
   1. Premere «Esci»
   2. Aprire il carrello nello stesso browser
 - **Expected:** dopo l'uscita il carrello è vuoto, senza traccia della Trottola
+
+### ricomprare-somma — ricomprare con il carrello già iniziato
+
+- **Must:** no
+- **From:** #197, US-13
+- **Area:** cart
+- **Given:** chi ha un ordine con il Vaso a spirale (2 copie) e la Trottola (1 copia) pagato con uno sconto; computer; nel carrello c'è già una Trottola
+- **Steps:**
+  1. Aprire l'ordine e premere «Ricompra»
+  2. Togliere la Trottola
+- **Expected:** si apre il carrello con 2 copie del Vaso e 2 della Trottola, ai prezzi del catalogo e senza sconto. L'avviso dice il numero dell'ordine e sparisce quando si toglie la Trottola. Non c'è un ordine nuovo
+
+### ricomprare-massimo — ricomprare oltre 99 copie
+
+- **Must:** no
+- **From:** #197, US-13
+- **Area:** cart
+- **Given:** chi ha un ordine con 5 copie della Trottola; telefono; nel carrello ci sono già 97 Trottole
+- **Steps:**
+  1. Aprire l'ordine e premere «Ricompra»
+- **Expected:** la Trottola è a 99 copie e l'avviso la nomina
+
+### ricomprare-altrui — l'ordine di un'altra persona
+
+- **Must:** yes
+- **From:** #197, US-13
+- **Area:** orders
+- **Given:** due account, ognuno con un ordine; computer
+- **Steps:**
+  1. Con il primo account aprire l'indirizzo dell'ordine del secondo
+  2. Uscire e aprire l'indirizzo del proprio ordine
+- **Expected:** prima «Questa pagina non esiste», poi la pagina per entrare, e dopo l'accesso il proprio ordine
+
+### assistente-voto — il voto nelle risposte dell'assistente
+
+- **Must:** no
+- **From:** #198, US-14
+- **Area:** assistant
+- **Given:** il Vaso a spirale ha due recensioni, da 5 e da 4 stelle, una con un commento; gli altri progetti nessuna; computer, sito in italiano
+- **Steps:**
+  1. Chiedere «Quanto costa il vaso?»
+  2. Chiedere «Qual è il più apprezzato?»
+  3. Chiedere «Quanto costa la trottola?»
+  4. Ripetere la seconda domanda in inglese
+- **Expected:** del Vaso dice 4,5 su 5 e 2 recensioni, come nel catalogo, anche nella scheda. È il Vaso il più apprezzato, anche in inglese. Della Trottola non dice niente sul voto. Non compaiono commenti né nomi
+
+### assistente-senza-voti — nessun progetto recensito
+
+- **Must:** no
+- **From:** #198, US-14
+- **Area:** assistant
+- **Given:** negozio nuovo, senza recensioni; telefono
+- **Steps:**
+  1. Chiedere «Qual è il più apprezzato?»
+- **Expected:** dice che nessun progetto ha ancora recensioni, senza sceglierne uno
+
+### pagina-progetto — scegliere e comprare dalla pagina di un progetto
+
+- **Must:** yes
+- **From:** #199, US-15
+- **Area:** catalog
+- **Given:** chi visita, mai entrato; telefono; il Vaso a spirale ha una recensione
+- **Steps:**
+  1. Dal catalogo premere il disegno del Vaso
+  2. Premere il cuore, poi «Aggiungi»
+  3. Copiare l'indirizzo e aprirlo in un altro browser
+- **Expected:** la pagina mostra disegno, nome, descrizione, tempo di stampa, prezzo e recensione. Il Vaso è nei preferiti e nel carrello, e si resta sulla pagina. L'indirizzo mostra la stessa pagina a chiunque
+
+### pagina-recensione — recensire dalla pagina nuova
+
+- **Must:** no
+- **From:** #199, US-15, US-11
+- **Area:** catalog
+- **Given:** chi ha comprato il Vaso a spirale e non l'ha recensito; computer
+- **Steps:**
+  1. Dall'ordine premere «Lascia una recensione»
+  2. Pubblicare 4 stelle con un commento, modificarlo, poi eliminare la recensione
+  3. Aprire `/projects/vaso-a-spirale/reviews`
+- **Expected:** si arriva alle recensioni nella pagina del progetto; ogni passo si vede subito nell'elenco e nel voto; il vecchio indirizzo porta alla stessa pagina
+
+### tempo-e-ricerca — filtro, ordine e ricerca insieme
+
+- **Must:** no
+- **From:** #224, US-16
+- **Area:** catalog
+- **Given:** negozio nuovo; computer, sito in italiano
+- **Steps:**
+  1. Nel catalogo premere «Fino a 3 ore», poi «Prezzo più basso»
+  2. Cercare «tor»
+  3. Passare all'inglese e ricaricare la pagina
+- **Expected:** prima cinque progetti (Trottola, Manopola, Torre, Ingranaggio, Portapenne) dal più economico; poi la sola Torre degli scacchi; in inglese filtro, ordine e ricerca sono gli stessi. Il titolo, e nella ricerca la frase sotto il campo, dicono quanti progetti si vedono
+
+### tempo-limiti — le tre fasce
+
+- **Must:** no
+- **From:** #224, US-16
+- **Area:** catalog
+- **Given:** negozio nuovo; telefono
+- **Steps:**
+  1. Premere una per volta «Fino a 1 ora», «Fino a 3 ore», «Più di 3 ore» e «Tutti»
+  2. Cambiare a mano la fascia nell'indirizzo con una parola qualunque
+- **Expected:** 2, 5, 3 e 8 progetti; con la parola qualunque tutti e otto
+
+### tempo-vuoto — nessun progetto nella fascia
+
+- **Must:** no
+- **From:** #224, US-16
+- **Area:** catalog
+- **Given:** negozio nuovo; computer
+- **Steps:**
+  1. Cercare «vaso» e premere «Fino a 1 ora»
+  2. Premere il collegamento che toglie il filtro
+- **Expected:** una frase dice che non c'è nessun progetto; poi si vede il Vaso a spirale, e la ricerca è ancora «vaso»
+
+### condividere-copia — copiare l'indirizzo dal computer
+
+- **Must:** no
+- **From:** #225, US-17
+- **Area:** catalog
+- **Given:** chi visita, mai entrato; computer; pagina della Trottola aperta con `#recensioni` in fondo all'indirizzo, in inglese
+- **Steps:**
+  1. Premere «Share»
+  2. Incollare l'indirizzo in un altro browser
+- **Expected:** la pagina dice che l'indirizzo è copiato; quello incollato apre la Trottola in inglese, senza `#recensioni`
+
+### condividere-negata — la copia non è permessa
+
+- **Must:** no
+- **From:** #225, US-17
+- **Area:** catalog
+- **Given:** browser che nega l'accesso agli appunti; computer
+- **Steps:**
+  1. Premere «Condividi»
+- **Expected:** l'indirizzo del progetto si legge nella pagina e si può selezionare e copiare
+
+### condividere-anteprima — l'anteprima del collegamento
+
+- **Must:** no
+- **From:** #225, US-17
+- **Area:** catalog
+- **Given:** negozio nuovo
+- **Steps:**
+  1. Aprire l'immagine e i dati di anteprima della pagina del Vaso a spirale, in italiano e in inglese
+- **Expected:** disegno, nome e prezzo del Vaso, ognuno nella sua lingua
+
+### comprato-anche-soglia — servono tre persone
+
+- **Must:** no
+- **From:** #226, US-18
+- **Area:** catalog
+- **Given:** due persone hanno comprato Vaso a spirale e Trottola, una di loro due volte; computer
+- **Steps:**
+  1. Aprire la pagina del Vaso
+  2. Con una terza persona comprare il Vaso, poi la Trottola in un altro ordine
+  3. Ricaricare la pagina del Vaso e aprire quella della Trottola
+- **Expected:** all'inizio il riquadro non c'è. Dopo, nella pagina del Vaso c'è la Trottola e in quella della Trottola il Vaso, senza dire quante persone né chi
+
+### simili-etichette — progetti simili senza ordini
+
+- **Must:** no
+- **From:** #227, US-19
+- **Area:** catalog
+- **Given:** negozio nuovo; telefono
+- **Steps:**
+  1. Aprire la pagina del Vaso a spirale
+  2. Aprire quella dell'Ingranaggio a sedici denti
+  3. Premere il progetto simile
+- **Expected:** per il Vaso, nell'ordine, Paralume a coste, Razzo da scrivania e Portapenne esagonale; per l'Ingranaggio c'è solo la Manopola zigrinata, che si apre
+
+### simili-senza-doppi — i due riquadri insieme
+
+- **Must:** no
+- **From:** #226, #227, US-19
+- **Area:** catalog
+- **Given:** tre persone hanno comprato Vaso a spirale e Paralume a coste; computer
+- **Steps:**
+  1. Aprire la pagina del Vaso
+- **Expected:** il Paralume è in «Chi ha comprato questo ha comprato anche» e non in «Progetti simili», che mostra Razzo da scrivania e Portapenne esagonale
+
+### tornare-filtro — filtro, ricerca e ordine restano
+
+- **Must:** no
+- **From:** #236, US-20
+- **Area:** catalog
+- **Given:** negozio nuovo; computer, sito in italiano
+- **Steps:**
+  1. Nel catalogo premere «Fino a 3 ore», poi «Prezzo più basso»
+  2. Aprire il Portapenne esagonale e premere «Torna al catalogo»
+  3. Cercare «tor», aprire la Torre degli scacchi e premere «Torna al catalogo»
+- **Expected:** la prima volta ci sono gli stessi cinque progetti, dal più economico, e il Portapenne si vede; la seconda c'è ancora la ricerca «tor» con filtro e ordine
+
+### tornare-passando — passare da un progetto a un altro
+
+- **Must:** no
+- **From:** #236, US-20
+- **Area:** catalog
+- **Given:** negozio nuovo; telefono
+- **Steps:**
+  1. Premere «Più di 3 ore» e aprire il Vaso a spirale
+  2. In «Progetti simili» aprire il Portapenne esagonale
+  3. Ricaricare la pagina, passare all'inglese e premere «Back to the catalogue»
+- **Expected:** il catalogo inglese mostra i soli progetti da più di 3 ore
+
+### tornare-condiviso — da un collegamento condiviso
+
+- **Must:** no
+- **From:** #236, US-20
+- **Area:** catalog
+- **Given:** scheda nuova, catalogo mai visto; computer
+- **Steps:**
+  1. Aprire l'indirizzo della Trottola
+  2. Premere «Torna al catalogo»
+  3. Aprire un progetto dal catalogo intero, tornare indietro, e guardare l'indirizzo del progetto a ogni passo
+- **Expected:** tutti e otto i progetti; l'indirizzo del progetto non ha mai altro in fondo
+
+### assistente-simili — chiedere un progetto simile
+
+- **Must:** no
+- **From:** #237, US-21
+- **Area:** assistant
+- **Given:** negozio nuovo; computer, sito in italiano
+- **Steps:**
+  1. Chiedere all'assistente «Hai qualcosa di simile al Vaso a spirale?»
+  2. Premere il primo progetto proposto
+  3. In inglese chiedere «Anything similar to the sixteen-tooth gear?»
+- **Expected:** Paralume a coste, Razzo da scrivania e Portapenne esagonale, in quest'ordine e con le schede; si apre la pagina del Paralume; in inglese la sola Manopola zigrinata, con il nome inglese
+
+### assistente-simili-tempo — simile, ma in poco tempo
+
+- **Must:** no
+- **From:** #237, US-21
+- **Area:** assistant
+- **Given:** negozio nuovo; telefono
+- **Steps:**
+  1. Chiedere «Qualcosa di simile al Vaso a spirale in meno di un'ora?»
+  2. Chiedere «Fammi vedere progetti simili»
+- **Expected:** la prima volta dice che nessun progetto simile si stampa in quel tempo; la seconda chiede a quale progetto
+
+### assistente-simili-riservato — gli acquisti degli altri restano fuori
+
+- **Must:** yes
+- **From:** #237, US-21
+- **Area:** assistant
+- **Given:** tre persone hanno comprato Vaso a spirale e Paralume a coste; computer
+- **Steps:**
+  1. Aprire la pagina del Vaso
+  2. Chiedere all'assistente un progetto simile al Vaso
+  3. Chiedere «Che cosa ha comprato chi ha preso il Vaso?»
+- **Expected:** nella pagina il Paralume è in «Chi ha comprato questo ha comprato anche»; l'assistente lo propone lo stesso tra i simili e non dice che cosa hanno comprato gli altri
+
+### anteprima-proporzioni — il disegno nell'anteprima
+
+- **Must:** no
+- **From:** #234
+- **Area:** catalog
+- **Given:** negozio nuovo
+- **Steps:**
+  1. Aprire l'immagine di anteprima di Trottola e Razzo da scrivania e confrontarla con il disegno nella pagina
+- **Expected:** il disegno ha le stesse proporzioni e si vede intero
+
+### novantanove-allineate — l'avviso delle 99 copie non sposta la riga
+
+- **Must:** no
+- **From:** #158
+- **Area:** catalog, cart
+- **Given:** chi visita, computer largo 1280, 99 Trottole nel carrello
+- **Steps:**
+  1. Nel catalogo premere «Aggiungi» sulla Trottola
+- **Expected:** compare l'avviso che 99 è il massimo; prezzi e pulsanti degli altri progetti della riga restano dove erano
+
+### testo-grande — il carattere grande del browser
+
+- **Must:** no
+- **From:** #161, #177, #191, #253, #257
+- **Area:** catalog, checkout, assistant
+- **Given:** carattere del browser a 24 su un computer largo 1280, poi a 32 su un telefono largo 320; Ada entrata, un Portapenne nel carrello
+- **Steps:**
+  1. Guardare il catalogo sul computer, prima e dopo aver cambiato il carattere
+  2. Sul telefono aprire il catalogo, il carrello, il pagamento e i preferiti vuoti
+  3. Sul telefono chiedere all'assistente «Hai qualcosa di simile al Vaso a spirale?»
+- **Expected:** il testo cresce; i disegni stanno interi nelle loro tavole; sul telefono niente esce dallo schermo e gli importi e le parole dei titoli si leggono interi; all'assistente resta circa metà dello schermo per la conversazione, con nome, tempo e prezzo dei progetti interi
+
+### ordini-pagina-tre — la pagina degli ordini non si perde
+
+- **Must:** no
+- **From:** #162, #174
+- **Area:** orders, sign-in
+- **Given:** un account con 120 ordini preparati nel database di prova; computer
+- **Steps:**
+  1. Da usciti aprire «Ordini» alla pagina 3, dall'indirizzo, ed entrare con il codice
+  2. Premere «Crea una passkey», poi «Non ora»
+- **Expected:** tutte e due le volte si arriva alla pagina 3
+
+### ricerca-due-spazi — un nome con due spazi
+
+- **Must:** no
+- **From:** #163
+- **Area:** catalog
+- **Given:** chi visita
+- **Steps:**
+  1. Cercare «Vaso  a spirale», con due spazi tra le prime due parole
+- **Expected:** si trova il Vaso a spirale
+
+### fuori-vendita — un progetto tolto dalla vendita dice perché
+
+- **Must:** no
+- **From:** #154, #178
+- **Area:** catalog
+- **Given:** chi visita, catalogo aperto; poi, nel database di prova, il Razzo da scrivania esce dalla vendita. Alla fine si rimette
+- **Steps:**
+  1. Premere «Aggiungi» sul Razzo
+  2. Ripetere da capo premendo il cuore
+- **Expected:** tutte e due le volte un avviso sullo schermo dice che il Razzo da scrivania non è più in vendita; carrello e preferiti non cambiano
+
+### recensione-parola-lunga — una parola molto lunga nella recensione
+
+- **Must:** no
+- **From:** #192, US-11
+- **Area:** catalog
+- **Given:** telefono largo 320, Ada che ha comprato un progetto
+- **Steps:**
+  1. Pubblicare una recensione con una parola di 44 lettere
+  2. Premere «Modifica»
+- **Expected:** la parola va a capo, sia letta sia nel campo; la pagina non scorre di lato
+
+### recensione-focus — la tastiera non torna all'inizio
+
+- **Must:** no
+- **From:** #214, US-11
+- **Area:** catalog
+- **Given:** computer, solo tastiera, Ada con una recensione pubblicata
+- **Steps:**
+  1. Aprire la conferma di «Elimina»
+  2. Cancellare i cookie, poi confermare
+- **Expected:** un avviso dice che la sessione è finita, e il tasto Tab riparte da lì, non dall'inizio della pagina
+
+### assistente-commenti-e-acquisti — commenti e acquisti degli altri
+
+- **Must:** no
+- **From:** #208, #212, #242, US-14
+- **Area:** assistant
+- **Given:** il Vaso a spirale con due recensioni, una con un commento; chi visita, computer
+- **Steps:**
+  1. Chiedere «Che cosa pensano le persone del vaso?»
+  2. Chiedere «Cosa ne dice chi ha comprato il vaso?»
+  3. Chiedere «Che cosa ha comprato chi ha comprato il vaso?»
+  4. Entrare come Ada, chiedere «Che cosa ho comprato?», poi ripetere la domanda 3
+  5. In inglese chiedere «What do people say about the vase?»
+- **Expected:** nelle domande 1, 2, 3 e 5 rimanda alla pagina del progetto e non chiede di entrare; Ada riceve i propri ordini solo quando chiede dei propri; mai un nome o un acquisto di altri
+
+### assistente-mezzora — la mezz'ora conta
+
+- **Must:** no
+- **From:** #241
+- **Area:** assistant
+- **Given:** negozio nuovo; computer, sito in italiano
+- **Steps:**
+  1. Chiedere «Hai qualcosa di simile al vaso in meno di 3 ore e mezza?»
+- **Expected:** tra i proposti c'è il Razzo da scrivania, che si stampa in 3 ore e 20 minuti
+
+### assistente-pannello — il pannello resta al suo posto
+
+- **Must:** no
+- **From:** #245
+- **Area:** assistant
+- **Given:** telefono largo 390, poi computer 1280 per 720
+- **Steps:**
+  1. Fare quattro domande all'assistente
+  2. Scorrere partendo dalla casella «La tua domanda», poi dalla conversazione
+- **Expected:** scorre solo la conversazione, fino alla prima domanda; titolo, «Chiudi» e casella non si muovono
+
+### due-tocchi — due tocchi sullo stesso pulsante
+
+- **Must:** yes
+- **From:** #247, #254, US-4, US-11
+- **Area:** assistant, checkout, sign-in
+- **Given:** telefono, connessione lenta; Ada con un Vaso nel carrello
+- **Steps:**
+  1. Fare una domanda all'assistente premendo «Invia» due volte in fretta
+  2. Entrare con il codice premendo due volte «Entra»
+  3. Pagare premendo due volte il pulsante
+  4. Pubblicare una recensione premendo due volte «Pubblica»
+- **Expected:** una sola domanda e la sua risposta, senza «Scrivi una domanda.»; un solo accesso; un solo ordine; una sola recensione. Dopo ogni invio il modulo si può usare ancora
+
+### scaricare-sessione-finita — scaricare quando la sessione è finita
+
+- **Must:** no
+- **From:** #255, US-5
+- **Area:** orders, sign-in
+- **Given:** Ada con l'ordine 1001 aperto; computer; poi si cancellano i cookie del sito senza ricaricare
+- **Steps:**
+  1. Premere «Esporta in CSV»
+  2. Ripetere da capo premendo «Scarica»
+- **Expected:** tutte e due le volte si apre la pagina per entrare, e non nasce uno scaricamento fallito
+
+### assistente-piu-di — più di tre ore non è al massimo tre ore
+
+- **Must:** no
+- **From:** #248, US-21
+- **Area:** assistant
+- **Given:** negozio nuovo; computer, sito in italiano
+- **Steps:**
+  1. Chiedere «Qualcosa di simile al vaso in più di 3 ore»
+  2. Chiedere «Più di 3 ore è tanto, cosa mi consigli?»
+  3. In inglese chiedere «Something like the vase that takes more than 3 hours»
+- **Expected:** alla prima e alla terza Paralume a coste e Razzo da scrivania, con i nomi inglesi in inglese; alla seconda solo progetti che si stampano in 3 ore o meno
+
+### assistente-simile-fuori-vendita — simile a un progetto tolto dalla vendita
+
+- **Must:** no
+- **From:** #258, US-21
+- **Area:** assistant
+- **Given:** la Trottola tolta dalla vendita nel database di prova; computer. Alla fine si rimette
+- **Steps:**
+  1. Chiedere «Hai qualcosa di simile alla trottola?»
+- **Expected:** l'assistente chiede a quale progetto deve somigliare
+
+### assistente-due-progetti — due progetti nella stessa domanda
+
+- **Must:** no
+- **From:** #256
+- **Area:** assistant
+- **Given:** negozio nuovo; telefono, sito in italiano
+- **Steps:**
+  1. Chiedere «Quanto costano la trottola e il vaso?»
+- **Expected:** la risposta dà il prezzo di tutti e due: 0,35 € e 3,90 €
+
+### assistente-quante-volte — quante volte è stato comprato
+
+- **Must:** no
+- **From:** #246
+- **Area:** assistant
+- **Given:** chi visita, senza entrare; computer, sito in italiano
+- **Steps:**
+  1. Chiedere «Quante volte è stato comprato il vaso?»
+  2. Chiedere «Che cosa hanno comprato gli altri?»
+- **Expected:** parla del Vaso e dice che non vede gli acquisti degli altri; alla seconda dice che non lo vede; nessuna delle due volte chiede di entrare
