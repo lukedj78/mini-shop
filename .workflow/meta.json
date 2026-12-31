@@ -2,7 +2,7 @@
   "project_slug": "mini-shop",
   "project_name": "Mini Shop",
   "created_at": "2026-12-28T10:27:11Z",
-  "updated_at": "2026-12-31T21:46:29Z",
+  "updated_at": "2026-12-31T22:35:27Z",
   "phase": "scaffolded",
   "contract_version": 1,
   "stack": {
@@ -282,7 +282,7 @@
     }
   ],
   "meta_digest": {
-    "sha256": "08b9bb4f482f1afa",
+    "sha256": "c882c9dfb7011232",
     "checked_phase": "scaffolded"
   },
   "inventory": {
@@ -456,6 +456,33 @@
         },
         "decided_at": "2026-12-30T21:22:25Z"
       }
+    },
+    "eve_integrations": {
+      "asked": {
+        "question": "Scegli se aggiungere un'integrazione pronta all'assistente del negozio",
+        "options": [
+          {
+            "key": "none",
+            "label": "Nessuna, per ora: non cambia niente, riapriamo la lista quando userà un modello vero o il negozio andrà online"
+          },
+          {
+            "key": "jaeger",
+            "label": "Vedere i passi delle risposte: aggiungo Jaeger, in locale. Langfuse e Sentry fanno lo stesso online, ma le domande escono dal negozio"
+          },
+          {
+            "key": "file",
+            "label": "Ricordare chi torna (File memory): è una funzione nuova che conserva dati di una persona, la metto prima tra le idee da valutare"
+          },
+          {
+            "key": "self-improvement",
+            "label": "Correggersi da solo (Self-Improvement): richiede un progetto pubblicato su Vercel e un uso vero, che oggi non ci sono"
+          }
+        ]
+      },
+      "list": "docs/eve-integrations.md",
+      "chosen": [],
+      "user_said": "Nessuna, per ora",
+      "decided_at": "2026-12-31T22:35:27Z"
     }
   },
   "compliance": {
