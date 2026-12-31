@@ -126,11 +126,14 @@ const OR_MORE = /^\s*(?:in su|in poi|and (?:up|over|more)|(?:o (?:di )?pi[uù]|o
 const UNWANTED =
   /\b(?:non|niente|nulla|nessun[oa]?|mai|neanche|nemmeno|neppure|né|(?:senza|without)(?! (?:support|colla|glue|fretta|problem))|odi[oa]|detest\p{L}*|hate|dislike|evit\p{L}*|esclu\p{L}*|tranne|eccetto|salvo|not|no|nothing|none|never|cannot|(?:can|don|doesn|didn|won|wouldn|shouldn|couldn|mustn|isn)['’]?t|avoid\p{L}*|exclud\p{L}*|except|skip)(?!\p{L})/u
 /** Looking for them is not leaving them out: "non trovo niente che duri più di 3 ore", "non hai niente sopra le 3 ore?". */
-const LOOKED_FOR = /(?:\bnon (?:riesco a |sono riuscit[oa] a )?trov\p{L}*|\bnon (?:hai|avete|c['’]è|ci sono)\b|\b(?:can|do|did|could)(?:not|n?['’]?t| not) (?:seem to )?find\b|\b(?:don['’]?t you have|isn['’]?t there|haven['’]?t you)\b)(?: (?:niente|nulla|nessun\p{L}*|anything))?/u
+const LOOKED_FOR = /(?:\bnon (?:riesco a |sono riuscit[oa] a )?trov\p{L}*|\bnon (?:hai|avete|c['’]è|ci sono)(?!\p{L})|\b(?:can|do|did|could)(?:not|n?['’]?t| not) (?:seem to )?find\b|\b(?:don['’]?t you have|isn['’]?t there|haven['’]?t you)\b)(?: (?:niente|nulla|nessun\p{L}*|anything))?/u
 /** Where another part of the sentence begins: "non ho fretta e vorrei…". */
 const PART_OF_SENTENCE = /[,.;:?!]|\b(?:ma|però|but)\b|\b(?:e|ed|and|so|quindi) (?=(?:vorrei|voglio|cerco|mi (?:serv|piac)|preferi|fammi|dammi|i want|i['’]d|i would|i need|i['’]m|show|give)\b)/
 /** Refused after it was said: "più di 3 ore è troppo", "over 3 hours is no good", "più di 3 ore? No grazie". */
-const REFUSED = /\b(?:non|not)\b(?! (?:tropp|too))|\bno\b|n['’]t\b|\b(?:won|isn|can|doesn|don)t\b|(?<!\bnon )\b(?:tropp[oe]|esagerat[oaie]|eccessiv[oaie])\b|(?<!\p{L})(?:è|sono) (?:tant|molt)[oaie]\b|\b(?:is|are) (?:a lot|a long time)\b|(?<!\bnot )\btoo (?:long|much|slow)\b/u
+const REFUSED = /\b(?:non|not)\b(?! (?:tropp|too))|\bno\b|n['’]t\b|\b(?:won|isn|can|doesn|don)t\b|(?<!\bnon )\b(?:tropp[oe]|esagerat[oaie]|eccessiv[oaie])\b|(?<!\p{L})(?:è|sono) (?:tant|molt)[oaie]\b|(?<!\p{L})(?:è|sono|is|are) (?:un|a) problem\p{L}*|\b(?:is|are) (?:a lot|a long time)\b|(?<!\bnot )\btoo (?:long|much|slow)\b/u
+/** Accepted, though said with a "no": "più di 3 ore non è un problema", "over 3 hours is no problem". */
+const NO_TROUBLE =
+  /(?<!\p{L})(?:non (?:è|sono|sarebbe|sarebbero|c['’]è) (?:un |alcun |nessun )?problem\p{L}*|non (?:mi|ci) (?:spavent|disturb|dispiac|pes|preoccup)\p{L}*|(?:not|isn['’]?t|aren['’]?t|wouldn['’]?t be|won['’]?t be) (?:a |any )?problem|(?:is |are )?no problem|(?:i )?(?:don['’]?t|do not) mind)(?!\p{L})/gu
 /** What is asked of the print, not of its time: "più di 3 ore che non abbia bisogno di supporti". Not "che non ho", said of the person. */
 const OF_THE_PRINT = /^\s*(?:che|that|which)\b(?! (?:non )?(?:ho|abbiamo|posso|possiamo|voglio|vogliamo|mi|ci|i|we)\b)/
 /** Where what is said of a time ends. */
@@ -139,7 +142,7 @@ const NEXT_PART = /\?(?! ?no\b)|[,.;:!]|\b(?:ma|però|but|e|ed|and)\b/
 const QUICKER = /\bpi[uù] (?:veloc|rapid|cort|brev)|\b(?:fast|quick|short)er\b|\bmeno tempo\b|\bless time\b/
 /** Said of a project already known, "il vaso ci mette più di 5 ore", not asked for: "che ci mette", "what takes". */
 const SAID_OF_ONE = /\b(?:ci (?:mett|vuole|vogliono)\p{L}*|richied(?:e|ono)|dura(?:no)?|impiega(?:no)?|takes?|needs?|requires?)$/u
-const ASKED = /\b(?:che|cosa|cos['’]|chi|qual[ei]?|quant[ie]|qualcosa|that(?! one)|which|what|anything|something|ones)\b/
+const ASKED = /\b(?:che|cosa|cos['’]|chi|qual[ei]?|quant[ie]|qualcosa|that(?! one)|which|what|any|anything|something|ones)\b/
 
 /** The time at hand, not the print's: "ho più di 3 ore, che cosa stampo?". Nor is "poco più di un’ora" a long print. */
 const AT_HAND = /(?:\b(?:ho|abbiamo|avrei|have|got|poco|po|appena|quasi|just|slightly|little|bit|somewhat|hardly|barely)|po['’]|['’]ve)\s*(?:a )?$/
@@ -181,7 +184,7 @@ function isShortest(before: string, after: string) {
   const said = longer ? before.slice(0, longer.index) : before
   const part = said.split(PART_OF_SENTENCE).at(-1) ?? ''
   if (SAID_OF_ONE.test(part.trimEnd()) && !ASKED.test(part)) return false
-  return !UNWANTED.test(part.replace(LOOKED_FOR, '')) && !AT_HAND.test(said) && (OF_THE_PRINT.test(after) || !REFUSED.test(after.replace(OR_MORE, '').split(NEXT_PART)[0] ?? ''))
+  return !UNWANTED.test(part.replace(LOOKED_FOR, '')) && !AT_HAND.test(said) && (OF_THE_PRINT.test(after) || !REFUSED.test(after.replace(OR_MORE, '').replace(NO_TROUBLE, '').split(NEXT_PART)[0] ?? ''))
 }
 
 /** How long the print may take: "meno di un'ora", "due ore e mezza", "in 40 minuti", "più di 3 ore". Never under a minute, the least the catalogue can be asked for. */
