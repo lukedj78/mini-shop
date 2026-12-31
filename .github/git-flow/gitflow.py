@@ -15,6 +15,8 @@
     release-page      the same by hand: one link with tag, title and description filled in, for a person to press Publish
     ready             may this pull request be merged, and by whom? The only stop left where GitHub cannot enforce the
                       rules. --yes "<the user's words>" when it needs them, --harmless "<why>" when only a name did
+    merge             the same check, and the merge itself, in one command: how an agent merges. A refusal here cannot get lost on
+                      the way, in a pipe or in somebody's reading, because nothing else has to be run after it
     verify            read the settings and the rulesets back from GitHub and say whether the flow is really enforced
 
 Exit codes: 0 allowed / clean, 1 refused / findings, 2 usage or could-not-check (also "block" for a hook),
@@ -33,6 +35,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import threading
 import time
 import urllib.parse
 from pathlib import Path
@@ -62,7 +65,7 @@ ACTIONS_APP_ID = 15368  # GitHub Actions: only its checks count, not a status po
 RULESET = "git-flow: "
 # One more each time installed projects should take a change of this file or of the workflow: dev-flow's show_state.py
 # compares it with the project's copy and proposes the update. test_gitflow.py says when it was forgotten.
-VERSION = 7
+VERSION = 11
 # On every plan, private repositories included. The same values are in dev-flow/scripts/git_flow.py, for the day the
 # repository is created and this file is not in it yet.
 SETTINGS = {"delete_branch_on_merge": True, "allow_merge_commit": True, "allow_squash_merge": False,
@@ -73,6 +76,10 @@ BEGIN, END = "<!-- BEGIN:git-flow -->", "<!-- END:git-flow -->"
 
 class CannotCheck(Exception):
     """The answer is unknown. Never a pass."""
+
+
+class NotInstalled(CannotCheck):
+    """This folder has no git-flow config."""
 
 
 class NotOnThisPlan(CannotCheck):
@@ -108,7 +115,7 @@ def revs(*args: str, cwd: Path | None = None) -> set[str]:
 def load_config(root: Path) -> dict:
     p = root / CONFIG
     if not p.is_file():
-        raise CannotCheck(f"{CONFIG} not found: this project has not opted in to git-flow")
+        raise NotInstalled(f"{CONFIG} not found: this project has not opted in to git-flow")
     return {**DEFAULTS, **json.loads(p.read_text(encoding="utf-8"))}
 
 
@@ -350,33 +357,539 @@ ENFORCEMENT = re.compile(r"(^|/)(\.github/(git-flow/|workflows/git-flow\.yml|COD
                          r"\.claude/settings(\.local)?\.json|\.husky/pre-push|\.githooks/pre-push)")
 
 
-def segments(command: str) -> list[list[str]]:
-    """The simple commands in a shell line, quotes respected. Best effort: this layer advises, GitHub decides."""
-    lex = shlex.shlex(command, posix=True, punctuation_chars="();<>|&\n")
-    lex.whitespace, lex.commenters, lex.whitespace_split = " \t\r", "", True
-    try:
-        tokens = list(lex)
-    except ValueError:  # an unclosed quote, a heredoc with an apostrophe
-        tokens = re.findall(r"[();<>|&\n]+|[^\s();<>|&]+", command)
-    out: list[list[str]] = [[]]
-    for t in tokens:
-        if t and not t.strip("();<>|&\n"):
-            out.append([])
-        else:
-            out[-1].append(t.lstrip("`$") if t[0:1] in "`$" else t)
-    found = []
-    for words in out:
-        while words and (re.fullmatch(r"\w+=.*", words[0], re.S) or
-                         words[0] in ("", "sudo", "env", "command", "exec", "time", "then", "do", "else", "{", "!")):
-            words = words[1:]
+MERGE_TOOLS = "mcp__.*merge.*"
+MATCHERS_BEFORE = ("Bash|Write|Edit|MultiEdit|NotebookEdit",  # what older versions installed
+                   "^(Bash|Write|Edit|MultiEdit|NotebookEdit|mcp__.*__(merge_pull_request|enable_pr_auto_merge))$")
+MATCHER = f"^(Bash|Write|Edit|MultiEdit|NotebookEdit|{MERGE_TOOLS})$"
+
+
+# --- reading a shell line -----------------------------------------------------------------------------------
+# The agent hook judges what a command does, so it reads the command as the shell would: words, not text. A text that only talks
+# about a merge is not one. What cannot be known before it runs is UNKNOWN, and whoever asks a yes-or-no question about it stops.
+
+UNKNOWN = "\0"
+UNREAD = "\0unread"                         # a place where this reader and the shell may not agree on what is a command
+FROM_FILE = re.compile(r"\0<([^\0]*)\0")   # what a file holds: it can still be read
+KEYWORDS = {"", "if", "then", "elif", "else", "while", "until", "do", "{", "!", "function"}
+WRAPPERS = {"sudo", "doas", "env", "command", "builtin", "exec", "time", "timeout", "nohup", "nice", "ionice", "stdbuf", "setsid", "xargs",
+            "parallel", "find", "watch", "flock", "caffeinate", "coproc", "function", "su", "runuser", "pkexec", "chroot", "unshare",
+            "nsenter", "systemd-run", "strace", "ltrace", "script", "unbuffer", "taskset", "chrt", "setarch", "busybox", "gtimeout", "genv",
+            "xvfb-run", "dbus-run-session", "fakeroot", "direnv", "mise", "npx"}
+TAKE_A_LINE = {"watch", "parallel", "flock", "su", "runuser", "script"}   # one of their words can be a whole command line
+SHELLS = {"bash", "sh", "zsh", "dash", "ksh", "fish"}
+WEB = {"curl", "wget", "http", "https", "xh"}
+CODE = re.compile(r"python[\d.]*|node|deno|bun|ruby|perl|php")
+KNOWN = {"git", "gh", "hub", "eval", "alias", "trap", "rm", "mv", "sed", "tee", "cp", "truncate"} | SHELLS | WEB
+
+
+class Command:
+    def __init__(self, before: "Command | None" = None) -> None:
+        self.words: list[str] = []
+        self.before = before              # the command that writes into this one, through a pipe
+        self.fed: str | None = None       # a here-document or a here-string
+        self.writes: list[str] = []
+        self.sets: list[str] = []         # the variables set for this command alone
+
+
+class Reader:
+    """Enough of the shell's grammar for one tool call: quotes, substitutions, here-documents, redirections, simple variables."""
+
+    def __init__(self, text: str, known: dict[str, str] | None = None) -> None:
+        self.s, self.i, self.vars, self.found, self.later = text, 0, dict(known or {}), [], []
+
+    def read(self, closing: bool = False) -> list[Command]:
+        mine: list[Command] = []
+        cur, word, plain, into, depth = Command(), None, True, "", 0
+        s = self.s
+
+        def end_word() -> None:
+            nonlocal word, plain, into
+            if word is None:
+                return
+            w, was, into = word, into, ""
+            bare, word, plain = plain, None, True
+            if was in ("<<", "<<-"):
+                self.later.append((cur, w, was == "<<-", bare))
+            elif was == "<<<":
+                cur.fed = w
+            elif was == "<":
+                cur.fed = f"\0<{w}\0"
+            elif was:
+                cur.writes.append(w)
+            elif not cur.words and re.match(r"\w+(\[[^\]]*\])?\+?=", w):
+                name, _, value = w.partition("=")
+                cur.sets.append(w)
+                self.learn(name, value)
+            elif bare and re.fullmatch(r"\{[^{}]*,[^{}]*\}", w):
+                cur.words += w[1:-1].split(",")
+            else:
+                cur.words.append(w)
+
+        def end_command(pipe: bool = False) -> None:
+            nonlocal cur
+            end_word()
+            if cur.words or cur.writes or cur.sets:
+                if cur.words[:1] and cur.words[0] in ("export", "declare", "local", "readonly", "typeset"):
+                    for w in cur.words[1:]:
+                        if "=" in w:
+                            self.learn(*w.split("=", 1))
+                elif cur.words[:1] and cur.words[0] in ("for", "read", "mapfile", "readarray", "printf", "select"):
+                    for w in cur.words[1:]:
+                        if re.fullmatch(r"\w+", w):
+                            self.vars[w] = UNKNOWN
+                mine.append(cur)
+                self.found.append(cur)
+            cur = Command(cur if pipe else None)
+
+        while self.i < len(s):
+            c = s[self.i]
+            if c == "\\":
+                if s[self.i + 1:self.i + 2] != "\n":
+                    word, plain = (word or "") + s[self.i + 1:self.i + 2], False
+                self.i += 2
+            elif c == "'":
+                end = s.find("'", self.i + 1)
+                end = len(s) if end < 0 else end
+                word, plain, self.i = (word or "") + s[self.i + 1:end], False, end + 1
+            elif c == '"' or s.startswith('$"', self.i):
+                self.i += 1 + (c == "$")
+                word, plain = (word or "") + self.quoted(), False
+            elif s.startswith("$'", self.i):
+                m = re.compile(r"((?:[^'\\]|\\.)*)'?", re.S).match(s, self.i + 2)
+                word, plain, self.i = (word or "") + re.sub(r"\\(x[0-9a-fA-F]{1,2}|u[0-9a-fA-F]{1,4}|[0-7]{1,3}|.)", unescaped, m.group(1)), False, m.end()
+            elif c in "$`":
+                value = self.expansion()
+                first, *more = re.split(r"\s+", value) if value.strip() else [value]
+                word = (word or "") + first
+                for w in more:   # without quotes a value becomes several words
+                    end_word()
+                    word = w
+            elif s.startswith(("<(", ">("), self.i):
+                self.i += 2
+                self.read(closing=True)
+                word = (word or "") + UNKNOWN
+            elif c in " \t\r":
+                end_word()
+                self.i += 1
+            elif c == "#" and word is None:
+                end = s.find("\n", self.i)
+                self.i = len(s) if end < 0 else end
+            elif c in "<>" or s.startswith("&>", self.i):
+                if word is not None and plain and word.isdigit():
+                    word = None   # 2> is a channel, not a word
+                end_word()
+                into = re.compile(r"&>>?|<<<|<<-?|<>|<&|>>|>&|>\||[<>]").match(s, self.i).group(0)
+                self.i += len(into)
+            elif c == "\n":
+                end_command()
+                self.i += 1
+                self.here_documents()
+            elif c in ";&|":
+                pipe = c == "|" and not s.startswith("||", self.i)
+                self.i += 2 if s[self.i:self.i + 2] in ("||", "&&", "|&", ";;") else 1
+                end_command(pipe)
+            elif c == "[" and not cur.words and word and re.fullmatch(r"\w+", word) and (m := re.compile(r"\[[^\]\n]*\]\+?=").match(s, self.i)):
+                word, self.i = word + m.group(0), m.end()   # an index is arithmetic: `<` in it is not a redirection
+            elif s.startswith("((", self.i) and self.arithmetic(self.i + 2):
+                pass
+            elif c == "(":
+                end_command()
+                depth += 1
+                self.i += 1
+            elif c == ")":
+                self.i += 1
+                end_command()
+                if closing and not depth:
+                    return mine
+                depth = max(0, depth - 1)
+            else:
+                word = (word or "") + c
+                self.i += 1
+        end_command()
+        if self.later and not closing:
+            self.unread()
+        return mine
+
+    def unread(self) -> None:
+        c = Command()
+        c.words = [UNREAD]
+        self.found.append(c)
+
+    def arithmetic(self, start: int) -> bool:
+        """Read `…))` from `start`: numbers, where `<<` is a shift and only `$…` runs something. False, and nothing read, when it does not
+        close like that: then it is a command in brackets."""
+        s, back, depth = self.s, self.i, 0
+        self.i = start
+        while self.i < len(s):
+            c = s[self.i]
+            if c in "$`":
+                self.expansion()
+                continue
+            if c == ")" and not depth:
+                if s.startswith("))", self.i):
+                    self.i += 2
+                    return True
+                break
+            depth += {"(": 1, ")": -1}.get(c, 0)
+            self.i += 1
+        self.i = back
+        return False
+
+    def learn(self, name: str, value: str) -> None:
+        name = name.strip()
+        if name.endswith("+") or self.vars.get(name, value) != value:
+            name, value = name.rstrip("+"), UNKNOWN   # two values in one line: which one counts is not known here
+        self.vars[name] = value
+
+    def quoted(self) -> str:
+        out, s = "", self.s
+        while self.i < len(s) and s[self.i] != '"':
+            c = s[self.i]
+            if c == "\\" and s[self.i + 1:self.i + 2] in ('"', "\\", "$", "`", "\n"):
+                out += s[self.i + 1].replace("\n", "")
+                self.i += 2
+            elif c in "$`":
+                out += self.expansion()
+            else:
+                out += c
+                self.i += 1
+        self.i += 1
+        return out
+
+    def expansion(self) -> str:
+        """The value of `$…` or of a back-quoted command, or UNKNOWN. The commands inside it are commands like the others."""
+        s = self.s
+        if s[self.i] == "`":
+            m = re.compile(r"((?:[^`\\]|\\.)*)`?", re.S).match(s, self.i + 1)
+            self.i = m.end()
+            return self.said(self.inside(re.sub(r"\\([`\\$])", r"\1", m.group(1))))
+        if s.startswith("$((", self.i) and self.arithmetic(self.i + 3):
+            return UNKNOWN
+        if s.startswith("$[", self.i):   # the old way to write the same
+            self.i += 2
+            while self.i < len(s) and s[self.i] != "]":
+                if s[self.i] in "$`":
+                    self.expansion()
+                else:
+                    self.i += 1
+            self.i += 1
+            return UNKNOWN
+        if s.startswith("$(", self.i):
+            self.i += 2
+            return self.said(self.read(closing=True))
+        if s.startswith("${", self.i):
+            level, start = 0, self.i + 2
+            while self.i < len(s):
+                level += {"{": 1, "}": -1}.get(s[self.i], 0)
+                self.i += 1
+                if s[self.i - 1] == "}" and not level:
+                    break
+            name = s[start:self.i - 1]
+            if not re.fullmatch(r"\w+", name):
+                self.inside(name)
+            return self.vars.get(name, UNKNOWN)
+        m = re.compile(r"\$(\w+|[@*#?$!-])").match(s, self.i)
+        self.i = m.end() if m else self.i + 1
+        return self.vars.get(m.group(1), UNKNOWN) if m else "$"
+
+    def inside(self, text: str) -> list[Command]:
+        sub = Reader(text, self.vars)
+        got = sub.read()
+        self.found += sub.found
+        return got
+
+    @staticmethod
+    def said(commands: list[Command]) -> str:
+        text = output(commands[0]) if len(commands) == 1 else None
+        return UNKNOWN if text is None else text.rstrip("\n")
+
+    def here_documents(self) -> None:
+        for command, end, tabs, bare in self.later:
+            lines = []
+            while self.i < len(self.s):
+                stop = self.s.find("\n", self.i)
+                line = self.s[self.i:stop if stop >= 0 else len(self.s)]
+                self.i += len(line) + 1
+                line = line.lstrip("\t") if tabs else line
+                if line == end:
+                    break
+                lines.append(line)
+            else:
+                self.unread()
+            command.fed = "\n".join(lines)
+            if bare and re.search(r"[$`]", command.fed):   # an unquoted end word: what is inside is expanded
+                sub = Reader(command.fed.replace('"', '\\"') + '"', self.vars)
+                command.fed = sub.quoted()
+                self.found += sub.found
+        self.later = []
+
+
+def commands(text: str) -> list[Command]:
+    reader = Reader(text)
+    reader.read()
+    return reader.found
+
+
+def unescaped(m: re.Match) -> str:
+    t = m.group(1)
+    if t[0] in "xu" and len(t) > 1:
+        return chr(int(t[1:], 16))
+    return chr(int(t, 8) % 256) if t[0] in "01234567" else {"n": "\n", "t": "\t", "r": "\r"}.get(t, t)
+
+
+def output(c: Command) -> str | None:
+    """What a simple command prints, when it can be known: text, or the name of the file it shows."""
+    prog, args = (Path(c.words[0]).name, c.words[1:]) if c.words else ("", [])
+    if prog in ("echo", "printf"):
+        return " ".join(a for a in args if a not in ("-n", "-e", "-ne", "%s", "%s\\n"))
+    if prog == "cat" and not args:
+        return fed(c)
+    if prog == "cat" and not any(a.startswith("-") for a in args):
+        return "\n".join(f"\0<{a}\0" for a in args)
+    return None
+
+
+def fed(c: Command) -> str | None:
+    return c.fed if c.fed is not None else output(c.before) if c.before else None
+
+
+def starts(words: list[str]) -> list[int]:
+    return [n for n, w in enumerate(words) if Path(w).name.lower() in KNOWN or w[:1] == UNKNOWN or CODE.fullmatch(Path(w).name)]
+
+
+def unwrapped(c: Command) -> list[Command]:
+    """The command without what stands in front of it. After a wrapper (`env`, `timeout`…) the program can be any of the words, because an
+    option or a variable can look like one too: each is judged, not only the first."""
+    words, out = c.words, []
+    while words and words[0] in KEYWORDS:
+        words = words[1:]
+    c.words = words
+    prog = Path(words[0]).name if words else ""
+    if prog not in WRAPPERS:
+        return [c]
+    if prog in ("env", "genv"):   # -S hands over several words in one
+        for n, w in enumerate(words):
+            m = re.match(r"(?:-[a-zA-Z0]*S|--split-string(?:=|$))(.*)$", w, re.S)
+            if m:
+                line = [m.group(1)] if m.group(1) else words[n + 1:n + 2]
+                words = words[:n] + re.sub(r"[\"']", "", " ".join(line)).split() + words[n + 1 + (not m.group(1)):]
+                break
+    if prog in TAKE_A_LINE:
+        out += [x for a in words[1:] if re.search(r"\s", a) for x in simple(a)]
+    if prog in ("watch", "parallel"):   # they join their words and hand them to a shell
+        out += simple("command " + " ".join(words[1:]))
+    at = starts(words[1:])
+    if prog in ("xargs", "parallel"):
+        given = fed(c) or UNKNOWN
+        if UNKNOWN not in given:
+            words = [w.replace("{}", given) for w in words]
+        more = given.split()
+        at += [len(words) - 1 + n for n in starts(more[:50])] if UNKNOWN not in given else []
+        words = words + more
+    for n in at:
+        one = Command(c.before)
+        one.words, one.fed, one.writes, one.sets = words[n + 1:], c.fed, c.writes, c.sets + words[1:n + 1]
+        out.append(one)
+    return out or [c]
+
+
+def simple(text: str) -> list[Command]:
+    """The commands in a shell line that matter here, without what stands in front of them, and the ones handed to another shell."""
+    out = []
+    for c in [one for c in commands(text) for one in unwrapped(c)]:
+        words = c.words
+        out.append(c)
         if not words:
             continue
-        found.append(words)
-        if Path(words[0]).name in ("bash", "sh", "zsh", "eval"):
-            for a in words[1:]:
-                if " " in a:
-                    found += segments(a)
-    return found
+        prog = Path(words[0]).name
+        shown = fed(c) if prog == "tee" else output(c)
+        if prog == "eval":
+            out += simple(" ".join(words[1:]))
+        elif prog in ("alias", "trap"):
+            out += [x for a in words[1:] for x in simple(re.sub(r"^\w+=", "", a) if prog == "alias" else a)]
+        elif prog in SHELLS:
+            code = [a for a in words[1:] if re.search(r"\s", a)]
+            piped = fed(c)
+            for t in code or ([piped] if piped else []):
+                out += simple(t)
+        elif shown and any(re.search(r"(^|/)[^./]+$|\.(ba|z)?sh$", w) for w in c.writes + (words[1:] if prog == "tee" else [])):
+            out += simple(shown)   # a script written here and run a moment later
+    return out
+
+
+def flags(args: list[str], short: str, long: tuple) -> tuple[list[str], dict[str, list[str]]]:
+    """(the words that are not options, {option: its values}), as gh reads them. `short` and `long` are the options that take a value:
+    without them the text of a message would be read as an option."""
+    words, got, i = [], {}, 0
+    while i < len(args):
+        a, i = args[i], i + 1
+        if a == "--":
+            return words + args[i:], got
+        if a.startswith("--"):
+            name, eq, value = a[2:].partition("=")
+            if not eq:
+                value = "true"
+                if name in long:
+                    value, i = args[i] if i < len(args) else "", i + 1
+            got.setdefault(name, []).append(value)
+        elif a.startswith("-") and len(a) > 1:
+            for n, letter in enumerate(a[1:], 2):
+                if letter in short:
+                    value = a[n:].removeprefix("=") if a[n:] else args[i] if i < len(args) else ""
+                    i += not a[n:]
+                    got.setdefault(letter, []).append(value)
+                    break
+                got.setdefault(letter, []).append("true")
+        else:
+            words.append(a)
+    return words, got
+
+
+def on(got: dict, *names: str) -> bool:
+    return any(got[n][-1].lower() in ("true", "1", "t") for n in names if n in got)
+
+
+def named(text: str) -> str:
+    """owner/name out of what gh and an address accept, or "" when it cannot be told."""
+    text = urllib.parse.unquote(text)
+    if ".." in text:
+        return ""
+    m = re.search(r"/repos/([^/]+/[^/?#]+)", text) or re.search(r"^(?:repos/)([^/]+/[^/?#]+)", text) or \
+        re.search(r"^(?:https?://|ssh://)?(?:[\w.-]*@)?[\w.-]+\.[a-z]+(?::\d+)?[/:]([^/]+/[^/?#]+)", text) or re.fullmatch(r"([^/]+/[^/]+)", text)
+    name = re.sub(r"\.git$", "", m.group(1)).lower() if m else ""
+    return name if re.fullmatch(r"[\w.-]+/[\w.-]+", name) else ""
+
+
+def another_repo(names: list[str], cwd: Path) -> bool:
+    """Every repository the command names is known and is not this project's: this project's rules are not the ones for it. In doubt,
+    it is this one."""
+    home = Path(__file__).resolve().parents[2]
+    try:
+        url = git("remote", "get-url", "origin", cwd=home if (home / CONFIG).is_file() else cwd)
+    except (CannotCheck, OSError):
+        return False
+    ours = re.search(r"([\w.-]+/[\w.-]+?)(?:\.git)?/?$", url)
+    names = [named(n) for n in names]
+    return bool(ours and names and all(names)) and ours.group(1).lower() not in names
+
+
+def route(address: str) -> str:
+    """The path of an API address, the way the server reads it; UNKNOWN where a variable stands."""
+    path = FROM_FILE.sub(UNKNOWN, address)
+    for _ in range(2):
+        path = urllib.parse.unquote(path)
+    path = re.sub(r"^https?://[^/\0]*", "", re.split(r"[?#]", path)[0])
+    parts: list[str] = []
+    for p in path.lower().split("/"):
+        if p == "..":
+            parts = parts[:-1]
+        elif p not in ("", "."):
+            parts.append(p)
+    return "/".join(parts)
+
+
+def may_be_merge(path: str) -> bool:
+    merges = r"(.*/)?pulls/[^/]+/(\S*auto_)?merge"
+    if UNKNOWN not in path:
+        return bool(re.fullmatch(merges, path))
+    whole = path.split("/")
+    base = whole[:3] if whole[0] == "repos" and len(whole) > 2 and UNKNOWN not in "".join(whole[:3]) else ["repos", "o", "r"]
+    shape = ".*".join(re.escape(x) for x in path.split(UNKNOWN))
+    return any(re.fullmatch(shape, "/".join([*base, "pulls", n, last])) for n in ["1", *re.findall(r"\d+", path)] for last in ("merge", "auto_merge"))
+
+
+MUTATIONS = re.compile(r"mergePullRequest|enablePullRequestAutoMerge|enqueuePullRequest|mergeBranch|updateRefs?\b|"
+                       r"(update|delete)(RepositoryRuleset|BranchProtectionRule)")
+
+
+def query_reason(texts: list[str | None], cwd: Path, written: list[str], through: str) -> str | None:
+    """A GraphQL request is read before it leaves, wherever its text is. One that cannot be read does not leave."""
+    unread = ("this GraphQL request cannot be read before it runs, so it could be a merge: write the query in the command, or in a file "
+              "made in an earlier one.")
+    for t in texts:
+        if t is None:
+            return unread
+        for name in FROM_FILE.findall(t):
+            try:
+                if UNKNOWN in name or Path(name).name in {Path(w).name for w in written}:
+                    return unread
+                t += (cwd / name).read_text(encoding="utf-8")
+            except (OSError, ValueError):
+                return unread
+        t = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), FROM_FILE.sub("", t))
+        if MUTATIONS.search(t):
+            return through
+        code = t if t.lstrip().startswith('{"') else re.sub(r'"(\\.|[^"\\])*"', "", t)   # a value in quotes is not an operation
+        if UNKNOWN in code and ("{" not in code or "mutation" in code or code.lstrip()[0] == UNKNOWN or code is t):
+            return unread
+    return None
+
+
+def gh_reasons(c: Command, args: list[str], cwd: Path, written: list[str], through: str, sure: bool) -> list[str]:
+    no: list[str] = []
+    # gh finds its subcommand past options it does not know yet, and then takes the word after each for its value
+    eager = [a for n, a in enumerate(args) if not a.startswith("-") and not (n and re.match(r"-[^=]*$", args[n - 1]))]
+    ways = [(w + ["", ""])[:2] for w in (flags(args, "R", ("repo", "hostname"))[0], eager)]
+    group, sub = next((w for w in ways if w[0] == "api" or (w[0] == "pr" and w[1] in ("merge", UNKNOWN))), ways[0])
+    if group == "api":
+        words, got = flags(args, "XHfFqtp", ("method", "header", "raw-field", "field", "input", "jq", "template", "preview", "cache", "hostname"))
+        address = (words + ["", UNKNOWN])[1]
+        path = route(address)
+        fields = [x for n in ("f", "F", "field", "raw-field") for x in got.get(n, [])]
+        method = [*got.get("X", []), *got.get("method", [])]
+        method = [m.upper() for m in method] or ["POST" if fields or "input" in got else "GET"]
+        write = any(m not in ("GET", "HEAD") for m in method)
+        stdin = fed(c)
+        if path.split("/")[-1] == "graphql" or (UNKNOWN in path and any(x.startswith("query=") for x in fields)):
+            texts: list[str | None] = [stdin if x == "-" else f"\0<{x}\0" for x in got.get("input", [])]
+            texts += [x[6:] for n in ("f", "raw-field") for x in got.get(n, []) if x.startswith("query=")]
+            for x in (x[6:] for n in ("F", "field") for x in got.get(n, []) if x.startswith("query=")):
+                texts.append(stdin if x == "@-" else f"\0<{x[1:]}\0" if x.startswith("@") else x)
+            no += filter(None, [query_reason(texts, cwd, written, through)])
+        elif write and any(m != "DELETE" for m in method) and may_be_merge(path):
+            if not another_repo([path], cwd):
+                no.append(through)
+            elif not (any(x.startswith("sha=") and x != "sha=" for x in fields) and "merge_method=merge" in fields):
+                no.append("merge with -f merge_method=merge -f sha=<the commit you checked>.")
+        elif write and re.search(r"(^|/)(rulesets|protection|git/refs|merges)(/|$)", path):
+            no.append("the rules and the refs are not changed through the API by an agent.")
+    elif group == "pr" and (sub == "merge" or sub[:1] == UNKNOWN):
+        words, got = flags(args, "tbFAR", ("subject", "body", "body-file", "author-email", "match-head-commit", "repo", "hostname"))
+        if on(got, "help", "h"):
+            return []
+        if on(got, "admin"):
+            no.append("--admin merges past the rules. Wait for the checks and the review.")
+        if on(got, "squash", "s", "rebase", "r"):
+            no.append("merge with --merge: a squash or rebase breaks the ancestry the back-merge relies on.")
+        if not on(got, "disable-auto"):
+            if not another_repo([*got.get("R", []), *got.get("repo", []), *(w for w in words[2:] if re.match(r"https?://[^/]+/[^/]+/[^/]+/pull/", w))], cwd):
+                no.append(through)
+            elif not got.get("match-head-commit"):
+                no.append("name the commit you checked: --match-head-commit <sha>.")
+    elif group == "alias" and (sub == "import" or (sub == "set" and re.search(r"merge|api|!|\0", " ".join(args)))):
+        no.append("no alias for a merge or an API call: a short name hides what runs.")
+    elif group == "repo" and sub == "edit":
+        no.append("repository settings are the user's to change.")
+    return no if sure or group in ("api", "pr") else []
+
+
+def web_reasons(c: Command, args: list[str], cwd: Path, written: list[str], through: str) -> list[str]:
+    methods, body = [], False
+    for n, a in enumerate(args):
+        m = re.match(r"(?:-[a-zA-Z]*?X|--request|--method)(?:=|$)?(.*)$", a, re.S)
+        if m and (a[1:2] != "-" or re.match(r"--(request|method)(=|$)", a)):
+            methods.append((m.group(1) or (args + [""] * 2)[n + 1]).upper())
+        body = body or bool(re.match(r"-[a-zA-Z]*[TK]|--(upload-file|config)\b", a)) or a.upper() == "PUT"
+    write = body or any(m not in ("GET", "HEAD", "DELETE") for m in methods)
+    for a in (re.sub(r"^--url=", "", a) for a in args):
+        path = route(a)
+        if write and may_be_merge(path) and re.search(r"github|pulls|merge", a, re.I) and not another_repo([path], cwd):
+            return [through]
+        if re.search(r"github[^/]*/(api/)?graphql", a, re.I):
+            files = [f"\0<{m}\0" for x in args for m in re.findall(r"^(?:-d|--data[\w-]*=|--json=)?@(.+)$", x) if m != "-"]
+            texts: list[str | None] = [*args, *files] + ([fed(c)] if any(x.endswith("@-") for x in args) else [])
+            return list(filter(None, [query_reason([t for t in texts if t != UNKNOWN], cwd, written, through)]))
+    return []
 
 
 def hook_reasons(payload: dict, cfg: dict) -> list[str]:
@@ -386,20 +899,44 @@ def hook_reasons(payload: dict, cfg: dict) -> list[str]:
         if ENFORCEMENT.search(path):
             return [f"{path} is part of the git-flow enforcement: the user changes it, not an agent."]
         return []
-    if tool != "Bash":
-        return []
     no: list[str] = []
     cwd = Path(payload.get("cwd") or ".")
-    for w in segments(str(data.get("command", ""))):
-        prog, args = Path(w[0]).name, w[1:]
+    through = (f"an agent merges only with: python3 {SCRIPT} merge --repo <owner/name> --pr <n>. It checks and merges in one step. "
+               "If it refuses, the pull request is not merged another way.")
+    if re.fullmatch(MERGE_TOOLS, tool):
+        name = tool.rpartition("__")[2].lower()
+        if not re.search(r"pull|pr(_|$)|auto_?merge", name) or re.match(r"(get|list|read|check|search|disable)", name):
+            return []
+        return [] if another_repo([f"{data.get('owner') or ''}/{data.get('repo') or ''}"], cwd) else [through]
+    if tool != "Bash":
+        return []
+    found = simple(str(data.get("command", "")))
+    written = [w for c in found for w in c.writes + (c.words[1:] if c.words[:1] and Path(c.words[0]).name in ("tee", "cp", "mv") else [])]
+    if any(ENFORCEMENT.search(w) for w in written):
+        no.append("those files are the git-flow enforcement: the user changes them, not an agent.")
+    for c in found:
+        if any(re.match(r"GIT_CONFIG\w*=.*core\.hookspath", x, re.I | re.S) for x in c.sets + c.words):
+            no.append("core.hooksPath is not overridden: the hooks are part of the flow.")
+        if not c.words:
+            continue
+        w = c.words
+        if w[0] == UNREAD:
+            no.append("a here-document in this command has no line that ends it, so what follows cannot be judged: close it.")
+            continue
+        prog, args = Path(w[0]).name.lower().removesuffix(".exe"), w[1:]
+        if prog == "cd" and len(args) == 1 and UNKNOWN not in args[0] and (cwd / args[0]).is_dir():
+            cwd = cwd / args[0]
         if prog == "git":
             where = cwd
             while args and args[0].startswith("-"):
                 if args[0] == "-C" and len(args) > 1:
                     where = where / args[1]
-                if args[0] == "-c" and len(args) > 1 and args[1].lower().startswith("core.hookspath"):
+                setting = args[0].partition("=")[2] or (args + [""])[1] if re.match(r"-c$|--config-env(=|$)", args[0]) else ""
+                if setting.lower().startswith("alias."):
+                    no.append("no alias inside a command: a short name hides what runs.")
+                if setting.lower().startswith("core.hookspath"):
                     no.append("core.hooksPath is not overridden: the hooks are part of the flow.")
-                args = args[2:] if args[0] in ("-C", "-c", "--git-dir", "--work-tree") else args[1:]
+                args = args[2:] if args[0] in ("-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env", "--attr-source") else args[1:]
             if not args:
                 continue
             sub, rest = args[0], args[1:]
@@ -411,7 +948,7 @@ def hook_reasons(payload: dict, cfg: dict) -> list[str]:
                 no.append("core.hooksPath is not changed by an agent.")
             try:
                 current = git("symbolic-ref", "--short", "-q", "HEAD", cwd=where)
-            except (CannotCheck, OSError):
+            except (CannotCheck, OSError, ValueError):
                 current = ""
             if sub in ("commit", "merge", "cherry-pick", "revert", "rebase") and protected(current, cfg) and \
                     not {"--abort", "--quit", "--ff-only"} & set(rest):
@@ -430,36 +967,42 @@ def hook_reasons(payload: dict, cfg: dict) -> list[str]:
                             spec.startswith("+") or any(a.startswith(("--force", "-f")) for a in rest))) or \
                             (k == "support" and gone):
                         no.append(f"{dst} changes only through a pull request: no push, force-push or delete.")
-        elif prog == "gh":
-            text = " ".join(args)
-            if args[:2] == ["pr", "merge"]:
-                if "--admin" in args:
-                    no.append("--admin merges past the rules. Wait for the checks and the review.")
-                if {"--squash", "-s", "--rebase", "-r"} & set(args):
-                    no.append("merge with --merge: a squash or rebase breaks the ancestry the back-merge relies on.")
-                if "--disable-auto" not in args and not any(x.startswith("--match-head-commit") for x in args):
-                    no.append(f"ask first: python3 {SCRIPT} ready --repo <owner/name> --pr <n>. It checks that "
-                              "everything is green and prints the merge command to use.")
-            write = any(re.fullmatch(r"(-X|--method)=?(POST|PUT|PATCH|DELETE)?", a, re.I) or
-                        re.fullmatch(r"-X(POST|PUT|PATCH|DELETE)", a, re.I) or
-                        a in ("-f", "-F", "--field", "--raw-field", "--input") for a in args)
-            if args[:1] == ["api"] and write and re.search(r"/rulesets|/protection|/git/refs|/merges\b", text):
-                no.append("the rules and the refs are not changed through the API by an agent.")
-            if args[:1] == ["api"] and write and re.search(r"/pulls/[^/ ]+/merge\b", text) and not (
-                    re.search(r"\bsha=\w", text) and "merge_method=merge" in text):
-                no.append(f"ask first: python3 {SCRIPT} ready --repo <owner/name> --pr <n>, then merge with "
-                          "-f merge_method=merge -f sha=<the commit it checked>.")
-            if args[:2] == ["repo", "edit"]:
-                no.append("repository settings are the user's to change.")
-        elif w[0].endswith("gitflow.py") or any(a.endswith("gitflow.py") for a in args[:2]):
-            if "--apply" in args and cfg.get("protections") != "agent":
+        elif prog in ("gh", "hub") or w[0] == UNKNOWN:
+            no += gh_reasons(c, args, cwd, written, through, w[0] != UNKNOWN)
+        elif prog in WEB:
+            no += web_reasons(c, args, cwd, written, through)
+        elif CODE.fullmatch(prog) and not any(a.endswith("gitflow.py") for a in args):
+            code = " ".join([a for a in args if re.search(r"[\s(]", a)] + [c.fed or ""])
+            if re.search(r"request|urllib|http|fetch|subprocess|system|exec|spawn", code) and \
+                    re.search(r"pulls/.{1,80}?/merge\b|mergePullRequest|enablePullRequestAutoMerge|\bpr\b\W{1,10}merge\b", code):
+                no.append(through)
+        elif w[0].endswith("gitflow.py") or any(a.endswith("gitflow.py") for a in args):
+            apply = any(len(a) > 3 and "--apply".startswith(a) for a in args)   # argparse takes a shortened option
+            if apply and cfg.get("protections") != "agent":
                 no.append("protect --apply changes the repository's rules, and here the user kept that step: give them "
                           "the command.")
-            elif "--apply" in args and "--agent" not in args:
+            elif apply and "--agent" not in args:
                 no.append("add --agent: it applies the rules only as merged, and never loosens them.")
         if prog in ("rm", "mv", "sed", "tee", "cp", "truncate") and any(ENFORCEMENT.search(a) for a in args):
             no.append("those files are the git-flow enforcement: the user changes them, not an agent.")
     return list(dict.fromkeys(no))
+
+
+def judged(payload: dict, cfg: dict, seconds: float = 7) -> list[str]:
+    """`hook_reasons`, and a no when it breaks or does not end: an older Claude Code runs the
+    command when its hook fails or passes ten seconds."""
+    def late() -> None:
+        print("git-flow: this command takes too long to read. Write it in a simpler way.", file=sys.stderr, flush=True)
+        os._exit(2)
+    clock = threading.Timer(seconds, late)
+    clock.daemon = True
+    clock.start()
+    try:
+        return hook_reasons(payload, cfg)
+    except Exception as e:
+        return [f"this command could not be read ({type(e).__name__}). Write it in a simpler way."]
+    finally:
+        clock.cancel()
 
 
 # --- the wall: GitHub rulesets ----------------------------------------------------------------------------
@@ -639,6 +1182,9 @@ def users_call(repo: str, number: int, cfg: dict) -> tuple[list[str], list[str]]
     return must, look
 
 
+OWN = "it changes the check that judges it"
+
+
 def ready(repo: str, number: int, cfg: dict) -> tuple[list[str], str]:
     """(reasons not to merge, the commit they were checked on). A check that is missing or running is a reason."""
     pr = gh(f"repos/{repo}/pulls/{number}")
@@ -651,7 +1197,7 @@ def ready(repo: str, number: int, cfg: dict) -> tuple[list[str], str]:
     files = changed(repo, {"number": number, **pr})
     own = sorted({n for f in files for n in (f["filename"], f.get("previous_filename") or "") if ENFORCEMENT.search(n)})
     if own:
-        no.append(f"it changes the check that judges it ({', '.join(own[:3])}): the user reads it and merges it.")
+        no.append(f"{OWN} ({', '.join(own[:3])}): the user reads it and merges it. No --yes settles this.")
     runs = gh(f"repos/{repo}/commits/{sha}/check-runs?per_page=100")
     if runs["total_count"] > len(runs["check_runs"]):
         raise CannotCheck(f"{runs['total_count']} checks on {sha[:7]}: more than one page")
@@ -694,6 +1240,62 @@ def ready(repo: str, number: int, cfg: dict) -> tuple[list[str], str]:
         elif said not in (None, "success"):
             no.append(f"'{SECURITY}' is {said} on {sha[:7]}: `app-security`, change-review.md.")
     return no, sha
+
+
+# What a project has before its code: papers. Not what an agent obeys, nor what a program runs
+PAPER = re.compile(r"^(\.workflow/|docs/)([\w-][^/]*/)*[^/.][^/]*\.(md|json|html|png|jpe?g|webp|svg|pdf)$|^(README|CHANGELOG|LICENSE)(\.md)?$", re.I)
+OBEYED = re.compile(r"(^|/)(AGENTS|CLAUDE|GEMINI|SKILL)(\.[\w-]+)?\.md$", re.I)
+
+
+def before_setup(repo: str, number: int) -> tuple[list[str], str]:
+    """As `ready`, for a project where git-flow is not installed yet: only papers go in, with nothing red on them. GitHub is asked whether that is so,
+    not this folder: a copy that is behind, or a deleted file, opens nothing."""
+    pr = gh(f"repos/{repo}/pulls/{number}")
+    base, sha, no = pr["base"]["ref"], pr["head"]["sha"], []
+    for ref in dict.fromkeys((base, gh(f"repos/{repo}")["default_branch"], DEFAULTS["develop"])):
+        for name in (CONFIG, SCRIPT):
+            try:
+                gh(f"repos/{repo}/contents/{name}?ref={ref}")
+            except CannotCheck as e:
+                if "404" in str(e):
+                    continue
+                raise
+            raise CannotCheck(f"git-flow is installed on {ref} and this folder does not have it: update the folder, then run this again")
+    if pr.get("state") != "open" or pr.get("draft"):
+        no.append(f"#{number} is not an open pull request ready for review.")
+    if ((pr["head"].get("repo") or {}).get("full_name") or "").lower() != repo.lower():
+        no.append("it comes from a fork: the user reads it and merges it.")
+    names = {n for f in changed(repo, {"number": number, **pr}) for n in (f["filename"], f.get("previous_filename") or "") if n}
+    if other := sorted(n for n in names if not PAPER.match(n) or OBEYED.search(n)):
+        no.append(f"git-flow is not installed here yet, and until then only documents go in ({', '.join(other[:3])}{'…' if len(other) > 3 else ''}). Run `setup` "
+                  "now (the git-flow skill, step 2), before the scaffold too: the user merges its pull request, then this one goes in with this same command.")
+    runs = gh(f"repos/{repo}/commits/{sha}/check-runs?per_page=100")
+    if runs["total_count"] > len(runs["check_runs"]):
+        raise CannotCheck(f"{runs['total_count']} checks on {sha[:7]}: more than one page")
+    last = {((r.get("app") or {}).get("id"), r["name"]): r for r in sorted(runs["check_runs"], key=lambda r: r["id"])}
+    states = [(name, r.get("conclusion") or r.get("status")) for (_, name), r in last.items()]
+    states += [(x["context"], x["state"]) for x in gh(f"repos/{repo}/commits/{sha}/status?per_page=100").get("statuses", [])]
+    no += [f"'{name}' is {state} on {sha[:7]}." for name, state in states if state not in ("success", "neutral", "skipped")]
+    said = security_said(repo, number, sha)
+    if said not in (None, "success"):
+        no.append(f"'{SECURITY}' is {said} on {sha[:7]}: `app-security`, change-review.md.")
+    return no, sha
+
+
+def refusal(repo: str, number: int, no: list[str]) -> str:
+    """The last line of a refusal. It stands alone: who runs this through `| tail -1` loses the exit code and the lines above."""
+    who = (f"it changes the check itself, so no agent merges it, not even with the user's yes: the user presses Merge on "
+           f"https://github.com/{repo}/pull/{number}" if any(x.startswith(OWN) for x in no) else
+           f"{len(no)} reason{'s' if len(no) > 1 else ''} above" if no else "the check could not run, and that is not a yes")
+    return f"✗ NO, #{number} is not to be merged: {who}"
+
+
+def merge(repo: str, number: int, sha: str, base: str) -> str:
+    """GitHub merges the commit that was just checked, or nothing. `ready` has said yes in this same run."""
+    now = gh(f"repos/{repo}/pulls/{number}")
+    if (now["head"]["sha"], now["base"]["ref"]) != (sha, base):
+        raise CannotCheck(f"#{number} changed while it was being checked: start again")
+    return gh(f"repos/{repo}/pulls/{number}/merge", "PUT", {"sha": sha, "merge_method": "merge"})["sha"]
 
 
 def security_said(repo: str, number: int, sha: str) -> str | None:
@@ -975,12 +1577,15 @@ def agents_block(cfg: dict) -> str:
 - A fix needed on another line is moved with `git cherry-pick -x`, never by merging `{d}` down.
 - A refusal from the gate, a hook or GitHub is answered by fixing the branch. No `--no-verify`, no `--admin`, no
   edit to `{PROJECT_DIR}/`, the workflow, the hooks or the rulesets: if a rule looks wrong, stop and ask the user.
-- Before merging any pull request: `python3 {SCRIPT} ready --repo <owner/name> --pr <n>`, and merge only when it
-  exits 0, with the command it prints. Where GitHub enforces nothing, this is what stops a bad merge.
-- {"Merge ordinary work into `" + d + "` yourself once `ready` exits 0, without asking, and say so in one line." if cfg.get("merges", "agent") == "agent" else "Every merge needs the user's yes, in chat."}
+- Merge a pull request only with `python3 {SCRIPT} merge --repo <owner/name> --pr <n>`: it checks and merges in one
+  step, and merges nothing when it refuses. `ready`, same options, only checks. Never `gh pr merge`, the API, a GitHub tool or the
+  website instead: where GitHub enforces nothing, this is what stops a bad merge.
+- When it says that the pull request changes the check itself, the user presses Merge on GitHub. Their yes in chat does not
+  let an agent do it: give them the link.
+- {"Merge ordinary work into `" + d + "` yourself once it is green, without asking, and say so in one line." if cfg.get("merges", "agent") == "agent" else "Every merge needs the user's yes, in chat."}
   Ask first, in chat, when it changes money, personal data or access, the database or a rule of the product, and for
-  every release. `ready` stops on what it recognises by name; a product rule only you can recognise. In doubt, ask.
-- Right after the merge, delete the branch: `ready` also prints that command, or why the branch stays. `{m}`, `{d}` and
+  every release. `merge` stops on what it recognises by name; a product rule only you can recognise. In doubt, ask.
+- Right after the merge, delete the branch: `merge` also prints that command, or why the branch stays. `{m}`, `{d}` and
   `support/*` are never deleted; `release/*` and `hotfix/*` only once tagged and back-merged; a branch another open
   pull request is based on only after that one points elsewhere.
 - Turning the rulesets on: {"an agent may, only with `" + SCRIPT + " protect --repo <owner/name> --apply --agent`" if cfg.get("protections") == "agent" else "the user does it"}.
@@ -1058,13 +1663,16 @@ def setup(root: Path, cfg: dict, owners: list[str], assets: Path) -> list[str]:
                      "user: it reads the ones that touch access, personal data or payments, in about a minute")
 
     added = False
-    for event, matcher, cmd, more in (("PreToolUse", "Bash|Write|Edit|MultiEdit|NotebookEdit", "hook", {"onFailure": "block"}),
+    for event, matcher, cmd, more in (("PreToolUse", MATCHER, "hook", {"onFailure": "block"}),
                                       ("SessionStart", "startup|resume|clear", "session", {})):
         entries = data.setdefault("hooks", {}).setdefault(event, [])
         if not any("gitflow.py" in h.get("command", "") for e in entries for h in e.get("hooks", [])):
             entries.append({"matcher": matcher, "hooks": [{
                 "type": "command", "command": f'python3 -I "$CLAUDE_PROJECT_DIR/{SCRIPT}" {cmd}', "timeout": 10, **more}]})
             added = True
+        for e in entries:   # ours, as an older version wrote it: a matcher somebody changed is left alone
+            if e.get("matcher") in MATCHERS_BEFORE and any("gitflow.py" in h.get("command", "") for h in e.get("hooks", [])):
+                e["matcher"], added = MATCHER, True
     if added:
         settings.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
@@ -1149,11 +1757,12 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--repo", required=True, help="owner/name")
     b.add_argument("--sha", required=True, help="the merge commit on main or on a support line")
     b.add_argument("--base", required=True, help="the branch it is on")
-    m = sub.add_parser("ready")
-    m.add_argument("--repo", required=True, help="owner/name")
-    m.add_argument("--pr", required=True, type=int)
-    m.add_argument("--yes", default="", metavar="WORDS", help="the user's own words, for this pull request")
-    m.add_argument("--harmless", default="", metavar="WHY", help="the diff was read: only the name is sensitive, and why")
+    for name in ("ready", "merge"):
+        m = sub.add_parser(name)
+        m.add_argument("--repo", required=True, help="owner/name")
+        m.add_argument("--pr", required=True, type=int)
+        m.add_argument("--yes", default="", metavar="WORDS", help="the user's own words, for this pull request")
+        m.add_argument("--harmless", default="", metavar="WHY", help="the diff was read: only the name is sensitive, and why")
     for name in ("protect", "verify"):
         p = sub.add_parser(name)
         p.add_argument("--repo", required=True, help="owner/name")
@@ -1179,14 +1788,28 @@ def main(argv: list[str] | None = None) -> int:
         root = Path(__file__).resolve().parents[2]
         if not (root / CONFIG).is_file():
             root = Path(git("rev-parse", "--show-toplevel"))
-        cfg = load_config(root)
+        try:
+            cfg = load_config(root)
+        except NotInstalled:
+            if a.cmd not in ("ready", "merge"):
+                raise
+            base = gh(f"repos/{a.repo}/pulls/{a.pr}")["base"]["ref"]
+            no, sha = before_setup(a.repo, a.pr)
+            if no:
+                report(no, "")
+                print(refusal(a.repo, a.pr, no))
+                return 1
+            print("git-flow is not installed yet: only documents, and nothing red. A rule of the product that the user did not ask for still needs their yes")
+            if a.cmd == "merge":
+                return report([], f"#{a.pr} is merged into {base} as {merge(a.repo, a.pr, sha, base)[:9]}")
+            return report([], f"#{a.pr} may be merged: the same command with `merge`")
         if a.cmd == "gate":
             return report(gate(a.base, a.head, a.head_ref or f"refs/remotes/origin/{a.head}",
                                a.same_repo == "true", cfg), f"{a.head} → {a.base}")
         if a.cmd == "pre-push":
             return report(pre_push(sys.stdin.read().splitlines(), cfg), "git-flow: push allowed")
         if a.cmd == "hook":
-            no = hook_reasons(json.load(sys.stdin), cfg)
+            no = judged(json.load(sys.stdin), cfg)
             if no:
                 print("git-flow: " + " ".join(no), file=sys.stderr)
             return 2 if no else 0
@@ -1203,7 +1826,8 @@ def main(argv: list[str] | None = None) -> int:
             return report(*release_page(a.repo, a.version, a.base or cfg["main"], cfg))
         if a.cmd == "publish":
             return report(*publish(a.repo, a.sha, a.base, cfg))
-        if a.cmd == "ready":
+        if a.cmd in ("ready", "merge"):
+            base = gh(f"repos/{a.repo}/pulls/{a.pr}")["base"]["ref"]
             no, sha = ready(a.repo, a.pr, cfg)
             must, look = users_call(a.repo, a.pr, cfg)
             if (must or look) and os.environ.get("BUG_TRIAGE_UNATTENDED") == "1":
@@ -1217,12 +1841,18 @@ def main(argv: list[str] | None = None) -> int:
             if not no and (must or look):
                 print("write in the pull request: " + (f"the user said \"{a.yes.strip()}\"" if a.yes.strip()
                                                        else f"merged without asking, because {a.harmless.strip()}"))
-            if not no:
-                print(f"after the merge: {after_merge(a.repo, a.pr, cfg)}")
-            if not no:
-                print(f"where `gh pr` is refused (cloud sessions): gh api -X PUT repos/{a.repo}/pulls/{a.pr}/merge "
-                      f"-f merge_method=merge -f sha={sha}")
-            return report(no, f"gh pr merge {a.pr} --repo {a.repo} --merge --match-head-commit {sha}")
+            if no:
+                report(no, "")
+                print(refusal(a.repo, a.pr, no))
+                return 1
+            after = f"after the merge: {after_merge(a.repo, a.pr, cfg)}"  # asked before: GitHub may delete the branch
+            if a.cmd == "merge":
+                done = merge(a.repo, a.pr, sha, base)
+                print(after)
+                return report([], f"#{a.pr} is merged into {base} as {done[:9]}")
+            print(after)
+            said = "".join(f" --{k} {shlex.quote(v)}" for k, v in (("yes", a.yes.strip()), ("harmless", a.harmless.strip())) if v)
+            return report([], f"#{a.pr} may be merged, with: python3 {SCRIPT} merge --repo {a.repo} --pr {a.pr}{said}")
         if a.cmd == "protect":
             if not a.apply:
                 print(json.dumps(rulesets(cfg), indent=2))
@@ -1240,11 +1870,14 @@ def main(argv: list[str] | None = None) -> int:
                       f"give the user these commands, then run `verify`:\n\n{handover(a.repo, cfg)}", file=sys.stderr)
                 return 2
         return report(verify(a.repo, cfg), "enforced by GitHub, with no bypass")
-    except NotOnThisPlan as e:
-        print(f"settings in place, rules not available: {e}", file=sys.stderr)
-        return 3  # not a failure: everything this plan offers is on
     except (CannotCheck, ValueError, KeyError) as e:
+        if isinstance(e, NotOnThisPlan) and a.cmd not in ("ready", "merge"):
+            print(f"settings in place, rules not available: {e}", file=sys.stderr)
+            return 3  # not a failure: everything this plan offers is on
         print(f"NOT CHECKED: {e}", file=sys.stderr)
+        if a.cmd in ("ready", "merge"):
+            sys.stderr.flush()
+            print(refusal(a.repo, a.pr, []) + (". Look on GitHub that it is still open before trying again" if a.cmd == "merge" else ""))
         return 2
 
 

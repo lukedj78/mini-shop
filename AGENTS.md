@@ -15,12 +15,15 @@
 - A fix needed on another line is moved with `git cherry-pick -x`, never by merging `develop` down.
 - A refusal from the gate, a hook or GitHub is answered by fixing the branch. No `--no-verify`, no `--admin`, no
   edit to `.github/git-flow/`, the workflow, the hooks or the rulesets: if a rule looks wrong, stop and ask the user.
-- Before merging any pull request: `python3 .github/git-flow/gitflow.py ready --repo <owner/name> --pr <n>`, and merge only when it
-  exits 0, with the command it prints. Where GitHub enforces nothing, this is what stops a bad merge.
-- Merge ordinary work into `develop` yourself once `ready` exits 0, without asking, and say so in one line.
+- Merge a pull request only with `python3 .github/git-flow/gitflow.py merge --repo <owner/name> --pr <n>`: it checks and merges in one
+  step, and merges nothing when it refuses. `ready`, same options, only checks. Never `gh pr merge`, the API, a GitHub tool or the
+  website instead: where GitHub enforces nothing, this is what stops a bad merge.
+- When it says that the pull request changes the check itself, the user presses Merge on GitHub. Their yes in chat does not
+  let an agent do it: give them the link.
+- Merge ordinary work into `develop` yourself once it is green, without asking, and say so in one line.
   Ask first, in chat, when it changes money, personal data or access, the database or a rule of the product, and for
-  every release. `ready` stops on what it recognises by name; a product rule only you can recognise. In doubt, ask.
-- Right after the merge, delete the branch: `ready` also prints that command, or why the branch stays. `main`, `develop` and
+  every release. `merge` stops on what it recognises by name; a product rule only you can recognise. In doubt, ask.
+- Right after the merge, delete the branch: `merge` also prints that command, or why the branch stays. `main`, `develop` and
   `support/*` are never deleted; `release/*` and `hotfix/*` only once tagged and back-merged; a branch another open
   pull request is based on only after that one points elsewhere.
 - Turning the rulesets on: the user does it.

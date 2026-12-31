@@ -11,7 +11,8 @@
         "**/*.stories.{tsx,jsx}",
         "**/emails/**",
         "app/**/showcase/**",
-        "src/app/**/showcase/**"
+        "src/app/**/showcase/**",
+        "**/app/global-error.tsx"
       ],
       "rules": {
         "design/no-handmade-ui": "error",
