@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
-import { price, register, setDiscount } from './helpers'
+import { buy, price, register, setDiscount } from './helpers'
 
 async function fillCart(page: Page) {
   await page.goto('/')
@@ -163,14 +163,35 @@ test('a payment page left open does not carry an expired discount into a new pur
   await expect(pay(left)).toHaveText(`Paga ${price('1,00')}`)
 })
 
+test('a file asked for after the session ended goes through the sign-in and back to the order', async ({ page, context }) => {
+  const email = await register(page)
+  const number = buy(email, 'trottola')
+  for (const name of ['Esporta in CSV', 'Scarica il file di Trottola']) {
+    await page.goto(`/orders/${number}`)
+    const cookies = await context.cookies()
+    await context.clearCookies()
+    await page.getByRole('link', { name }).click()
+    await expect(page).toHaveURL(`/login?next=%2Forders%2F${number}`)
+    await context.addCookies(cookies)
+    await page.goto(`/orders/${number}`)
+    const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name }).click()])
+    expect(await file.failure()).toBeNull()
+    await expect(page).toHaveURL(`/orders/${number}`)
+  }
+})
+
 test('an order of someone else, and its files, look like they do not exist', async ({ page, request }) => {
   await register(page)
   // 1001 belongs to the demo account.
   for (const address of ['/orders/1001', '/orders/9999', '/orders/1001/receipt', '/en/orders/1001/receipt', '/orders/9999/receipt', '/orders/1001/sheet', '/en/orders/1001/sheet', '/orders/9999/sheet', '/orders/1001/files/razzo-da-scrivania', '/orders/9999/files/trottola']) {
     expect((await page.request.get(address)).status(), address).toBe(404)
   }
-  expect((await request.get('/orders/1001/files/razzo-da-scrivania')).status()).toBe(404)
-  expect((await request.get('/orders/1001/sheet')).status()).toBe(404)
+  // Signed out, every address goes to the sign-in, whether the order exists or not.
+  for (const [address, next] of [['/orders/1001/files/razzo-da-scrivania', '/login?next=%2Forders%2F1001'], ['/orders/9999/files/trottola', '/login?next=%2Forders%2F9999'], ['/en/orders/1001/sheet', '/en/login?next=%2Forders%2F1001'], ['/en/orders/9999/sheet', '/en/login?next=%2Forders%2F9999']] as const) {
+    const answer = await request.get(address, { maxRedirects: 0 })
+    expect(answer.status(), address).toBe(307)
+    expect(answer.headers()['location'], address).toMatch(new RegExp(`${next.replace('?', '\\?')}$`))
+  }
   await page.goto('/orders')
   await expect(page.getByRole('heading', { name: 'Non hai ancora ordini' })).toBeVisible()
 })
