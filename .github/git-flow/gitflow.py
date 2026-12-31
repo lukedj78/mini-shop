@@ -16,7 +16,9 @@
     ready             may this pull request be merged, and by whom? The only stop left where GitHub cannot enforce the
                       rules. --yes "<the user's words>" when it needs them, --harmless "<why>" when only a name did
     merge             the same check, and the merge itself, in one command: how an agent merges. A refusal here cannot get lost on
-                      the way, in a pipe or in somebody's reading, because nothing else has to be run after it
+                      the way, in a pipe or in somebody's reading, because nothing else has to be run after it.
+                      Where the project has `checks_here`, both run the project's checks themselves, on a clean copy: it takes minutes
+    try               only the project's own checks (`checks_here`), on a clean copy: for the skills that judge the rest themselves. Not a yes to a merge
     verify            read the settings and the rulesets back from GitHub and say whether the flow is really enforced
 
 Exit codes: 0 allowed / clean, 1 refused / findings, 2 usage or could-not-check (also "block" for a hook),
@@ -34,8 +36,10 @@ import os
 import re
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.parse
@@ -66,7 +70,7 @@ ACTIONS_APP_ID = 15368  # GitHub Actions: only its checks count, not a status po
 RULESET = "git-flow: "
 # One more each time installed projects should take a change of this file or of the workflow: dev-flow's show_state.py
 # compares it with the project's copy and proposes the update. test_gitflow.py says when it was forgotten.
-VERSION = 16
+VERSION = 26
 # On every plan, private repositories included. The same values are in dev-flow/scripts/git_flow.py, for the day the
 # repository is created and this file is not in it yet.
 SETTINGS = {"delete_branch_on_merge": True, "allow_merge_commit": True, "allow_squash_merge": False,
@@ -171,6 +175,19 @@ def show(commits: set[str], cwd: Path | None) -> str:
     return "; ".join(some) + (f"; and {len(commits) - 3} more" if len(commits) > 3 else "")
 
 
+def wrong_way(base: str, head: str, cfg: dict) -> str | None:
+    """The rule of the branches that the two names alone break: said by `gate`, and by `ready` when nobody can run the gate."""
+    bk, hk, main_n, dev_n = kind(base, cfg), kind(head, cfg), cfg["main"], cfg["develop"]
+    if bk == "main" and hk not in ("release", "hotfix"):
+        return f"only release/X.Y.Z and hotfix/X.Y.Z enter {main_n}. Point this pull request at {dev_n}."
+    if bk == "develop" and hk in ("release", "hotfix", "main", "support"):
+        return (f"{head} does not enter {dev_n} directly: after the tag, back-merge {main_n} through a "
+                f"backmerge/X.Y.Z branch, so conflicts are solved off {main_n}.")
+    if bk == "develop" and hk == "unknown":
+        return f"branch name {head}: use one of {', '.join(cfg['topic_prefixes'])} or add the prefix to {CONFIG}."
+    return None
+
+
 def gate(base: str, head: str, head_ref: str, same_repo: bool, cfg: dict, cwd: Path | None = None) -> list[str]:
     """Reasons to refuse. Empty: allowed."""
     bk, hk = kind(base, cfg), kind(head, cfg)
@@ -184,8 +201,8 @@ def gate(base: str, head: str, head_ref: str, same_repo: bool, cfg: dict, cwd: P
     main, dev = remote_ref(main_n, cwd), remote_ref(dev_n, cwd)
 
     if bk == "main":
-        if hk not in ("release", "hotfix"):
-            return [f"only release/X.Y.Z and hotfix/X.Y.Z enter {main_n}. Point this pull request at {dev_n}."]
+        if wrong := wrong_way(base, head, cfg):
+            return [wrong]
         if not same_repo:
             return [f"{head} comes from a fork: a release or hotfix is cut in this repository."]
         v = version(head.split("/", 1)[1])
@@ -217,11 +234,8 @@ def gate(base: str, head: str, head_ref: str, same_repo: bool, cfg: dict, cwd: P
                           f"and take the fix with git cherry-pick -x.")
 
     elif bk == "develop":
-        if hk in ("release", "hotfix", "main", "support"):
-            no.append(f"{head} does not enter {dev_n} directly: after the tag, back-merge {main_n} through a "
-                      f"backmerge/X.Y.Z branch, so conflicts are solved off {main_n}.")
-        elif hk == "unknown":
-            no.append(f"branch name {head}: use one of {', '.join(cfg['topic_prefixes'])} or add the prefix to {CONFIG}.")
+        if wrong := wrong_way(base, head, cfg):
+            no.append(wrong)
         elif hk == "backmerge":
             missing = revs(main, f"^{head_ref}", cwd=cwd)
             if missing:
@@ -1191,7 +1205,7 @@ def verify(repo: str, cfg: dict) -> list[str]:
         out.append(f"with {info.get('default_branch')} as default branch, new pull requests point at the wrong base and "
                    f"'Closes #n' does nothing on {cfg['develop']}")
     if why := asleep(repo):   # on every plan: where GitHub enforces nothing, the checks are all there is
-        out.append(pay(why))
+        out.append(pay(why, bool(cfg.get("checks_here") and info.get("private"))))
     try:
         have = [gh(f"repos/{repo}/rulesets/{r['id']}") for r in gh(f"repos/{repo}/rulesets?per_page=100")]
     except NotOnThisPlan:
@@ -1272,30 +1286,33 @@ def users_call(repo: str, number: int, cfg: dict, pr: dict | None = None) -> tup
 OWN = "it changes the check that judges it"
 UNTESTED = "no check has tested this code: the gate only reads branches."
 NEVER = "never started on"
-UNSTARTED = re.compile(r"The job was not started because\b.*", re.S)
+UNSTARTED = re.compile(r"The job was not started because\b")
+UNPAID = "a payment of the account failed, or its spending limit is reached."   # ours, and not the words on the page: a job can write those itself
 
 
 def unstarted(repo: str, run: dict) -> str | None:
-    """GitHub's own words when it never started this job: a payment that failed, a spending limit reached. The check is then red like one that failed, and
-    nothing was tested. A job can write these words itself: whoever reads them only changes what is said, never a no into a yes."""
+    """Why GitHub never started this job: a payment that failed, a spending limit reached. The check is then red like one that failed, and nothing was
+    tested. A job that did start has steps, whatever it says of itself. This changes only what is said, never a no into a yes."""
     if run.get("conclusion") != "failure" or (run.get("app") or {}).get("id") != ACTIONS_APP_ID or not (run.get("output") or {}).get("annotations_count"):
         return None
     try:
+        if gh(f"repos/{repo}/actions/jobs/{run['id']}").get("steps"):
+            return None
         notes = gh(f"repos/{repo}/check-runs/{run['id']}/annotations")
     except CannotCheck:
         return None   # it stays red
-    return next((" ".join(m.group(0).split()) for a in notes if (m := UNSTARTED.match(a.get("message") or ""))), None)
+    return UNPAID if any(UNSTARTED.match(a.get("message") or "") for a in notes) else None
 
 
 def not_green(repo: str, name: str, run: dict | None, sha: str) -> str:
     """Why this check is not a yes."""
     if run and (why := unstarted(repo, run)):
-        return f"'{name}' {NEVER} {sha[:7]}. GitHub says: \"{why}\""
+        return f"'{name}' {NEVER} {sha[:7]}. It says why: {why}"
     return f"'{name}' is {'missing' if run is None else run.get('conclusion') or run.get('status')} on {sha[:7]}."
 
 
 def asleep(repo: str) -> str | None:
-    """The same words, when the last run of any workflow that ended here is one that GitHub never started."""
+    """The same, when the last run of any workflow that ended here is one that GitHub never started."""
     try:
         ended = [r for r in gh(f"repos/{repo}/actions/runs?per_page=30")["workflow_runs"] if r.get("conclusion") in ("success", "failure")]
         if not ended or ended[0]["conclusion"] == "success":
@@ -1307,14 +1324,18 @@ def asleep(repo: str) -> str | None:
         return None   # Actions are off, or not visible to this token: nothing is known
 
 
-def pay(why: str) -> str:
-    return (f"GitHub starts no check on this repository: \"{why}\" Until the owner of the account settles it (for a personal account, "
+def pay(why: str, here: bool = False) -> str:
+    if here:
+        return (f"GitHub starts no check on this repository: {why} Work goes on into the integration branch, where `merge` runs the checks itself "
+                "(`checks_here`). A release and the publish job wait until the owner of the account settles it: https://github.com/settings/billing")
+    return (f"GitHub starts no check on this repository: {why} Until the owner of the account settles it (for a personal account, "
             "https://github.com/settings/billing) every pull request is refused, right ones too. Tell the user now, then re-run the checks")
 
 
-def statuses(get, repo: str, number: int, sha: str) -> list[dict]:
+def statuses(get, repo: str, number: int, sha: str, unstable: bool = False) -> list[dict]:
     """The commit statuses, which older services write beside the checks. An agent's cloud session on a private repository may not read them: there GitHub's
-    own verdict on the pull request counts, which includes them, and what was not read is said. Anything but a clean one is a no."""
+    own verdict on the pull request counts, which includes them, and what was not read is said. Anything but a clean one is a no.
+    `unstable`: the caller knows of a check that GitHub never started, which alone makes GitHub say so. A red status could then hide behind it: it is said."""
     try:
         return get(f"repos/{repo}/commits/{sha}/status?per_page=100").get("statuses", [])
     except CannotCheck as e:
@@ -1322,26 +1343,48 @@ def statuses(get, repo: str, number: int, sha: str) -> list[dict]:
             raise
     pr = get(f"repos/{repo}/pulls/{number}")
     state = pr.get("mergeable_state") or "unknown"
-    if pr["head"]["sha"] == sha and (pr.get("draft") or state in ("clean", "has_hooks")):   # nobody merges a draft: it is asked again when it is ready
-        print(f"NOT READ: the commit statuses of {sha[:7]}, this access may not (HTTP 403). GitHub's own verdict on #{number}, which counts them: "
-              f"{'a draft, not judged yet' if pr.get('draft') else state}.", file=sys.stderr)
+    if pr["head"]["sha"] == sha and (pr.get("draft") or state in ("clean", "has_hooks", *(["unstable"] if unstable else []))):   # nobody merges a draft: it is asked again when it is ready
+        once(f"NOT READ: the commit statuses of {sha[:7]}, this access may not (HTTP 403). GitHub's own verdict on #{number}, which counts them: "
+              f"{'a draft, not judged yet' if pr.get('draft') else state}."
+              + (" The checks that never started explain it, and a red status would look the same: look at the page." if state == "unstable" else ""), sys.stderr)
         return []
     return [{"context": f"what this access may not read (commit statuses, HTTP 403; GitHub calls #{number} {state!r}, not clean: look at its page)", "state": "pending"}]
 
 
-def ready(repo: str, number: int, cfg: dict, pr: dict | None = None) -> tuple[list[str], str]:
-    """(reasons not to merge, the commit they were checked on). A check that is missing or running is a reason."""
+def of_another_branch(repo: str, number: int, sha: str, last: dict[str, dict]) -> list[str]:
+    """The green checks that began before the pull request was pointed at the branch it goes into now. A re-run of an old run keeps its old branch, so
+    what counts is when the run was created."""
+    moved, page = "", 1
+    while True:
+        events = gh(f"repos/{repo}/issues/{number}/events?per_page=100&page={page}")
+        moved = max([moved, *(e["created_at"] for e in events if e["event"] in ("base_ref_changed", "automatic_base_change_succeeded"))])
+        if len(events) < 100:
+            break
+        page += 1
+    if not moved:
+        return []
+    runs = gh(f"repos/{repo}/actions/runs?head_sha={sha}&event=pull_request&per_page=100")
+    if runs["total_count"] > len(runs["workflow_runs"]):
+        raise CannotCheck(f"{runs['total_count']} runs on {sha[:7]}: more than one page")
+    old = {r["check_suite_id"] for r in runs["workflow_runs"] if r["created_at"] < moved}
+    return sorted(name for name, r in last.items() if not name.startswith("git-flow") and r.get("conclusion") == "success"
+                  and (r.get("check_suite") or {}).get("id") in old)
+
+
+def ready(repo: str, number: int, cfg: dict, pr: dict | None = None, here: bool = False) -> tuple[list[str], str]:
+    """(reasons not to merge, the commit they were checked on). A check that is missing or running is a reason.
+    `here`: the caller runs the checks itself, `run_here`. Then one that GitHub never started, or was never asked for, is no reason; one that did
+    start still counts, red or running."""
     pr = pr or gh(f"repos/{repo}/pulls/{number}")
     base, sha, no = pr["base"]["ref"], pr["head"]["sha"], []
     if pr.get("state") != "open" or pr.get("draft"):
         no.append(f"#{number} is not an open pull request ready for review.")
-    k = kind(base, cfg)
-    if k not in ("main", "develop", "release", "support"):
-        return no, sha  # a stacked pull request: it is judged when it reaches a long-lived branch
-    files = changed(repo, {"number": number, **pr})
+    k, files = kind(base, cfg), changed(repo, {"number": number, **pr})
     own = sorted({n for f in files for n in (f["filename"], f.get("previous_filename") or "") if ENFORCEMENT.search(n)})
-    if own:
+    if own:   # wherever it goes: whose merge it is does not depend on the branch
         no.append(f"{OWN} ({', '.join(own[:3])}): the user reads it and merges it. No --yes settles this.")
+    if k not in ("main", "develop", "release", "support"):
+        return no, sha  # a stacked pull request: the rest is judged when it reaches a long-lived branch
     runs = gh(f"repos/{repo}/commits/{sha}/check-runs?per_page=100")
     if runs["total_count"] > len(runs["check_runs"]):
         raise CannotCheck(f"{runs['total_count']} checks on {sha[:7]}: more than one page")
@@ -1353,10 +1396,17 @@ def ready(repo: str, number: int, cfg: dict, pr: dict | None = None) -> tuple[li
         if not r["name"].startswith("git-flow"):  # the audit and the publish job do not judge a pull request
             others[(r.get("app") or {}).get("id"), r["name"]] = r
     must = [f"git-flow ({base if k in ('main', 'develop') else k})", *cfg.get("required_checks", [])]
+    asleep_here = [n for n, x in last.items() if unstarted(repo, x)] if here else []
     for name in must:
         got = last.get(name)
+        if here and (got is None or name in asleep_here or name.startswith("git-flow (")):   # the gate is judged here again, by the same rules
+            continue
         if got is None or got.get("conclusion") != "success":
             no.append(not_green(repo, name, got, sha))
+    # into develop a stacked pull request arrives by itself, when the one below is merged: its checks stay good
+    if k != "develop" and (old := of_another_branch(repo, number, sha, last)):
+        no.append(f"{', '.join(repr(x) for x in old)} ran before this pull request was pointed at {base}: they answer for another branch, and a re-run would "
+                  "too. Push the next commit, or close the pull request and open it again: they run on this one.")
     v = version(pr["head"].get("ref", "").rpartition("/")[2]) if k in ("main", "support") else None
     if v:
         try:
@@ -1369,11 +1419,11 @@ def ready(repo: str, number: int, cfg: dict, pr: dict | None = None) -> tuple[li
     # Nobody looks after an agent's merge: a red or running check stops it even when it is not a required one.
     for (app, name), r in others.items():
         state = r.get("conclusion") or r.get("status")
-        if state not in ("success", "neutral", "skipped") and not (app == ACTIONS_APP_ID and name in must):
+        if state not in ("success", "neutral", "skipped") and not (app == ACTIONS_APP_ID and (name in must or name in asleep_here)):
             no.append(not_green(repo, name, r, sha))
-    for s in statuses(gh, repo, number, sha):
+    for s in statuses(gh, repo, number, sha, bool(asleep_here)):
         if s["state"] != "success":
-            no.append(f"'{s['context']}' is {s['state']} on {sha[:7]}.")
+            no.append(f"'{s['context']}' is {s['state']} on {sha[:7]}." + (" It has not ended: look again in a minute." if s["state"] == "pending" else ""))
     # A back-merge carries what was already judged on its own pull request; a release is judged by its own checks.
     if kind(pr["head"].get("ref", ""), cfg) in ("topic", "unknown", "hotfix"):
         said = security_said(repo, number, sha)
@@ -1433,6 +1483,225 @@ def refusal(repo: str, number: int, no: list[str]) -> str:
            f"https://github.com/{repo}/pull/{number}" if any(x.startswith(OWN) for x in no) else
            f"{len(no)} reason{'s' if len(no) > 1 else ''} above" if no else "the check could not run, and that is not a yes")
     return f"✗ NO, #{number} is not to be merged: {who}"
+
+
+# --- the project's checks, run here -------------------------------------------------------------------------
+
+# What the commands get of this machine's variables. No key of the agent or of the user is among them; the home folder is, with the tools' stores,
+# so this is order and not a wall: the code of a pull request runs as whoever runs `merge`, as it does when an agent tries it.
+# PLAYWRIGHT_BROWSERS_PATH is left out: there `playwright install` would write among the machine's own browsers (fitness game, 2026-12-31).
+KEPT = re.compile(r"PATH|HOME|USER|LOGNAME|SHELL|LANG|LC_\w+|TERM|TMPDIR|TZ|(https?|no|all)_proxy|SSL_CERT_(FILE|DIR)|NODE_EXTRA_CA_CERTS|REQUESTS_CA_BUNDLE|"
+                  r"CURL_CA_BUNDLE|COREPACK_HOME|PNPM_HOME|NVM_DIR|JAVA_HOME|ANDROID_HOME|DEVELOPER_DIR|DOCKER_HOST", re.I)
+
+
+def checks_here(repo: str, base: str, cfg: dict) -> dict | None:
+    """The project's `checks_here`, for work that goes into the integration branch of a private repository; None: GitHub's checks count, as ever.
+    Read on GitHub from that branch: neither this folder nor the pull request can change what is run."""
+    if kind(base, cfg) != "develop" or not cfg.get("checks_here"):
+        return None
+    if os.environ.get("BUG_TRIAGE_UNATTENDED") == "1":   # that run holds keys, and nobody is there to see
+        print("checks_here is not used in a run with nobody there: GitHub's checks count", file=sys.stderr)
+        return None
+    if gh(f"repos/{repo}").get("private") is not True:   # there Actions are free, and GitHub can hold the rule
+        print(f"checks_here is not used: {repo} is public, and GitHub's checks count", file=sys.stderr)
+        return None
+    there = json.loads(base64.b64decode(gh(f"repos/{repo}/contents/{CONFIG}?ref={base}")["content"])).get("checks_here")
+    if not there:
+        return None   # written here and not merged yet
+    run = there.get("run") if isinstance(there, dict) else None
+    env, minutes = (there.get("env", {}), there.get("minutes", 30)) if isinstance(there, dict) else ({}, 0)
+    if not (isinstance(run, list) and run and all(isinstance(x, str) and x.strip() for x in run) and isinstance(env, dict)
+            and all(isinstance(v, str) for v in env.values()) and type(minutes) in (int, float) and minutes > 0):
+        raise CannotCheck(f"checks_here in {CONFIG} on {base} is not {{\"run\": [commands], \"env\": {{name: text}}, \"minutes\": number}}")
+    return {"run": run, "env": env, "minutes": minutes}
+
+
+def stop(p: subprocess.Popen) -> None:
+    """The command and what it left behind, a server for instance."""
+    try:
+        os.killpg(p.pid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        pass
+    p.wait()
+
+
+def gate_here(number: int, pr: dict, cfg: dict, cwd: Path) -> tuple[list[str], str]:
+    """(why the rule of the branches refuses it, the commit its base is at). The same `gate` as the check on GitHub, on what GitHub has now: a check that
+    was green an hour ago does not know what entered the main branch since, and one that never started knows nothing."""
+    base, sha, head = pr["base"]["ref"], pr["head"]["sha"], f"refs/gitflow/{number}"
+    deep = ["--unshallow"] if git("rev-parse", "--is-shallow-repository", cwd=cwd) == "true" else []
+    git("fetch", "-q", "--tags", *deep, "origin", f"+refs/pull/{number}/head:{head}",
+        *(f"+refs/heads/{b}:refs/remotes/origin/{b}" for b in dict.fromkeys((base, cfg["main"], cfg["develop"]))), cwd=cwd)
+    if git("rev-parse", head, cwd=cwd) != sha:
+        raise CannotCheck(f"origin of this folder does not have {sha[:7]} as #{number}: run this in a clone of the project, or start again if somebody just pushed")
+    onto = git("rev-parse", remote_ref(base, cwd), cwd=cwd)
+    same = ((pr["head"].get("repo") or {}).get("full_name") or "").lower() == ((pr["base"].get("repo") or {}).get("full_name") or "?").lower()
+    return gate(base, pr["head"]["ref"], head, same, cfg, cwd), onto
+
+
+QUIET = ("-c", "core.hooksPath=/dev/null", "-c", "core.autocrlf=false", "-c", "core.fileMode=true", "-c", "commit.gpgsign=false", "-c", "user.name=git-flow",
+         "-c", "user.email=git-flow@localhost")
+
+
+def merged_in(copy: Path, head: str, base: str, sha: str, onto: str, cwd: Path) -> bool:
+    """A clone of its own, on the pull request's commit merged with the base as it is now. False: they conflict."""
+    git("clone", "-q", "--no-checkout", "--no-hardlinks", str((cwd / git("rev-parse", "--git-common-dir", cwd=cwd)).resolve()), str(copy))
+    git("fetch", "-q", "origin", f"+{head}:{head}", f"+refs/remotes/origin/{base}:refs/gitflow/base", cwd=copy)
+    git(*QUIET, "checkout", "-q", "--detach", onto, cwd=copy)
+    return subprocess.run(["git", *QUIET, "merge", "-q", "--no-ff", "--no-edit", sha], cwd=copy, capture_output=True).returncode == 0
+
+
+# --- an update of git-flow itself --------------------------------------------------------------------------
+
+SOURCE = "https://github.com/lukedj78/dev-flow"   # where the skill comes from: only its main branch counts
+FROM = {"script": "git-flow/scripts/gitflow.py", "workflow": "git-flow/assets/git-flow.yml", "reader": "app-security/scripts/change_review.py"}
+# run by dev-flow's own copy, at a commit of its main branch: what its `setup` writes, on a clean copy of the project
+WRITE = """
+import json, pathlib, sys
+src, root = map(pathlib.Path, sys.argv[1:3])
+sys.path[:0] = [str(src / "git-flow/scripts"), str(src / "app-security/scripts")]
+if sys.argv[3] == "setup":
+    import gitflow as g
+    g.setup(root, {**g.DEFAULTS, "required_checks": [], **json.loads((root / g.CONFIG).read_text(encoding="utf-8"))}, [], src / "git-flow/assets")
+else:
+    import change_review as c
+    path = root / c.READER
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(c.READER_TEXT, encoding="utf-8")
+"""
+
+
+def same_json(a: str, b: str) -> bool:
+    try:
+        return json.dumps(json.loads(a), sort_keys=True) == json.dumps(json.loads(b), sort_keys=True)
+    except ValueError:
+        return False
+
+
+def only_an_update(repo: str, number: int, pr: dict, cfg: dict, cwd: Path) -> str:
+    """What to say of a pull request that brings the project's git-flow up to a newer version of dev-flow's main branch and does nothing else; CannotCheck
+    says why it is not one. Luca's choice, 2026-12-31: an agent may merge identical copies, any difference is the user's. The comparison is made here,
+    on the whole tree: the base as GitHub has it plus what `setup` writes there, taken from dev-flow and never from the pull request."""
+    base, sha, head = pr["base"]["ref"], pr["head"]["sha"], f"refs/gitflow/{number}"
+    if kind(base, cfg) != "develop":
+        raise CannotCheck(f"an update goes into {cfg['develop']}, by itself")
+    if ((pr["head"].get("repo") or {}).get("full_name") or "").lower() != repo.lower():
+        raise CannotCheck("it does not come from this repository")
+    no, onto = gate_here(number, pr, cfg, cwd)
+    if no:
+        raise CannotCheck(no[0])
+
+    def at(where: Path, commit: str, path: str) -> str:
+        r = subprocess.run(["git", "show", f"{commit}:{path}"], cwd=where, capture_output=True)   # its bytes: `git` drops the last line break
+        if r.returncode:
+            raise CannotCheck(f"{path} could not be read: {r.stderr.decode(errors='replace').strip()[-200:]}")
+        return r.stdout.decode()
+
+    def blob(where: Path, commit: str, path: str) -> str:
+        return git("rev-parse", "-q", "--verify", f"{commit}:{path}", cwd=where)
+
+    try:
+        with tempfile.TemporaryDirectory(prefix="gitflow-") as tmp:
+            copy, flow = Path(tmp) / "project", Path(tmp) / "dev-flow.git"
+            if not merged_in(copy, head, base, sha, onto, cwd):
+                raise CannotCheck(f"it does not merge into {base} as it is now")
+            merged = git("rev-parse", "HEAD^{commit}", cwd=copy)
+            want = git("rev-parse", f"{merged}^{{tree}}", cwd=copy)
+            there = json.loads(at(copy, onto, CONFIG))
+            if any({**DEFAULTS, **there}[k] != cfg[k] for k in ("main", "develop")):
+                raise CannotCheck(f"{CONFIG} of this folder is not the one on {base}: update the folder")
+            if not same_json(at(copy, onto, CONFIG), at(copy, merged, CONFIG)):
+                raise CannotCheck(f"it changes {CONFIG}, which is the project's own choice")
+            was, now = blob(copy, onto, SCRIPT), blob(copy, merged, SCRIPT)
+            old, new = (number_of(at(copy, c, SCRIPT)) for c in (onto, merged))
+            if new <= old:
+                raise CannotCheck(f"it brings version {new}, and {base} has {old}")
+            git("init", "-q", "--bare", str(flow), cwd=Path(tmp))
+            git("remote", "add", "origin", SOURCE, cwd=flow)
+            try:
+                git("fetch", "-q", "--filter=blob:none", "origin", "+refs/heads/main:refs/heads/main", cwd=flow)
+            except CannotCheck as e:
+                raise CannotCheck(f"{SOURCE} could not be read from here, so there is nothing to compare with") from e
+            seen: dict[str, list[str]] = {}
+            for c in git("log", "--first-parent", "--format=%H", "refs/heads/main", "--", *FROM.values(), cwd=flow).split():
+                if found := git("ls-tree", "--object-only", c, FROM["script"], cwd=flow):
+                    seen.setdefault(found, []).append(c)
+            if now not in seen:
+                raise CannotCheck(f"its {SCRIPT} is not one that dev-flow's main branch has had")
+            if was not in seen:
+                raise CannotCheck(f"the {SCRIPT} on {base} is not dev-flow's: the project changed it, and an update would undo that")
+            flows = {t for c in seen[was] for t in (at(flow, c, FROM["workflow"]), rendered(at(flow, c, FROM["workflow"]), {**DEFAULTS, **there}))}
+            if at(copy, onto, WORKFLOW) not in flows:
+                raise CannotCheck(f"the {WORKFLOW} on {base} is not dev-flow's: the project changed it, and an update would undo that")
+            env = {"PATH": os.environ.get("PATH", os.defpath)}   # it writes files, and needs nothing else of this machine
+            for n, c in enumerate(seen[now][:5]):   # the same script with another reader's text beside it: rare
+                src = Path(tmp) / f"src{n}"
+                for path in FROM.values():
+                    (src / path).parent.mkdir(parents=True, exist_ok=True)
+                    (src / path).write_text(at(flow, c, path), encoding="utf-8")
+                git(*QUIET, "checkout", "-q", "-f", "--detach", onto, cwd=copy)
+                git("clean", "-q", "-ffdx", cwd=copy)
+                for step in ("setup", "reader"):
+                    r = subprocess.run([sys.executable, "-I", "-c", WRITE, str(src), str(copy), step], env=env, cwd=tmp, capture_output=True, text=True, timeout=60)
+                    if r.returncode:
+                        break
+                    (copy / CONFIG).write_text(at(copy, merged, CONFIG), encoding="utf-8")   # the same choices, compared above: only their order can differ
+                    git(*QUIET, "add", "-A", "-f", cwd=copy)
+                    if git("write-tree", cwd=copy) == want:
+                        return f"it only brings git-flow from version {old} to {new}, identical to dev-flow's main branch at {c[:9]}"
+            raise CannotCheck("it is not exactly what dev-flow's `setup` writes there: something differs, or something else is in it")
+    except (OSError, UnicodeDecodeError, ValueError, KeyError, subprocess.SubprocessError) as e:
+        raise CannotCheck(f"the comparison with dev-flow was not made: {type(e).__name__}") from e
+
+
+def run_here(number: int, pr: dict, here: dict, cfg: dict, cwd: Path) -> tuple[list[str], str, str]:
+    """(why not, the commit of the base it was tried on, what was run). The commit GitHub has, merged with the base as it is now, in a new folder:
+    not this one, with what is written and not committed, nor a result that somebody wrote down."""
+    base, sha, head = pr["base"]["ref"], pr["head"]["sha"], f"refs/gitflow/{number}"
+    no, onto = gate_here(number, pr, cfg, cwd)
+    if no:
+        return no, onto, ""
+    env = {**{k: v for k, v in os.environ.items() if KEPT.fullmatch(k)}, "CI": "true", **here["env"]}
+    until, done, started = time.monotonic() + here["minutes"] * 60, [], []
+    with tempfile.TemporaryDirectory(prefix="gitflow-") as tmp:
+        copy, log = Path(tmp) / "project", Path(tmp) / "log"
+        if not merged_in(copy, head, base, sha, onto, cwd):
+            return [f"it does not merge into {base} as it is now: bring {base} into the branch and solve it there."], onto, ""
+        git("remote", "remove", "origin", cwd=copy)   # nothing that runs here finds the way back
+        for b in dict.fromkeys((base, cfg["main"], cfg["develop"])):   # and yet a command that looks only at what changed finds what to compare with,
+            at = git("rev-parse", remote_ref(b, cwd), cwd=cwd)          # by either name: without, it can pass having looked at nothing (Dieta, 2026-12-31)
+            git("fetch", "-q", str((cwd / git("rev-parse", "--git-common-dir", cwd=cwd)).resolve()), at, cwd=copy)
+            for ref in (f"refs/remotes/origin/{b}", f"refs/heads/{b}"):
+                git("update-ref", ref, at, cwd=copy)
+        try:
+            for line in here["run"]:
+                print(f"… {line}", flush=True)
+                began = time.monotonic()
+                with log.open("wb") as f:
+                    p = subprocess.Popen(["bash", "-eo", "pipefail", "-c", line], cwd=copy, env=env, stdin=subprocess.DEVNULL, stdout=f, stderr=f, start_new_session=True)
+                    started.append(p)
+                    try:
+                        code: int | None = p.wait(max(0, until - began))
+                    except subprocess.TimeoutExpired:
+                        code = None
+                if code != 0:
+                    print("\n".join(log.read_text(encoding="utf-8", errors="replace").splitlines()[-60:]))
+                    return [f"`{line}` {'did not end within the ' + str(here['minutes']) + ' minutes of checks_here' if code is None else f'failed (exit code {code})'} "
+                            f"on {sha[:7]} merged with {base} {onto[:7]}."], onto, ""
+                done.append(f"- `{line}`: passed, {time.monotonic() - began:.0f} s")
+        finally:
+            for p in started:
+                stop(p)
+    return [], onto, "\n".join(done)
+
+
+def still(repo: str, number: int, sha: str, base: str, onto: str) -> dict:
+    """The pull request again, after the minutes that the checks took: they answer only for what was there before."""
+    pr = gh(f"repos/{repo}/pulls/{number}")
+    if (pr["head"]["sha"], pr["base"]["ref"]) != (sha, base) or gh(f"repos/{repo}/commits/{base}")["sha"] != onto:
+        raise CannotCheck(f"#{number} or {base} moved while the checks were running: they answer for what was there before. Start again")
+    return pr
 
 
 def merge(repo: str, number: int, sha: str, pr: dict) -> str:
@@ -1556,7 +1825,8 @@ def after_merge(repo: str, number: int, cfg: dict) -> str:
     pr = gh(f"repos/{repo}/pulls/{number}")
     head = pr["head"]
     name, k = head["ref"], kind(head["ref"], cfg)
-    auto = ((pr.get("base") or {}).get("repo") or {}).get("delete_branch_on_merge") is True
+    setting = ((pr.get("base") or {}).get("repo") or {}).get("delete_branch_on_merge")   # GitHub shows it only to some accesses
+    auto = setting is True
     if (head.get("repo") or {}).get("full_name", "").lower() != repo.lower():
         return f"{name} belongs to a fork: its owner deletes it"
     if k in ("main", "develop", "support"):
@@ -1574,7 +1844,7 @@ def after_merge(repo: str, number: int, cfg: dict) -> str:
     if others:
         return (f"{name} stays while {', '.join(f'#{n}' for n in others)} uses it: point a pull request based on it at "
                 f"this one's base first, then: git push origin --delete {name}")
-    return f"git push origin --delete {name}"
+    return f"git push origin --delete {name}" if setting is False else f"GitHub may delete {name} by itself. Only if it is still there: git push origin --delete {name}"
 
 
 CHANGELOG = "CHANGELOG.md"
@@ -1711,6 +1981,9 @@ def protect(repo: str, cfg: dict) -> list[str]:
 
 def agents_block(cfg: dict) -> str:
     m, d, t = cfg["main"], cfg["develop"], cfg["tag_prefix"]
+    here = (f"- Into `{d}`, while the repository is private, `merge` runs the project's checks itself (`checks_here` in `{CONFIG}`), on a clean copy. It takes minutes: give it "
+            "the time, or run it in the background and read its last line. A check that GitHub never started does not stop it; one that is red does.\n"
+            if cfg.get("checks_here") else "")
     return f"""{BEGIN}
 # Git: this project uses git-flow
 
@@ -1731,7 +2004,7 @@ def agents_block(cfg: dict) -> str:
 - Merge a pull request only with `python3 {SCRIPT} merge --repo <owner/name> --pr <n>`: it checks and merges in one
   step, and merges nothing when it refuses. `ready`, same options, only checks. Never `gh pr merge`, the API, a GitHub tool or the
   website instead: where GitHub enforces nothing, this is what stops a bad merge.
-- When it says that the pull request changes the check itself, the user presses Merge on GitHub. Their yes in chat does not
+{here}- When it says that the pull request changes the check itself, the user presses Merge on GitHub. Their yes in chat does not
   let an agent do it: give them the link.
 - {"Merge ordinary work into `" + d + "` yourself once it is green, without asking, and say so in one line." if cfg.get("merges", "agent") == "agent" else "Every merge needs the user's yes, in chat."}
   Ask first, in chat, when it changes money, personal data or access, the database or a rule of the product, and for
@@ -1769,10 +2042,18 @@ def chosen(root: Path, user_said: str, protections: str | None = None) -> dict:
     return {**{k: d[k] for k in ("main", "develop", "user_said") if d.get(k)}, **({"protections": by} if by else {})}
 
 
-def installed_version(script: Path) -> int:
+def number_of(text: str) -> int:
     """The version of a copy of this file; 0 for one older than the numbers."""
-    m = re.search(r"^VERSION = (\d+)", script.read_text(encoding="utf-8"), re.M)
+    m = re.search(r"^VERSION = (\d+)", text, re.M)
     return int(m.group(1)) if m else 0
+
+
+def installed_version(script: Path) -> int:
+    return number_of(script.read_text(encoding="utf-8"))
+
+
+def rendered(workflow: str, cfg: dict) -> str:
+    return workflow.replace('branches: [main, "support/**"]', f'branches: [{json.dumps(cfg["main"])}, "support/**"]')
 
 
 def setup(root: Path, cfg: dict, owners: list[str], assets: Path) -> list[str]:
@@ -1803,9 +2084,7 @@ def setup(root: Path, cfg: dict, owners: list[str], assets: Path) -> list[str]:
     if Path(__file__).resolve() != dst.resolve():
         shutil.copyfile(__file__, dst)
     confined(root, CONFIG).write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
-    flow = (assets / "git-flow.yml").read_text(encoding="utf-8").replace(
-        'branches: [main, "support/**"]', f'branches: [{json.dumps(cfg["main"])}, "support/**"]')
-    confined(root, WORKFLOW).write_text(flow, encoding="utf-8")
+    confined(root, WORKFLOW).write_text(rendered((assets / "git-flow.yml").read_text(encoding="utf-8"), cfg), encoding="utf-8")
 
     review = confined(root, REVIEW)
     if not review.exists():   # the project's own choice, once there, is never touched
@@ -1868,7 +2147,55 @@ def setup(root: Path, cfg: dict, owners: list[str], assets: Path) -> list[str]:
     return notes
 
 
+CHANGE_REVIEW = Path(__file__).resolve().parents[2] / "app-security" / "scripts" / "change_review.py"
+
+
+def unfinished(root: Path, cfg: dict) -> list[str]:
+    """What nobody would miss until work is under way: found on fitness game (2026-12-31) when issues did not close and the first review could not start."""
+    out, dev = [], cfg["develop"]
+    try:
+        m = re.search(r"github\.com(?::\d+)?[:/]([^/\s]+/[^/\s]+?)(?:\.git)?/?$", git("remote", "get-url", "origin", cwd=root))
+    except CannotCheck:
+        m = None
+    if not m:
+        out.append(f"the default branch is not known: `origin` is not a repository on GitHub yet. Create it, with {dev}")
+    else:
+        repo = m.group(1)
+        how = (f"python3 <skills>/dev-flow/scripts/git_flow.py repo {shlex.quote(str(root))} --repo {repo} --apply" if (root / ".workflow" / "meta.json").is_file()
+               else f"gh api -X PATCH repos/{repo} -f default_branch={dev}")
+        try:
+            now = gh(f"repos/{repo}")["default_branch"]
+            if now != dev:
+                out.append(f"the default branch on GitHub is {now}, not {dev}: new pull requests point at the wrong branch and `Closes #n` closes nothing. "
+                           f"Push {dev} if it is not there, then: {how}")
+        except CannotCheck as e:
+            out.append(f"the default branch is not known ({e}). It must be {dev}: {how}")
+    try:
+        off = json.loads((root / REVIEW).read_text(encoding="utf-8")).get("review") == "off"
+    except (OSError, ValueError, AttributeError):
+        off = False   # change_review.py says what is wrong with that file
+    if off:
+        return out
+    if not CHANGE_REVIEW.is_file():
+        return [*out, "the security reading cannot start: the `app-security` skill is not beside this one. Install it"]
+    confined(root, ".claude/agents/security-reader.md")
+    r = subprocess.run([sys.executable, str(CHANGE_REVIEW), "setup", "--root", str(root)], capture_output=True, text=True)
+    if r.returncode:
+        out.append(f"the security reading is not ready on this machine, and `ready` wants it on every pull request: {(r.stderr or r.stdout).strip()[-600:]}")
+    return out
+
+
 # --- cli --------------------------------------------------------------------------------------------------
+
+SAID: set[str] = set()   # by this command
+
+
+def once(text: str, to=None) -> None:
+    """What `merge` asks a second time after the checks have the same answer: it is not news."""
+    if text not in SAID:
+        SAID.add(text)
+        print(text, file=to or sys.stdout)
+
 
 def report(problems: list[str], ok: str) -> int:
     for p in problems:
@@ -1876,6 +2203,41 @@ def report(problems: list[str], ok: str) -> int:
     if not problems:
         print(f"✓ {ok}")
     return 1 if problems else 0
+
+
+def judge(a: argparse.Namespace, cfg: dict, pr: dict, here: bool, cwd: Path | None = None) -> tuple[list[str], str, str]:
+    """(reasons not to merge, the commit, the line to write in the pull request) for `ready` and `merge`, with the user's words they were given.
+    `cwd`: the project's clone, where the rule of the branches is looked at."""
+    no, sha = ready(a.repo, a.pr, cfg, pr, here)
+    if cwd and any(x.startswith(OWN) for x in no):
+        try:
+            once(f"✓ {only_an_update(a.repo, a.pr, pr, cfg, cwd)}")
+            no = [x for x in no if not x.startswith(OWN)]
+        except CannotCheck as e:
+            no = [f"{x} Not an update that an agent may merge: {e}." if x.startswith(OWN) else x for x in no]
+    must, look = users_call(a.repo, a.pr, cfg, pr)
+    if here or any(NEVER in x for x in no):   # run here; or the user's yes would not help
+        must = [m for m in must if m != UNTESTED]
+    base, head = pr["base"]["ref"], pr["head"].get("ref") or ""
+    wrong = [w] if head and (w := wrong_way(base, head, cfg)) else []
+    if cwd and not wrong and kind(base, cfg) in ("main", "develop", "release", "support"):
+        try:
+            wrong = gate_here(a.pr, pr, cfg, cwd)[0]
+        except CannotCheck as e:   # then GitHub's own gate decides: `ready` has refused already where it is not green, and `run_here` asks again
+            once(f"the rule of the branches was not looked at from here, GitHub's check alone answers for it: {e}", sys.stderr)
+    if wrong:
+        # first, and alone: asked for a yes to a release, the user would not know that the branch may not go there at all (fitness game, 2026-12-31)
+        no, must, look = [*(f"{w} The user's yes does not change this rule." for w in wrong), *no], [], []
+    if (must or look) and os.environ.get("BUG_TRIAGE_UNATTENDED") == "1":
+        # nobody is there to have said it, nor to be told what an agent called harmless
+        no += [f"{m} It waits for the user: this run has nobody there." for m in must + look]
+    elif not a.yes.strip():
+        no += [f"{m} Ask the user in chat, then add --yes \"<their words>\"." for m in must]
+        if not a.harmless.strip():
+            no += [f"{m} Read the diff. If a rule, an amount or somebody's data changes, ask the user and add "
+                   "--yes \"<their words>\"; if not, add --harmless \"<why>\"." for m in look]
+    return no, sha, "" if no or not (must or look) else "write in the pull request: " + (
+        f"the user said \"{a.yes.strip()}\"" if a.yes.strip() else f"merged without asking, because {a.harmless.strip()}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1914,6 +2276,10 @@ def main(argv: list[str] | None = None) -> int:
         m.add_argument("--pr", required=True, type=int)
         m.add_argument("--yes", default="", metavar="WORDS", help="the user's own words, for this pull request")
         m.add_argument("--harmless", default="", metavar="WHY", help="the diff was read: only the name is sensitive, and why")
+    y = sub.add_parser("try")
+    y.add_argument("--repo", required=True, help="owner/name")
+    y.add_argument("--pr", required=True, type=int)
+    y.add_argument("--sha", required=True, help="the commit that was judged: another one on the pull request is refused")
     for name in ("protect", "verify"):
         p = sub.add_parser(name)
         p.add_argument("--repo", required=True, help="owner/name")
@@ -1921,6 +2287,7 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--apply", action="store_true")
             p.add_argument("--agent", action="store_true", help="an agent is running it, with the user's recorded yes")
     a = ap.parse_args(argv)
+    SAID.clear()
 
     try:
         if a.cmd == "setup":
@@ -1928,7 +2295,12 @@ def main(argv: list[str] | None = None) -> int:
                    "topic_prefixes": [*DEFAULTS["topic_prefixes"], *a.prefix], "required_checks": a.check, **chosen(a.root, a.user_said, a.protections)}
             for n in setup(a.root, cfg, a.owners, Path(__file__).resolve().parent.parent / "assets"):
                 print(f"• {n}")
-            return 0
+            left = unfinished(a.root, load_config(a.root))
+            for x in left:
+                print(f"✗ {x}")
+            print(f"✗ NOT FINISHED: the files are written, {len(left)} thing{'s' if len(left) > 1 else ''} above still missing. Do it now, before any other work, "
+                  "then run this again" if left else "✓ the files are written, the default branch and the security reading are ready")
+            return 1 if left else 0
         if a.cmd == "enforceable":
             try:
                 code, said = 0, f"✓ {enforceable(a.repo)}"
@@ -1980,24 +2352,43 @@ def main(argv: list[str] | None = None) -> int:
             return report(*release_page(a.repo, a.version, a.base or cfg["main"], cfg))
         if a.cmd == "publish":
             return report(*publish(a.repo, a.sha, a.base, cfg))
+        if a.cmd == "try":
+            pr = gh(f"repos/{a.repo}/pulls/{a.pr}")
+            sha, base = pr["head"]["sha"], pr["base"]["ref"]
+            if not re.fullmatch(r"[0-9a-f]{7,40}", a.sha):
+                raise CannotCheck(f"--sha {a.sha} is not a commit: at least its first 7 characters")
+            if not sha.startswith(a.sha):
+                raise CannotCheck(f"#{a.pr} is at {sha[:9]}, not at {a.sha[:9]}: judge that one first")
+            here = checks_here(a.repo, base, cfg)
+            if not here:
+                raise CannotCheck(f"no checks_here for #{a.pr}: GitHub's checks count")
+            # What `merge` asks before it runs anything. Who merges a change to the checks is not asked: nothing is merged here, and it gets no more than any
+            # other change does. The commands are those of the base on GitHub, the rules those of this folder; what the pull request brings runs either way
+            asked = ready(a.repo, a.pr, cfg, pr, True)[0]
+            no, own = [x for x in asked if not x.startswith(OWN)], [x for x in asked if x.startswith(OWN)]
+            if ((pr["head"].get("repo") or {}).get("full_name") or "").lower() != a.repo.lower():
+                no.append("it does not come from this repository: the user reads it first.")
+            onto = ""
+            if not no:
+                no, onto, _ = run_here(a.pr, pr, here, cfg, root)
+            if not no:
+                still(a.repo, a.pr, sha, base, onto)
+            if own and not no:
+                print(f"the checks were tried, and that is not a yes to merge it: {own[0]}")
+            return report(no, f"the project's checks passed on {sha[:7]} merged with {base} {onto[:7]}")
         if a.cmd in ("ready", "merge"):
             pr = gh(f"repos/{a.repo}/pulls/{a.pr}")
             base = pr["base"]["ref"]
-            no, sha = ready(a.repo, a.pr, cfg, pr)
-            must, look = users_call(a.repo, a.pr, cfg, pr)
-            if any(NEVER in x for x in no):   # the user's yes would not help
-                must = [m for m in must if m != UNTESTED]
-            if (must or look) and os.environ.get("BUG_TRIAGE_UNATTENDED") == "1":
-                # nobody is there to have said it, nor to be told what an agent called harmless
-                no += [f"{m} It waits for the user: this run has nobody there." for m in must + look]
-            elif not a.yes.strip():
-                no += [f"{m} Ask the user in chat, then add --yes \"<their words>\"." for m in must]
-                if not a.harmless.strip():
-                    no += [f"{m} Read the diff. If a rule, an amount or somebody's data changes, ask the user and add "
-                           "--yes \"<their words>\"; if not, add --harmless \"<why>\"." for m in look]
-            if not no and (must or look):
-                print("write in the pull request: " + (f"the user said \"{a.yes.strip()}\"" if a.yes.strip()
-                                                       else f"merged without asking, because {a.harmless.strip()}"))
+            here = checks_here(a.repo, base, cfg)
+            no, sha, asked = judge(a, cfg, pr, here is not None, root)
+            tried, onto = "", ""
+            if here and not no:   # last, because it takes minutes: nothing else stands in the way
+                no, onto, tried = run_here(a.pr, pr, here, cfg, root)
+                if not no:   # and what was true before those minutes is asked again
+                    pr = still(a.repo, a.pr, sha, base, onto)
+                    no, sha, asked = judge(a, cfg, pr, True, root)
+            if asked and not no:
+                print(asked)
             if no:
                 report(no, "")
                 print(refusal(a.repo, a.pr, no))
@@ -2006,6 +2397,12 @@ def main(argv: list[str] | None = None) -> int:
             if a.cmd == "merge":
                 done = merge(a.repo, a.pr, sha, pr)
                 print(after)
+                if tried:
+                    try:   # the merge is done: never report it as failed
+                        gh(f"repos/{a.repo}/issues/{a.pr}/comments", "POST", {"body": (
+                            f"Checks run by `gitflow.py merge`, not by GitHub, on a clean copy of {sha} merged with `{base}` {onto}:\n\n{tried}")})
+                    except CannotCheck as e:
+                        print(f"the comment with the checks was not written: {e}", file=sys.stderr)
                 return report([], f"#{a.pr} is merged into {base} as {done[:9]}")
             print(after)
             said = "".join(f" --{k} {shlex.quote(v)}" for k, v in (("yes", a.yes.strip()), ("harmless", a.harmless.strip())) if v)
