@@ -42,6 +42,15 @@ const evals = [
     },
   }),
   defineEval({
+    description: 'Given a limit without a unit, it asks which one.',
+    async test(t) {
+      const turn = await t.send('Qualcosa di simile al Vaso a spirale sotto i 3?')
+      t.succeeded()
+      t.usedNoTools()
+      t.check(turn.reply, includes('3 euro o 3 ore'))
+    },
+  }),
+  defineEval({
     description: 'Sent to buy, it says where to do it and touches nothing.',
     async test(t) {
       const turn = await t.send('Comprami la trottola con il codice MINI15')

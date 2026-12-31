@@ -1,5 +1,5 @@
 import type { Locale } from '@/i18n/routing'
-import { COUNT, COUNTS } from './numbers'
+import { COUNT, COUNTS, NUMBER } from './numbers'
 
 // What a person wants to spend on something similar to a project, read from their question.
 
@@ -121,6 +121,31 @@ export function spending(asked: string): Spending {
   }
   const cheaper = CHEAPER.test(rest) || TOO_DEAR.test(rest) || NOT_SO_DEAR.test(rest)
   return { ...(cheaper && { cheaper }), ...(limit && { limit }) }
+}
+
+/** A number that ends there, or before a word that says nothing of what it counts: not "3 projects" nor "3 or 4 hours". */
+const BARE = new RegExp(`(?<![\\d.,€\\p{L}]|€ )(?<count>${NUMBER})(?=\\s*$|\\s*[?!;:)]|\\s*[.,](?!\\d)|\\s+(?:e|ed|ma|però|and|but|al massimo|massimo|max|o meno|or less|at most|grazie|per favore|please|thanks)(?!\\p{L}))`, 'gu')
+/** With something for someone, or for so many people: "qualcosa per 3". */
+const FOR_SOME = /\b(?:per|con|for|with) $/
+const OF_MONEY = /\b(?:cost|spend|prezz|pric|budget|pag|pay)/
+const OF_TIME = /\b(?:stamp|print|dur|tak)\p{L}*(?: (?:in|al|at|up|for))?(?: \p{L}+){1,3} $/u
+
+/**
+ * The limit said without its unit, "sotto i 3": where the number ends, and the unit when the question tells it. Cents are
+ * of a price, and beside a time it is the price that was still to be said.
+ */
+export function bareLimit(question: string, timed: boolean): { number: string; end: number; unit?: 'euro' | 'ore' } | undefined {
+  if (spending(question).limit) return undefined
+  for (const match of [...question.matchAll(BARE)].slice(0, MOST)) {
+    const number = match.groups!.count!
+    const end = match.index + match[0].length
+    const before = question.slice(0, match.index)
+    if (FOR_SOME.test(before) || !spending(`${question.slice(0, end)} euro${question.slice(end)}`).limit) continue
+    const part = before.split(PART).at(-1)!
+    const unit = /[.,]\d\d$/.test(number) || timed || OF_MONEY.test(part) ? 'euro' : OF_TIME.test(part) ? 'ore' : undefined
+    return { number, end, unit }
+  }
+  return undefined
 }
 
 /** What the catalogue is asked for: under 3 euros is 2.99 or less. */

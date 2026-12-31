@@ -180,6 +180,7 @@ Gli agenti sono tre, con permessi diversi:
 - **US-23.** Come visitatore, voglio chiedere all'assistente un'alternativa che costa meno, così trovo un progetto simile per la spesa che ho in mente. Prevista per la 1.6.0.
   - Acceptance: a «Hai qualcosa di simile al Vaso a spirale, ma più economico?» l'assistente propone solo i progetti simili che costano meno del Vaso, nell'ordine di US-19. Se non ce ne sono lo dice.
   - Acceptance: vale anche con un prezzo: «simile al Vaso, sotto i 3 euro». «Sotto» e «meno di» lasciano fuori il prezzo esatto, «al massimo» e «fino a» lo comprendono. (Il prezzo esatto: scelto dagli agenti.)
+  - Acceptance: un numero senza unità, come «sotto i 3», può essere un prezzo o un tempo: l'assistente chiede se sono euro o ore di stampa, e poi continua con la risposta. Con i centesimi («2,45»), o se il resto della domanda lo dice («che costi meno di 3»), non lo chiede. (Scelto dagli agenti, #275.)
   - Acceptance: si somma al tempo massimo di US-21. Un progetto con lo stesso prezzo non costa meno. (Scelto dagli agenti.)
   - Acceptance: contano i prezzi di una copia del catalogo, senza sconti. (Scelto dagli agenti.)
   - Acceptance: vale in italiano e in inglese. Anche un agente esterno, che cerca nel catalogo via MCP, può indicare un prezzo massimo. (Scelto dagli agenti.)
