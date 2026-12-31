@@ -15,9 +15,11 @@ export async function saveFavouriteIds(ids: string[]) {
   ;(await cookies()).set(NAME, ids.join(','), { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 365 })
 }
 
-/** This browser starts again with no favourites. Only in an action or a route handler. */
+/** This browser starts again with no favourites, and nothing to say of them. Only in an action or a route handler. */
 export async function forgetFavourites() {
-  ;(await cookies()).delete(NAME)
+  const jar = await cookies()
+  jar.delete(NAME)
+  jar.delete(GONE)
 }
 
 const names = z.array(z.string().min(1).max(80)).max(10)

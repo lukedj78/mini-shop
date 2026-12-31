@@ -266,8 +266,9 @@ const CHEAPER_THAN = new RegExp(
     `${NAME}|\\b(?:cheaper|less (?:expensive|pricey|costly)|cost(?:s|ing)? less|for less) than (?:\\p{L}+ ){0,3}${NAME}`,
   'u',
 )
-/** Too dear, and something else is asked for: "il vaso costa troppo, hai di meglio?". */
-const SOMETHING_ELSE = /\b(?:hai|avete|c['’]è|ci sono)(?: (?:qualcosa|niente|nulla))? (?:di meglio|d['’]altro|altro|altri progetti)(?!\p{L})|\b(?:cos|che cos|qualcos)['’]altro\b|\bche altro\b|\b(?:anything|something|what) (?:else|better)\b/u
+/** Too dear, and something else is asked for: "il vaso costa troppo, hai di meglio?", "it's too expensive, anything cheaper?". */
+const SOMETHING_ELSE =
+  /\b(?:hai|avete|c['’]è|ci sono) (?:di meglio|altro|altri progetti)(?!\p{L})|\b(?:qualcosa|niente|nulla|qualcos['’]altro|cos['’]altro|d['’]altro|che altro|something|anything|what else|what better)\b|\b(?:un[oa]|quell[oaei]|altr[oaie]) (?:pi[uù] (?:economic|convenient)|meno (?:car|costos))|\b(?:any|some|a|the|other) (?:cheaper|less expensive)\b/u
 
 /** What it costs, or how long it takes, is asked of the project named: "un progetto come il vaso quanto costa?". */
 const HOW_MUCH = /\bquant[oa]\b/

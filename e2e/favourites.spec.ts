@@ -28,7 +28,7 @@ test('marks projects without an account and finds them again, the latest first',
   await expect(page).toHaveURL('/')
 })
 
-test('favourites stay after signing in and go away after signing out', async ({ page }) => {
+test('favourites stay after signing in and go away after signing out', async ({ page, context, baseURL }) => {
   await page.goto('/')
   await page.getByRole('button', heart('Trottola')).click()
   await expect(page.getByRole('link', { name: 'Preferiti 1' })).toBeVisible()
@@ -36,10 +36,13 @@ test('favourites stay after signing in and go away after signing out', async ({ 
   await page.goto('/favourites')
   await expect(page.getByRole('heading', { level: 3 })).toHaveText(['Trottola'])
 
+  // What the cart still had to say of them goes too.
+  await context.addCookies([{ name: 'mini-shop-favourites-gone', value: encodeURIComponent('["Vaso"]'), url: baseURL! }])
   await page.goto('/orders')
   await page.getByRole('button', { name: 'Esci' }).click()
   await expect(page).toHaveURL('/')
   await expect(page.getByRole('link', { name: 'Preferiti', exact: true })).toBeVisible()
+  expect((await context.cookies()).filter(({ name }) => name.startsWith('mini-shop-favourites'))).toEqual([])
   await expect(page.getByRole('button', heart('Trottola'))).toHaveAttribute('aria-pressed', 'false')
 })
 
