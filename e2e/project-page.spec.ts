@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { ALONE, fillCart, goneAtNextPress, price } from './helpers'
+import { ALONE, buy, fillCart, goneAtNextPress, price, register } from './helpers'
 
 const ID = 'paralume-a-coste'
 const LANGUAGES = [
@@ -67,4 +67,43 @@ test('a project that is not on sale has no page, nor has its old address', async
     expect((await page.goto(path))?.status(), path).toBe(404)
     await expect(page.getByRole('heading', { name: /Questa pagina non esiste|This page doesn’t exist/ })).toBeVisible()
   }
+})
+
+test('who has bought a project reads it beside the button, with the way to their latest order', async ({ page, browser }) => {
+  const main = page.getByRole('main')
+  const said = main.getByText('L’hai già comprato.')
+  // Somebody else's order says nothing to the others, signed in or not.
+  const other = await browser.newPage()
+  buy(await register(other), ID)
+  await other.close()
+  await page.goto(`/projects/${ID}`)
+  await expect(main.getByRole('heading', { level: 1 })).toBeVisible()
+  await expect(said).toHaveCount(0)
+
+  const email = await register(page)
+  const first = buy(email, 'trottola', ID)
+  buy(email, 'trottola')
+  await page.goto(`/projects/${ID}`)
+  await expect(said).toBeVisible()
+  await expect(main.getByRole('link', { name: `Vai all’ordine ${first}` })).toBeVisible()
+  await page.goto('/projects/vaso-a-spirale')
+  await expect(main.getByRole('heading', { level: 1 })).toBeVisible()
+  await expect(said).toHaveCount(0)
+
+  const latest = buy(email, ID)
+  await page.goto(`/en/projects/${ID}`)
+  await expect(main.getByText('You have already bought it.')).toBeVisible()
+  // Another copy can still be bought.
+  await main.getByRole('button', { name: 'Add Ribbed lampshade' }).click()
+  await expect(page.getByRole('link', { name: 'Cart 1' })).toBeVisible()
+  await main.getByRole('link', { name: `Go to order ${latest}` }).click()
+  await expect(page).toHaveURL(`/en/orders/${latest}`)
+  await expect(main.getByRole('link', { name: `Download the file of ${ID}` })).toBeVisible()
+
+  await page.goto('/orders')
+  await page.getByRole('button', { name: 'Esci' }).click()
+  await expect(page.getByRole('link', { name: 'Entra', exact: true })).toBeVisible()
+  await page.goto(`/projects/${ID}`)
+  await expect(main.getByRole('heading', { level: 1 })).toBeVisible()
+  await expect(said).toHaveCount(0)
 })
