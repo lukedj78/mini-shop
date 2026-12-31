@@ -1060,6 +1060,7 @@ describe('the assistant’s program', () => {
         ['it', 'Qualcosa di più economico del Vaso a spirale?', {}],
         ['it', 'Qualcosa di più economico del vaso', {}],
         ['it', 'Che cosa costa meno del vaso?', {}],
+        ['it', 'Qualcosa di più economico del vaso, ma non il razzo?', {}],
         ['it', 'Vorrei qualcosa di meno caro del vaso, in meno di 3 ore', { maxPrintMinutes: 180 }],
         ['it', 'Il vaso costa troppo, hai di meglio?', {}],
         ['it', 'Il vaso è troppo caro, c’è altro?', {}],
@@ -1101,6 +1102,10 @@ describe('the assistant’s program', () => {
         ['it', ['Hai qualcosa di simile al vaso?', 'Hai qualcosa di più economico?'], { cheaper: true }],
         ['it', ['Hai qualcosa di simile al vaso?', 'Qualcosa che costa meno?'], { cheaper: true }],
         ['en', ['Anything similar to the vase?', 'Anything cheaper?'], { cheaper: true }],
+        ['en', ['Anything similar to the vase?', 'Do you have anything cheaper?'], { cheaper: true }],
+        ['en', ['Anything similar to the vase?', 'Can you show me something less expensive?'], { cheaper: true }],
+        ['it', ['Hai qualcosa di simile al vaso?', 'Mi mostri qualcosa di meno caro?'], { cheaper: true }],
+        ['it', ['Hai qualcosa di simile al vaso?', 'Vorrei qualcosa di più economico, grazie'], { cheaper: true }],
       ] as const)('%s, %j', (locale, said, input) => {
         expect(talk(locale, ...said)).toEqual(found(locale, input))
       })
@@ -1125,6 +1130,8 @@ describe('the assistant’s program', () => {
           ['it', 'Hai qualcosa di simile al vaso?', 'Hai qualcosa che si stampi in meno di un’ora?'],
           ['it', 'Hai qualcosa di simile al vaso?', 'Qualcosa in meno di un’ora?'],
           ['en', 'Anything similar to the vase?', 'Is there anything under an hour?'],
+          ['en', 'Anything similar to the vase?', 'Do you have something under an hour?'],
+          ['it', 'Hai qualcosa di simile al vaso?', 'Vorrei qualcosa in meno di un’ora'],
         ] as const) expect(talk(locale, similar, another)).toEqual({ toolCalls: [{ name: 'find_projects', input: { locale, maxPrintMinutes: 60 } }] })
         expect(talk('it', 'Hai qualcosa di simile al vaso?', 'Che cosa si stampa in meno di un’ora?')).toEqual({ toolCalls: [{ name: 'find_projects', input: { locale: 'it', maxPrintMinutes: 60 } }] })
         expect(talk('it', 'Hai qualcosa di simile al vaso?', 'Il mio ultimo ordine')).toEqual({ toolCalls: [{ name: 'read_orders', input: { locale: 'it' } }] })

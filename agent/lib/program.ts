@@ -310,7 +310,7 @@ function similarAsked(question: string) {
   // "Can I buy a vase or similar?" is not: there the words before "or" name a project.
   const [, before] = /((?:\S+ )?\S+) (?:o|or) $/.exec(question.slice(0, similar?.index ?? 0)) ?? []
   const besides = before && PAYING.test(question) && !NAMED.some(([words]) => words.test(before))
-  const asked = besides ? null : (similar ?? (buying || aboutOrders(question) ? null : LIKE.exec(question) ?? (HOW_MUCH.test(question) ? null : (LIKE_THAT.exec(question) ?? (named.length === 1 ? cheaperAsked(question) : null)))))
+  const asked = besides ? null : (similar ?? (buying || aboutOrders(question) ? null : LIKE.exec(question) ?? (HOW_MUCH.test(question) ? null : (LIKE_THAT.exec(question) ?? (wantedOf(question, named).length === 1 ? cheaperAsked(question) : null)))))
   if (!asked) return undefined
   // "Besides the vase, anything similar?" names only the model.
   const models = wantedOf(question, named)
@@ -437,9 +437,9 @@ function withUnit(question: string, reply: string) {
 }
 
 /** The words of what goes on with a list of similar projects: "e più economico?", "ma che costi meno di 3 euro", "and in under 3 hours?". */
-const GOING_ON = new Set([...BESIDE, ...REPLY_WORDS, ...'cheap less expensive pricey caro cara cari care costoso costosa costosi economici economiche conveniente convenienti costa costano costino spenda spendendo qualcosa qualcuno something anything any ones are there is ce ne ci hai hanno n s c cè altro altri more tra fra questi these them loro stampi stampa stampino si prints takes take'.split(' ')])
+const GOING_ON = new Set([...BESIDE, ...REPLY_WORDS, ...'cheap less expensive pricey caro cara cari care costoso costosa costosi economici economiche conveniente convenienti costa costano costino spenda spendendo qualcosa qualcuno something anything any ones are there is ce ne ci hai hanno n s c cè altro altri more tra fra questi these them loro stampi stampa stampino si prints takes take do you have got i need want would like can could show find see me mi ne avete avresti avreste cerco cercavo serve mostrami mostri mostrarmi trovami fammi vedere proponimi consigliami puoi potresti some instead invece'.split(' ')])
 /** "Hai qualcosa sotto i 3 euro?" begins again, with the whole catalogue: unless it says it goes on, "e hai qualcosa…", or asks for less than something, "qualcosa di più economico?". */
-const BEGINS = /\b(?:qualcosa|something|anything|any|hai|c['’]è|there)(?!\p{L})/u
+const BEGINS = /\b(?:qualcosa|something|anything|any|hai|avete|c['’]è|there|have|show|find|cerco|vorrei|mostr\p{L}*|trov\p{L}*|fammi)(?!\p{L})/u
 const LESS_THAN_THAT = /\bpi[uù] (?:economic|convenient)|\bmeno (?:car[oaie]|costos)|\bcost\p{L}* meno\b(?! di)|\bcheaper\b(?! than)|\bless (?:expensive|pricey|costly)/u
 /** It names no project, begins no other search and says nothing else. */
 const goesOn = (last: string) =>
