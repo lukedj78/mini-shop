@@ -76,6 +76,11 @@ describe('the assistant’s program', () => {
     ['it', 'Qualcosa di simile al vaso in più di 3 ore', { minPrintMinutes: 181, likeId: 'vaso-a-spirale' }],
     ['en', 'Something like the vase that takes more than 3 hours', { minPrintMinutes: 181, likeId: 'vaso-a-spirale' }],
     ['en', 'Something that takes at least 90 minutes', { minPrintMinutes: 90 }],
+    ['it', 'Qualcosa da più di 3 ore che non abbia bisogno di supporti', { minPrintMinutes: 181 }],
+    ['en', 'Something over 3 hours that does not need supports', { minPrintMinutes: 181 }],
+    ['it', 'Stampe con un tempo superiore alle 3 ore', { minPrintMinutes: 181 }],
+    ['it', 'Stampe superiori a 3 ore', { minPrintMinutes: 181 }],
+    ['it', 'Progetti di durata superiore ai 180 minuti', { minPrintMinutes: 181 }],
   ])('asks for longer prints, %s: «%s»', (locale, question, input) => {
     expect(ask(question, locale).toolCalls).toEqual([{ name: 'find_projects', input: { locale, ...input } }])
   })
@@ -103,6 +108,12 @@ describe('the assistant’s program', () => {
     'Exclude anything over 3 hours',
     'Tranne quelli da più di 3 ore, che cosa consigli?',
     'Più di 3 ore è troppo, cosa mi consigli?',
+    'Più di 3 ore è tanto, cosa mi consigli?',
+    'Più di 3 ore sono tante',
+    'Over 3 hours is a lot, what do you suggest?',
+    'Niente di superiore alle 3 ore',
+    'Più di 3 ore che non ho, cosa mi consigli?',
+    'Over 3 hours that I don’t have, what do you suggest?',
     'More than 3 hours is too long, what do you suggest?',
     'Non ho tempo di aspettare una stampa di più di 3 ore',
     'Non ho voglia di stare ad aspettare per più di 3 ore',
