@@ -438,11 +438,12 @@ function withUnit(question: string, reply: string) {
 
 /** The words of what goes on with a list of similar projects: "e più economico?", "ma che costi meno di 3 euro", "and in under 3 hours?". */
 const GOING_ON = new Set([...BESIDE, ...REPLY_WORDS, ...'cheap less expensive pricey caro cara cari care costoso costosa costosi economici economiche conveniente convenienti costa costano costino spenda spendendo qualcosa qualcuno something anything any ones are there is ce ne ci hai hanno n s c cè altro altri more tra fra questi these them loro stampi stampa stampino si prints takes take'.split(' ')])
-/** "Hai qualcosa sotto i 3 euro?" begins again, with the whole catalogue: unless it says it goes on, "e hai qualcosa…". */
+/** "Hai qualcosa sotto i 3 euro?" begins again, with the whole catalogue: unless it says it goes on, "e hai qualcosa…", or asks for less than something, "qualcosa di più economico?". */
 const BEGINS = /\b(?:qualcosa|something|anything|any|hai|c['’]è|there)(?!\p{L})/u
+const LESS_THAN_THAT = /\bpi[uù] (?:economic|convenient)|\bmeno (?:car[oaie]|costos)|\bcost\p{L}* meno\b(?! di)|\bcheaper\b(?! than)|\bless (?:expensive|pricey|costly)/u
 /** It names no project, begins no other search and says nothing else. */
 const goesOn = (last: string) =>
-  (/^(?:e|ed|ma|and|but)\b/.test(last) || !BEGINS.test(last)) && namedIn(last).length === 0 && (last.match(/[\p{L}\d]+/gu) ?? []).every((word) => GOING_ON.has(word) || /^\d+h?$/.test(word)) && Boolean(spending(last).cheaper || spending(last).limit || bareLimit(last) || printTime(last))
+  (/^(?:e|ed|ma|and|but)\b/.test(last) || LESS_THAN_THAT.test(last) || !BEGINS.test(last)) && namedIn(last).length === 0 && (last.match(/[\p{L}\d]+/gu) ?? []).every((word) => GOING_ON.has(word) || /^\d+h?$/.test(word)) && Boolean(spending(last).cheaper || spending(last).limit || bareLimit(last) || printTime(last))
 
 /** Whether the question is about orders already placed, and not about placing one. */
 const aboutOrders = (question: string) =>
@@ -493,8 +494,8 @@ export function answer({ messages, lastUserMessage, toolResults }: MockModelRequ
   const named = wantedOf(question, namedIn(question)).map(({ id }) => id)
   const time = printTime(last) ?? printTime(question)
   // Like a project asked for by name: that is the question, even if the project was bought or is to be.
-  // The project named in the reply is the one, whatever the question before it named: that one may not be on sale.
-  const chosen = asWritten === last ? undefined : similarAsked(`simile ${last}`)
+  // The project named in a reply, the latest, is the one, whatever the question before it named: that one may not be on sale.
+  const chosen = each.slice(0, -1).map((reply) => similarAsked(`simile ${reply}`)).find(Boolean)
   const inQuestion = similarAsked(question)
   const similar = chosen ? { ...chosen, without: [...chosen.without, ...(inQuestion?.without ?? [])] } : inQuestion
   if (similar) {

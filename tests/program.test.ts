@@ -1098,8 +1098,22 @@ describe('the assistant’s program', () => {
         ['it', ['Hai qualcosa di simile al vaso sotto i 4 euro?', 'E sotto i 3 euro?', 'E in meno di 3 ore?'], { maxPriceCents: 299, maxPrintMinutes: 180 }],
         ['it', ['Hai qualcosa di simile al vaso?', 'E sotto i 3?', 'euro'], { maxPriceCents: 299 }],
         ['en', ['Anything similar to the vase?', 'And cheaper?'], { cheaper: true }],
+        ['it', ['Hai qualcosa di simile al vaso?', 'Hai qualcosa di più economico?'], { cheaper: true }],
+        ['it', ['Hai qualcosa di simile al vaso?', 'Qualcosa che costa meno?'], { cheaper: true }],
+        ['en', ['Anything similar to the vase?', 'Anything cheaper?'], { cheaper: true }],
       ] as const)('%s, %j', (locale, said, input) => {
         expect(talk(locale, ...said)).toEqual(found(locale, input))
+      })
+
+      it('goes on from the project chosen in the reply, not from the one of the question, no longer on sale', () => {
+        const messages = [
+          ['user', 'Hai qualcosa di simile al razzo?'],
+          ['assistant', 'A quale progetto deve somigliare? Dimmi il nome, per esempio Vaso a spirale.'],
+          ['user', 'Il vaso'],
+          ['assistant', 'I più simili sono Paralume a coste e Portapenne esagonale.'],
+          ['user', 'E più economico?'],
+        ].map(([role, text]) => ({ role, text }))
+        expect(answer({ ...request('E più economico?'), messages } as unknown as MockModelRequest)).toEqual(found('it', { cheaper: true }))
       })
 
       it('takes another question for what it is', () => {
