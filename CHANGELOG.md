@@ -1,5 +1,27 @@
 # Versioni
 
+## 1.6.0 — 31 dicembre 2026
+
+Novità:
+
+- La pagina di un progetto dice se è già stato comprato e porta all’ordine (#265).
+- «Aggiungi tutti al carrello» mette nel carrello tutti i preferiti con un pulsante (#267), e dice quale non è più in vendita (#283).
+- L’assistente propone progetti simili che costano meno (#266, #276, #281). Dopo un elenco di progetti simili, «E più economico?» o «E in meno di 3 ore?» cercano tra quelli (#282).
+
+Corretto:
+
+- L’assistente non legge più «più di 3 ore» come «al massimo 3 ore» (#248).
+- Se si chiede il prezzo di due progetti, l’assistente risponde per tutti e due (#256). Capisce altre domande su che cosa comprano gli altri (#246, #274).
+- Se si chiede qualcosa di simile a un progetto non più in vendita, l’assistente domanda a quale (#258). Se un prezzo massimo è scritto senza «euro», chiede se sono euro o ore (#275).
+- Due tocchi su «Invia» non mostrano più l’errore «Scrivi una domanda.» (#254).
+- Se la sessione è finita, «Scarica» ed «Esporta in CSV» lo spiegano (#255).
+- Con il testo ingrandito su un telefono piccolo i titoli restano interi (#253) e la conversazione con l’assistente ha più posto (#257).
+- «1.5» copie nel carrello diventa 2 e non più 15 (#284).
+
+Da sapere prima di aggiornare:
+
+- Ordini, carrelli, preferiti e recensioni restano. Prima di aggiornare conviene copiare la cartella `data/`.
+
 ## 1.5.0 — 30 dicembre 2026
 
 Raccoglie quattro giri di lavoro: le versioni 1.2.0, 1.3.0 e 1.4.0 non sono mai uscite.
