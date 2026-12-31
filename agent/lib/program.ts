@@ -2,7 +2,7 @@ import type { MockModelRequest, MockModelResponse } from 'eve/evals'
 import type { Locale } from '@/i18n/routing'
 import type { PlainOrder, PlainProject } from '@/lib/shop/plain'
 import { COUNT, COUNTS } from './numbers'
-import { affordable, priceAsked, spending, type Spending } from './spending'
+import { affordable, AMOUNT, bareLimit, priceAsked, spending, withItsUnit, type Bare, type Spending } from './spending'
 
 // The assistant's fixed answers. It works as a language model would: it reads the question, asks a tool, and writes
 // from what the tool returned. It never states a fact of its own about a project or an order.
@@ -49,6 +49,7 @@ const TEXT = {
     noneSimilar: 'Non ho progetti simili a quello.',
     noneSimilarWithin: (time: Time) => `Nessun progetto simile si stampa in ${timeAsked('it', time)}.`,
     similarToWhich: 'A quale progetto deve somigliare? Dimmi il nome, per esempio Vaso a spirale.',
+    eurosOrHours: ({ number, half }: Bare) => `Intendi ${number} euro${half ? ' e mezzo' : ''} o ${number} ${number === '1' ? 'ora' : 'ore'}${half ? ' e mezza' : ''} di stampa?`,
     comments: 'Che cosa ne dicono le persone non lo vedo: si legge nella sua pagina.',
     bought: 'Che cosa hanno comprato gli altri non lo vedo: quando si può dire, è scritto nella sua pagina.',
     boughtByOthers: 'Che cosa hanno comprato gli altri non lo vedo. Posso consigliarti un progetto: che cosa cerchi?',
@@ -82,6 +83,10 @@ const TEXT = {
     noneSimilar: 'I have no designs similar to that one.',
     noneSimilarWithin: (time: Time) => `No similar design prints in ${timeAsked('en', time)}.`,
     similarToWhich: 'Similar to which design? Tell me its name, for example Spiral vase.',
+    eurosOrHours: ({ number, half }: Bare) => {
+      const [amount, s] = [`${number}${half ? ' and a half' : ''}`, number === '1' && !half ? '' : 's']
+      return `Do you mean ${amount} euro${s} or ${amount} hour${s} of printing?`
+    },
     comments: 'I can’t see what people say about it: you can read it on its page.',
     bought: 'I can’t see what others bought: when it can be told, it is on its page.',
     boughtByOthers: 'I can’t see what others bought. I can recommend a design: what are you looking for?',
@@ -243,6 +248,19 @@ const AHEAD = /metti|aggiung|togli|carrello|\bcart\b|\badd\b|\bremove\b|applic(?
 const SIMILAR = /\bsimil[ei]\b|somigli|\bsimilar\b/
 /** The same, but only beside a project's name and when nothing is paid or bought: "something like a toy" asks for advice, "an alternative to the card for the vase" how to pay. */
 const LIKE = /\balternativ[ae]\b|\balternatives?\b|\b(something|anything|more|ones?|projects?|designs?) like\b/
+/**
+ * The same in Italian, where "come" is also "how" and "as". Only a request that begins so, "hai qualcosa come il vaso?", and only for the
+ * project itself: "un vaso" is any vase, and "come vaso" is what it is wanted as.
+ */
+const THE_PROJECT = `(?:(?:il |lo |la |l['’]|i |gli |le |quel |quello |quella |quell['’])(?:${NAMED.map(([words]) => words.source).join('|')})|(?:trottola|ingranaggio a sedici|paralume a coste|manopola zigrinata|portapenne esagonale|razzo da|torre degli|vaso a spirale)\\b)`
+const LIKE_THAT = new RegExp(
+  `(?:^|[.,;:!?] ?)(?:(?:ciao|salve|buongiorno|ehi|e|ma|sì|ok|scusa) ?,? ?)*(?:(?:vorrei|voglio|cerco|sto cercando|cercavo|hai|avete|avresti|c['’]è|ci sono|ce n['’]è|esiste|esistono|mi serve|mi servirebbe|mostrami|fammi vedere|trovami|proponimi|consigliami|suggeriscimi|(?:mi )?(?:consigli|suggerisci|proponi|mostri|trovi|fai vedere)|(?:vorrei|voglio) (?:stampare|vedere|trovare|avere)|vendete) )?` +
+    `(?:(?:(?:anche|solo|un|una|uno|degli|dei|qualche) )*(?:qualcosa|qualcos['’]altro|cos[ae]|altr[oi]|progett[oi]|modell[oi]|disegn[oi]|oggett[oi]|niente|nulla|uno|una)(?: d['’]altro)?(?: (?:di )?(?:(?:più|piu|meno|un po['’]?|molto) )*(?!che |si |come )\\p{L}+)?(?: che (?:sia|siano|è))? come ${THE_PROJECT}|(?:uno|una) come ${THE_PROJECT}|come ${THE_PROJECT}.*\\bma (?:più|piu|meno|un po|che |di |con |senza |in |non ))`,
+  'u',
+)
+
+/** What it costs, or how long it takes, is asked of the project named: "un progetto come il vaso quanto costa?". */
+const HOW_MUCH = /\bquant[oa]\b/
 /** Before the name of a project to leave out: "but not the rocket". */
 const EXCEPT = /\b(non|né|don['’]?t|do not|nor|tranne|eccetto|salvo|esclus[oa]|a parte|oltre|senza|not|besides|except|excluding|without|other than|apart from)( \p{L}+['’]?){0,3}\s*$/u
 
@@ -277,7 +295,7 @@ function similarAsked(question: string) {
   // "Can I buy a vase or similar?" is not: there the words before "or" name a project.
   const [, before] = /((?:\S+ )?\S+) (?:o|or) $/.exec(question.slice(0, similar?.index ?? 0)) ?? []
   const besides = before && PAYING.test(question) && !NAMED.some(([words]) => words.test(before))
-  const asked = besides ? null : (similar ?? (buying || aboutOrders(question) ? null : LIKE.exec(question)))
+  const asked = besides ? null : (similar ?? (buying || aboutOrders(question) ? null : LIKE.exec(question) ?? (HOW_MUCH.test(question) ? null : LIKE_THAT.exec(question))))
   if (!asked) return undefined
   const named = namedIn(question)
   // "Besides the vase, anything similar?" names only the model.
@@ -303,7 +321,7 @@ const ONESELF =
 const AN_ORDER = /\bordin[ei]\b|\b(the|an|this|that|your|last|latest|which|what) orders?\b|\border(s|ed)? \d/
 /** Other people, wherever the question names them: "gli altri cosa comprano?", "cosa hanno comprato?", "what do people usually buy?". */
 const OTHERS =
-  /\b(altri(?! (progett|ordin|acquist))|altre persone|le altre(?! )|gente|persone|client[ei]|utenti|tutti(?! (i|gli|quelli)\b)|qualcuno|nessuno|(qualcun|nessun) altro|chi (altro |altri )?(lo |la |l['’])?(ha (\p{L}+ )?(comprat|acquistat|ordinat|pres|scelt)[oaie]|compra|acquista|ordina|prende|sceglie)|da chi|da (molt|tant|poch|parecch)[ieh]+(?! (giorn|settiman|mes|temp|or[ae]|ann|minut|second|istant|attim))|others|people|(any|some|every|no)(one|body)|customers?|buyers|users|shoppers|who(['’]s|['’]ve)?( \p{L}+){0,2} (buys?|bought|orders?|ordered|purchased?))\b|\bhanno (\p{L}+ )?(comprat|acquistat|ordinat)|\b(compr|acquist|ordin)ano\b/u
+  /\b(altri(?! (progett|ordin|acquist))|altre persone|le altre(?! )|gente|persone|client[ei]|utenti|tutti(?! (i|gli|quelli)\b)|qualcuno|nessuno|(qualcun|nessun) altro|chi (altro |altri )?(lo |la |l['’])?(ha (\p{L}+ )?(comprat|acquistat|ordinat|pres|scelt)[oaie]|compra|acquista|ordina|prende|sceglie)|da chi|by ((so|quite|very|too|not) )?(many|lots|most(?= people| customers| buyers|[?.!]|$)|several|a lot|a few|few|plenty)(?! (days?|hours?|minutes?|weeks?|months?|years?|times?))|da (molt|tant|poch|parecch)[ieh]+(?! (giorn|settiman|mes|temp|or[ae]|ann|minut|second|istant|attim))|(many|few|lots|several) (have |has )?(already |ever |really |also )?(bought|buy|purchased?|ordered)(?= (it|the|this|that|a|an|these|those|one|them)|[?.!]|$)|others|people|(any|some|every|no)(one|body)|customers?|buyers|users|shoppers|who(['’]s|['’]ve)?( \p{L}+){0,2} (buys?|bought|orders?|ordered|purchased?))\b|\bhanno (\p{L}+ )?(comprat|acquistat|ordinat)|\b(compr|acquist|ordin)ano\b/u
 /** Whom one asks about a purchase of one's own, not who bought: "qualcuno mi sa dire dov'è…". */
 const SERVICE = new RegExp(
   [
@@ -333,7 +351,7 @@ const PAID_BY_OTHERS = new RegExp(
 const PAID = /\b(ha |hanno |stat[oaie] )?(pagat[oaie]|speso)\b|\b(paid|spent|pay|spend)\b/g
 /** What is bought in general, by nobody in particular: "cosa si compra con il vaso?", "what's usually bought with the vase?", "il più comprato". */
 const IN_GENERAL =
-  /\bdi solito\b|\bspesso\b|\bquante volte\b|\bhow many times\b|\bhow often\b|\binsieme\b|\b(viene|vengono) (\p{L}+ )?(comprat|acquistat|ordinat)|\b(cosa|cos['’]altro|che|quale|quali)\b.*\b(comprat|acquistat|ordinat)[oaie] con (il|lo|la|i|gli|le|un|una|l['’])|\bsi (compra|acquista|ordina)\b.*\bcon (il|lo|la|un|una|l['’])(?! ?carta)|\bcon (il|lo|la|un|una|l['’])(?! ?carta).*\bsi (compra|acquista|ordina)\b|\bpi[uù] (comprat|acquistat|ordinat)|\bordinat[ie] (per|dal)\b|\busually\b|\boften\b|\btogether\b|\b(what|which)\b.*\b(bought|purchased|ordered) with (the|a|an)\b|\bmost (often )?(bought|purchased|ordered)\b|\bordered by\b/u
+  /\bdi solito\b|\bspesso\b|\bquante volte\b|\bhow many times\b|\bhow often\b|\binsieme\b|\b(viene|vengono) (\p{L}+ )?(comprat|acquistat|ordinat)|\b(cosa|cos['’]altro|che|quale|quali)\b.*\b(comprat|acquistat|ordinat)[oaie] con (il|lo|la|i|gli|le|un|una|l['’])|\bsi (compra|acquista|ordina)\b.*\bcon (il|lo|la|un|una|l['’])(?! ?carta)|\bcon (il|lo|la|un|una|l['’])(?! ?carta).*\bsi (compra|acquista|ordina)\b|\bpi[uù] (comprat|acquistat|ordinat)|\bordinat[ie] (per|dal)\b|\busually\b|\boften\b|\btogether\b|\b(what|which)\b.*\b(bought|purchased|ordered) with (the|a|an)\b|\bmost (often )?(bought|purchased|ordered)\b|\b(bought|purchased|ordered) (a lot|much|(so |very )?many times|several times)\b|\bordered by\b/u
 /** The purchase of a day, its price, a parcel on its way: of the person asking, even with "insieme" or "with the" beside it. */
 const UNSAID = /\ba che punto\b|\bche fine\b|\bwhat happened\b|\bdov['’]|\barriv|\bspedi|\bconsegn|\bieri\b|\bscors[oa]\b|\bcost(at|av)[oaie]\b|\bcost\b|\bprezzo aveva\b|\bstato d|\bpartit[oaie]\b|\bscont|\bwhere\b|\bhow much\b|\bstatus\b|\bdiscount|\bdeliver|\bship|\byesterday\b|\blast (week|month)\b/
 /** "Cosa compra la gente?", "what do people buy?": the same words also ask the assistant to buy. */
@@ -373,23 +391,72 @@ const BESIDE = new Set(
 const isName = (reply: string) =>
   NAMED.some(([words]) => words.test(reply)) && (reply.match(/[\p{L}\d]+/gu) ?? []).every((word) => BESIDE.has(word) || /^\d+h?$/.test(word) || NAMED.some(([words]) => words.test(word)))
 
+/** The assistant's own question about a number without a unit, in either language. */
+const EUROS_OR_HOURS = /^(Intendi|Do you mean) .+ (di stampa|of printing)\?$/
+const REPLY_WORDS = new Set(
+  `euro euros eur cent cents centesimi prezzo price soldi money costo cost spesa spendere ora ore hour hours h tempo time minuto minuti minute minutes min mezz un una uno an one half a mezza mezzo quarto quarter
+  intendo intendevo dico dicevo parlo parlavo volevo voglio vorrei dire direi sono era è it i m mean meant want say in di del of the il le lo l gli per stampa printing print quello quella that
+  primo prima first secondo seconda second entrambi entrambe both tutti due ovviamente certo sure
+  grazie favore please thanks thank you sì si yes ok certo non no not ma but scusa sorry e and o or sotto under below al ai massimo max at most up to meno less than fino solo only circa about ${Object.keys(COUNTS).join(' ')}`.split(/\s+/),
+)
+const MONEY = /€|\b(?:euros?|eur|cent|cents|centesimi|prezzo|price|soldi|money|costo?|spesa|spendere|prim[oa]|first|entramb[ei]|both)\b/
+const HOURS_OR_MINUTES = /\b(?:or[ae]|hours?|tempo|time|second[oa]?|entramb[ei]|both)\b|\b\d*h\b|(\bminut[oi]|\bminutes?\b|\bmin\b)/
+/** The question with what the reply says its number is: "euro", "3 ore", "al massimo 2 euro". Undefined when the reply is another question. */
+function withUnit(question: string, reply: string) {
+  const bare = bareLimit(question)
+  if (!bare || !(reply.match(/[\p{L}\d]+/gu) ?? []).every((word) => REPLY_WORDS.has(word) || /^\d+h?$/.test(word))) return undefined
+  // "Not hours, euros": what is refused goes first. "3 euro o 3 ore" is no answer: the question is asked again.
+  const said = reply.replace(/€ ?(\d+(?:[.,]\d+)?)/g, '$1 euro').replace(/\b(?:non|no|not)(?: (?:in|le|gli|di|the|of|sono|è))* (?:euros?|or[ae]|hours?|minut\p{L}+|prezzo|price|tempo|time)\b/gu, '')
+  const money = MONEY.test(said)
+  const hours = HOURS_OR_MINUTES.exec(said)
+  if (!money && !hours) return undefined
+  if (money && hours && / (?:o|or) /.test(said)) return question
+  const [before, after] = [question.slice(0, bare.at), question.slice(bare.end)]
+  const [time] = times(said)
+  const itsTime = hours && (time ? said.slice(time.at, time.end) : withItsUnit(bare, hours[1] ? 'minuti' : 'ore'))
+  if (!money) return `${before}${itsTime}${after}`
+  const andTime = itsTime ? `, in meno di ${itsTime}` : ''
+  // "Al massimo 3 euro" says how it is meant: not as in "sotto i 3".
+  if (spending(said).limit) return `${before}${after}, ${itsTime ? said.replace(itsTime, '') : said}${andTime}`
+  const [amount] = [...said.matchAll(AMOUNT)]
+  return `${before}${amount?.[0] ?? withItsUnit(bare, 'euro')}${after}${andTime}`
+}
+
 /** Whether the question is about orders already placed, and not about placing one. */
 const aboutOrders = (question: string) =>
   !AHEAD.test(question) &&
   (PAST.test(question) || (ORDERS.test(question) && (orderNumber(question) !== undefined || TELL.test(question) || !BUY.test(question))))
 
-export function answer({ messages, userMessages, lastUserMessage, toolResults }: MockModelRequest): MockModelResponse {
+/** How many replies in a row are read back to the question they go on with. */
+const MOST_REPLIES = 3
+
+export function answer({ messages, lastUserMessage, toolResults }: MockModelRequest): MockModelResponse {
   const locale: Locale = messages.findLast(({ text }) => /"locale":\s*"(it|en)"/.test(text))?.text.match(/"locale":\s*"(it|en)"/)?.[1] === 'en' ? 'en' : 'it'
   const t = TEXT[locale]
   const asked = messages.findLastIndex(({ role }) => role === 'user')
   // One space at most, and no more than the box takes: the patterns read a question, not a book.
   const plain = (text = '') => text.toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 500)
-  const last = plain(lastUserMessage ?? '')
-  // The reply to "Similar to which design?" goes on with the question before it, with the time it may have named.
-  const wasAskedWhich = messages.slice(0, asked).findLast(({ role }) => role === 'assistant')?.text.includes(t.similarToWhich)
   // Every message comes with one that only says the language of the page.
-  const before = userMessages.filter((text) => !/"locale":/.test(text)).at(-2)
-  const asWritten = wasAskedWhich && before && isName(last) ? `${plain(before)} ${last}` : last
+  const said = messages.flatMap(({ role, text }, at) => (role === 'user' && !/"locale":/.test(text) ? [at] : []))
+  /** The last message, and the question it goes on with when it is the reply to one of the assistant's: with the time or the price that one named. */
+  const read = (back = 0): { last: string; asWritten: string } => {
+    const at = said.at(-1 - back)
+    const last = plain(back === 0 ? lastUserMessage ?? '' : messages[at ?? 0]?.text)
+    const reply = messages.slice(0, at).findLast(({ role }) => role === 'assistant')?.text ?? ''
+    if (back < MOST_REPLIES && said.length > back + 1) {
+      if (reply.includes(t.similarToWhich) && isName(last)) return { last, asWritten: `${read(back + 1).asWritten}, ${last}` }
+      if (EUROS_OR_HOURS.test(reply)) {
+        const before = read(back + 1)
+        // The number may be in the reply to "Similar to which design?", which ends the question.
+        const inLast = withUnit(before.last, last)
+        if (inLast) return { last: inLast, asWritten: `${before.asWritten.slice(0, -before.last.length)}${inLast}` }
+        const asWritten = withUnit(before.asWritten, last)
+        if (asWritten) return { last: before.last, asWritten }
+      }
+    }
+    return { last, asWritten: last }
+  }
+  const { last, asWritten } = read()
   const question = withoutOthersBuying(asWritten)
   const whatTheyBought = question !== asWritten && [WHAT, HOW_MANY, PAID_BY_OTHERS].some((asks) => asks.test(asWritten)) && !REVIEWS.test(question)
   // Tool results of earlier questions are still in the conversation: only those after the last question count.
@@ -397,21 +464,30 @@ export function answer({ messages, userMessages, lastUserMessage, toolResults }:
 
   const named = wantedOf(question, namedIn(question)).map(({ id }) => id)
   const time = printTime(last) ?? printTime(question)
-  // What the reply to "Similar to which design?" says goes before what was said earlier.
-  const spent = { ...spending(question), ...spending(last) }
   // Like a project asked for by name: that is the question, even if the project was bought or is to be.
   // The project named in the reply is the one, whatever the question before it named: that one may not be on sale.
   const chosen = asWritten === last ? undefined : similarAsked(`simile ${last}`)
   const inQuestion = similarAsked(question)
   const similar = chosen ? { ...chosen, without: [...chosen.without, ...(inQuestion?.without ?? [])] } : inQuestion
   if (similar) {
+    const bare = bareLimit(last) ?? bareLimit(question)
+    if (bare && !bare.unit && !spending(last).limit) return { text: t.eurosOrHours(bare) }
+    // Twice: "che costi meno di 3 e si stampi in meno di 2".
+    const settle = (text: string, again = true): string => {
+      const each = bareLimit(text)
+      const settled = each?.unit ? `${text.slice(0, each.at)}${withItsUnit(each, each.unit)}${text.slice(each.end)}` : text
+      return again && settled !== text ? settle(settled, false) : settled
+    }
+    const printing = printTime(settle(last)) ?? printTime(settle(question))
+    // What the reply to "Similar to which design?" says goes before what was said earlier.
+    const spent = { ...spending(settle(question)), ...spending(settle(last)) }
     if (result?.name === 'show_project') return { text: t.howToGet }
-    if (!result) return { toolCalls: [{ name: 'find_projects', input: { locale, ...within(time), ...affordable(spent), likeId: similar.likeId } }] }
+    if (!result) return { toolCalls: [{ name: 'find_projects', input: { locale, ...within(printing), ...affordable(spent), likeId: similar.likeId } }] }
     const found = result.output as { projects: PlainProject[]; notOnSale?: true }
     if (found.notOnSale) return { text: t.similarToWhich }
     const projects = found.projects.filter(({ id }) => !similar.without.includes(id))
-    if (projects.length === 0 && (spent.cheaper || spent.limit)) return { text: t.noneSimilarFor(spent, time) }
-    if (projects.length === 0) return { text: time ? t.noneSimilarWithin(time) : t.noneSimilar }
+    if (projects.length === 0 && (spent.cheaper || spent.limit)) return { text: t.noneSimilarFor(spent, printing) }
+    if (projects.length === 0) return { text: printing ? t.noneSimilarWithin(printing) : t.noneSimilar }
     return { text: t.similar(projects.map(({ name }) => name), spent), toolCalls: projects.map(({ id }) => ({ name: 'show_project', input: { locale, id } })) }
   }
 

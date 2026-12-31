@@ -1,5 +1,5 @@
 import type { Locale } from '@/i18n/routing'
-import { COUNT, COUNTS } from './numbers'
+import { COUNT, COUNTS, NUMBER } from './numbers'
 
 // What a person wants to spend on something similar to a project, read from their question.
 
@@ -12,7 +12,7 @@ const TENS: Record<string, number> = {
 }
 const EURO = '(?:€|eur(?:o|os)?\\b)'
 /** "3 euro", "2,45 €", "€3", "euro 3", "due euro e mezzo", "2 euro e cinquanta", "80 centesimi". */
-const AMOUNT = new RegExp(
+export const AMOUNT = new RegExp(
   [
     `(?<![\\d.,])\\b(?<count>${COUNT}) ?${EURO}(?: (?:e|and) (?:(?<cents>\\d{1,2}|${Object.keys(TENS).join('|')})\\b(?! ?(?:min|or[ae]|h\\b|hour))|(?<half>mezzo|a half)\\b))?`,
     `(?:€|\\beur(?:o|os)?\\b) ?(?<after>\\d+(?:[.,]\\d{1,2})?)(?![.,]?\\d)`,
@@ -121,6 +121,59 @@ export function spending(asked: string): Spending {
   }
   const cheaper = CHEAPER.test(rest) || TOO_DEAR.test(rest) || NOT_SO_DEAR.test(rest)
   return { ...(cheaper && { cheaper }), ...(limit && { limit }) }
+}
+
+/** A number that ends there, or before a word that says nothing of what it counts: not "3 projects", "3 or 4 hours" nor "two and a half hours". */
+const BARE = new RegExp(
+  `(?<![\\d.,€\\p{L}]|€ )(?<count>${NUMBER})(?<half> e mezz[ao]| and a half)?(?=\\s*$|\\s*[?!;:)]|\\s*[.,](?!\\d|\\s*(?:${NUMBER})(?!\\p{L}))|\\s+(?:e|ed|ma|però|and|but|che|that|which|al massimo|massimo|max|maximum|tops|o meno|or less|at most|a copia|each|grazie|per favore|please|thanks|simil\\p{L}*|like|come|qualcosa|something)(?!\\p{L})(?! (?:mezz|a half|half|a quarter|un quarto|(?:three|tre) quart|\\d)))`,
+  'gu',
+)
+const SOMETHING_SIMILAR = /simil|somigli|\blike\b|\bcome\b|alternativ|\bpi[uù] |\b(?:meno|less|cheaper|smaller|faster|quicker|qualcosa|niente|nulla|something|anything|nothing|progett[oi]|projects?|designs?|prints?)\b/
+/** How old, how big, how many, how it prints or is rated: not what to spend or how long to wait. */
+const NOT_A_LIMIT =
+  /\b(?:bambin|ragazz|figli|nipot|ann[oi]\b|età|kid|child|toddler|baby|babies|year|age[ds]?\b|person|people|alt[oaie]\b|altezz|larg|lung|profond|grand|misur|diametr|pes[oaie]\b|tall\b|wide\b|long\b|deep\b|big\b|high\b|height|width|size|weigh|strat[oi]\b|layer|spessor|ugell|nozzle|colou?r|vot[oi]\b|stell|rate|rating|star|livell|level|difficolt|copi|pezz|servono|servirebber|(?:me )?ne\b)/
+const OF_MONEY = /\b(?:cost(?!e\b)|spend|spes[ae]\b|prezz|pric|budget|pag(?!in)|pay)/
+/** "Che si stampi in meno di", "that takes", "tempo massimo". Not "something to print", nor "any prints". */
+const OF_TIME = /\b(?:(?:si|che|ci|that|which|it|can) (?:stamp|print|dur|tak|mett|impieg)\p{L}*|tempo|time)((?: \p{L}+)*)$/u
+
+export type Bare = { number: string; half: boolean; at: number; end: number; unit?: 'euro' | 'ore' }
+
+/**
+ * The limit said without its unit, "sotto i 3", and the unit when the question tells it: from the nearest word, or from
+ * the cents of a price. Only what is surely a limit on something similar: a number in doubt is left alone, as any other.
+ */
+export function bareLimit(asked: string): Bare | undefined {
+  // "Budget: 3" is one thing. The same length, so that the places stay.
+  const question = asked.replace(/(?<=\b(?:budget|massim[oa]|max|maximum|prezzo|price|spesa|tempo|time)):/g, ' ')
+  // With the price said, only a time may still be missing its unit.
+  const priced = Boolean(spending(question).limit)
+  for (const match of [...question.matchAll(BARE)].slice(0, MOST)) {
+    const { count: number, half } = match.groups!
+    const at = match.index
+    const end = at + match[0].length
+    if (!spending(`${priced ? question.slice(0, at).split(PART).at(-1) : question.slice(0, at)}${number} euro${question.slice(end)}`).limit) continue
+    const part = question.slice(0, at).split(PART).at(-1)!
+    const link = UNDER.exec(part) ?? UP_TO.exec(part) ?? OVER.exec(part)
+    const said = part.slice(0, link?.index).trim()
+    const cents = /[.,]\d\d$/.test(number!)
+    const ofTime = OF_TIME.exec(said)
+    const isTime = ofTime && !OF_MONEY.test(ofTime[1]!)
+    if (priced && !(isTime && link)) continue
+    const ofMoney = OF_MONEY.test(part) || /\bcheaper than\b/.test(part)
+    const alone = said === '' || /^(?:e|ma|and|but|non|not|no|in|per|for|al|ai|ma non|che sia|che siano|that is|that['’]s)$/.test(said)
+    if (NOT_A_LIMIT.test(said) || !(alone || ofMoney || ofTime || cents || (link && SOMETHING_SIMILAR.test(said)))) continue
+    // "With 3" may be so many people.
+    if (!link && !ofMoney && !cents && !OR_LESS.test(question.slice(end))) continue
+    return { number: number!, half: Boolean(half), at, end, unit: isTime ? 'ore' : cents || ofMoney ? 'euro' : undefined }
+  }
+  return undefined
+}
+
+/** The amount with its unit, as people write it: "3 euro e mezzo", "2 ore e 30 minuti" for "2,30". */
+export function withItsUnit({ number, half }: Bare, unit: 'euro' | 'ore' | 'minuti') {
+  const [, hours, minutes] = (unit === 'ore' && /^(\d+),([0-5]\d)$/.exec(number)) || []
+  if (hours) return `${hours} ore e ${minutes} minuti`
+  return `${number} ${unit}${half ? (unit === 'euro' ? ' e mezzo' : ' e mezza') : ''}`
 }
 
 /** What the catalogue is asked for: under 3 euros is 2.99 or less. */
