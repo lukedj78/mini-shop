@@ -1099,6 +1099,12 @@ describe('the assistant’s program', () => {
         const hello = answer(request('Ciao'))
         expect(talk('it', 'Quanto costa il vaso?', 'E più economico?')).toEqual(hello)
         expect(talk('it', 'Hai qualcosa di simile al vaso?', 'Grazie')).toEqual(hello)
+        expect(talk('it', 'Hai qualcosa di simile al vaso?', 'C’è qualcosa sotto i 3 euro?')).toEqual(hello)
+        for (const [locale, similar, another] of [
+          ['it', 'Hai qualcosa di simile al vaso?', 'Hai qualcosa che si stampi in meno di un’ora?'],
+          ['it', 'Hai qualcosa di simile al vaso?', 'Qualcosa in meno di un’ora?'],
+          ['en', 'Anything similar to the vase?', 'Is there anything under an hour?'],
+        ] as const) expect(talk(locale, similar, another)).toEqual({ toolCalls: [{ name: 'find_projects', input: { locale, maxPrintMinutes: 60 } }] })
         expect(talk('it', 'Hai qualcosa di simile al vaso?', 'Che cosa si stampa in meno di un’ora?')).toEqual({ toolCalls: [{ name: 'find_projects', input: { locale: 'it', maxPrintMinutes: 60 } }] })
         expect(talk('it', 'Hai qualcosa di simile al vaso?', 'Il mio ultimo ordine')).toEqual({ toolCalls: [{ name: 'read_orders', input: { locale: 'it' } }] })
       })

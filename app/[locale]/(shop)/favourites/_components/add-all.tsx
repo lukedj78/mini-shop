@@ -15,11 +15,11 @@ export function AddAll({ projects }: { projects: { id: string; name: string }[] 
   const [adding, start] = useTransition()
   const addAll = async () => {
     goneNotice.clear()
-    const answer = await addFavourites(projects.map(({ id }) => id))
+    const answer = await addFavourites(projects)
     // The cart is opening. Otherwise nothing was left to add: the reason is said here, by name.
-    const names = projects.filter(({ id }) => answer?.gone.includes(id)).map(({ name }) => name)
-    names.forEach(goneNotice.add)
-    if (names.length > 0) announce(names.map((name) => tCatalogue('gone', { name })).join(' '))
+    const gone = answer?.gone ?? []
+    gone.forEach(goneNotice.add)
+    if (gone.length > 0) announce(gone.map((name) => tCatalogue('gone', { name })).join(' '))
   }
   return (
     <Button variant="outline" pending={adding} onClick={() => start(addAll)}>

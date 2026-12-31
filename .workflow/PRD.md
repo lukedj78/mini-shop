@@ -189,7 +189,7 @@ Gli agenti sono tre, con permessi diversi:
   - Acceptance: nella pagina «Preferiti» un pulsante aggiunge al carrello una copia di ogni progetto segnato.
   - Acceptance: i progetti già nel carrello non si aggiungono di nuovo: le loro copie restano quelle.
   - Acceptance: dopo si apre il carrello, dove un avviso dice quanti progetti sono stati aggiunti e quanti c'erano già. (Scelto dagli agenti: «Ricompra» fa lo stesso.)
-  - Acceptance: se un preferito è uscito dalla vendita mentre la pagina era aperta, l'avviso dice quanti non sono stati aggiunti. Se non ne resta nessuno, la pagina dice quali. (Scelto dagli agenti, #283.)
+  - Acceptance: se un preferito è uscito dalla vendita mentre la pagina era aperta, l'avviso dice quale non è stato aggiunto. Se non ne resta nessuno, lo dice la pagina dei preferiti. (Scelto dagli agenti, #283.)
   - Acceptance: il pulsante c'è da due preferiti in su. Quando sono già tutti nel carrello, al suo posto una frase lo dice, con il collegamento al carrello. (Scelto dagli agenti.)
   - Acceptance: funziona senza account. I preferiti restano segnati e il codice sconto nel carrello resta. (Scelto dagli agenti.)
 

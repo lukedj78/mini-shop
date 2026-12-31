@@ -23,6 +23,6 @@ describe('favourites', () => {
   })
 
   it('tells what left the sale while the page was open from what is no longer marked', () => {
-    expect(goneAmong(['vaso', 'razzo', 'torre'], ['vaso', 'razzo', 'old'], [{ id: 'razzo' }, { id: 'torre' }])).toEqual(['vaso'])
+    expect(goneAmong([{ id: 'vaso' }, { id: 'razzo' }, { id: 'torre' }], ['vaso', 'razzo', 'old'], [{ id: 'razzo' }, { id: 'torre' }])).toEqual([{ id: 'vaso' }])
   })
 })

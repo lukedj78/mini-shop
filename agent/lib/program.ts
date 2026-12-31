@@ -435,10 +435,13 @@ function withUnit(question: string, reply: string) {
   return `${before}${amount?.[0] ?? withItsUnit(bare, 'euro')}${after}${andTime}`
 }
 
-/** What goes on with a list of similar projects: "e più economico?", "ma che costi meno di 3 euro", "and in under 3 hours?". It names no project, and says nothing else. */
+/** The words of what goes on with a list of similar projects: "e più economico?", "ma che costi meno di 3 euro", "and in under 3 hours?". */
 const GOING_ON = new Set([...BESIDE, ...REPLY_WORDS, ...'cheap less expensive pricey caro cara cari care costoso costosa costosi economici economiche conveniente convenienti costa costano costino spenda spendendo qualcosa qualcuno something anything any ones are there is ce ne ci hai hanno n s c cè altro altri more tra fra questi these them loro stampi stampa stampino si prints takes take'.split(' ')])
+/** "Hai qualcosa sotto i 3 euro?" begins again, with the whole catalogue: unless it says it goes on, "e hai qualcosa…". */
+const BEGINS = /\b(?:qualcosa|something|anything|any|hai|c['’]è|there)(?!\p{L})/u
+/** It names no project, begins no other search and says nothing else. */
 const goesOn = (last: string) =>
-  namedIn(last).length === 0 && (last.match(/[\p{L}\d]+/gu) ?? []).every((word) => GOING_ON.has(word) || /^\d+h?$/.test(word)) && Boolean(spending(last).cheaper || spending(last).limit || bareLimit(last) || printTime(last))
+  (/^(?:e|ed|ma|and|but)\b/.test(last) || !BEGINS.test(last)) && namedIn(last).length === 0 && (last.match(/[\p{L}\d]+/gu) ?? []).every((word) => GOING_ON.has(word) || /^\d+h?$/.test(word)) && Boolean(spending(last).cheaper || spending(last).limit || bareLimit(last) || printTime(last))
 
 /** Whether the question is about orders already placed, and not about placing one. */
 const aboutOrders = (question: string) =>

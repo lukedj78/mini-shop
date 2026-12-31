@@ -110,7 +110,6 @@
     "checkout": "Go to payment",
     "favourites": "{added, plural, =0 {Your favourites were all in the cart already.} one {# design added from your favourites.} other {# designs added from your favourites.}}",
     "favouritesThere": "{count, plural, one {# was there already: its copies haven’t changed.} other {# were there already: their copies haven’t changed.}}",
-    "favouritesGone": "{count, plural, one {# is no longer for sale and was not added.} other {# are no longer for sale and were not added.}}",
     "again": "The designs of order {number} are in the cart, at today’s prices.",
     "againGone": "{names} {count, plural, one {is no longer for sale and was not added} other {are no longer for sale and were not added}}.",
     "againFull": "At the maximum of 99 copies, so not all were added: {names}."

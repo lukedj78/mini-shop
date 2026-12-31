@@ -116,7 +116,7 @@ test('a heart pressed before the answer about another one does not take its noti
   await expect(notice).toHaveCount(0)
 })
 
-test('adding them all says how many left the sale meanwhile, or which when none is left', ALONE, async ({ page }) => {
+test('adding them all says which left the sale meanwhile, in the cart or here when none is left', ALONE, async ({ page }) => {
   const all = page.getByRole('main').getByRole('button', { name: 'Aggiungi tutti al carrello' })
   await page.goto('/')
   for (const name of ['Trottola', 'Razzo da scrivania']) await page.getByRole('button', heart(name)).click()
@@ -132,9 +132,20 @@ test('adding them all says how many left the sale meanwhile, or which when none 
   await page.goto('/favourites')
   await goneAtNextPress(page, ['trottola'])
   await all.click()
-  await expect(page).toHaveURL('/cart?favourites=1&there=0&gone=1')
+  await expect(page).toHaveURL('/cart?favourites=1&there=0')
   await expect(page.getByRole('main').getByText('1 progetto aggiunto dai preferiti.')).toBeVisible()
-  await expect(page.getByRole('status').filter({ hasText: '1 non è più in vendita e non è stato aggiunto.' })).toBeAttached()
+  await expect(page.getByRole('status').filter({ hasText: 'Trottola non è più in vendita e non è stato aggiunto.' })).toBeAttached()
+  await page.unrouteAll()
+
+  // Not said again the next time, when nothing has gone: the spinning top is back.
+  await page.goto('/')
+  await page.getByRole('button', heart('Vaso a spirale')).click()
+  await expect(page.getByRole('link', { name: 'Preferiti 3' })).toBeVisible()
+  await page.goto('/favourites')
+  await all.click()
+  await expect(page).toHaveURL('/cart?favourites=2&there=1')
+  await expect(page.getByRole('main').getByText('2 progetti aggiunti dai preferiti.')).toBeVisible()
+  await expect(page.getByRole('main').getByText('non è più in vendita')).toHaveCount(0)
 })
 
 test('on a small phone the favourites open from the catalogue', async ({ page }) => {
