@@ -904,20 +904,20 @@ describe('the assistant’s program', () => {
       })
     })
 
-    describe('with a number that has no unit (#275)', () => {
-      /** The last answer of a conversation in which the assistant only asks. */
-      const talk = (locale: 'it' | 'en', ...questions: string[]) => {
-        const messages: { role: string; text: string }[] = []
-        let last = answer(request(''))
-        questions.forEach((question, at) => {
-          messages.push({ role: 'user', text: `{"locale": "${locale}"}` }, { role: 'user', text: question })
-          last = answer({ messages, userMessages: questions.slice(0, at + 1), lastUserMessage: question, toolResults: [] } as unknown as MockModelRequest)
-          messages.push({ role: 'assistant', text: last.text ?? '' })
-        })
-        return last
-      }
-      const found = (locale: 'it' | 'en', input: object) => ({ toolCalls: [{ name: 'find_projects', input: { locale, likeId: VASE, ...input } }] })
+    /** The last answer of a conversation: what the tools find is not in it. */
+    const talk = (locale: 'it' | 'en', ...questions: string[]) => {
+      const messages: { role: string; text: string }[] = []
+      let last = answer(request(''))
+      questions.forEach((question, at) => {
+        messages.push({ role: 'user', text: `{"locale": "${locale}"}` }, { role: 'user', text: question })
+        last = answer({ messages, userMessages: questions.slice(0, at + 1), lastUserMessage: question, toolResults: [] } as unknown as MockModelRequest)
+        messages.push({ role: 'assistant', text: last.text ?? '' })
+      })
+      return last
+    }
+    const found = (locale: 'it' | 'en', input: object) => ({ toolCalls: [{ name: 'find_projects', input: { locale, likeId: VASE, ...input } }] })
 
+    describe('with a number that has no unit (#275)', () => {
       it.each([
         ['it', 'Qualcosa di simile al Vaso a spirale sotto i 3?', 'Intendi 3 euro o 3 ore di stampa?'],
         ['it', 'Simile al vaso, massimo 3', 'Intendi 3 euro o 3 ore di stampa?'],
@@ -1052,6 +1052,89 @@ describe('the assistant’s program', () => {
       it('takes another question for what it is', () => {
         expect(talk('it', 'Simile al vaso sotto i 3', 'Quanto costa la trottola in euro?')).toEqual({ toolCalls: [{ name: 'find_projects', input: { locale: 'it' } }] })
         expect(talk('it', 'Simile al vaso sotto i 3', 'Il mio ultimo ordine')).toEqual({ toolCalls: [{ name: 'read_orders', input: { locale: 'it' } }] })
+      })
+    })
+
+    describe('and costs less than it (#281)', () => {
+      it.each([
+        ['it', 'Qualcosa di più economico del Vaso a spirale?', {}],
+        ['it', 'Qualcosa di più economico del vaso', {}],
+        ['it', 'Che cosa costa meno del vaso?', {}],
+        ['it', 'Qualcosa di più economico del vaso, ma non il razzo?', {}],
+        ['it', 'Vorrei qualcosa di meno caro del vaso, in meno di 3 ore', { maxPrintMinutes: 180 }],
+        ['it', 'Il vaso costa troppo, hai di meglio?', {}],
+        ['it', 'Il vaso è troppo caro, c’è altro?', {}],
+        ['it', 'Il vaso costa troppo, hai qualcosa di più economico?', {}],
+        ['it', 'Il vaso è troppo caro, ne hai uno più economico?', {}],
+        ['it', 'Il vaso costa troppo, c’è qualcosa che costa meno?', {}],
+        ['en', 'The vase is too expensive, anything cheaper?', {}],
+        ['en', 'The vase is too expensive, do you have a cheaper one?', {}],
+        ['en', 'Something cheaper than the spiral vase?', {}],
+        ['en', 'What costs less than the vase?', {}],
+        ['en', 'The vase is too expensive, anything else?', {}],
+      ] as const)('%s, %s', (locale, question, input) => {
+        expect(ask(question, locale)).toEqual({ toolCalls: [{ name: 'find_projects', input: { locale, cheaper: true, likeId: 'vaso-a-spirale', ...input } }] })
+      })
+
+      it.each([
+        ['it', 'Il razzo è più economico del vaso?'],
+        ['it', 'Il paralume costa meno del vaso?'],
+        ['it', 'Quanto è più economico del vaso?'],
+        ['it', 'Il vaso è caro, c’è in un altro colore?'],
+        ['it', 'Il vaso costa troppo'],
+        ['en', 'Is the rocket cheaper than the vase?'],
+      ] as const)('is not asked for with «%s, %s»', (locale, question) => {
+        expect(ask(question, locale)).toEqual({ toolCalls: [{ name: 'find_projects', input: { locale } }] })
+      })
+    })
+
+    describe('when the next question goes on (#282)', () => {
+      it.each([
+        ['it', ['Hai qualcosa di simile al vaso?', 'E più economico?'], { cheaper: true }],
+        ['it', ['Hai qualcosa di simile al vaso?', 'Ma che costi meno di 3 euro'], { maxPriceCents: 299 }],
+        ['it', ['Hai qualcosa di simile al vaso?', 'E in meno di 3 ore?'], { maxPrintMinutes: 180 }],
+        ['it', ['Hai qualcosa di simile al vaso?', 'E più economico?', 'E in meno di 3 ore?'], { cheaper: true, maxPrintMinutes: 180 }],
+        ['it', ['Hai qualcosa di simile?', 'Il vaso', 'E più economico?'], { cheaper: true }],
+        ['it', ['Hai qualcosa di simile al vaso?', 'E più economico?', 'E in meno di 3 ore?', 'E in meno di 2 ore?', 'E più economico?'], { cheaper: true, maxPrintMinutes: 120 }],
+        ['it', ['Hai qualcosa di simile al vaso sotto i 4 euro?', 'E sotto i 3 euro?', 'E in meno di 3 ore?'], { maxPriceCents: 299, maxPrintMinutes: 180 }],
+        ['it', ['Hai qualcosa di simile al vaso?', 'E sotto i 3?', 'euro'], { maxPriceCents: 299 }],
+        ['en', ['Anything similar to the vase?', 'And cheaper?'], { cheaper: true }],
+        ['it', ['Hai qualcosa di simile al vaso?', 'Hai qualcosa di più economico?'], { cheaper: true }],
+        ['it', ['Hai qualcosa di simile al vaso?', 'Qualcosa che costa meno?'], { cheaper: true }],
+        ['en', ['Anything similar to the vase?', 'Anything cheaper?'], { cheaper: true }],
+        ['en', ['Anything similar to the vase?', 'Do you have anything cheaper?'], { cheaper: true }],
+        ['en', ['Anything similar to the vase?', 'Can you show me something less expensive?'], { cheaper: true }],
+        ['it', ['Hai qualcosa di simile al vaso?', 'Mi mostri qualcosa di meno caro?'], { cheaper: true }],
+        ['it', ['Hai qualcosa di simile al vaso?', 'Vorrei qualcosa di più economico, grazie'], { cheaper: true }],
+      ] as const)('%s, %j', (locale, said, input) => {
+        expect(talk(locale, ...said)).toEqual(found(locale, input))
+      })
+
+      it('goes on from the project chosen in the reply, not from the one of the question, no longer on sale', () => {
+        const messages = [
+          ['user', 'Hai qualcosa di simile al razzo?'],
+          ['assistant', 'A quale progetto deve somigliare? Dimmi il nome, per esempio Vaso a spirale.'],
+          ['user', 'Il vaso'],
+          ['assistant', 'I più simili sono Paralume a coste e Portapenne esagonale.'],
+          ['user', 'E più economico?'],
+        ].map(([role, text]) => ({ role, text }))
+        expect(answer({ ...request('E più economico?'), messages } as unknown as MockModelRequest)).toEqual(found('it', { cheaper: true }))
+      })
+
+      it('takes another question for what it is', () => {
+        const hello = answer(request('Ciao'))
+        expect(talk('it', 'Quanto costa il vaso?', 'E più economico?')).toEqual(hello)
+        expect(talk('it', 'Hai qualcosa di simile al vaso?', 'Grazie')).toEqual(hello)
+        expect(talk('it', 'Hai qualcosa di simile al vaso?', 'C’è qualcosa sotto i 3 euro?')).toEqual(hello)
+        for (const [locale, similar, another] of [
+          ['it', 'Hai qualcosa di simile al vaso?', 'Hai qualcosa che si stampi in meno di un’ora?'],
+          ['it', 'Hai qualcosa di simile al vaso?', 'Qualcosa in meno di un’ora?'],
+          ['en', 'Anything similar to the vase?', 'Is there anything under an hour?'],
+          ['en', 'Anything similar to the vase?', 'Do you have something under an hour?'],
+          ['it', 'Hai qualcosa di simile al vaso?', 'Vorrei qualcosa in meno di un’ora'],
+        ] as const) expect(talk(locale, similar, another)).toEqual({ toolCalls: [{ name: 'find_projects', input: { locale, maxPrintMinutes: 60 } }] })
+        expect(talk('it', 'Hai qualcosa di simile al vaso?', 'Che cosa si stampa in meno di un’ora?')).toEqual({ toolCalls: [{ name: 'find_projects', input: { locale: 'it', maxPrintMinutes: 60 } }] })
+        expect(talk('it', 'Hai qualcosa di simile al vaso?', 'Il mio ultimo ordine')).toEqual({ toolCalls: [{ name: 'read_orders', input: { locale: 'it' } }] })
       })
     })
 

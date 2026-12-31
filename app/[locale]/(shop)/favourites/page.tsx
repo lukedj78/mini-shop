@@ -32,7 +32,7 @@ export default async function FavouritesPage() {
                     </ButtonLink>
                   </div>
                 ) : (
-                  <AddAll />
+                  <AddAll projects={favourites.map(({ id, name }) => ({ id, name }))} />
                 ))}
             </div>
             <ProjectGrid products={favourites} />
