@@ -161,6 +161,58 @@ test('a silent assistant says that it does not answer, and can be asked again', 
   await expect(panel.getByText('Ti consiglio')).toBeVisible()
 })
 
+test('only the conversation scrolls: the title, the way out and the question stay in view', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await open(page)
+  const panel = page.getByRole('dialog', { name: 'Assistente' })
+  await ask(page, 'Hai qualcosa di simile al Vaso a spirale?')
+  await expect(panel.getByText('I più simili sono')).toBeVisible()
+  await ask(page, 'Che cosa ha comprato chi ha comprato il vaso?')
+  await expect(panel.getByText('non lo vedo')).toBeVisible()
+  await ask(page, 'Fammi vedere progetti simili')
+  await expect(panel.getByText('A quale progetto deve somigliare?')).toBeVisible()
+  await panel.getByLabel('La tua domanda').hover()
+  await page.mouse.wheel(0, 600)
+  // Whatever the wheel did, the panel has nowhere to go.
+  expect(await panel.evaluate((element) => element.scrollHeight - element.clientHeight)).toBe(0)
+  await expect(panel.getByRole('button', { name: 'Chiudi' })).toBeInViewport()
+})
+
+test('sent twice in a hurry, a question leaves once', async ({ page }) => {
+  await page.goto('/')
+  await open(page)
+  const panel = page.getByRole('dialog', { name: 'Assistente' })
+  await page.getByLabel('La tua domanda').fill('Cerco un regalo')
+  await panel.getByRole('button', { name: 'Invia' }).evaluate((button: HTMLButtonElement) => {
+    button.click()
+    button.click()
+  })
+  await expect(panel.getByText('Ti consiglio')).toBeVisible()
+  await expect(panel.getByText('Cerco un regalo')).toHaveCount(1)
+  await expect(panel.getByRole('alert')).toHaveCount(0)
+})
+
+test('pressed again just after it left, a question brings no mistake with it', async ({ page }) => {
+  await page.goto('/')
+  await open(page)
+  const panel = page.getByRole('dialog', { name: 'Assistente' })
+  const box = page.getByLabel('La tua domanda')
+  for (const wait of [60, 300]) {
+    await box.fill('Cerco un regalo')
+    await box.press('Enter')
+    await expect(box).toHaveValue('')
+    await page.waitForTimeout(wait)
+    await box.press('Enter')
+    await expect(panel.getByText('Scrivi una domanda.')).toHaveCount(0)
+  }
+  await expect(panel.getByText('Ti consiglio')).toHaveCount(2)
+  // Later, an empty box still says what is missing.
+  await page.waitForTimeout(1000)
+  await box.press('Enter')
+  await expect(panel.getByText('Scrivi una domanda.')).toBeVisible()
+})
+
 test('signing out in another tab starts a new conversation in this one too', async ({ page, context }) => {
   await register(page)
   await open(page)

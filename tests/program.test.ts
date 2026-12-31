@@ -50,10 +50,236 @@ describe('the assistant’s program', () => {
     ['Something that prints in an hour and 30 minutes', 90],
     ['Qualcosa che si stampa in sette ore e mezza', 450],
     ['Qualcosa da stampare in 0 minuti', 1],
+    ['Che cosa si stampa in un’ora e un quarto?', 75],
+    ['Che cosa si stampa in due ore e tre quarti?', 165],
+    ['Che cosa si stampa in tre quarti d’ora?', 45],
+    ['Something that prints in an hour and a quarter', 75],
+    ['Something that prints in a quarter of an hour', 15],
+    ['Che cosa si stampa in non più di 3 ore?', 180],
+    ['Something that doesn’t take more than 2 hours', 120],
     ['Quanto costa la trottola?', undefined],
     ['How much is the desk rocket?', undefined],
   ])('looks in the catalogue for «%s»', (question, maxPrintMinutes) => {
     expect(ask(question).toolCalls).toEqual([{ name: 'find_projects', input: { locale: 'it', maxPrintMinutes } }])
+  })
+
+  it.each([
+    ['it', 'Che cosa si stampa in più di 3 ore?', { minPrintMinutes: 181 }],
+    ['it', 'Qualcosa oltre le 3 ore', { minPrintMinutes: 181 }],
+    ['it', 'Più di mezz’ora', { minPrintMinutes: 31 }],
+    ['it', 'Almeno 3 ore di stampa', { minPrintMinutes: 180 }],
+    ['it', 'Un progetto da 3 ore o più', { minPrintMinutes: 180 }],
+    ['it', 'Più di un’ora ma meno di 3 ore', { minPrintMinutes: 61, maxPrintMinutes: 180 }],
+    ['it', 'Il più votato tra quelli da più di 3 ore', { minPrintMinutes: 181, bestRatedFirst: true }],
+    ['it', 'Qualcosa di simile al vaso in più di 3 ore', { minPrintMinutes: 181, likeId: 'vaso-a-spirale' }],
+    ['en', 'Something like the vase that takes more than 3 hours', { minPrintMinutes: 181, likeId: 'vaso-a-spirale' }],
+    ['en', 'Something that takes at least 90 minutes', { minPrintMinutes: 90 }],
+    ['it', 'Qualcosa da più di 3 ore che non abbia bisogno di supporti', { minPrintMinutes: 181 }],
+    ['en', 'Something over 3 hours that does not need supports', { minPrintMinutes: 181 }],
+    ['it', 'Stampe con un tempo superiore alle 3 ore', { minPrintMinutes: 181 }],
+    ['it', 'Stampe superiori a 3 ore', { minPrintMinutes: 181 }],
+    ['it', 'Non c’è niente sopra le 3 ore?', { minPrintMinutes: 181 }],
+    ['it', 'Non c’è qualcosa da più di 3 ore?', { minPrintMinutes: 181 }],
+    ['en', 'Do any designs take more than 3 hours?', { minPrintMinutes: 181 }],
+    ['it', 'Più di 3 ore non è un problema, cosa stampo?', { minPrintMinutes: 181 }],
+    ['it', 'Più di 3 ore non mi spaventano', { minPrintMinutes: 181 }],
+    ['en', 'Over 3 hours is not a problem, what can I print?', { minPrintMinutes: 181 }],
+    ['en', 'More than 3 hours isn’t a problem', { minPrintMinutes: 181 }],
+    ['en', 'Over 3 hours is no problem', { minPrintMinutes: 181 }],
+    ['it', 'Progetti di durata superiore ai 180 minuti', { minPrintMinutes: 181 }],
+  ])('asks for longer prints, %s: «%s»', (locale, question, input) => {
+    expect(ask(question, locale).toolCalls).toEqual([{ name: 'find_projects', input: { locale, ...input } }])
+  })
+
+  // The same words, more than so many hours, ask for long prints or refuse them. Compare both lists after every change here.
+  it.each([
+    'Niente sopra le 3 ore, per favore',
+    'Niente che duri più di 2 ore',
+    'Nulla che richieda più di un’ora',
+    'Mai più di 2 ore',
+    'Qualcosa di simile al vaso, niente sopra le 3 ore',
+    'I cannot wait more than 2 hours',
+    'I dont want to wait more than 2 hours',
+    'Nothing over 3 hours please',
+    'Nothing longer than an hour',
+    'Something like the vase, nothing over 3 hours',
+    'Something similar to the vase, but I cannot wait more than 3 hours',
+    'It shouldnt take more than 2 hours',
+    'Anything that wont take more than an hour',
+    'Neanche più di 2 ore',
+    'Evita i progetti da più di 3 ore',
+    'Escludi quelli da più di 3 ore',
+    'Vorrei evitare di aspettare più di un’ora',
+    'Avoid anything over 3 hours',
+    'Exclude anything over 3 hours',
+    'Tranne quelli da più di 3 ore, che cosa consigli?',
+    'Più di 3 ore è troppo, cosa mi consigli?',
+    'Più di 3 ore è tanto, cosa mi consigli?',
+    'Più di 3 ore sono tante',
+    'Più di 3 ore è un problema, cosa mi consigli?',
+    'Over 3 hours is a problem, what do you suggest?',
+    'I don’t want any design to take more than 3 hours',
+    'Over 3 hours is a lot, what do you suggest?',
+    'Niente di superiore alle 3 ore',
+    'Più di 3 ore che non ho, cosa mi consigli?',
+    'Over 3 hours that I don’t have, what do you suggest?',
+    'More than 3 hours is too long, what do you suggest?',
+    'Non ho tempo di aspettare una stampa di più di 3 ore',
+    'Non ho voglia di stare ad aspettare per più di 3 ore',
+    'I don’t have the time to sit here and wait for more than 2 hours',
+    'I’d rather not have something that has to print for more than 2 hours',
+    'Un regalo pronto in 3 ore o più veloce',
+    'In 2 ore o più rapidamente',
+    'In 2 hours or more quickly',
+    'Ho più di 3 ore a disposizione, cosa stampo?',
+    'Ho almeno 3 ore, che cosa posso stampare?',
+    'I have over 3 hours, what can I print?',
+    'Qualcosa che si stampa in poco più di un’ora',
+    'Che non superi le 3 ore',
+    'No more than 2 hours',
+    'Non oltre le 2 ore',
+    'It can’t take more than 90 minutes',
+    'Qualcosa in meno di 3 ore',
+    'Entro 2 ore',
+    'Al massimo 90 minuti',
+    'Tra mezz’ora e un’ora',
+    'Qualcosa tra 30 minuti e 2 ore',
+    'Between 30 minutes and an hour',
+    '30 minutes, an hour at most',
+    'Più di 3 ore non posso aspettare',
+    'Oltre le 3 ore non mi va bene',
+    'Più di 2 ore non va bene',
+    'Più di 2 ore no',
+    'Se ci mette più di 3 ore non mi interessa',
+    'Over 3 hours is no good',
+    'More than 3 hours won’t work for me',
+    'If it takes more than 3 hours I’m not interested',
+    'Se supera le 3 ore non mi interessa',
+    'Massimo 3 ore, più di 3 ore non posso',
+    'Little more than an hour',
+    'Non hai niente che non superi le 3 ore?',
+    'Non hai niente che non superi le 3 ore?Un regalo veloce senza metterci più di 2 ore',
+    'Senza impiegare più di 3 ore',
+    'Senza perderci più di un’ora',
+    'Senza stare più di 2 ore ad aspettare',
+    'Something nice without spending more than 2 hours',
+    'A gift without it taking more than 2 hours',
+    'Il vaso è bello ma ci mette più di 5 ore, hai qualcosa di simile più veloce?',
+    'Mi piace il vaso ma ci vogliono più di 5 ore, qualcosa di simile?',
+    'Il paralume richiede più di 6 ore, hai qualcosa di simile ma più rapido?',
+    'The vase is nice but takes more than 5 hours, anything similar but quicker?',
+    'Something similar to the vase but faster, that one takes over 5 hours',
+    'Che cosa si stampa in mezz ora?',
+    'Un po’ più di un’ora',
+    'Somewhat more than an hour',
+    'Odio le stampe da più di 3 ore',
+    'I hate prints over 3 hours',
+    'Più di 3 ore? No grazie',
+    'Over 3 hours? No thanks',
+    'Più di 3 ore è esagerato',
+    'Over 2 hours is too slow',
+    '2 ore o più o meno',
+  ])('gives the longest time wanted for «%s»', (question) => {
+    const input = ask(question).toolCalls?.[0]?.input
+    expect(input).toHaveProperty('maxPrintMinutes', expect.any(Number))
+    expect(input).not.toHaveProperty('minPrintMinutes')
+  })
+
+  it.each([
+    'Qualcosa in più di 3 ore',
+    'Non ho fretta, qualcosa da più di 3 ore',
+    'Che superi le 3 ore',
+    'Qualcosa + di 3 ore',
+    'Più di 90 minuti ma meno di 3 ore',
+    'Più di mezz’ora ma meno di un’ora',
+    'Something over 3 hours',
+    'I want a print that takes more than 3 hours',
+    '3 ore o più',
+    'Un progetto da 3 ore o più di stampa',
+    '3 hours or more, please',
+    'Almeno 3 ore',
+    'Non meno di 3 ore',
+    'Not less than 2 hours',
+    'Da 3 ore in su',
+    'Simile al vaso, ma da più di 3 ore',
+    'Something like the vase but longer than 3 hours',
+    'Vorrei una stampa lunga, più di 3 ore',
+    'Qualcosa di impegnativo, che richieda più di 3 ore',
+    'What takes more than 3 hours?',
+    'Quali progetti superano le 3 ore?',
+    'Più di un’ora e un quarto d’ora',
+    'Più di due ore e tre quarti d’ora',
+    'Almeno 2 ore e un quarto d’ora',
+    'Più di 2 ore e mezz’ora',
+    'More than two hours and half an hour',
+    'Più di un’ora e meno di 2 ore e mezza',
+    'Da 3 ore in su cosa hai?',
+    'Progetti da 3 ore in su simili al vaso',
+    '3 hours or more like the vase',
+    'Un regalo da 3 ore o più lungo',
+    'Non ho fretta e vorrei una stampa di più di 3 ore',
+    'Non riesco a trovare niente che duri più di 3 ore, tu hai qualcosa?',
+    'A toy for my cat that takes more than 3 hours',
+    'I can’t find anything that takes more than 3 hours, do you have one?',
+    'Non hai niente sopra le 3 ore?',
+    'Qualcosa senza supporti da più di 3 ore',
+    'Something without supports that takes more than 3 hours',
+    'Più di 3 ore, non ho fretta',
+    'Qualcosa da più di 3 ore non troppo caro',
+    'No rush, more than 3 hours',
+    'Non ho fretta, anche più di 5 ore',
+    'Non meno di un’ora e non più di 3 ore',
+    'Almeno un’ora ma non più di 3 ore',
+    'Che cosa ci mette più di 3 ore?',
+    'Quale progetto richiede più di 3 ore?',
+    'Something that needs more than 3 hours',
+    'Qualcosa che dura più di 3 ore, per il fine settimana',
+    'Which ones take over 3 hours?',
+  ])('gives the shortest time wanted for «%s»', (question) => {
+    expect(ask(question).toolCalls?.[0]?.input).toHaveProperty('minPrintMinutes', expect.any(Number))
+  })
+
+  it.each([
+    ['Tra mezz’ora e un’ora', { maxPrintMinutes: 60 }],
+    ['Un regalo da 20 minuti a un’ora e mezza', { maxPrintMinutes: 90 }],
+    ['From 30 minutes to 2 hours', { maxPrintMinutes: 120 }],
+    ['Più di un’ora e un quarto d’ora', { minPrintMinutes: 76 }],
+    ['Più di due ore e tre quarti d’ora', { minPrintMinutes: 166 }],
+    ['More than two hours and half an hour', { minPrintMinutes: 151 }],
+    ['Più di un’ora e meno di 2 ore e mezza', { minPrintMinutes: 61, maxPrintMinutes: 150 }],
+    ['Più di 90 minuti ma meno di 3 ore', { minPrintMinutes: 91, maxPrintMinutes: 180 }],
+    ['Massimo 3 ore, più di 3 ore non posso', { maxPrintMinutes: 180 }],
+    ['In 3h20', { maxPrintMinutes: 200 }],
+    ['Da un’ora a 3 ore', { maxPrintMinutes: 180 }],
+    ['Qualcosa in 2 ore, mi serve entro 24 ore', { maxPrintMinutes: 120 }],
+    ['Tra 20 minuti esco, che cosa si stampa in 2 ore?', { maxPrintMinutes: 120 }],
+    ['Almeno un’ora ma non più di 3 ore', { minPrintMinutes: 60, maxPrintMinutes: 180 }],
+    ['Che cosa si stampa in un’ora e mezz ora?', { maxPrintMinutes: 90 }],
+  ])('counts each time once for «%s»', (question, input) => {
+    expect(ask(question).toolCalls).toEqual([{ name: 'find_projects', input: { locale: 'it', ...input } }])
+  })
+
+  it.each([
+    ['it', 'Simile al vaso, niente sopra le 3 ore', { maxPrintMinutes: 180 }],
+    ['en', 'Something like the vase, nothing over 3 hours', { maxPrintMinutes: 180 }],
+    ['it', 'Simile al vaso, ma da più di 3 ore', { minPrintMinutes: 181 }],
+  ])('keeps the time beside a project’s name, %s: «%s»', (locale, question, input) => {
+    expect(ask(question, locale).toolCalls).toEqual([{ name: 'find_projects', input: { locale, ...input, likeId: 'vaso-a-spirale' } }])
+  })
+
+  it.each([
+    ['it', 'Più di 9 ore', 'Nessun progetto si stampa in più di 9 ore.'],
+    ['it', 'Almeno 9 ore', 'Nessun progetto si stampa in 9 ore o più.'],
+    ['it', 'Simile al vaso, in più di 9 ore', 'Nessun progetto simile si stampa in più di 9 ore.'],
+    ['en', 'More than 9 hours but under 10 hours', 'No design prints in more than 9 hours and 10 hours or less.'],
+  ])('says so when nothing takes that long, %s: «%s»', (locale, question, text) => {
+    expect(ask(question, locale, []).text).toBe(text)
+  })
+
+  it('asks which project when the one named is not on sale', () => {
+    const asked = request('Hai qualcosa di simile alla trottola?', 'it', [])
+    const [found] = asked.toolResults
+    expect(answer({ ...asked, toolResults: [{ ...found!, output: { projects: [], notOnSale: true } }] })).toEqual({ text: 'A quale progetto deve somigliare? Dimmi il nome, per esempio Vaso a spirale.' })
   })
 
   it.each([
@@ -181,7 +407,8 @@ describe('the assistant’s program', () => {
     describe('after it has asked which project', () => {
       const reply = (before: string, question: string) => {
         const { messages, ...rest } = request(question)
-        const which = answer(request(before)).text as string
+        // Asked because no project was named, or because the one named is not on sale.
+        const which = answer(request(before)).text ?? 'A quale progetto deve somigliare? Dimmi il nome, per esempio Vaso a spirale.'
         return answer({ ...rest, messages: [...messages.slice(0, 1), { role: 'user', text: before }, { role: 'assistant', text: which }, ...messages], userMessages: ['{"locale": "it"}', before, '{"locale": "it"}', question] })
       }
 
@@ -193,6 +420,9 @@ describe('the assistant’s program', () => {
         ['Fammi vedere progetti simili', 'Come il vaso', undefined],
         ['Fammi vedere progetti simili', 'Il vaso ma non il razzo', undefined],
         ['Show me something similar', 'The spiral vase, please', undefined],
+        ['Hai qualcosa di simile alla trottola?', 'Vaso a spirale', undefined],
+        ['Hai qualcosa di simile alla trottola in meno di 3 ore?', 'al vaso', 180],
+        ['Anything similar to the spinning top?', 'Spiral vase', undefined],
       ])('goes on with the question: %s, %s', (before, question, maxPrintMinutes) => {
         expect(reply(before, question)).toMatchObject({ toolCalls: [{ name: 'find_projects', input: { likeId: 'vaso-a-spirale', maxPrintMinutes } }] })
       })

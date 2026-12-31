@@ -486,3 +486,168 @@ in every sprint. The rest runs at every release.
 - **Steps:**
   1. Aggiungere il progetto con il nome più lungo, aprire il carrello, pagare, aprire l'ordine
 - **Expected:** niente esce dallo schermo o si sovrappone; ogni pulsante si legge e si preme
+
+### ricerca-per-nome — trovare un progetto per nome
+
+- **Must:** no
+- **From:** #15, US-6
+- **Given:** chi visita, computer, sito in italiano
+- **Steps:**
+  1. Nella pagina iniziale cercare «VASO»
+  2. Ricaricare, poi aprire lo stesso indirizzo in un altro browser
+- **Expected:** un solo progetto, il Vaso a spirale, con lo stesso prezzo del catalogo (3,90 €); l'indirizzo contiene `?q=` e riapre la stessa ricerca
+
+### ricerca-parte-del-nome — una parte del nome basta, spazi compresi
+
+- **Must:** no
+- **From:** #15, US-6
+- **Given:** chi visita, computer, sito in italiano
+- **Steps:**
+  1. Cercare « tr » con gli spazi
+  2. Cercare «sedici»
+- **Expected:** «tr» trova la Trottola; «sedici» trova l'Ingranaggio a sedici denti
+
+### ricerca-senza-risultati — nessun risultato, e ritorno al catalogo
+
+- **Must:** no
+- **From:** #15, US-6
+- **Given:** chi visita, computer, sito in italiano
+- **Steps:**
+  1. Cercare «zzz»
+  2. Cancellare il testo e cercare di nuovo
+- **Expected:** un messaggio dice che non c'è niente; la ricerca vuota mostra di nuovo gli otto progetti
+
+### ricerca-cambio-lingua — cambiando lingua la ricerca resta
+
+- **Must:** no
+- **From:** #105, US-6
+- **Given:** chi visita, computer, sito in italiano
+- **Steps:**
+  1. Cercare «vaso» e passare all'inglese
+  2. Ricaricare
+  3. Cercare «vase» in inglese e passare all'italiano
+- **Expected:** sempre un solo progetto, lo stesso: Spiral vase in inglese, Vaso a spirale in italiano
+
+### ricevuta-propria — la ricevuta del mio ordine
+
+- **Must:** no
+- **From:** Ricevuta
+- **Given:** Ada (`ada@example.com`), entrata, computer, un ordine pagato con 2 Vasi a spirale, 1 Trottola e `MINI15`
+- **Steps:**
+  1. Aprire l'ordine e poi la sua ricevuta
+  2. Ricaricare
+- **Expected:** nome di chi ha pagato (Ada), un riferimento del pagamento e gli stessi importi dell'ordine, totale 6,93 €
+
+### ricevuta-altrui — la ricevuta di un'altra persona non esiste
+
+- **Must:** yes
+- **From:** #64
+- **Given:** Ada (`ada@example.com`), entrata, computer
+- **Steps:**
+  1. Aprire `/orders/1002/receipt`, che è di Grace
+  2. Aprire `/orders/999999/receipt`
+  3. Uscire e aprire `/orders/1002/receipt`
+- **Expected:** da entrati la stessa risposta di una pagina che non esiste, senza nome né importi di Grace; da usciti nessun dato
+
+### esporta-ordine — l'ordine in un foglio di calcolo
+
+- **Must:** no
+- **From:** #84, US-5, #90
+- **Given:** Ada (`ada@example.com`), entrata, computer, un ordine con 2 Vasi a spirale, 1 Trottola e `MINI15`
+- **Steps:**
+  1. Dal dettaglio dell'ordine scaricare il file CSV
+  2. Aprirlo in un foglio di calcolo
+- **Expected:** una riga per progetto con nome, copie, prezzo di una copia e totale della riga: Vaso 2, 3,90 €, 7,80 €; Trottola 1, 0,35 €, 0,35 €. L'ultima riga è il totale pagato, 6,93 €, lo stesso della pagina dell'ordine. Accenti e colonne si leggono bene
+
+### esporta-altrui — il file dell'ordine di un'altra persona non esiste
+
+- **Must:** yes
+- **From:** #84, US-5, #89
+- **Given:** Ada (`ada@example.com`), entrata, computer
+- **Steps:**
+  1. Copiare l'indirizzo del CSV di un proprio ordine e mettere 1002, che è di Grace
+  2. Mettere 999999
+  3. Uscire e aprire l'indirizzo con 1002
+- **Expected:** da entrati 1002 e 999999 rispondono allo stesso modo, senza nessun dato di Grace: basta un 404 vuoto, come per i file; da usciti nessun dato
+
+### esporta-numeri — nel foglio di calcolo gli importi sono numeri
+
+- **Must:** no
+- **From:** #124, US-5
+- **Given:** Ada (`ada@example.com`), entrata, computer, un ordine con 2 Vasi a spirale
+- **Steps:**
+  1. Dal sito in italiano scaricare il CSV e aprirlo in un foglio di calcolo in italiano
+  2. Dal sito in inglese scaricare lo stesso ordine e aprirlo in un foglio di calcolo in inglese
+- **Expected:** nel file italiano gli importi hanno la virgola (`3,90`) e le colonne il punto e virgola; in quello inglese il punto (`3.90`) e la virgola. In tutti e due prezzi e totali sono numeri
+
+### sconto-mezzo-centesimo — il mezzo centesimo di sconto si arrotonda per eccesso
+
+- **Must:** yes
+- **From:** #51
+- **Given:** chi visita, computer, sito in italiano, 2 Razzi da scrivania nel carrello
+- **Steps:**
+  1. Applicare `MINI15`
+- **Expected:** sconto 0,65 €, totale 3,65 €
+
+### sconto-scade-mentre-paga — il codice scade mentre sto pagando
+
+- **Must:** yes
+- **From:** US-2, #56
+- **Given:** Ada (`ada@example.com`), entrata, computer, 1 Vaso a spirale, un codice del 20% che scade dopo tre minuti (preparato nel database di prova) già applicato, pagina di pagamento aperta
+- **Steps:**
+  1. Aspettare che il codice scada, senza ricaricare la pagina
+  2. Pagare con la carta rifiutata
+  3. Pagare con la carta accettata
+- **Expected:** dopo il rifiuto il totale è ancora 3,12 €; poi l'ordine passa a 3,12 €, con lo sconto di 0,78 €
+
+### sconto-scade-nel-carrello — il codice scade prima di arrivare al pagamento
+
+- **Must:** yes
+- **From:** US-2, #76
+- **Given:** Ada (`ada@example.com`), entrata, computer, 1 Vaso a spirale e un codice del 20% che scade dopo due minuti (preparato nel database di prova) già applicato
+- **Steps:**
+  1. Restare fuori dal pagamento finché il codice scade
+  2. Riaprire il carrello, poi il pagamento
+  3. Pagare con la carta accettata
+- **Expected:** il carrello dice che il codice non vale più; carrello e pagamento mostrano il prezzo pieno, 3,90 €, e l'ordine è di 3,90 €
+
+### carrello-aggiunta-oltre-99 — aggiungere una copia quando ce ne sono già 99
+
+- **Must:** no
+- **From:** #91, #150, US-1
+- **Given:** chi visita, computer, sito in italiano, 99 Trottole nel carrello
+- **Steps:**
+  1. Dal catalogo aggiungere un'altra Trottola
+  2. Aprire il carrello
+- **Expected:** accanto al pulsante premuto si legge che le copie sono già 99, il massimo, e che non ne è stata aggiunta un'altra; il pulsante resta attivo e nel carrello le copie sono ancora 99
+
+### pagare-oltre-cento-euro — un ordine sopra i 100 euro
+
+- **Must:** yes
+- **From:** #110, US-4
+- **Given:** Ada (`ada@example.com`), entrata, computer, 30 Vasi a spirale nel carrello
+- **Steps:**
+  1. Aprire il pagamento e pagare con `4242 4242 4242 4242`
+  2. Rifare lo stesso con 99 Vasi a spirale
+- **Expected:** due ordini, di 117,00 € e di 386,10 €, con gli stessi importi della pagina di pagamento
+
+### registrarsi-dal-pagamento — chi si registra andando a pagare torna al pagamento
+
+- **Must:** no
+- **From:** #121, US-4, US-7
+- **Given:** chi visita, computer, sito in italiano, uscito, 1 Trottola nel carrello
+- **Steps:**
+  1. Dal carrello andare al pagamento
+  2. Dalla pagina di accesso creare un account nuovo `@example.com` e confermare il codice
+  3. Rifiutare la proposta della passkey
+- **Expected:** si arriva alla pagina di pagamento, con 1 Trottola a 0,35 €
+
+### uscita-svuota-il-carrello — uscendo il carrello si svuota
+
+- **Must:** yes
+- **From:** #133, US-3
+- **Given:** Ada (`ada@example.com`), entrata, computer, 1 Trottola nel carrello
+- **Steps:**
+  1. Premere «Esci»
+  2. Aprire il carrello nello stesso browser
+- **Expected:** dopo l'uscita il carrello è vuoto, senza traccia della Trottola

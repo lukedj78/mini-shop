@@ -2,14 +2,14 @@ import { hasLocale } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
 import { routing } from '@/i18n/routing'
 import { getDb } from '@/lib/db'
-import { getUser } from '@/lib/queries/session'
+import { requireUser } from '@/lib/queries/session'
 import { getOrderFile } from '@/lib/shop/orders'
 
-/** The sample file of one bought project. Signed out, someone else's or never bought: the same 404 as for a wrong address. */
+/** The sample file of one bought project. Someone else's or never bought: the same 404 as for a wrong address. Signed out: the sign-in, whatever the address. */
 export async function GET(_request: Request, { params }: RouteContext<'/[locale]/orders/[number]/files/[productId]'>) {
   const { locale, number, productId } = await params
-  const user = await getUser()
-  if (!user || !hasLocale(routing.locales, locale)) return new Response(null, { status: 404 })
+  if (!hasLocale(routing.locales, locale)) return new Response(null, { status: 404 })
+  const user = await requireUser(`/orders/${encodeURIComponent(number)}`, locale)
   const file = getOrderFile(getDb(), user.id, number, productId, locale)
   if (!file) return new Response(null, { status: 404 })
 

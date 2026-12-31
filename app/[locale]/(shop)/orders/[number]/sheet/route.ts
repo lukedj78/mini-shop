@@ -1,14 +1,14 @@
 import { hasLocale } from 'next-intl'
 import { routing } from '@/i18n/routing'
 import { getDb } from '@/lib/db'
-import { getUser } from '@/lib/queries/session'
+import { requireUser } from '@/lib/queries/session'
 import { getOrderSheet } from '@/lib/shop/orders'
 
-/** An order as a CSV file, for a spreadsheet. Signed out or someone else's: the same 404 as for a number that doesn't exist. */
+/** An order as a CSV file, for a spreadsheet. Someone else's: the same 404 as for a number that doesn't exist. Signed out: the sign-in, whatever the number. */
 export async function GET(_request: Request, { params }: RouteContext<'/[locale]/orders/[number]/sheet'>) {
   const { locale, number } = await params
-  const user = await getUser()
-  if (!user || !hasLocale(routing.locales, locale)) return new Response(null, { status: 404 })
+  if (!hasLocale(routing.locales, locale)) return new Response(null, { status: 404 })
+  const user = await requireUser(`/orders/${encodeURIComponent(number)}`, locale)
   const sheet = getOrderSheet(getDb(), user.id, number, locale)
   if (!sheet) return new Response(null, { status: 404 })
   return new Response(sheet, {

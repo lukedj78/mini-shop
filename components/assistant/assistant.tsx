@@ -80,7 +80,8 @@ export function Assistant() {
           </DrawerTitle>
           <DrawerClose render={<Button variant="link-ink" className="min-h-11" />}>{t('close')}</DrawerClose>
         </div>
-        <div className="flex min-h-0 flex-1 flex-col gap-row overflow-y-auto px-item py-row md:p-panel" aria-live="polite">
+        {/* Relative: the text for screen readers is placed from here, and would otherwise make the whole panel scroll. */}
+        <div className="relative flex min-h-0 flex-1 flex-col gap-row overflow-y-auto px-item py-row md:p-panel" aria-live="polite">
           {shown.length === 0 && <p className="text-muted-foreground">{t('empty')}</p>}
           {shown.map((message) =>
             message.role === 'user' ? (
