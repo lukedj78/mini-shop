@@ -1,6 +1,8 @@
 import type { MockModelRequest, MockModelResponse } from 'eve/evals'
 import type { Locale } from '@/i18n/routing'
 import type { PlainOrder, PlainProject } from '@/lib/shop/plain'
+import { COUNT, COUNTS } from './numbers'
+import { affordable, priceAsked, spending, type Spending } from './spending'
 
 // The assistant's fixed answers. It works as a language model would: it reads the question, asks a tool, and writes
 // from what the tool returned. It never states a fact of its own about a project or an order.
@@ -39,7 +41,11 @@ const TEXT = {
       `Il più apprezzato è ${name}: ${average} su 5, con ${reviews} ${reviews === 1 ? 'recensione' : 'recensioni'}. Si stampa in ${duration('it', printMinutes)}.`,
     noRatings: 'Nessun progetto ha ancora recensioni, quindi non so dirti qual è il più apprezzato.',
     noRatingsWithin: (time: Time) => `Tra i progetti che si stampano in ${timeAsked('it', time)} nessuno ha ancora recensioni.`,
-    similar: (names: string[]) => (names.length === 1 ? `Il più simile è ${names[0]}.` : `I più simili sono ${new Intl.ListFormat('it').format(names)}.`),
+    similar: (names: string[], { cheaper, limit }: Spending) => {
+      const [one, many] = limit ? [' entro quel prezzo', ' entro quel prezzo'] : cheaper ? [' che costa meno', ' che costano meno'] : ['', '']
+      return names.length === 1 ? `Il più simile${one} è ${names[0]}.` : `I più simili${many} sono ${new Intl.ListFormat('it').format(names)}.`
+    },
+    noneSimilarFor: (spending: Spending, time?: Time) => `Nessun progetto simile costa ${priceAsked('it', spending)}${time ? ` e si stampa in ${timeAsked('it', time)}` : ''}.`,
     noneSimilar: 'Non ho progetti simili a quello.',
     noneSimilarWithin: (time: Time) => `Nessun progetto simile si stampa in ${timeAsked('it', time)}.`,
     similarToWhich: 'A quale progetto deve somigliare? Dimmi il nome, per esempio Vaso a spirale.',
@@ -68,7 +74,11 @@ const TEXT = {
       `The best rated is ${name}: ${average} out of 5, from ${reviews} ${reviews === 1 ? 'review' : 'reviews'}. It prints in ${duration('en', printMinutes)}.`,
     noRatings: 'No design has reviews yet, so I can’t tell you which is the best rated.',
     noRatingsWithin: (time: Time) => `None of the designs that print in ${timeAsked('en', time)} has reviews yet.`,
-    similar: (names: string[]) => (names.length === 1 ? `The most similar is ${names[0]}.` : `The most similar are ${new Intl.ListFormat('en').format(names)}.`),
+    similar: (names: string[], { cheaper, limit }: Spending) => {
+      const [one, many] = limit ? [' within that price', ' within that price'] : cheaper ? [' that costs less', ' that cost less'] : ['', '']
+      return names.length === 1 ? `The most similar${one} is ${names[0]}.` : `The most similar${many} are ${new Intl.ListFormat('en').format(names)}.`
+    },
+    noneSimilarFor: (spending: Spending, time?: Time) => `No similar design costs ${priceAsked('en', spending)}${time ? ` and prints in ${timeAsked('en', time)}` : ''}.`,
     noneSimilar: 'I have no designs similar to that one.',
     noneSimilarWithin: (time: Time) => `No similar design prints in ${timeAsked('en', time)}.`,
     similarToWhich: 'Similar to which design? Tell me its name, for example Spiral vase.',
@@ -96,12 +106,6 @@ function duration(locale: Locale, minutes: number) {
   return [hours > 0 && `${hours} ${hours === 1 ? words.hour : words.hours}`, rest > 0 && `${rest} ${rest === 1 ? words.minute : words.minutes}`].filter(Boolean).join(words.and)
 }
 
-/** The numbers of hours people write in words. */
-const COUNTS: Record<string, number> = {
-  un: 1, una: 1, an: 1, one: 1, due: 2, two: 2, tre: 3, three: 3, quattro: 4, four: 4, cinque: 5, five: 5,
-  sei: 6, six: 6, sette: 7, seven: 7, otto: 8, eight: 8, nove: 9, nine: 9, dieci: 10, ten: 10,
-}
-const COUNT = `\\d+(?:[.,]\\d+)?|${Object.keys(COUNTS).join('|')}`
 /** A half or some quarters of an hour, said alone or after the hours. */
 const PART = "mezz(?:[ao] |[^\\p{L}\\d])?ora\\b|(?:tre|3) quarti d.ora|un quarto d.ora|half an hour|(?:three|3) quarters of an hour|(?:a |one )?quarter of an hour"
 /** "2 ore", "un’ora", "3,5 hours", with all that follows them: "3 ore e 20 minuti", "3h20", "un’ora e un quarto", "two and a half hours". One time, whole. */
@@ -362,7 +366,8 @@ const BESIDE = new Set(
   `spirale spiral sedici denti sixteen tooth ribbed coste zigrinata knurled esagonale hexagonal pen holder da scrivania desk degli scacchi top spinning
   a al allo alla all ai agli alle il lo la l i gli le un uno una del della dei di the to an my mio mia
   ok sì si yes magari forse direi maybe grazie per favore thanks thank you please ma non but not e o and or come like quello quella one
-  in meno più piu oltre almeno minimo su quarto quarti d quarter quarters of a more over at least longer entro massimo max min minuti minutes ora ore h hour hours half mezz mezza mezzo under less than within ${Object.keys(COUNTS).join(' ')}`.split(/\s+/),
+  in meno più piu oltre almeno minimo su quarto quarti d quarter quarters of a more over at least longer entro massimo max min minuti minutes ora ore h hour hours half mezz mezza mezzo under less than within
+  sotto below up fino no che euro euros cent cents centesimi economico economica cheaper costi ${Object.keys(COUNTS).join(' ')}`.split(/\s+/),
 )
 /** The name of a project and little else, as the reply to "Similar to which design?". Anything more is another question. */
 const isName = (reply: string) =>
@@ -392,6 +397,8 @@ export function answer({ messages, userMessages, lastUserMessage, toolResults }:
 
   const named = wantedOf(question, namedIn(question)).map(({ id }) => id)
   const time = printTime(last) ?? printTime(question)
+  // What the reply to "Similar to which design?" says goes before what was said earlier.
+  const spent = { ...spending(question), ...spending(last) }
   // Like a project asked for by name: that is the question, even if the project was bought or is to be.
   // The project named in the reply is the one, whatever the question before it named: that one may not be on sale.
   const chosen = asWritten === last ? undefined : similarAsked(`simile ${last}`)
@@ -399,12 +406,13 @@ export function answer({ messages, userMessages, lastUserMessage, toolResults }:
   const similar = chosen ? { ...chosen, without: [...chosen.without, ...(inQuestion?.without ?? [])] } : inQuestion
   if (similar) {
     if (result?.name === 'show_project') return { text: t.howToGet }
-    if (!result) return { toolCalls: [{ name: 'find_projects', input: { locale, ...within(time), likeId: similar.likeId } }] }
+    if (!result) return { toolCalls: [{ name: 'find_projects', input: { locale, ...within(time), ...affordable(spent), likeId: similar.likeId } }] }
     const found = result.output as { projects: PlainProject[]; notOnSale?: true }
     if (found.notOnSale) return { text: t.similarToWhich }
     const projects = found.projects.filter(({ id }) => !similar.without.includes(id))
+    if (projects.length === 0 && (spent.cheaper || spent.limit)) return { text: t.noneSimilarFor(spent, time) }
     if (projects.length === 0) return { text: time ? t.noneSimilarWithin(time) : t.noneSimilar }
-    return { text: t.similar(projects.map(({ name }) => name)), toolCalls: projects.map(({ id }) => ({ name: 'show_project', input: { locale, id } })) }
+    return { text: t.similar(projects.map(({ name }) => name), spent), toolCalls: projects.map(({ id }) => ({ name: 'show_project', input: { locale, id } })) }
   }
 
   if (aboutOrders(question)) {

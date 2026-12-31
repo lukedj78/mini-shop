@@ -120,6 +120,17 @@ test('over MCP there is only the catalogue', async ({ baseURL, request, page }) 
     expect((structuredContent as { projects: { id: string }[] }).projects.map(({ id }) => id)).toEqual(ids)
   }
 
+  // What costs less than the project, or no more than an amount: that amount counts.
+  for (const [spending, ids] of [
+    [{ cheaper: true }, ['razzo-da-scrivania', 'portapenne-esagonale']],
+    [{ maxPriceCents: 245 }, ['razzo-da-scrivania', 'portapenne-esagonale']],
+    [{ maxPriceCents: 244 }, ['razzo-da-scrivania']],
+    [{ cheaper: true, maxPrintMinutes: 180 }, ['portapenne-esagonale']],
+  ] as const) {
+    const { structuredContent } = await client.callTool({ name: 'find_projects', arguments: { likeId: 'vaso-a-spirale', ...spending } })
+    expect((structuredContent as { projects: { id: string }[] }).projects.map(({ id }) => id)).toEqual(ids)
+  }
+
   // Longer than 3 hours, and a project that is not on sale: nothing is similar to it, and the tool says why.
   const longer = await client.callTool({ name: 'find_projects', arguments: { likeId: 'vaso-a-spirale', minPrintMinutes: 181 } })
   expect((longer.structuredContent as { projects: { id: string }[] }).projects.map(({ id }) => id)).toEqual(['paralume-a-coste', 'razzo-da-scrivania'])
