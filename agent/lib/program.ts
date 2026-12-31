@@ -449,7 +449,7 @@ const aboutOrders = (question: string) =>
   (PAST.test(question) || (ORDERS.test(question) && (orderNumber(question) !== undefined || TELL.test(question) || !BUY.test(question))))
 
 /** How many replies in a row are read back to the question they go on with. */
-const MOST_REPLIES = 3
+const MOST_REPLIES = 10
 
 export function answer({ messages, lastUserMessage, toolResults }: MockModelRequest): MockModelResponse {
   const locale: Locale = messages.findLast(({ text }) => /"locale":\s*"(it|en)"/.test(text))?.text.match(/"locale":\s*"(it|en)"/)?.[1] === 'en' ? 'en' : 'it'
@@ -460,28 +460,30 @@ export function answer({ messages, lastUserMessage, toolResults }: MockModelRequ
   // Every message comes with one that only says the language of the page.
   const said = messages.flatMap(({ role, text }, at) => (role === 'user' && !/"locale":/.test(text) ? [at] : []))
   /** The last message, and the question it goes on with when it is the reply to one of the assistant's: with the time or the price that one named. */
-  const read = (back = 0): { last: string; asWritten: string } => {
+  const read = (back = 0): { last: string; asWritten: string; /** The messages in it, the latest first. */ each: string[] } => {
     const at = said.at(-1 - back)
     const last = plain(back === 0 ? lastUserMessage ?? '' : messages[at ?? 0]?.text)
     const reply = messages.slice(0, at).findLast(({ role }) => role === 'assistant')?.text ?? ''
     if (back < MOST_REPLIES && said.length > back + 1) {
-      if (reply.includes(t.similarToWhich) && isName(last)) return { last, asWritten: `${read(back + 1).asWritten}, ${last}` }
-      if (EUROS_OR_HOURS.test(reply)) {
-        const before = read(back + 1)
+      const which = reply.includes(t.similarToWhich) && isName(last)
+      const unit = EUROS_OR_HOURS.test(reply)
+      const more = goesOn(last)
+      if (!which && !unit && !more) return { last, asWritten: last, each: [last] }
+      const before = read(back + 1)
+      const together = { last, asWritten: `${before.asWritten}, ${last}`, each: [last, ...before.each] }
+      if (which) return together
+      if (unit) {
         // The number may be in the reply to "Similar to which design?", which ends the question.
         const inLast = withUnit(before.last, last)
-        if (inLast) return { last: inLast, asWritten: `${before.asWritten.slice(0, -before.last.length)}${inLast}` }
+        if (inLast) return { last: inLast, asWritten: `${before.asWritten.slice(0, -before.last.length)}${inLast}`, each: [inLast, ...before.each.slice(1)] }
         const asWritten = withUnit(before.asWritten, last)
-        if (asWritten) return { last: before.last, asWritten }
+        if (asWritten) return { last: before.last, asWritten, each: before.each }
       }
-      if (goesOn(last)) {
-        const before = read(back + 1)
-        if (similarAsked(withoutOthersBuying(before.asWritten))) return { last, asWritten: `${before.asWritten}, ${last}` }
-      }
+      if (more && similarAsked(withoutOthersBuying(before.asWritten))) return together
     }
-    return { last, asWritten: last }
+    return { last, asWritten: last, each: [last] }
   }
-  const { last, asWritten } = read()
+  const { last, asWritten, each } = read()
   const question = withoutOthersBuying(asWritten)
   const whatTheyBought = question !== asWritten && [WHAT, HOW_MANY, PAID_BY_OTHERS].some((asks) => asks.test(asWritten)) && !REVIEWS.test(question)
   // Tool results of earlier questions are still in the conversation: only those after the last question count.
@@ -499,13 +501,14 @@ export function answer({ messages, lastUserMessage, toolResults }: MockModelRequ
     if (bare && !bare.unit && !spending(last).limit) return { text: t.eurosOrHours(bare) }
     // Twice: "che costi meno di 3 e si stampi in meno di 2".
     const settle = (text: string, again = true): string => {
-      const each = bareLimit(text)
-      const settled = each?.unit ? `${text.slice(0, each.at)}${withItsUnit(each, each.unit)}${text.slice(each.end)}` : text
+      const limit = bareLimit(text)
+      const settled = limit?.unit ? `${text.slice(0, limit.at)}${withItsUnit(limit, limit.unit)}${text.slice(limit.end)}` : text
       return again && settled !== text ? settle(settled, false) : settled
     }
-    const printing = printTime(settle(last)) ?? printTime(settle(question))
-    // What the reply to "Similar to which design?" says goes before what was said earlier.
-    const spent = { ...spending(settle(question)), ...spending(settle(last)) }
+    // What was said last goes before what was said earlier.
+    const inTurn = [...each, question].map((text) => settle(text))
+    const printing = inTurn.map(printTime).find(Boolean)
+    const spent: Spending = Object.assign({}, ...inTurn.map(spending).toReversed())
     if (result?.name === 'show_project') return { text: t.howToGet }
     if (!result) return { toolCalls: [{ name: 'find_projects', input: { locale, ...within(printing), ...affordable(spent), likeId: similar.likeId } }] }
     const found = result.output as { projects: PlainProject[]; notOnSale?: true }

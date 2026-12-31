@@ -1089,6 +1089,8 @@ describe('the assistant’s program', () => {
         ['it', ['Hai qualcosa di simile al vaso?', 'E in meno di 3 ore?'], { maxPrintMinutes: 180 }],
         ['it', ['Hai qualcosa di simile al vaso?', 'E più economico?', 'E in meno di 3 ore?'], { cheaper: true, maxPrintMinutes: 180 }],
         ['it', ['Hai qualcosa di simile?', 'Il vaso', 'E più economico?'], { cheaper: true }],
+        ['it', ['Hai qualcosa di simile al vaso?', 'E più economico?', 'E in meno di 3 ore?', 'E in meno di 2 ore?', 'E più economico?'], { cheaper: true, maxPrintMinutes: 120 }],
+        ['it', ['Hai qualcosa di simile al vaso sotto i 4 euro?', 'E sotto i 3 euro?', 'E in meno di 3 ore?'], { maxPriceCents: 299, maxPrintMinutes: 180 }],
         ['it', ['Hai qualcosa di simile al vaso?', 'E sotto i 3?', 'euro'], { maxPriceCents: 299 }],
         ['en', ['Anything similar to the vase?', 'And cheaper?'], { cheaper: true }],
       ] as const)('%s, %j', (locale, said, input) => {
