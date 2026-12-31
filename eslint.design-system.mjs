@@ -1,6 +1,6 @@
 // Written by design-md-to-app/scripts/setup_design_lint.py — edit the policy here,
 // re-run the script to re-wire. See design-md-to-app/references/design-system-lint.md.
-// fingerprint: 75500f67d8dac975
+// fingerprint: a6ab64b87af1d878
 import { readFileSync } from "node:fs"
 import { plugin as shadcn } from "@shadcn/lint"
 
@@ -130,7 +130,7 @@ function callsVariants(node) {
   const visit = (n) => {
     if (!n || found) return
     if (n.type === "CallExpression") {
-      if (n.callee.type === "Identifier" && /Variants$/.test(n.callee.name)) found = true
+      if (n.callee.type === "Identifier" && n.callee.name.endsWith("Variants")) found = true
       else n.arguments.forEach(visit)
     } else if (n.type === "JSXExpressionContainer") visit(n.expression)
     else if (n.type === "ConditionalExpression") { visit(n.consequent); visit(n.alternate) }
@@ -194,7 +194,7 @@ export const designSystemConfig = [
   // "error"), and no card inside a card (R38).
   {
     files: ["**/*.{tsx,jsx}"],
-    ignores: ["components/ui/**", "**/*.test.{tsx,jsx}", "**/*.spec.{tsx,jsx}", "**/*.stories.{tsx,jsx}", "**/emails/**", "app/**/showcase/**", "src/app/**/showcase/**"],
+    ignores: ["components/ui/**", "**/*.test.{tsx,jsx}", "**/*.spec.{tsx,jsx}", "**/*.stories.{tsx,jsx}", "**/emails/**", "app/**/showcase/**", "src/app/**/showcase/**", "**/app/global-error.tsx"],
     plugins: { design: designPlugin },
     rules: {"design/no-handmade-ui": "error", "design/no-card-in-card": "error"},
   },
@@ -228,13 +228,15 @@ export const designSystemConfig = [
       "shadcn/no-unknown-classes": "off",
     },
   },
-  // shadcn's chart injects per-series CSS variables at runtime
-  { files: ["components/ui/chart.tsx"], rules: { "shadcn/no-inline-styles": "off" } },
+  // values known only at runtime, as shadcn delivers them: a chart's series, a code block's first line and token colours
+  { files: ["**/lib/highlighter.tsx", "components/ui/chart.tsx", "components/ui/code-block.tsx"], rules: { "shadcn/no-inline-styles": "off" } },
   // the DESIGN.md type specimen renders literal values on purpose
   {
     files: ["app/**/showcase/**", "src/app/**/showcase/**"],
     rules: { "shadcn/no-inline-styles": "off", "shadcn/no-arbitrary-values": "off" },
   },
+  // the last error boundary replaces the root layout: the stylesheet may be what failed
+  { files: ["**/app/global-error.tsx"], rules: { "shadcn/no-inline-styles": "off" } },
   // shadcn delivers these failing react-hooks/set-state-in-effect: an override, never a
   // rewrite, so re-adding them from the registry cannot bring the failure back
   {
