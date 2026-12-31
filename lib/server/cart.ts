@@ -6,7 +6,8 @@ import { z } from 'zod'
 import { redirect } from '@/i18n/navigation'
 import { getDb } from '@/lib/db'
 import { requireUser } from '@/lib/queries/session'
-import { addToCart, applyCode, buyAgain, MAX_COPIES, removeCode, removeFromCart, setCopies, type AddRefusal, type BuyAgainRefusal, type CodeRefusal } from '@/lib/shop/cart'
+import { getFavourites } from '@/lib/queries/shop'
+import { addMissing, addToCart, applyCode, buyAgain, MAX_COPIES, removeCode, removeFromCart, setCopies, type AddRefusal, type BuyAgainRefusal, type CodeRefusal } from '@/lib/shop/cart'
 import { ensureCartId, readCartId } from './cart-cookie'
 import type { ActionResult } from './result'
 
@@ -35,6 +36,16 @@ export async function buyOrderAgain(number: number): Promise<{ ok: false; reason
   refresh()
   if (!result.ok) return result
   return redirect({ href: { pathname: '/cart', query: { again: parsed.data, ...(result.full.length > 0 && { full: result.full.join() }) } }, locale })
+}
+
+/** Puts this browser's favourites in the cart, without those already there, and opens the cart, which says what was added. */
+export async function addFavourites() {
+  const [favourites, locale] = await Promise.all([getFavourites(), getLocale()])
+  refresh()
+  // Emptied in another tab: the page drawn again says so.
+  if (favourites.length === 0) return
+  const added = addMissing(getDb(), await ensureCartId(), favourites.map(({ id }) => id))
+  redirect({ href: { pathname: '/cart', query: { favourites: added, there: favourites.length - added } }, locale })
 }
 
 export async function changeCopies(id: string, count: number): Promise<ActionResult<'invalid'>> {
