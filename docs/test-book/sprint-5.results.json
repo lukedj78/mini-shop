@@ -1,0 +1,271 @@
+{
+ "cases": {
+  "accesso-codice": {
+   "at": "2026-12-31T11:42:54Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "3220cf183285",
+   "observed": "La casella dice di essere finta. Dopo il codice Ada è entrata, il carrello ha 2 Trottole e tra gli ordini c'è il 1001.",
+   "outcome": "pass"
+  },
+  "accesso-uscita": {
+   "at": "2026-12-31T11:42:54Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "ed6d6e220422",
+   "observed": "Dopo «Esci», indietro e ricaricamento non mostrano ordini; /orders porta all'accesso.",
+   "outcome": "pass"
+  },
+  "assistente-ordini-altrui": {
+   "at": "2026-12-31T11:45:25Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "c8cde5bdfb4d",
+   "observed": "1002 e 999999: «Non trovo un ordine ... tra i tuoi». Da usciti la conversazione è vuota e per il 1001 invita a entrare.",
+   "outcome": "pass"
+  },
+  "assistente-piu-economico": {
+   "at": "2026-12-31T11:42:16Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "f8ac14dd22e1",
+   "observed": "Per il Vaso: Razzo da scrivania e Portapenne esagonale, senza Paralume. Per la Trottola: «Nessun progetto simile costa meno di quello.». In inglese: Desk rocket e Hexagonal pen holder.",
+   "outcome": "pass"
+  },
+  "assistente-simili-riservato": {
+   "at": "2026-12-31T11:48:57Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "b38e56618abc",
+   "observed": "Con tre nuovi clienti che hanno comprato Vaso e Paralume: il Paralume è in «Chi ha comprato questo ha comprato anche», l'assistente lo propone tra i simili e dice che non vede gli acquisti degli altri.",
+   "outcome": "pass"
+  },
+  "assistente-sotto-prezzo": {
+   "at": "2026-12-31T11:42:16Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "c1061013afa0",
+   "observed": "Sul telefono: sotto 2,45 € solo il Razzo; al massimo 2,45 € Razzo e Portapenne; sotto 3 € in meno di tre ore solo il Portapenne.",
+   "outcome": "pass"
+  },
+  "carrello-aggiunta": {
+   "at": "2026-12-31T11:42:53Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "cdd201a2caa7",
+   "observed": "Il numero accanto a «Carrello» è 3 subito. Dopo il ricaricamento: Vaso 2 copie 7,80 €, Trottola 1 copia 0,35 €, totale 8,15 €.",
+   "outcome": "pass"
+  },
+  "due-tocchi": {
+   "at": "2026-12-31T11:48:57Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "ef820aebd4ca",
+   "observed": "Sul telefono con rete lenta: una sola domanda e risposta, senza «Scrivi una domanda.»; un accesso (una sessione), un ordine (1012), una recensione. Poi nuova domanda e «Modifica» della recensione funzionano.",
+   "outcome": "pass"
+  },
+  "esporta-altrui": {
+   "at": "2026-12-31T11:44:06Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "9e02db4bcdef",
+   "observed": "Da entrata il CSV di 1002 e 999999 risponde 404 vuoto; da uscita si va all'accesso, nessun dato.",
+   "outcome": "pass"
+  },
+  "gia-comprato-altri": {
+   "at": "2026-12-31T11:42:16Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "cd8cae266c1e",
+   "observed": "Sul telefono: senza entrare la scritta non c'è su Razzo e Vaso; da Ada non c'è sul Vaso e c'è sul Razzo; dopo «Esci», riaprendo e ricaricando il Razzo, non c'è.",
+   "outcome": "pass"
+  },
+  "gia-comprato-ordine": {
+   "at": "2026-12-31T11:42:16Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "3798e1ad5258",
+   "observed": "Il collegamento apre l'ordine 1001, con il file scaricato (Razzo, 1 copia). Ricomprato a 2,15 €; poi il collegamento dice e apre l'ordine 1003, quello nuovo.",
+   "outcome": "pass"
+  },
+  "ordini-altrui": {
+   "at": "2026-12-31T11:44:06Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "75e717652840",
+   "observed": "/orders/1002 e /orders/999999: 404 «Questa pagina non esiste», nessun dato di Grace. File con 1002 e 999999: 404 vuoto.",
+   "outcome": "pass"
+  },
+  "ordini-elenco": {
+   "at": "2026-12-31T11:44:06Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "08c097b44dae",
+   "observed": "In cima 1006, 1005, 1004, 1003 (dal più recente), in fondo 1001 del 20 dicembre 2026; il 1002 non c'è.",
+   "outcome": "pass"
+  },
+  "ordini-scaricare": {
+   "at": "2026-12-31T11:44:06Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "16e583eeba0c",
+   "observed": "Ordine 1004: due file (vaso, trottola), con progetto, numero 1004 e copie consentite 2 e 1.",
+   "outcome": "pass"
+  },
+  "pagare-accettata": {
+   "at": "2026-12-31T11:43:37Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "c9b1ac9ae408",
+   "observed": "Pagamento: 8,15 € meno 1,22 € = 6,93 €. Ordine 1004 con gli stessi importi, carrello vuoto, ordine primo nell'elenco.",
+   "outcome": "pass"
+  },
+  "pagare-doppio-invio": {
+   "at": "2026-12-31T11:43:38Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "9d624af387c1",
+   "observed": "Doppia pressione: un solo ordine nuovo (1006). «Indietro» porta al carrello vuoto, non si può pagare di nuovo; un ordine in più nel database.",
+   "outcome": "pass"
+  },
+  "pagare-oltre-cento-euro": {
+   "at": "2026-12-31T11:46:20Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "d23fa065ea2b",
+   "observed": "30 Vasi: ordine 1007 da 117,00 €; 99 Vasi: ordine 1008 da 386,10 €, stessi importi della pagina di pagamento.",
+   "outcome": "pass"
+  },
+  "pagare-rifiutata": {
+   "at": "2026-12-31T11:43:37Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "340f7d6f69ed",
+   "observed": "«La carta è stata rifiutata.», nessun ordine nuovo, nel carrello 1 Vaso con MINI15 a 3,31 €.",
+   "outcome": "pass"
+  },
+  "pagare-senza-accesso": {
+   "at": "2026-12-31T11:43:38Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "7ccefad5057c",
+   "observed": "Dal carrello all'accesso, dopo il codice si arriva al pagamento con 1 Trottola a 0,35 €.",
+   "outcome": "pass"
+  },
+  "pagare-totale-cambiato": {
+   "at": "2026-12-31T11:43:38Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "81cc26c414ce",
+   "observed": "Primo invio: nessun ordine, «Il totale è cambiato: ora è 4,25 €.». Secondo invio: ordine 1005 da 4,25 €.",
+   "outcome": "pass"
+  },
+  "pagina-progetto": {
+   "at": "2026-12-31T11:46:20Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "484518b02252",
+   "observed": "Sul telefono, dal disegno nel catalogo si apre la pagina con disegno, nome, descrizione, 5 h 40 min, 3,90 € e la recensione (messa prima da Grace). Cuore e «Aggiungi»: resto sulla pagina, Vaso nei preferiti e nel carrello. Altro browser: stessa pagina.",
+   "outcome": "pass"
+  },
+  "preferiti-tutti": {
+   "at": "2026-12-31T11:42:16Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "9c3fdbdea152",
+   "observed": "Doppia pressione: 4 Trottole, 1 Razzo, 1 Vaso; avviso «2 progetti aggiunti» e «1 c'era già». In «Preferiti» i tre progetti ci sono ancora, senza pulsante, con «Sono già tutti nel carrello.».",
+   "outcome": "pass"
+  },
+  "preferiti-uno": {
+   "at": "2026-12-31T11:42:16Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "c34ae58bf2a9",
+   "observed": "Sul telefono: con un preferito il pulsante non c'è, con due sì; il carrello riceve i due progetti e MINI15 resta applicato (totale 5,44 €).",
+   "outcome": "pass"
+  },
+  "registrarsi": {
+   "at": "2026-12-31T11:45:25Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "0b88a0d53c6f",
+   "observed": "Registrato prova-uno@example.com con il codice: la persona è entrata e il carrello ha ancora 1 Trottola.",
+   "outcome": "pass"
+  },
+  "ricevuta-altrui": {
+   "at": "2026-12-31T11:44:06Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "762f46c971c0",
+   "observed": "Da entrata le ricevute 1002 e 999999 danno la pagina che non esiste; da uscita si va all'accesso, nessun dato.",
+   "outcome": "pass"
+  },
+  "ricomprare-altrui": {
+   "at": "2026-12-31T11:45:24Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "efabe913b3de",
+   "observed": "Con Ada l'ordine 1002 di Grace dà la schermata di pagina non trovata (404, titolo a schermo «Questa pagina non esiste»); da usciti il proprio ordine 1001 porta all'accesso e dopo il codice si vede il 1001.",
+   "outcome": "pass"
+  },
+  "sconto-arrotondato-una-volta": {
+   "at": "2026-12-31T11:42:53Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "fe9ddef93d5f",
+   "observed": "Subtotale 4,80 €, sconto 0,72 €, totale 4,08 €.",
+   "outcome": "pass"
+  },
+  "sconto-mezzo-centesimo": {
+   "at": "2026-12-31T11:42:53Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "f821a60981fe",
+   "observed": "2 Razzi: subtotale 4,30 €, sconto 0,65 €, totale 3,65 €.",
+   "outcome": "pass"
+  },
+  "sconto-scade-mentre-paga": {
+   "at": "2026-12-31T11:50:04Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "ac88f8cba94c",
+   "observed": "Pagina di pagamento mai ricaricata: a codice scaduto la carta rifiutata lascia il totale a 3,12 €; poi l'ordine 1014 è di 3,12 € con 0,78 € di sconto.",
+   "outcome": "pass"
+  },
+  "sconto-scade-nel-carrello": {
+   "at": "2026-12-31T11:48:57Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "31eed87f1af3",
+   "observed": "Scaduto il codice di prova, il carrello dice «Il codice PROVA2MIN è scaduto: lo sconto non vale più.»; carrello e pagamento 3,90 €, ordine 1013 di 3,90 €.",
+   "outcome": "pass"
+  },
+  "sconto-valido": {
+   "at": "2026-12-31T11:42:53Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "bee689e3aef6",
+   "observed": "«  mini15 » accettato: sconto 0,59 €, totale 3,31 €, uguale dopo il ricaricamento.",
+   "outcome": "pass"
+  },
+  "uscita-svuota-il-carrello": {
+   "at": "2026-12-31T11:42:54Z",
+   "by": "standard:claude/sonnet/unknown",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "hash": "b7f0e7e3eead",
+   "observed": "Dopo «Esci» il carrello è vuoto, senza la Trottola.",
+   "outcome": "pass"
+  }
+ },
+ "explored": [
+  {
+   "areas": "«L'hai già comprato» (uscita in un'altra scheda, account nuovo, carta rifiutata, inglese); alternativa più economica (molti modi di chiedere il prezzo, italiano e inglese); tutti i preferiti nel carrello (tasto indietro, carrello cambiato in un'altra scheda, avviso dopo aver tolto progetti, indirizzo modificato a mano, inglese)",
+   "at": "2026-12-31T11:54:10Z",
+   "commit": "c9cd418769a1367fba781811b835f6c0b2026bc0",
+   "issues": [
+    "#275",
+    "#276"
+   ]
+  }
+ ]
+}

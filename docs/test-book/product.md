@@ -682,7 +682,7 @@ in every sprint. The rest runs at every release.
 - **Steps:**
   1. Con il primo account aprire l'indirizzo dell'ordine del secondo
   2. Uscire e aprire l'indirizzo del proprio ordine
-- **Expected:** prima «Pagina non trovata», poi la pagina per entrare, e dopo l'accesso il proprio ordine
+- **Expected:** prima «Questa pagina non esiste», poi la pagina per entrare, e dopo l'accesso il proprio ordine
 
 ### assistente-voto — il voto nelle risposte dell'assistente
 

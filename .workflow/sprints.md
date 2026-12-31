@@ -116,6 +116,24 @@ Dal 31 dicembre 2026 all'11 gennaio 2027. Obiettivo: chi torna sul negozio sa ch
 - P3: #265, #266, #267
 - Libro di prova: `docs/test-book/sprint-5.md`
 
+### Verifica
+
+Obiettivo raggiunto il 31 dicembre 2026, il primo giorno: 3 issue, 4 punti, nessuna riportata.
+
+- La pagina di un progetto dice a chi è entrato che l'ha già comprato, con il collegamento all'ordine.
+- L'assistente propone un'alternativa che costa meno, o entro un prezzo.
+- In «Preferiti» un pulsante mette nel carrello tutti i progetti segnati.
+
+Libro di prova: 32 casi su 32 superati, 6 delle funzioni nuove e 26 dei percorsi principali del negozio. Riprovati anche otto errori corretti prima: funzionano. La prova libera ha trovato tre errori piccoli dell'assistente: #274, #275, #276.
+
+Tutto è su `develop`, non ancora pubblicato: la versione che si usa è la 1.5.0.
+
+### Retrospettiva
+
+Confrontare le risposte dell'assistente di prima e di dopo, regola nata nello sprint 4, ha funzionato: nella #273 nessuna delle 1295 domande di prima ha cambiato risposta.
+
+- Quell'elenco di 1295 domande sta solo sulla macchina di un agente: chi arriva dopo deve rifarlo → tenerlo nel repository, con il comando che confronta le risposte. proposta
+
 ## Fuori dallo sprint
 
 - Sfogliare il catalogo per tipo: tra le idee dopo lo Sprint 3 (#217), non scelta per ora
