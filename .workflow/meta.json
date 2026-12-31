@@ -2,7 +2,7 @@
   "project_slug": "mini-shop",
   "project_name": "Mini Shop",
   "created_at": "2026-12-28T10:27:11Z",
-  "updated_at": "2026-12-31T22:36:03Z",
+  "updated_at": "2026-12-31T22:57:31Z",
   "phase": "scaffolded",
   "contract_version": 1,
   "stack": {
@@ -282,7 +282,7 @@
     }
   ],
   "meta_digest": {
-    "sha256": "4cd082e641e4c084",
+    "sha256": "4a01b9daacaad509",
     "checked_phase": "scaffolded"
   },
   "inventory": {
@@ -567,6 +567,78 @@
               "label": "No, qualcosa cambia: mi scrivi quale voce cambia, registro le altre e ti propongo come cambiare quella"
             }
           ]
+        },
+        "user_said": "Sì, vanno bene tutte",
+        "decided_at": "2026-12-31T22:36:03Z"
+      },
+      "app": {
+        "answer": "web",
+        "kept": {
+          "line": "Prodotto: un sito web, con l'assistente dentro la stessa app.",
+          "from": "other: scelte di base"
+        },
+        "user_said": "Sì, vanno bene tutte",
+        "decided_at": "2026-12-31T22:36:03Z"
+      },
+      "agent": {
+        "answer": "eve",
+        "kept": {
+          "line": "Prodotto: un sito web, con l'assistente dentro la stessa app.",
+          "from": "other: scelte di base"
+        },
+        "user_said": "Sì, vanno bene tutte",
+        "decided_at": "2026-12-31T22:36:03Z"
+      },
+      "shape": {
+        "answer": "single-app",
+        "kept": {
+          "line": "Prodotto: un sito web, con l'assistente dentro la stessa app.",
+          "from": "other: scelte di base"
+        },
+        "user_said": "Sì, vanno bene tutte",
+        "given": {
+          "app": "web"
+        },
+        "decided_at": "2026-12-31T22:36:03Z"
+      },
+      "tracker": {
+        "answer": "github",
+        "kept": {
+          "line": "Lavoro: issue su GitHub, senza un tetto di punti per sprint.",
+          "from": "other: scelte di base"
+        },
+        "user_said": "Sì, vanno bene tutte",
+        "decided_at": "2026-12-31T22:36:03Z"
+      },
+      "access": {
+        "answer": "email-code, passkey",
+        "kept": {
+          "line": "Accesso: codice via email o passkey, senza password.",
+          "from": "other: scelte di base"
+        },
+        "user_said": "Sì, vanno bene tutte",
+        "given": {
+          "app": "web"
+        },
+        "decided_at": "2026-12-31T22:36:03Z"
+      },
+      "cms": {
+        "answer": "none",
+        "kept": {
+          "line": "Fuori dal progetto: gestione dei contenuti e statistiche d'uso.",
+          "from": "other: scelte di base"
+        },
+        "user_said": "Sì, vanno bene tutte",
+        "given": {
+          "app": "web"
+        },
+        "decided_at": "2026-12-31T22:36:03Z"
+      },
+      "measurement": {
+        "answer": "no",
+        "kept": {
+          "line": "Fuori dal progetto: gestione dei contenuti e statistiche d'uso.",
+          "from": "other: scelte di base"
         },
         "user_said": "Sì, vanno bene tutte",
         "decided_at": "2026-12-31T22:36:03Z"
