@@ -46,7 +46,8 @@ export function Assistant() {
 
   const end = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    void end.current?.scrollIntoView({ block: 'end' })
+    // With nothing said yet there is no end to go to: the panel opens at its first line.
+    if (messages.length > 0) void end.current?.scrollIntoView({ block: 'end' })
   }, [messages, waiting, error, open])
 
   const lastQuestion = messages.findLast(({ role }) => role === 'user')
@@ -82,6 +83,8 @@ export function Assistant() {
         </div>
         {/* Relative: the text for screen readers is placed from here, and would otherwise make the whole panel scroll. */}
         <div className="relative flex min-h-0 flex-1 flex-col gap-row overflow-y-auto px-item py-row md:p-panel" aria-live="polite">
+          {/* On a screen of few lines the notice goes up here, and leaves its place to the conversation. */}
+          <p className="hidden text-sm text-muted-foreground short:block">{t('notice')}</p>
           {shown.length === 0 && <p className="text-muted-foreground">{t('empty')}</p>}
           {shown.map((message) =>
             message.role === 'user' ? (
@@ -140,7 +143,7 @@ function QuestionForm({ onAsk }: { onAsk: (question: string) => void }) {
             />
           )}
         </form.AppField>
-        <p className="text-sm text-muted-foreground">{t('notice')}</p>
+        <p className="text-sm text-muted-foreground short:hidden">{t('notice')}</p>
       </form.Form>
     </form.AppForm>
   )

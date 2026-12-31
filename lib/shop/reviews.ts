@@ -8,16 +8,16 @@ export const COMMENT_MAX = 500
 export type Review = { stars: number; comment: string | null; createdAt: Date }
 export type ReviewRefusal = 'unknown' | 'notBought'
 
-/** Whether this person has an order with this project in it. */
-export function hasBought(db: Pick<Database, 'select'>, userId: string, productId: string) {
-  return Boolean(
-    db
-      .select({ number: orders.number })
-      .from(orders)
-      .innerJoin(orderLines, eq(orderLines.orderNumber, orders.number))
-      .where(and(eq(orders.userId, userId), eq(orderLines.productId, productId)))
-      .get(),
-  )
+/** The latest order of this person with this project in it. Undefined when they never bought it. */
+export function lastOrderWith(db: Pick<Database, 'select'>, userId: string, productId: string) {
+  return db
+    .select({ number: orders.number })
+    .from(orders)
+    .innerJoin(orderLines, eq(orderLines.orderNumber, orders.number))
+    .where(and(eq(orders.userId, userId), eq(orderLines.productId, productId)))
+    .orderBy(desc(orders.createdAt), desc(orders.number))
+    .limit(1)
+    .get()?.number
 }
 
 /**
@@ -32,7 +32,7 @@ export function saveReview(
   return db.transaction(
     (tx) => {
       if (!tx.select({ id: products.id }).from(products).where(eq(products.id, productId)).get()) return 'unknown'
-      if (!hasBought(tx, userId, productId)) return 'notBought'
+      if (lastOrderWith(tx, userId, productId) === undefined) return 'notBought'
       // A comment of empty lines would push the others off the page.
       const said = { stars, comment: comment.trim().replace(/\s*\n\s*\n\s*/g, '\n\n') || null }
       tx.insert(reviews)

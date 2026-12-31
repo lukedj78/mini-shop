@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { user } from '@/lib/db/auth-schema'
 import { openDatabase, type Database } from '@/lib/db/open'
 import { orderLines, orders, reviews } from '@/lib/db/schema'
-import { deleteReview, getOwnReview, hasBought, listReviews, listScores, reviewedBy, saveReview } from '@/lib/shop/reviews'
+import { deleteReview, getOwnReview, lastOrderWith, listReviews, listScores, reviewedBy, saveReview } from '@/lib/shop/reviews'
 
 const ADA = 'demo-ada'
 const GRACE = 'demo-grace'
@@ -29,8 +29,16 @@ describe('the reviews', () => {
   })
 
   it('are only for who bought that project', () => {
-    expect(hasBought(db, ADA, TOP)).toBe(true)
-    expect(hasBought(db, ADA, 'vaso-a-spirale')).toBe(false)
+    expect(lastOrderWith(db, ADA, 'vaso-a-spirale')).toBeUndefined()
+    expect(lastOrderWith(db, GRACE, TOP)).toBeUndefined()
+    const first = lastOrderWith(db, ADA, TOP)!
+    buy(GRACE, TOP, 'grace-1')
+    buy(ADA, 'vaso-a-spirale', 'ada-2')
+    expect(lastOrderWith(db, ADA, TOP)).toBe(first)
+    buy(ADA, TOP, 'ada-3')
+    expect(lastOrderWith(db, ADA, TOP)).toBe(first + 3)
+    db.delete(orders).run()
+    buy(ADA, TOP, 'ada-4')
     expect(say(GRACE, 5)).toBe('notBought')
     expect(saveReview(db, { userId: ADA, productId: 'vaso-a-spirale', stars: 5, comment: '' })).toBe('notBought')
     expect(saveReview(db, { userId: ADA, productId: 'nothing', stars: 5, comment: '' })).toBe('unknown')

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { fillCart, register, setDiscount } from './helpers'
+import { buy, fillCart, register, setDiscount } from './helpers'
 
 /** The browser's own setting (in Chrome: Appearance, Font size). A style added to the page doesn't stand for it. */
 async function chooseFontSize(page: Page, size: number) {
@@ -116,6 +116,81 @@ for (const size of [24, 32]) {
     })
   }
 }
+
+/** The words of the shop's own titles that go on to another line, which a reader sees cut in two. A reviewer's name can be any length. */
+const cutWords = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('h1, h2, h3:not([aria-labelledby="recensioni"] *)')].flatMap((title) => {
+      const texts = document.createTreeWalker(title, NodeFilter.SHOW_TEXT)
+      const cut: string[] = []
+      while (texts.nextNode()) {
+        for (const { 0: word, index } of texts.currentNode.textContent!.matchAll(/[^\s-]+/g)) {
+          const range = document.createRange()
+          range.setStart(texts.currentNode, index)
+          range.setEnd(texts.currentNode, index + word.length)
+          if (new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size > 1) cut.push(word)
+        }
+      }
+      return cut
+    }),
+  )
+
+for (const path of ['', '/en']) {
+  test(`with the text twice as large the titles of a small phone keep their words whole, from ${path || '/'}`, async ({ page }) => {
+    const email = await register(page)
+    const number = buy(email, 'trottola')
+    await chooseFontSize(page, 32)
+    const check = async (where: string) => {
+      await page.goto(`${path}${where}` || '/')
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      await expect(page).toHaveURL(`${path}${where}` || '/')
+      expect.soft(await cutWords(page), where || '/').toEqual([])
+    }
+    for (const width of [320, 360, 390]) {
+      await page.setViewportSize({ width, height: 640 })
+      for (const where of ['', '/cart', '/favourites', '/orders', `/orders/${number}`, `/orders/${number}/receipt`, '/projects/trottola', '/nope']) await check(where)
+    }
+    await page.goto(path || '/')
+    await page.getByRole('button', { name: /^(Aggiungi|Add) / }).first().click()
+    await expect(page.getByRole('link', { name: / 1$/ })).toBeVisible()
+    await page.setViewportSize({ width: 320, height: 640 })
+    for (const where of ['/checkout', '/cart']) await check(where)
+    await page.context().clearCookies()
+    for (const where of ['/login', '/register']) await check(where)
+  })
+}
+
+test('with the text twice as large the conversation keeps half of a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await chooseFontSize(page, 32)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Assistente', exact: true }).click()
+  const panel = page.getByRole('dialog')
+  const conversation = panel.locator('[aria-live="polite"]')
+  await expect.poll(() => conversation.evaluate((element) => element.clientHeight)).toBeGreaterThanOrEqual(300)
+  // The notice is still there, once, and what is written can be read whole.
+  const notice = panel.getByText('Risponde un programma').filter({ visible: true })
+  await expect(notice).toHaveCount(1)
+  await expect(notice).toBeInViewport({ ratio: 1 })
+  await panel.getByLabel('La tua domanda').fill('Quanto costa la trottola?')
+  await panel.getByRole('button', { name: 'Invia' }).click()
+  await expect(panel.getByRole('link', { name: /Trottola/ }).first()).toBeInViewport()
+  // The project's card: its words are whole and inside it.
+  const outside = () =>
+    panel.getByRole('link', { name: /Trottola/ }).first().evaluate((card) => {
+      const words = document.createRange()
+      words.selectNodeContents(card)
+      return [...words.getClientRects()].some(({ right }) => right > card.getBoundingClientRect().right)
+    })
+  expect(await outside()).toBe(false)
+  await panel.getByLabel('La tua domanda').fill('Quanto costa l’ingranaggio?')
+  await panel.getByRole('button', { name: 'Invia' }).click()
+  const caption = panel.getByRole('link', { name: /Ingranaggio/ }).getByText('di stampa')
+  await expect(caption).toBeVisible()
+  // On one line: "1 h 10 min di stampa".
+  expect(await caption.evaluate((text) => text.getBoundingClientRect().height / parseFloat(getComputedStyle(text).lineHeight))).toBeLessThan(1.5)
+  await expect(panel.getByRole('button', { name: 'Invia' })).toBeInViewport()
+})
 
 // DESIGN.md: on a phone the large title is at most 21% of the width, however large the text, and never under its 50px.
 test('a very large title stops at its share of a small phone', async ({ page }) => {
