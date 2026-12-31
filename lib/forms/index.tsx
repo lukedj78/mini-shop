@@ -78,15 +78,21 @@ function RatingField({ label, ...props }: RatingFieldProps) {
 }
 
 type Sendable = {
-  state: { fieldMeta: object; isSubmitting: boolean }
+  store: object
+  state: { fieldMeta: object; isSubmitting: boolean; isPristine: boolean }
   setFieldMeta: (name: never, update: (meta: { errorMap: object }) => never) => void
   handleSubmit: () => Promise<void>
 }
 
+/** When each form was last emptied after sending. By store, which every handle on a form shares. */
+const emptiedAt = new WeakMap<object, number>()
+/** A second press this close to the first, on a box just emptied, is the same press. */
+const SAME_PRESS = 1000
+
 /** Sends the form, once at a time: pressed again while it leaves, it would send what is left of it. What the server refused last time may be fine by now, so its answers are dropped and it is asked again. */
 export function sendForm(form: unknown) {
-  const { state, setFieldMeta, handleSubmit } = form as Sendable
-  if (state.isSubmitting) return
+  const { store, state, setFieldMeta, handleSubmit } = form as Sendable
+  if (state.isSubmitting || (state.isPristine && performance.now() - (emptiedAt.get(store) ?? -Infinity) < SAME_PRESS)) return
   for (const name of Object.keys(state.fieldMeta)) {
     setFieldMeta(name as never, (meta) => ({ ...meta, errorMap: { ...meta.errorMap, onSubmit: undefined } }) as never)
   }
@@ -168,7 +174,9 @@ export function useShopForm<Values>({ schema, defaultValues, submit, resetAfterS
     validationLogic: revalidateLogic(),
     canSubmitWhenInvalid: true,
     onSubmit: ({ formApi }) => {
-      if (resetAfterSubmit) formApi.reset()
+      if (!resetAfterSubmit) return
+      formApi.reset()
+      emptiedAt.set(formApi.store, performance.now())
     },
     validators: {
       onDynamic: schema,
