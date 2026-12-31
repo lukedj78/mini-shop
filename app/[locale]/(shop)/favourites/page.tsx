@@ -20,7 +20,7 @@ export default async function FavouritesPage() {
       <GoneNotice>
         {favourites.length > 0 ? (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-x-panel gap-y-item">
+            <div className="flex flex-col items-start gap-item">
               <PageTitle>{t('title')}</PageTitle>
               {/* For one alone, its own button is enough. */}
               {favourites.length > 1 &&
