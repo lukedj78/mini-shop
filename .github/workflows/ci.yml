@@ -37,7 +37,14 @@ jobs:
         id: scope
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 .github/ci_scope.py >> "$GITHUB_OUTPUT"
+          BASE: ${{ github.base_ref || github.ref_name }}
+        # The script of the branch it goes into. Where there is none yet, everything is checked.
+        run: |
+          if git show "origin/$BASE:.github/ci_scope.py" > "$RUNNER_TEMP/ci_scope.py"; then
+            python3 "$RUNNER_TEMP/ci_scope.py" >> "$GITHUB_OUTPUT"
+          else
+            echo "full=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: pnpm/action-setup@v4
         if: steps.scope.outputs.full == 'true'
       - uses: actions/setup-node@v6
