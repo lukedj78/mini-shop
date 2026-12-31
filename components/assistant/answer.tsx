@@ -60,19 +60,22 @@ function ProjectCard({ id, name, printMinutes, price, rating, onLeave }: z.infer
   const t = useTranslations('Catalogue')
   const tReviews = useTranslations('Reviews')
   return (
-    <Link href={`/projects/${id}`} onClick={onLeave} className="flex items-center gap-item border border-border pe-item text-foreground no-underline hover:underline">
+    <Link href={`/projects/${id}`} onClick={onLeave} className="flex flex-wrap items-center border border-border text-foreground no-underline hover:underline">
       <Thumbnail productId={id} className="size-21" />
-      <span className="flex min-w-0 flex-1 flex-col">
-        {name}
-        <span className="caption-label text-muted-foreground">{t('printTime', { hours: Math.floor(printMinutes / 60), minutes: printMinutes % 60 })}</span>
-        {rating && (
-          <span className="flex items-center gap-1.5 text-sm tabular-nums">
-            <Icon name="star" size={16} filled />
-            {tReviews('card', { average: rating.average, count: rating.reviews })}
-          </span>
-        )}
+      {/* Widths in rem: with large text the words go under the picture, and the price under them, all whole. */}
+      <span className="flex min-w-[min(10rem,100%)] flex-1 flex-wrap items-center gap-x-item px-item">
+        <span className="flex min-w-[6rem] flex-1 flex-col">
+          {name}
+          <span className="caption-label text-muted-foreground">{t('printTime', { hours: Math.floor(printMinutes / 60), minutes: printMinutes % 60 })}</span>
+          {rating && (
+            <span className="flex items-center gap-1.5 text-sm tabular-nums">
+              <Icon name="star" size={16} filled />
+              {tReviews('card', { average: rating.average, count: rating.reviews })}
+            </span>
+          )}
+        </span>
+        <span className="tabular-nums">{price}</span>
       </span>
-      <span className="tabular-nums">{price}</span>
     </Link>
   )
 }

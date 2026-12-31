@@ -12,7 +12,7 @@ export async function OtherProjects({ heading, products }: { heading: string; pr
       <h2 className="text-heading-lg leading-heading-lg font-light">{heading}</h2>
       <ul aria-label={heading} className="grid grid-cols-1 gap-item md:grid-cols-3 md:gap-panel">
         {products.map(({ id, name, priceCents }) => (
-          <li key={id} className="relative flex items-center gap-item md:flex-col md:items-stretch">
+          <li key={id} className="relative flex items-center gap-item narrow:flex-col narrow:items-start md:flex-col md:items-stretch">
             <div data-surface="plate" className="grid size-27.5 flex-none grid-rows-1 place-items-center md:h-55 md:w-full">
               <Image src={`/art/${id}.svg`} alt="" width={400} height={400} unoptimized className="size-3/4 object-contain" />
             </div>
