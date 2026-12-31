@@ -928,6 +928,11 @@ describe('the assistant’s program', () => {
         ['en', 'Something similar to the spiral vase under 3', 'Do you mean 3 euros or 3 hours of printing?'],
         ['it', 'Simile al vaso, in 2 ore, massimo 3', 'Intendi 3 euro o 3 ore di stampa?'],
         ['it', 'Simile al vaso, massimo 1', 'Intendi 1 euro o 1 ora di stampa?'],
+        ['it', 'Simile al vaso, sotto i 3 e mezzo', 'Intendi 3 euro e mezzo o 3 ore e mezza di stampa?'],
+        ['it', 'Qualcosa di simile al Paralume a coste sotto i 3?', 'Intendi 3 euro o 3 ore di stampa?'],
+        ['it', 'Qualcosa sotto i 3 che somigli al vaso', 'Intendi 3 euro o 3 ore di stampa?'],
+        ['en', 'Any prints under 3 similar to the vase?', 'Do you mean 3 euros or 3 hours of printing?'],
+        ['en', 'Something similar to the printed vase under 3', 'Do you mean 3 euros or 3 hours of printing?'],
         ['it', 'Sotto i 3 qualcosa di simile al vaso?', 'Intendi 3 euro o 3 ore di stampa?'],
         ['it', 'Qualcosa da stampare sotto i 3, simile al vaso', 'Intendi 3 euro o 3 ore di stampa?'],
         ['en', 'Anything under 3 similar to the spiral vase?', 'Do you mean 3 euros or 3 hours of printing?'],
@@ -942,8 +947,16 @@ describe('the assistant’s program', () => {
         ['en', 'Something similar to the spiral vase below 2.15', { maxPriceCents: 214 }],
         ['it', 'Simile al vaso che costi meno di 3', { maxPriceCents: 299 }],
         ['it', 'Simile al vaso, budget 3', { maxPriceCents: 300 }],
+        ['it', 'Simile al vaso, budget: 3', { maxPriceCents: 300 }],
+        ['it', 'Simile al vaso, prezzo massimo: 3', { maxPriceCents: 300 }],
+        ['it', 'Simile al vaso, spesa massima 3', { maxPriceCents: 300 }],
+        ['it', 'Simile al vaso, tempo massimo: 3', { maxPrintMinutes: 180 }],
+        ['it', 'Simile al vaso che ci metta meno di 3', { maxPrintMinutes: 180 }],
+        ['it', 'Qualcosa di simile al vaso per 2,45', { maxPriceCents: 245 }],
+        ['en', 'Something similar to the vase in under two and a half hours', { maxPrintMinutes: 150 }],
+        ['it', 'Simile al vaso in meno di 2 e mezza ore', { maxPrintMinutes: 150 }],
         ['it', 'Qualcosa di simile al vaso che costi poco e si stampi in meno di 3', { maxPrintMinutes: 180 }],
-        ['it', 'Simile al vaso che si stampi in meno di 2,30', { maxPrintMinutes: 138 }],
+        ['it', 'Simile al vaso che si stampi in meno di 2,30', { maxPrintMinutes: 150 }],
         ['en', 'Similar to the vase that costs under 3 and prints fast', { maxPriceCents: 299 }],
         ['en', 'Similar to the vase but cheaper than 3', { maxPriceCents: 299 }],
         ['it', 'Simile al vaso che si stampi in meno di 3', { maxPrintMinutes: 180 }],
@@ -961,6 +974,16 @@ describe('the assistant’s program', () => {
         'Qualcosa di simile al vaso, me ne servono al massimo 3',
         'Ho già il vaso, ne ho 2. Qualcosa di simile?',
         'Simile al vaso, alto massimo 10',
+        'Simile al vaso, altezza massima 10',
+        'Simile al vaso con strati sotto 0,20',
+        'Similar to the vase, rated over 4',
+        'Simile al vaso, dammene 3 al massimo',
+        'Similar to the vase, show me 3 max',
+        'Similar to the vase, list at most 3',
+        'Vorrei al massimo 3 simili al vaso',
+        'Recommend up to 3 similar to the vase',
+        'Something similar to the vase for kids under 3',
+        'Qualcosa di simile al vaso per un bambino sotto i 3?',
         'I have the vase, I have two. Anything similar?',
         'Similar to the vase, show me at most 3',
       ])('leaves a number of something else alone: %s', (question) => {
@@ -976,7 +999,21 @@ describe('the assistant’s program', () => {
         ['it', 'Simile al vaso sotto i 3', 'Non euro, ore', { maxPrintMinutes: 180 }],
         ['it', 'Simile al vaso sotto i 3', '3 euro e 2 ore', { maxPriceCents: 299, maxPrintMinutes: 120 }],
         ['it', 'Simile al vaso sotto i 3', '3 ore e 2 euro', { maxPriceCents: 199, maxPrintMinutes: 180 }],
-        ['it', 'Simile al vaso sotto i 3', 'Al massimo 3 euro', { maxPriceCents: 299 }],
+        ['it', 'Simile al vaso sotto i 3', 'Al massimo 3 euro', { maxPriceCents: 300 }],
+        ['it', 'Simile al vaso, massimo 2', '2 euro e mezzo', { maxPriceCents: 250 }],
+        ['it', 'Simile al vaso sotto i 3', '2 euro e 50', { maxPriceCents: 249 }],
+        ['en', 'Similar to the vase, at most 2', '2.50 euros', { maxPriceCents: 250 }],
+        ['it', 'Simile al vaso sotto i 3', 'Un’ora', { maxPrintMinutes: 60 }],
+        ['it', 'Simile al vaso sotto i 3', 'Mezz’ora', { maxPrintMinutes: 30 }],
+        ['it', 'Simile al vaso sotto i 3', 'Un’ora e mezza', { maxPrintMinutes: 90 }],
+        ['it', 'Simile al vaso sotto i 3', '2 ore e 30 minuti', { maxPrintMinutes: 150 }],
+        ['it', 'Simile al vaso sotto i 3', '3h', { maxPrintMinutes: 180 }],
+        ['it', 'Simile al vaso sotto i 3', '3 euro o meno', { maxPriceCents: 300 }],
+        ['it', 'Simile al vaso sotto i 3', 'Il primo', { maxPriceCents: 299 }],
+        ['it', 'Simile al vaso sotto i 3', 'Entrambi', { maxPriceCents: 299, maxPrintMinutes: 180 }],
+        ['it', 'Simile al vaso, 3 al massimo', '3 euro e 2 ore', { maxPriceCents: 300, maxPrintMinutes: 120 }],
+        ['it', 'Simile al vaso, sotto i 3 e mezzo', 'euro', { maxPriceCents: 349 }],
+        ['it', 'Simile al vaso, sotto i 3 e mezzo', 'ore', { maxPrintMinutes: 210 }],
         ['it', 'Simile al vaso sotto i 3', 'Meno di 3 euro', { maxPriceCents: 299 }],
         ['it', 'Simile al vaso sotto i 3', 'Soldi', { maxPriceCents: 299 }],
         ['it', 'Simile al vaso sotto i 3', 'Sono euro', { maxPriceCents: 299 }],
@@ -1014,11 +1051,14 @@ describe('the assistant’s program', () => {
       ['it', 'Qualcosa come Vaso a spirale ma più economico', { cheaper: true }],
       ['it', 'C’è una cosa come il vaso ma più economica?', { cheaper: true }],
       ['it', 'Qualcosa di più economico come il vaso', { cheaper: true }],
+      ['it', 'Vorrei qualcosa che sia come il vaso ma più economico', { cheaper: true }],
+      ['it', 'Ce n’è una come il vaso ma più economica?', { cheaper: true }],
+      ['it', 'Mi piace la trottola. Hai qualcosa come il vaso?', {}],
     ] as const)('takes «come» for similar (#276): %s, %s', (locale, question, input) => {
       expect(ask(question, locale)).toEqual({ toolCalls: [{ name: 'find_projects', input: { locale, likeId: VASE, ...input } }] })
     })
 
-    it.each(['Com’è il vaso?', 'Come si stampa il vaso?', 'Come è fatto il vaso?', 'Come lo stampo il vaso, ma senza supporti?', 'La trottola è un progetto facile come il vaso?', 'Quanto costa un progetto come il vaso?', 'Quanto ci mette un oggetto come il vaso?'])('and not when it asks how: %s', (question) => {
+    it.each(['Com’è il vaso?', 'Come si stampa il vaso?', 'Come è fatto il vaso?', 'Come lo stampo il vaso, ma senza supporti?', 'La trottola è un progetto facile come il vaso?', 'Quanto costa un progetto come il vaso?', 'Quanto ci mette un oggetto come il vaso?', 'In quanto tempo si stampa un oggetto come il vaso?', 'E quanto costa un progetto come il vaso?', 'Posso stampare un oggetto come il vaso senza supporti?', 'A cosa serve un oggetto come il vaso?', 'Cosa mi consigli come vaso?', 'Come il vaso va bene, ma quanto costa?', 'Cosa avete come vaso?', 'Cerco qualcosa come un vaso'])('and not when it asks how: %s', (question) => {
       expect(ask(question)).toEqual({ toolCalls: [{ name: 'find_projects', input: { locale: 'it' } }] })
     })
 
@@ -1026,7 +1066,7 @@ describe('the assistant’s program', () => {
       expect(ask(question, 'en')).toEqual({ toolCalls: [{ name: 'find_projects', input: { locale: 'en' } }] })
     })
 
-    it.each(['Have I bought the vase a lot?', 'Have I bought the vase many times?', 'How many have I ordered?', 'Was my vase ordered by many days ago?'])('and one’s own purchases for orders: %s', (question) => {
+    it.each(['Have I bought the vase a lot?', 'Have I bought the vase many times?', 'How many have I ordered?', 'How many purchased designs do I have?', 'Was my vase ordered by many days ago?'])('and one’s own purchases for orders: %s', (question) => {
       expect(ask(question, 'en')).toEqual({ toolCalls: [{ name: 'read_orders', input: { locale: 'en' } }] })
     })
 
