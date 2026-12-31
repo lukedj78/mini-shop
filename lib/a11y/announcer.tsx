@@ -1,6 +1,6 @@
 'use client'
 
-import { useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 
 let message = ''
 const listeners = new Set<() => void>()
@@ -15,6 +15,12 @@ export function announce(text: string) {
 const subscribe = (listener: () => void) => {
   listeners.add(listener)
   return () => listeners.delete(listener)
+}
+
+/** Says what a page has to say as soon as it opens. */
+export function Announce({ text }: { text: string }) {
+  useEffect(() => announce(text), [text])
+  return null
 }
 
 /** In the page from the start and empty: a region that arrives together with its text is often not read. */

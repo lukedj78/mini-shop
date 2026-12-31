@@ -4,6 +4,9 @@ import { user } from './auth-schema'
 
 // Every amount is a whole number of euro cents, VAT included.
 
+/** What a project is for: the page doesn't show it, it finds the projects like another. */
+export type Label = 'home' | 'desk' | 'decoration' | 'game' | 'mechanics'
+
 export const products = sqliteTable('products', {
   id: text().primaryKey(),
   nameIt: text().notNull(),
@@ -13,6 +16,7 @@ export const products = sqliteTable('products', {
   printMinutes: integer().notNull(),
   priceCents: integer().notNull(),
   position: integer().notNull(),
+  labels: text({ mode: 'json' }).$type<Label[]>().notNull().default([]),
 })
 
 export const discountCodes = sqliteTable('discount_codes', {
@@ -86,4 +90,23 @@ export const orderLines = sqliteTable(
     copies: integer().notNull(),
   },
   (table) => [primaryKey({ columns: [table.orderNumber, table.productId] })],
+)
+
+/** What a person says of a project they bought: one for each project, changed in place. */
+export const reviews = sqliteTable(
+  'reviews',
+  {
+    productId: text()
+      .notNull()
+      .references(() => products.id),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    stars: integer().notNull(),
+    /** Null: only the stars. */
+    comment: text(),
+    /** The day it first came out: changing it doesn't move it. */
+    createdAt: integer({ mode: 'timestamp_ms' }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.productId, table.userId] }), check('reviews_stars', sql`${table.stars} between 1 and 5`)],
 )

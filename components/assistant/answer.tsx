@@ -6,10 +6,18 @@ import { Fragment } from 'react'
 import { z } from 'zod'
 import { Thumbnail } from '@/components/shop/thumbnail'
 import { buttonClass } from '@/components/ui/button'
+import { Icon } from '@/components/ui/icon'
 import { Link } from '@/i18n/navigation'
 
 const shownProject = z.object({
-  project: z.object({ id: z.string(), name: z.string(), printMinutes: z.number(), price: z.string() }),
+  project: z.object({
+    id: z.string(),
+    name: z.string(),
+    printMinutes: z.number(),
+    price: z.string(),
+    // Missing in a conversation begun before there were ratings.
+    rating: z.object({ average: z.string(), reviews: z.number() }).nullish(),
+  }),
 })
 
 type Leave = { onLeave: () => void }
@@ -48,14 +56,21 @@ function Words({ text, onLeave }: { text: string } & Leave) {
   ))
 }
 
-function ProjectCard({ id, name, printMinutes, price, onLeave }: z.infer<typeof shownProject>['project'] & Leave) {
+function ProjectCard({ id, name, printMinutes, price, rating, onLeave }: z.infer<typeof shownProject>['project'] & Leave) {
   const t = useTranslations('Catalogue')
+  const tReviews = useTranslations('Reviews')
   return (
-    <Link href={`/#${id}`} onClick={onLeave} className="flex items-center gap-item border border-border pe-item text-foreground no-underline hover:underline">
+    <Link href={`/projects/${id}`} onClick={onLeave} className="flex items-center gap-item border border-border pe-item text-foreground no-underline hover:underline">
       <Thumbnail productId={id} className="size-21" />
       <span className="flex min-w-0 flex-1 flex-col">
         {name}
         <span className="caption-label text-muted-foreground">{t('printTime', { hours: Math.floor(printMinutes / 60), minutes: printMinutes % 60 })}</span>
+        {rating && (
+          <span className="flex items-center gap-1.5 text-sm tabular-nums">
+            <Icon name="star" size={16} filled />
+            {tReviews('card', { average: rating.average, count: rating.reviews })}
+          </span>
+        )}
       </span>
       <span className="tabular-nums">{price}</span>
     </Link>

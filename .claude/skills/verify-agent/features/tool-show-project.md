@@ -1,6 +1,6 @@
 # tool-show-project — the `show_project` tool
 
-Shows the card of one project in the panel, with picture, price and link.
+Shows the card of one project in the panel, with picture, price, average rating when it has one, and link.
 
 ## Sub-features
 

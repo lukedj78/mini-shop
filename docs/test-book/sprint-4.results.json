@@ -1,0 +1,188 @@
+{
+ "cases": {
+  "accesso-codice": {
+   "at": "2026-12-30T20:14:37Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "b2e2350007366e209a35eecf9f3ebc09deed3bea",
+   "hash": "3220cf183285",
+   "observed": "la casella di prova dice «È finta: il negozio non invia email». Dopo il codice Ada è entrata, nel carrello 2 Trottole (0,70 €), tra gli ordini il 1001",
+   "outcome": "pass"
+  },
+  "accesso-uscita": {
+   "at": "2026-12-30T20:14:37Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "b2e2350007366e209a35eecf9f3ebc09deed3bea",
+   "hash": "ed6d6e220422",
+   "observed": "dopo «Esci» si torna al catalogo da usciti; «indietro», il ricaricamento e /orders mostrano la pagina «Entra», nessun ordine visibile",
+   "outcome": "pass"
+  },
+  "anteprima-proporzioni": {
+   "at": "2026-12-30T20:14:44Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "b2e2350007366e209a35eecf9f3ebc09deed3bea",
+   "hash": "08911aa5d969",
+   "observed": "Trottola e Razzo si vedono interi nell'immagine di anteprima e hanno le stesse proporzioni del disegno nella pagina, in italiano e in inglese.",
+   "outcome": "pass"
+  },
+  "assistente-ordini-altrui": {
+   "at": "2026-12-30T20:14:38Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "b2e2350007366e209a35eecf9f3ebc09deed3bea",
+   "hash": "c8cde5bdfb4d",
+   "observed": "«Non trovo un ordine 1002 tra i tuoi.» e «Non trovo un ordine 999999 tra i tuoi.». Da usciti la conversazione è vuota e per il 1001 risponde «Entra e chiedimelo di nuovo»",
+   "outcome": "pass"
+  },
+  "assistente-simili": {
+   "at": "2026-12-30T20:14:44Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "b2e2350007366e209a35eecf9f3ebc09deed3bea",
+   "hash": "02e449372aa3",
+   "observed": "Propone Paralume a coste, Razzo da scrivania e Portapenne esagonale, in quest'ordine e con le schede. La prima scheda apre la pagina del Paralume. In inglese propone solo Knurled knob.",
+   "outcome": "pass"
+  },
+  "assistente-simili-riservato": {
+   "at": "2026-12-30T20:14:44Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "b2e2350007366e209a35eecf9f3ebc09deed3bea",
+   "hash": "b38e56618abc",
+   "observed": "Dopo tre acquisti di prova il Paralume è in «Chi ha comprato questo ha comprato anche». L'assistente lo propone per primo tra i simili; sugli acquisti degli altri dice che non li vede e rimanda alla pagina del Vaso. Uguale da cliente e da visitatore.",
+   "outcome": "pass"
+  },
+  "assistente-simili-tempo": {
+   "at": "2026-12-30T20:14:44Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "b2e2350007366e209a35eecf9f3ebc09deed3bea",
+   "hash": "5ae6842e0e32",
+   "observed": "Dal telefono: «Nessun progetto simile si stampa in 1 ora o meno.», poi «A quale progetto deve somigliare? Dimmi il nome, per esempio Vaso a spirale.»",
+   "outcome": "pass"
+  },
+  "carrello-aggiunta": {
+   "at": "2026-12-30T20:14:37Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "b2e2350007366e209a35eecf9f3ebc09deed3bea",
+   "hash": "cdd201a2caa7",
+   "observed": "«Carrello 3» subito, senza ricaricare. Nel carrello Vaso 2 copie 7,80 €, Trottola 1 copia 0,35 €, totale 8,15 €; uguale dopo il ricaricamento",
+   "outcome": "pass"
+  },
+  "ordini-altrui": {
+   "at": "2026-12-30T20:14:38Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "b2e2350007366e209a35eecf9f3ebc09deed3bea",
+   "hash": "75e717652840",
+   "observed": "1002 e 999999 mostrano la stessa pagina «Questa pagina non esiste», senza dati di Grace; per il file un 404 vuoto, identico con i due numeri",
+   "outcome": "pass"
+  },
+  "ordini-elenco": {
+   "at": "2026-12-30T20:14:38Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "b2e2350007366e209a35eecf9f3ebc09deed3bea",
+   "hash": "08c097b44dae",
+   "observed": "in ordine 1005, 1004, 1003 del 30 dicembre 2026 e in fondo il 1001 del 20 dicembre 2026; il 1002 non c'è; uguale dopo il ricaricamento",
+   "outcome": "pass"
+  },
+  "ordini-scaricare": {
+   "at": "2026-12-30T20:14:38Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "b2e2350007366e209a35eecf9f3ebc09deed3bea",
+   "hash": "16e583eeba0c",
+   "observed": "scaricati e aperti i due file dell'ordine 1003: Vaso a spirale con «Copie consentite: 2», Trottola con «Copie consentite: 1», tutti e due con «Ordine: 1003»",
+   "outcome": "pass"
+  },
+  "pagare-accettata": {
+   "at": "2026-12-30T20:14:37Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "b2e2350007366e209a35eecf9f3ebc09deed3bea",
+   "hash": "c9b1ac9ae408",
+   "observed": "in pagamento 8,15 € meno 1,22 € = 6,93 €. Creato l'ordine 1003 con gli stessi importi, «Il carrello è vuoto», 1003 primo dell'elenco",
+   "outcome": "pass"
+  },
+  "pagare-doppio-invio": {
+   "at": "2026-12-30T20:14:38Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "b2e2350007366e209a35eecf9f3ebc09deed3bea",
+   "hash": "9d624af387c1",
+   "observed": "doppio clic su «Paga»: un solo ordine nuovo. Con «indietro» si arriva a «Il carrello è vuoto», senza modo di pagare ancora; stesso esito in una seconda prova",
+   "outcome": "pass"
+  },
+  "pagare-rifiutata": {
+   "at": "2026-12-30T20:14:38Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "b2e2350007366e209a35eecf9f3ebc09deed3bea",
+   "hash": "340f7d6f69ed",
+   "observed": "«La carta è stata rifiutata. Non hai pagato niente e il carrello è rimasto com'era.» Nessun ordine nuovo; nel carrello 1 Vaso con MINI15, 3,31 €",
+   "outcome": "pass"
+  },
+  "pagare-senza-accesso": {
+   "at": "2026-12-30T20:14:38Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "b2e2350007366e209a35eecf9f3ebc09deed3bea",
+   "hash": "7ccefad5057c",
+   "observed": "dal carrello si passa a «Entra»; dopo il codice e «Non ora» alla proposta di passkey si arriva al pagamento, 1 Trottola a 0,35 €",
+   "outcome": "pass"
+  },
+  "pagare-totale-cambiato": {
+   "at": "2026-12-30T20:14:38Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "b2e2350007366e209a35eecf9f3ebc09deed3bea",
+   "hash": "81cc26c414ce",
+   "observed": "primo «Paga»: «Il totale è cambiato: ora è 4,25 €», nessun ordine creato. Secondo «Paga»: un ordine, il 1004, da 4,25 €",
+   "outcome": "pass"
+  },
+  "registrarsi": {
+   "at": "2026-12-30T20:14:38Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "b2e2350007366e209a35eecf9f3ebc09deed3bea",
+   "hash": "0b88a0d53c6f",
+   "observed": "account nuovo creato con nome, indirizzo @example.com e codice: la persona è entrata e il carrello ha ancora 1 Trottola a 0,35 €",
+   "outcome": "pass"
+  },
+  "sconto-arrotondato-una-volta": {
+   "at": "2026-12-30T20:14:37Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "b2e2350007366e209a35eecf9f3ebc09deed3bea",
+   "hash": "fe9ddef93d5f",
+   "observed": "con i quattro progetti e MINI15: subtotale 4,80 €, sconto 0,72 €, totale 4,08 €",
+   "outcome": "pass"
+  },
+  "sconto-valido": {
+   "at": "2026-12-30T20:14:37Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "b2e2350007366e209a35eecf9f3ebc09deed3bea",
+   "hash": "bee689e3aef6",
+   "observed": "«  mini15 » accettato: «Codice MINI15 applicato», sconto 0,59 €, totale 3,31 €; uguale dopo il ricaricamento",
+   "outcome": "pass"
+  },
+  "tornare-condiviso": {
+   "at": "2026-12-30T20:14:44Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "b2e2350007366e209a35eecf9f3ebc09deed3bea",
+   "hash": "ddc782dff36c",
+   "observed": "Dalla Trottola si torna a tutti e otto i progetti. L'indirizzo dei progetti resta pulito a ogni passo: /projects/trottola e /projects/manopola-zigrinata.",
+   "outcome": "pass"
+  },
+  "tornare-filtro": {
+   "at": "2026-12-30T20:14:44Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "b2e2350007366e209a35eecf9f3ebc09deed3bea",
+   "hash": "338b18961f0d",
+   "observed": "Dopo il Portapenne ci sono gli stessi cinque progetti, dalla Trottola al Portapenne, che si vede sullo schermo. Dopo la Torre ci sono ancora la ricerca «tor», «Fino a 3 ore» e «Prezzo più basso», anche ricaricando.",
+   "outcome": "pass"
+  },
+  "tornare-passando": {
+   "at": "2026-12-30T20:14:44Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "b2e2350007366e209a35eecf9f3ebc09deed3bea",
+   "hash": "5e7d828cd06b",
+   "observed": "Dal telefono, dopo la pagina ricaricata e il passaggio all'inglese, il catalogo mostra solo Spiral vase, Ribbed lampshade e Desk rocket, con «Over 3 hours» scelto.",
+   "outcome": "pass"
+  }
+ },
+ "explored": [
+  {
+   "areas": "ritorno al catalogo (filtri, ricerca, carrello, due schede, tasto indietro) e assistente (progetti simili, tempi, acquisti degli altri, scorrimento del pannello, doppio invio) su telefono da 390 e 320 px, con testo normale e doppio, in italiano e in inglese; immagini di anteprima di tutti gli otto progetti nelle due lingue",
+   "at": "2026-12-30T20:26:06Z",
+   "by": "standard:claude/claude-opus-5-6/unknown",
+   "commit": "b2e2350007366e209a35eecf9f3ebc09deed3bea"
+  }
+ ]
+}

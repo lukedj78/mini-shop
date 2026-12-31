@@ -12,6 +12,7 @@ export const PRODUCTS: (typeof products.$inferInsert)[] = [
     printMinutes: 340,
     priceCents: 390,
     position: 1,
+    labels: ['home', 'decoration'],
   },
   {
     id: 'ingranaggio-a-sedici-denti',
@@ -22,6 +23,7 @@ export const PRODUCTS: (typeof products.$inferInsert)[] = [
     printMinutes: 70,
     priceCents: 135,
     position: 2,
+    labels: ['mechanics'],
   },
   {
     id: 'paralume-a-coste',
@@ -32,6 +34,7 @@ export const PRODUCTS: (typeof products.$inferInsert)[] = [
     printMinutes: 380,
     priceCents: 420,
     position: 3,
+    labels: ['home', 'decoration'],
   },
   {
     id: 'manopola-zigrinata',
@@ -42,6 +45,7 @@ export const PRODUCTS: (typeof products.$inferInsert)[] = [
     printMinutes: 35,
     priceCents: 65,
     position: 4,
+    labels: ['mechanics'],
   },
   {
     id: 'portapenne-esagonale',
@@ -52,6 +56,7 @@ export const PRODUCTS: (typeof products.$inferInsert)[] = [
     printMinutes: 170,
     priceCents: 245,
     position: 5,
+    labels: ['home', 'desk'],
   },
   {
     id: 'razzo-da-scrivania',
@@ -62,6 +67,7 @@ export const PRODUCTS: (typeof products.$inferInsert)[] = [
     printMinutes: 200,
     priceCents: 215,
     position: 6,
+    labels: ['desk', 'decoration', 'game'],
   },
   {
     id: 'torre-degli-scacchi',
@@ -72,6 +78,7 @@ export const PRODUCTS: (typeof products.$inferInsert)[] = [
     printMinutes: 105,
     priceCents: 95,
     position: 7,
+    labels: ['game'],
   },
   {
     id: 'trottola',
@@ -82,6 +89,7 @@ export const PRODUCTS: (typeof products.$inferInsert)[] = [
     printMinutes: 50,
     priceCents: 35,
     position: 8,
+    labels: ['game'],
   },
 ]
 

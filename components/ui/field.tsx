@@ -20,7 +20,8 @@ const fade = 'transition-opacity duration-[calc(150ms*var(--motion-speed))] ease
 // `responsive`, as shadcn's: stacked, and in a row once its FieldGroup is 28rem wide (`@md`).
 type FieldOrientation = 'vertical' | 'horizontal' | 'responsive'
 
-type FieldProps = WithClassName<ComponentProps<typeof FieldPrimitive>> & {
+type FieldProps = Omit<WithClassName<ComponentProps<typeof FieldPrimitive>>, 'children'> & {
+  children?: ReactNode
   orientation?: FieldOrientation
   /** In place of 8px (12px in a row) between the label, the control and the notes. */
   gap?: Gap
@@ -32,12 +33,22 @@ type FieldProps = WithClassName<ComponentProps<typeof FieldPrimitive>> & {
    * draws no line.
    */
   variant?: 'default' | 'row' | 'item'
+  /**
+   * A button that acts on the control (vertical): beside it, its top on the control's top, however many lines the label
+   * takes and whatever is written under it. The control has to be the second part, after the label.
+   */
+  action?: ReactNode
+  /** With an `action`: the control takes the width the button leaves. */
+  grow?: boolean
 }
 
 const rowClass =
   'justify-between border-t border-border-muted px-5 py-3.5 data-[orientation=horizontal]:items-center data-[orientation=horizontal]:[&>[role=switch]]:mt-0 [&>[role=switch]]:flex-none [.sr-only+&]:border-t-0 max-md:px-4 max-md:py-3'
 
-function Field({ className, orientation = 'vertical', gap, variant = 'default', ...props }: FieldProps) {
+// A grid, so the button shares the control's row: everything else stays in the first column.
+const actionClass = 'grid justify-start gap-x-item [&>:not([data-slot=field-action])]:col-start-1'
+
+function Field({ className, orientation = 'vertical', gap, variant = 'default', action, grow = false, children, ...props }: FieldProps) {
   return (
     <FieldPrimitive
       className={cn(
@@ -52,12 +63,20 @@ function Field({ className, orientation = 'vertical', gap, variant = 'default', 
             : 'gap-(--space-8) data-[orientation=horizontal]:gap-3 data-[orientation=responsive]:@md/field-group:gap-3',
         variant === 'row' && rowClass,
         variant === 'item' && 'justify-between py-4 text-start data-[orientation=horizontal]:items-center [&+&]:border-t [&+&]:border-t-border-muted',
+        Boolean(action) && [actionClass, grow ? 'grid-cols-[minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,max-content)_auto]'],
         className,
       )}
       data-variant={variant === 'default' ? undefined : variant}
       data-orientation={orientation}
       {...props}
-    />
+    >
+      {children}
+      {Boolean(action) && (
+        <div data-slot="field-action" className="col-start-2 row-start-2 grid items-start">
+          {action}
+        </div>
+      )}
+    </FieldPrimitive>
   )
 }
 

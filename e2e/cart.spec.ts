@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { fillCart, price } from './helpers'
+import { ALONE, fillCart, goneAtNextPress, price } from './helpers'
 
 test('from the catalogue to a cart with a discount', async ({ page }) => {
   await page.goto('/')
@@ -108,6 +108,73 @@ for (const [address, project, add, cart, full] of [
   })
 }
 
+// The projects here are in no other test. From the search the grid goes too, with its only result.
+for (const [address, id, project, add, gone] of [
+  ['/', 'manopola-zigrinata', 'Manopola zigrinata', 'Aggiungi Manopola zigrinata', 'Manopola zigrinata non è più in vendita.'],
+  ['/en?q=rook', 'torre-degli-scacchi', 'Chess rook', 'Add Chess rook', 'Chess rook is no longer for sale.'],
+] as const) {
+  test(`why a project no longer on sale was not added stays on screen without its card, from ${address}`, ALONE, async ({ page }) => {
+    await page.goto(address)
+    const card = page.getByRole('listitem').filter({ hasText: project })
+    await goneAtNextPress(page, [id])
+    await card.getByRole('button', { name: add }).click()
+    await expect(card).toHaveCount(0)
+    // Not the region for screen readers, one pixel wide: the words a person sees.
+    const notice = page.locator('[data-slot="alert"]', { hasText: gone })
+    await expect(notice).toBeInViewport()
+  })
+}
+
+// The server takes one action at a time: the second press is answered after the first, while its notice is just up.
+test('a press made before the answer about a project no longer on sale does not take its notice away', ALONE, async ({ page }) => {
+  await page.goto('/')
+  const notice = page.locator('[data-slot="alert"]', { hasText: 'Ingranaggio a sedici denti non è più in vendita.' })
+  let answer = () => {}
+  await goneAtNextPress(page, ['ingranaggio-a-sedici-denti'], new Promise<void>((resolve) => (answer = resolve)))
+  await page.getByRole('button', { name: 'Aggiungi Ingranaggio a sedici denti' }).click()
+  await page.getByRole('button', { name: 'Aggiungi Vaso a spirale' }).click()
+  answer()
+  // Said by the second answer, so the page has taken both.
+  await expect(page.getByRole('status')).toContainText('Vaso a spirale è nel carrello.')
+  await expect(notice).toBeVisible()
+})
+
+test('the notice names every project no longer on sale, and goes away at the next press and at the next search', ALONE, async ({ page }) => {
+  await page.goto('/')
+  const notice = page.locator('[data-slot="alert"]', { hasText: 'non è più in vendita.' })
+  let answer = () => {}
+  await goneAtNextPress(page, ['paralume-a-coste', 'portapenne-esagonale'], new Promise<void>((resolve) => (answer = resolve)))
+  await page.getByRole('button', { name: 'Aggiungi Paralume a coste' }).click()
+  await page.getByRole('button', { name: 'Aggiungi Portapenne esagonale' }).click()
+  answer()
+  await expect(notice).toContainText(/Paralume a coste non è più in vendita\.[^]*Portapenne esagonale non è più in vendita\./)
+  await page.getByRole('button', { name: 'Aggiungi Vaso a spirale' }).click()
+  await expect(notice).toHaveCount(0)
+
+  await page.goto('/?q=esagonale')
+  await goneAtNextPress(page, ['portapenne-esagonale'])
+  await page.getByRole('button', { name: 'Aggiungi Portapenne esagonale' }).click()
+  await expect(notice).toBeVisible()
+  await page.getByRole('searchbox').fill('vaso')
+  await page.getByRole('button', { name: 'Cerca' }).click()
+  await expect(page.getByRole('button', { name: 'Aggiungi Vaso a spirale' })).toBeVisible()
+  await expect(notice).toHaveCount(0)
+
+  // A heart and an «Aggiungi», in either order, the second pressed before the answer to the first: both are named.
+  for (const [first, second] of [
+    ['Paralume a coste tra i preferiti', 'Aggiungi Portapenne esagonale'],
+    ['Aggiungi Portapenne esagonale', 'Paralume a coste tra i preferiti'],
+  ]) {
+    await page.goto('/')
+    await goneAtNextPress(page, ['paralume-a-coste', 'portapenne-esagonale'], new Promise<void>((resolve) => (answer = resolve)))
+    await page.getByRole('button', { name: first, exact: true }).click()
+    await page.getByRole('button', { name: second, exact: true }).click()
+    answer()
+    await expect(notice).toContainText('Paralume a coste non è più in vendita.')
+    await expect(notice).toContainText('Portapenne esagonale non è più in vendita.')
+  }
+})
+
 test('an empty number goes back to the saved copies', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Aggiungi Trottola' }).click()
@@ -129,6 +196,8 @@ test('a number corrected before the first one is saved is the one that stays', a
   const copies = page.getByRole('textbox', { name: 'Copie di Trottola' })
   await expect(copies).toHaveValue('1')
   let sent = 0
+  let saved = 0
+  page.on('requestfinished', (request) => void (request.method() === 'POST' && (saved += 1)))
   await page.route('**/cart', async (route) => {
     if (route.request().method() !== 'POST') return route.continue()
     sent += 1
@@ -139,7 +208,8 @@ test('a number corrected before the first one is saved is the one that stays', a
   await page.getByRole('button', { name: 'Una copia in meno di Trottola' }).click()
   await expect(copies).toHaveValue('1')
   await expect.poll(() => sent).toBe(2)
-  await page.waitForLoadState('networkidle')
+  // Both answered: a reload before that would cut off the second save.
+  await expect.poll(() => saved).toBe(2)
   await expect(copies).toHaveValue('1')
   await expect(page.getByRole('link', { name: 'Carrello 1' })).toBeVisible()
   await page.reload()

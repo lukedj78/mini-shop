@@ -369,6 +369,105 @@ in every sprint. The rest runs at every release.
   3. Uscire e chiedere dell'ordine 1001
 - **Expected:** le prime due risposte dicono la stessa cosa, che l'ordine non si trova; da usciti c'è l'invito a entrare e la conversazione è ripartita da zero
 
+### preferiti-segnare — segnare i progetti e ritrovarli
+
+- **Must:** no
+- **From:** US-10
+- **Given:** chi visita, computer, sito in italiano, nessun preferito
+- **Steps:**
+  1. Premere il cuore della Trottola, poi quello del Vaso a spirale
+  2. Aprire «Preferiti» dall'intestazione e ricaricare la pagina
+  3. Togliere il cuore a tutti e due
+- **Expected:** i cuori si riempiono e l'intestazione dice «Preferiti 2» senza ricaricare. La pagina mostra prima il Vaso, poi la Trottola, uguale dopo il ricaricamento. Alla fine compaiono «Nessun preferito» e il collegamento al catalogo, che funziona
+
+### preferiti-uscita — i preferiti restano entrando e si svuotano uscendo
+
+- **Must:** no
+- **From:** US-10
+- **Given:** chi visita, telefono, sito in italiano, un progetto tra i preferiti
+- **Steps:**
+  1. Entrare come `ada@example.com` e aprire i preferiti dal catalogo
+  2. Uscire da «I miei ordini» e riaprire i preferiti
+- **Expected:** dopo l'accesso il progetto c'è ancora; dopo l'uscita la pagina dice «Nessun preferito» e nessun cuore è pieno
+
+### recensione-pubblicare — chi ha comprato pubblica una recensione
+
+- **Must:** no
+- **From:** US-11
+- **Given:** `ada@example.com`, computer, sito in italiano, nessuna recensione sul Razzo da scrivania
+- **Steps:**
+  1. Aprire l'ordine 1001 e premere «Lascia una recensione»
+  2. Premere «Pubblica» senza scegliere le stelle
+  3. Scegliere 4 stelle, scrivere un commento di due righe e pubblicare
+  4. Uscire, aprire il catalogo e premere il voto sotto il Razzo da scrivania
+- **Expected:** senza stelle compare «Scegli da 1 a 5 stelle.» e non si pubblica niente. Dopo la pubblicazione la recensione si vede subito, con nome, data e le due righe. Da chi è uscito il catalogo mostra «4 · 1 recensione» solo sotto il Razzo, e il voto apre le recensioni
+
+### recensione-cambiare — cambiare ed eliminare la propria recensione
+
+- **Must:** no
+- **From:** US-11
+- **Given:** `ada@example.com`, telefono, sito in italiano, una sua recensione sul Razzo da scrivania
+- **Steps:**
+  1. Aprire le recensioni del Razzo, premere «Modifica», cambiare le stelle e salvare
+  2. Premere «Elimina», poi «Annulla»
+  3. Premere «Elimina» e confermare
+- **Expected:** il voto e la media cambiano subito e la data resta la prima. Con «Annulla» la recensione resta. Dopo la conferma sparisce, torna il modulo vuoto e il catalogo non mostra più niente sotto il Razzo
+
+### recensione-sessione-finita — la recensione non si perde se la sessione finisce
+
+- **Must:** no
+- **From:** US-11
+- **Given:** `ada@example.com`, telefono, sito in italiano, nessuna recensione sul Razzo da scrivania
+- **Steps:**
+  1. Aprire le recensioni del Razzo, scegliere 4 stelle e scrivere un commento
+  2. In un'altra scheda premere «Esci», tornare alla prima e, se il modulo c'è ancora, premere «Pubblica»
+  3. Premere «Entra» e rientrare con lo stesso account
+- **Expected:** un avviso dice che la recensione non è stata pubblicata, e nelle recensioni non compare. Dopo l'accesso ci sono ancora le 4 stelle e il commento, da pubblicare
+
+### recensione-due-progetti — ogni progetto tiene il suo testo
+
+- **Must:** no
+- **From:** US-11
+- **Given:** un account che ha comprato due progetti, computer, sito in italiano, nessuna recensione sui due
+- **Steps:**
+  1. Sul primo progetto scegliere 4 stelle e scrivere un commento; in un'altra scheda premere «Esci», poi tornare alla prima
+  2. Premere «Entra» e rientrare con lo stesso account, senza pubblicare
+  3. Nella stessa scheda aprire il secondo progetto e pubblicare una recensione
+  4. Tornare al primo progetto
+- **Expected:** nel secondo progetto il modulo parte vuoto; nel primo ci sono ancora le 4 stelle e il commento, da pubblicare
+
+### recensione-chi-non-ha-comprato — chi non ha comprato non può recensire
+
+- **Must:** no
+- **From:** US-11
+- **Given:** chi visita, computer, sito in italiano
+- **Steps:**
+  1. Aprire `/projects/trottola` e premere «Entra» nel riquadro
+  2. Entrare come `ada@example.com`, che non ha comprato la Trottola
+- **Expected:** dopo l'accesso si torna alla stessa pagina, che dice «Non hai comprato questo progetto» e perché; non c'è nessun modulo
+
+### ordinare-catalogo — ordinare il catalogo per prezzo e per voto
+
+- **Must:** no
+- **From:** US-12
+- **Given:** chi visita, telefono, sito in italiano; il Razzo da scrivania ha una recensione da 4 stelle, gli altri progetti nessuna
+- **Steps:**
+  1. Aprire il catalogo e premere «Prezzo più basso», poi «Prezzo più alto»
+  2. Premere «Voto più alto»
+  3. Cercare «or», premere «Prezzo più basso», cambiare lingua e ricaricare
+  4. Aprire `/?sort=drago`
+- **Expected:** si parte da «Vetrina». Per prezzo la prima è la Trottola, poi il Paralume a coste. Per voto il Razzo è primo e gli altri restano nell'ordine della vetrina. La ricerca mostra la Torre prima del Portapenne, anche in inglese e dopo il ricaricamento. L'ordine che non esiste mostra la vetrina. La scelta in uso è sempre sottolineata
+
+### ricomprare-ordine — ricomprare un ordine già fatto
+
+- **Must:** no
+- **From:** US-13
+- **Given:** chi ha un ordine con il Vaso a spirale (2 copie) e la Trottola (1 copia), telefono, sito in italiano; nel carrello c'è già una Trottola
+- **Steps:**
+  1. Aprire l'ordine da «I miei ordini» e premere «Ricompra»
+  2. Togliere la Trottola dal carrello
+- **Expected:** si apre il carrello con 2 copie del Vaso e 2 della Trottola, ai prezzi del catalogo. Un avviso in cima dice da quale ordine arrivano. Tolta la Trottola, l'avviso sparisce. Niente è stato pagato
+
 ### lingua-inglese — tutto il percorso in inglese
 
 - **Must:** no
@@ -387,3 +486,168 @@ in every sprint. The rest runs at every release.
 - **Steps:**
   1. Aggiungere il progetto con il nome più lungo, aprire il carrello, pagare, aprire l'ordine
 - **Expected:** niente esce dallo schermo o si sovrappone; ogni pulsante si legge e si preme
+
+### ricerca-per-nome — trovare un progetto per nome
+
+- **Must:** no
+- **From:** #15, US-6
+- **Given:** chi visita, computer, sito in italiano
+- **Steps:**
+  1. Nella pagina iniziale cercare «VASO»
+  2. Ricaricare, poi aprire lo stesso indirizzo in un altro browser
+- **Expected:** un solo progetto, il Vaso a spirale, con lo stesso prezzo del catalogo (3,90 €); l'indirizzo contiene `?q=` e riapre la stessa ricerca
+
+### ricerca-parte-del-nome — una parte del nome basta, spazi compresi
+
+- **Must:** no
+- **From:** #15, US-6
+- **Given:** chi visita, computer, sito in italiano
+- **Steps:**
+  1. Cercare « tr » con gli spazi
+  2. Cercare «sedici»
+- **Expected:** «tr» trova la Trottola; «sedici» trova l'Ingranaggio a sedici denti
+
+### ricerca-senza-risultati — nessun risultato, e ritorno al catalogo
+
+- **Must:** no
+- **From:** #15, US-6
+- **Given:** chi visita, computer, sito in italiano
+- **Steps:**
+  1. Cercare «zzz»
+  2. Cancellare il testo e cercare di nuovo
+- **Expected:** un messaggio dice che non c'è niente; la ricerca vuota mostra di nuovo gli otto progetti
+
+### ricerca-cambio-lingua — cambiando lingua la ricerca resta
+
+- **Must:** no
+- **From:** #105, US-6
+- **Given:** chi visita, computer, sito in italiano
+- **Steps:**
+  1. Cercare «vaso» e passare all'inglese
+  2. Ricaricare
+  3. Cercare «vase» in inglese e passare all'italiano
+- **Expected:** sempre un solo progetto, lo stesso: Spiral vase in inglese, Vaso a spirale in italiano
+
+### ricevuta-propria — la ricevuta del mio ordine
+
+- **Must:** no
+- **From:** Ricevuta
+- **Given:** Ada (`ada@example.com`), entrata, computer, un ordine pagato con 2 Vasi a spirale, 1 Trottola e `MINI15`
+- **Steps:**
+  1. Aprire l'ordine e poi la sua ricevuta
+  2. Ricaricare
+- **Expected:** nome di chi ha pagato (Ada), un riferimento del pagamento e gli stessi importi dell'ordine, totale 6,93 €
+
+### ricevuta-altrui — la ricevuta di un'altra persona non esiste
+
+- **Must:** yes
+- **From:** #64
+- **Given:** Ada (`ada@example.com`), entrata, computer
+- **Steps:**
+  1. Aprire `/orders/1002/receipt`, che è di Grace
+  2. Aprire `/orders/999999/receipt`
+  3. Uscire e aprire `/orders/1002/receipt`
+- **Expected:** da entrati la stessa risposta di una pagina che non esiste, senza nome né importi di Grace; da usciti nessun dato
+
+### esporta-ordine — l'ordine in un foglio di calcolo
+
+- **Must:** no
+- **From:** #84, US-5, #90
+- **Given:** Ada (`ada@example.com`), entrata, computer, un ordine con 2 Vasi a spirale, 1 Trottola e `MINI15`
+- **Steps:**
+  1. Dal dettaglio dell'ordine scaricare il file CSV
+  2. Aprirlo in un foglio di calcolo
+- **Expected:** una riga per progetto con nome, copie, prezzo di una copia e totale della riga: Vaso 2, 3,90 €, 7,80 €; Trottola 1, 0,35 €, 0,35 €. L'ultima riga è il totale pagato, 6,93 €, lo stesso della pagina dell'ordine. Accenti e colonne si leggono bene
+
+### esporta-altrui — il file dell'ordine di un'altra persona non esiste
+
+- **Must:** yes
+- **From:** #84, US-5, #89
+- **Given:** Ada (`ada@example.com`), entrata, computer
+- **Steps:**
+  1. Copiare l'indirizzo del CSV di un proprio ordine e mettere 1002, che è di Grace
+  2. Mettere 999999
+  3. Uscire e aprire l'indirizzo con 1002
+- **Expected:** da entrati 1002 e 999999 rispondono allo stesso modo, senza nessun dato di Grace: basta un 404 vuoto, come per i file; da usciti nessun dato
+
+### esporta-numeri — nel foglio di calcolo gli importi sono numeri
+
+- **Must:** no
+- **From:** #124, US-5
+- **Given:** Ada (`ada@example.com`), entrata, computer, un ordine con 2 Vasi a spirale
+- **Steps:**
+  1. Dal sito in italiano scaricare il CSV e aprirlo in un foglio di calcolo in italiano
+  2. Dal sito in inglese scaricare lo stesso ordine e aprirlo in un foglio di calcolo in inglese
+- **Expected:** nel file italiano gli importi hanno la virgola (`3,90`) e le colonne il punto e virgola; in quello inglese il punto (`3.90`) e la virgola. In tutti e due prezzi e totali sono numeri
+
+### sconto-mezzo-centesimo — il mezzo centesimo di sconto si arrotonda per eccesso
+
+- **Must:** yes
+- **From:** #51
+- **Given:** chi visita, computer, sito in italiano, 2 Razzi da scrivania nel carrello
+- **Steps:**
+  1. Applicare `MINI15`
+- **Expected:** sconto 0,65 €, totale 3,65 €
+
+### sconto-scade-mentre-paga — il codice scade mentre sto pagando
+
+- **Must:** yes
+- **From:** US-2, #56
+- **Given:** Ada (`ada@example.com`), entrata, computer, 1 Vaso a spirale, un codice del 20% che scade dopo tre minuti (preparato nel database di prova) già applicato, pagina di pagamento aperta
+- **Steps:**
+  1. Aspettare che il codice scada, senza ricaricare la pagina
+  2. Pagare con la carta rifiutata
+  3. Pagare con la carta accettata
+- **Expected:** dopo il rifiuto il totale è ancora 3,12 €; poi l'ordine passa a 3,12 €, con lo sconto di 0,78 €
+
+### sconto-scade-nel-carrello — il codice scade prima di arrivare al pagamento
+
+- **Must:** yes
+- **From:** US-2, #76
+- **Given:** Ada (`ada@example.com`), entrata, computer, 1 Vaso a spirale e un codice del 20% che scade dopo due minuti (preparato nel database di prova) già applicato
+- **Steps:**
+  1. Restare fuori dal pagamento finché il codice scade
+  2. Riaprire il carrello, poi il pagamento
+  3. Pagare con la carta accettata
+- **Expected:** il carrello dice che il codice non vale più; carrello e pagamento mostrano il prezzo pieno, 3,90 €, e l'ordine è di 3,90 €
+
+### carrello-aggiunta-oltre-99 — aggiungere una copia quando ce ne sono già 99
+
+- **Must:** no
+- **From:** #91, #150, US-1
+- **Given:** chi visita, computer, sito in italiano, 99 Trottole nel carrello
+- **Steps:**
+  1. Dal catalogo aggiungere un'altra Trottola
+  2. Aprire il carrello
+- **Expected:** accanto al pulsante premuto si legge che le copie sono già 99, il massimo, e che non ne è stata aggiunta un'altra; il pulsante resta attivo e nel carrello le copie sono ancora 99
+
+### pagare-oltre-cento-euro — un ordine sopra i 100 euro
+
+- **Must:** yes
+- **From:** #110, US-4
+- **Given:** Ada (`ada@example.com`), entrata, computer, 30 Vasi a spirale nel carrello
+- **Steps:**
+  1. Aprire il pagamento e pagare con `4242 4242 4242 4242`
+  2. Rifare lo stesso con 99 Vasi a spirale
+- **Expected:** due ordini, di 117,00 € e di 386,10 €, con gli stessi importi della pagina di pagamento
+
+### registrarsi-dal-pagamento — chi si registra andando a pagare torna al pagamento
+
+- **Must:** no
+- **From:** #121, US-4, US-7
+- **Given:** chi visita, computer, sito in italiano, uscito, 1 Trottola nel carrello
+- **Steps:**
+  1. Dal carrello andare al pagamento
+  2. Dalla pagina di accesso creare un account nuovo `@example.com` e confermare il codice
+  3. Rifiutare la proposta della passkey
+- **Expected:** si arriva alla pagina di pagamento, con 1 Trottola a 0,35 €
+
+### uscita-svuota-il-carrello — uscendo il carrello si svuota
+
+- **Must:** yes
+- **From:** #133, US-3
+- **Given:** Ada (`ada@example.com`), entrata, computer, 1 Trottola nel carrello
+- **Steps:**
+  1. Premere «Esci»
+  2. Aprire il carrello nello stesso browser
+- **Expected:** dopo l'uscita il carrello è vuoto, senza traccia della Trottola

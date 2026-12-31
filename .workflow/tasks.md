@@ -110,10 +110,128 @@
   - Estimated: 3h
   - Priority: P3
 
+### US-10: Come visitatore, voglio segnare i progetti che mi piacciono, così li ritrovo senza cercarli
+
+- [ ] **Segnare i preferiti e ritrovarli in una pagina** — Un cuore su ogni progetto e la pagina «Preferiti», conservati nel browser, per la 1.2.0
+  - Acceptance: il cuore segna e toglie, nel catalogo e nella ricerca; la pagina li mostra dall'ultimo aggiunto; senza preferiti c'è un messaggio; restano dopo un ricaricamento e dopo l'accesso, uscendo si svuotano
+  - Files likely touched: `app/[locale]/(shop)/favourites/`, `lib/shop/favourites.ts`, `lib/server/favourites.ts`
+  - Estimated: 4h
+  - Priority: P3
+
+### US-11: Come cliente, voglio recensire i progetti che ho comprato, così chi visita sa come si stampano prima di comprarli
+
+- [ ] **Recensire i progetti comprati e leggere le recensioni** — Stelle e commento di chi ha comprato, voto medio nel catalogo e una pagina di recensioni per ogni progetto, per la 1.2.0
+  - Acceptance: recensisce solo chi ha comprato, una volta per progetto; voto da 1 a 5 obbligatorio e commento fino a 500 caratteri; compare subito con nome e data; solo chi l'ha scritta la modifica o la elimina; voto medio e numero nel catalogo, niente se non ci sono recensioni; la pagina si apre dal catalogo e dall'ordine
+  - Files likely touched: `lib/db/schema.ts`, `lib/shop/reviews.ts`, `lib/server/reviews.ts`, `app/[locale]/(shop)/projects/[id]/reviews/`, `app/[locale]/(shop)/_components/project-grid.tsx`, `app/[locale]/(shop)/orders/[number]/page.tsx`
+  - Estimated: 8h
+  - Priority: P3
+  - Area: catalog
+  - Risk: high
+
+### US-12: Come visitatore, voglio ordinare il catalogo per prezzo o per voto, così trovo prima il progetto che fa per me
+
+- [ ] **Ordinare il catalogo per prezzo o per voto** — «Ordina per» sopra i progetti, nel catalogo e nella ricerca, con la scelta nell'indirizzo, per la 1.2.0
+  - Acceptance: vetrina, prezzo più basso, prezzo più alto e voto più alto; a parità di voto prima chi ha più recensioni, poi l'ordine della vetrina; senza recensioni in fondo; vale nella ricerca e resta cambiando lingua o ricaricando; un ordine che non esiste mostra la vetrina; i preferiti non cambiano
+  - Files likely touched: `app/[locale]/(shop)/page.tsx`, `app/[locale]/(shop)/_components/catalogue.tsx`, `app/[locale]/(shop)/_components/search-results.tsx`, `app/[locale]/(shop)/_components/search-form.tsx`, `lib/shop/catalogue.ts`, `messages/it.json`, `messages/en.json`
+  - Estimated: 3h
+  - Priority: P3
+  - Area: catalog
+  - Risk: low
+
+### US-13: Come cliente, voglio ricomprare un ordine già fatto, così ritrovo gli stessi progetti nel carrello senza cercarli
+
+- [ ] **Ricomprare un ordine** — «Ricompra» nel dettaglio dell'ordine rimette i progetti nel carrello, ai prezzi di oggi, per la 1.3.0
+  - Acceptance: stesse copie dell'ordine, sommate a quelle già nel carrello e mai oltre 99; un avviso nel carrello nomina i progetti non più in vendita e quelli fermi a 99; se nessuno è in vendita una frase sostituisce il pulsante; il codice dell'ordine non torna; solo sui propri ordini
+  - Files likely touched: `app/[locale]/(shop)/orders/[number]/page.tsx`, `app/[locale]/(shop)/cart/page.tsx`, `lib/shop/cart.ts`, `lib/server/cart.ts`, `messages/it.json`, `messages/en.json`
+  - Estimated: 5h
+  - Priority: P3
+  - Area: cart
+  - Risk: medium
+
+### US-14: Come visitatore, voglio che l'assistente tenga conto delle recensioni, così scelgo anche in base a chi ha già stampato
+
+- [ ] **Far leggere all'assistente il voto dei progetti** — Voto medio e numero di recensioni nelle risposte e nella scheda, per la 1.3.0
+  - Acceptance: dice voto e numero uguali al catalogo, niente se non ci sono recensioni; «qual è il più apprezzato?» segue l'ordine «Voto più alto»; senza recensioni lo dice; mai commenti né nomi; in italiano e in inglese, e anche via MCP
+  - Files likely touched: `agent/tools/find_projects.ts`, `agent/tools/show_project.ts`, `agent/instructions.md`, `agent/lib/program.ts`, `components/assistant/answer.tsx`, `lib/shop/plain.ts`, `evals/`
+  - Estimated: 3h
+  - Priority: P3
+  - Area: assistant
+  - Risk: low
+
+### US-15: Come visitatore, voglio una pagina per ogni progetto, così lo guardo bene prima di comprarlo e posso condividerne l'indirizzo
+
+- [ ] **Una pagina per ogni progetto** — Disegno, descrizione, tempo di stampa, prezzo, carrello e recensioni a un solo indirizzo, al posto della pagina delle recensioni, per la 1.3.0
+  - Acceptance: si apre senza entrare, da catalogo, ricerca, preferiti, ordine e assistente; mostra anche il cuore; le regole delle recensioni restano; i vecchi indirizzi portano alla pagina nuova; un progetto non in vendita non ha la pagina; nessun dato nuovo
+  - Files likely touched: `app/[locale]/(shop)/projects/[id]/`, `app/[locale]/(shop)/_components/project-grid.tsx`, `app/[locale]/(shop)/orders/[number]/page.tsx`, `components/assistant/answer.tsx`, `lib/shop/plain.ts`, `lib/auth/destination.ts`, `messages/it.json`, `messages/en.json`
+  - Estimated: 12h
+  - Priority: P3
+  - Area: catalog
+  - Risk: medium
+
+### US-16: Come visitatore, voglio filtrare il catalogo per tempo di stampa, così trovo che cosa posso stampare nel tempo che ho
+
+- [ ] **Filtrare il catalogo per tempo di stampa** — «Tutti», «Fino a 1 ora», «Fino a 3 ore» e «Più di 3 ore» sopra i progetti, per la 1.4.0
+  - Acceptance: si somma a ricerca e ordine e resta nell'indirizzo; i limiti esatti stanno nella fascia più bassa; una fascia che non esiste mostra tutto; titolo del catalogo e frase della ricerca dicono quanti progetti si vedono; senza risultati una frase e un collegamento toglie il filtro
+  - Files likely touched: `lib/shop/catalogue.ts`, `app/[locale]/(shop)/page.tsx`, `app/[locale]/(shop)/_components/catalogue.tsx`, `app/[locale]/(shop)/_components/search-results.tsx`, `app/[locale]/(shop)/_components/search-form.tsx`, `app/[locale]/(shop)/_components/sort-links.tsx`, `messages/it.json`, `messages/en.json`
+  - Estimated: 4h
+  - Priority: P3
+  - Area: catalog
+  - Risk: low
+
+### US-17: Come visitatore, voglio condividere un progetto con un pulsante, così lo mando a chi potrebbe volerlo
+
+- [ ] **Condividere un progetto** — «Condividi» nella pagina del progetto e anteprima del collegamento, per la 1.4.0
+  - Acceptance: apre la condivisione di telefono e tablet, su computer copia l'indirizzo e lo dice; se la copia non riesce mostra l'indirizzo; chiudere senza inviare non è un errore; l'indirizzo è quello del progetto nella lingua della pagina; anteprima con disegno, nome e prezzo; nessun conteggio
+  - Files likely touched: `app/[locale]/(shop)/projects/[id]/page.tsx`, `app/[locale]/(shop)/projects/[id]/_components/`, `app/[locale]/(shop)/projects/[id]/opengraph-image.tsx`, `messages/it.json`, `messages/en.json`
+  - Estimated: 4h
+  - Priority: P3
+  - Area: catalog
+  - Risk: low
+
+### US-18: Come visitatore, voglio vedere che cosa ha comprato anche chi ha comprato un progetto, così scopro progetti che stanno bene insieme
+
+- [ ] **Mostrare che cosa ha comprato anche chi ha comprato un progetto** — Fino a tre progetti sotto le recensioni, solo quando gli ordini bastano, per la 1.4.0
+  - Acceptance: almeno tre persone diverse hanno comprato tutti e due i progetti, anche in ordini separati; prima il più comprato insieme, poi l'ordine della vetrina; senza nessuno il riquadro non c'è; niente numeri né nomi, e niente all'assistente o via MCP
+  - Files likely touched: `lib/shop/related.ts`, `lib/queries/shop.ts`, `app/[locale]/(shop)/projects/[id]/page.tsx`, `app/[locale]/(shop)/projects/[id]/_components/`, `messages/it.json`, `messages/en.json`
+  - Estimated: 4h
+  - Priority: P3
+  - Area: catalog
+  - Risk: medium
+
+### US-19: Come visitatore, voglio vedere progetti simili a quello che guardo, così trovo un'alternativa senza tornare al catalogo
+
+- [ ] **Mostrare i progetti simili** — Etichette per ogni progetto e fino a tre simili in fondo alla pagina, per la 1.4.0
+  - Acceptance: almeno un'etichetta in comune; prima chi ne ha di più, poi tempo e prezzo più vicini in proporzione, poi l'ordine della vetrina; non ripete quelli di «ha comprato anche»; senza nessuno il riquadro non c'è; il calcolo sta in un punto solo; un negozio già aperto riceve le etichette senza perdere dati
+  - Files likely touched: `lib/db/schema.ts`, `lib/db/migrations/`, `lib/db/seed.ts`, `lib/shop/related.ts`, `lib/shop/catalogue.ts`, `app/[locale]/(shop)/projects/[id]/page.tsx`, `messages/it.json`, `messages/en.json`
+  - Estimated: 5h
+  - Priority: P3
+  - Area: catalog
+  - Risk: medium
+
+### US-20: Come visitatore, voglio tornare al catalogo come l'avevo lasciato, così non rifaccio filtro e ricerca per ogni progetto che guardo
+
+- [ ] **Tornare al catalogo come lo si era lasciato** — «Torna al catalogo» ritrova filtro, ricerca e ordine, per la 1.5.0
+  - Acceptance: riporta all'ultimo catalogo visto in quella scheda del browser, anche passando da un progetto a un altro; chi non l'ha ancora visto torna al catalogo intero; l'indirizzo del progetto resta pulito e niente resta alla visita dopo
+  - Files likely touched: `app/[locale]/(shop)/page.tsx`, `app/[locale]/(shop)/_components/`, `app/[locale]/(shop)/projects/[id]/page.tsx`, `app/[locale]/(shop)/projects/[id]/_components/`
+  - Estimated: 2h
+  - Priority: P3
+  - Area: catalog
+  - Risk: low
+
+### US-21: Come visitatore, voglio chiedere all'assistente progetti simili a uno, così trovo un'alternativa parlando
+
+- [ ] **Proporre progetti simili nella conversazione** — L'assistente e gli agenti esterni usano lo stesso calcolo della pagina, per la 1.5.0
+  - Acceptance: fino a tre nomi con le loro schede, nell'ordine di US-19; rispetta un tempo massimo; niente su che cosa hanno comprato gli altri; senza un progetto nominato chiede quale; senza simili lo dice; italiano e inglese
+  - Files likely touched: `agent/tools/find_projects.ts`, `agent/lib/program.ts`, `agent/instructions.md`, `lib/shop/related.ts`, `evals/`, `tests/program.test.ts`
+  - Estimated: 4h
+  - Priority: P3
+  - Area: assistant
+  - Risk: medium
+
 ## Non-goals (do NOT do)
 
 - Pagamenti veri, email, resi
 - Oggetti stampati, spedizioni, caricamento di progetti, anteprima 3D
 - Password, email vere e recupero dell'account
 - Un assistente che compra o cambia il carrello
-- Pannello di amministrazione, magazzino, recensioni
+- Pannello di amministrazione, magazzino, approvazione delle recensioni

@@ -1,0 +1,204 @@
+{
+ "cases": {
+  "accesso-codice": {
+   "at": "2026-12-30T15:50:59Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "4eb74b78403d69a54153569398ab09f4482d5b05",
+   "hash": "3220cf183285",
+   "observed": "tutti i passi del caso hanno dato il risultato atteso scritto nel libro",
+   "outcome": "pass"
+  },
+  "accesso-uscita": {
+   "at": "2026-12-30T15:50:59Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "4eb74b78403d69a54153569398ab09f4482d5b05",
+   "hash": "ed6d6e220422",
+   "observed": "tutti i passi del caso hanno dato il risultato atteso scritto nel libro",
+   "outcome": "pass"
+  },
+  "assistente-ordini-altrui": {
+   "at": "2026-12-30T15:51:00Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "4eb74b78403d69a54153569398ab09f4482d5b05",
+   "hash": "c8cde5bdfb4d",
+   "observed": "tutti i passi del caso hanno dato il risultato atteso scritto nel libro",
+   "outcome": "pass"
+  },
+  "carrello-aggiunta": {
+   "at": "2026-12-30T15:50:59Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "4eb74b78403d69a54153569398ab09f4482d5b05",
+   "hash": "cdd201a2caa7",
+   "observed": "tutti i passi del caso hanno dato il risultato atteso scritto nel libro",
+   "outcome": "pass"
+  },
+  "comprato-anche-soglia": {
+   "at": "2026-12-30T15:51:00Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "4eb74b78403d69a54153569398ab09f4482d5b05",
+   "hash": "ef353945c49d",
+   "observed": "con due persone il riquadro non c’è; con la terza compare nelle due pagine, senza numeri né nomi",
+   "outcome": "pass"
+  },
+  "condividere-anteprima": {
+   "at": "2026-12-30T15:51:00Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "4eb74b78403d69a54153569398ab09f4482d5b05",
+   "hash": "b348a86a6d0e",
+   "observed": "tutti i passi del caso hanno dato il risultato atteso scritto nel libro",
+   "outcome": "pass"
+  },
+  "condividere-copia": {
+   "at": "2026-12-30T15:51:00Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "4eb74b78403d69a54153569398ab09f4482d5b05",
+   "hash": "a23506c7f8a3",
+   "observed": "tutti i passi del caso hanno dato il risultato atteso scritto nel libro",
+   "outcome": "pass"
+  },
+  "condividere-negata": {
+   "at": "2026-12-30T15:51:00Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "4eb74b78403d69a54153569398ab09f4482d5b05",
+   "hash": "863e7d468050",
+   "observed": "con la copia rifiutata, simulata nella pagina, compare l’indirizzo già selezionato",
+   "outcome": "pass"
+  },
+  "ordini-altrui": {
+   "at": "2026-12-30T15:51:00Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "4eb74b78403d69a54153569398ab09f4482d5b05",
+   "hash": "75e717652840",
+   "observed": "tutti i passi del caso hanno dato il risultato atteso scritto nel libro",
+   "outcome": "pass"
+  },
+  "ordini-elenco": {
+   "at": "2026-12-30T15:50:59Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "4eb74b78403d69a54153569398ab09f4482d5b05",
+   "hash": "08c097b44dae",
+   "observed": "tutti i passi del caso hanno dato il risultato atteso scritto nel libro",
+   "outcome": "pass"
+  },
+  "ordini-scaricare": {
+   "at": "2026-12-30T15:51:00Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "4eb74b78403d69a54153569398ab09f4482d5b05",
+   "hash": "16e583eeba0c",
+   "observed": "tutti i passi del caso hanno dato il risultato atteso scritto nel libro",
+   "outcome": "pass"
+  },
+  "pagare-accettata": {
+   "at": "2026-12-30T15:50:59Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "4eb74b78403d69a54153569398ab09f4482d5b05",
+   "hash": "c9b1ac9ae408",
+   "observed": "tutti i passi del caso hanno dato il risultato atteso scritto nel libro",
+   "outcome": "pass"
+  },
+  "pagare-doppio-invio": {
+   "at": "2026-12-30T15:50:59Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "4eb74b78403d69a54153569398ab09f4482d5b05",
+   "hash": "9d624af387c1",
+   "observed": "un solo ordine nuovo; tornando indietro il carrello è vuoto e non c’è niente da pagare di nuovo",
+   "outcome": "pass"
+  },
+  "pagare-rifiutata": {
+   "at": "2026-12-30T15:50:59Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "4eb74b78403d69a54153569398ab09f4482d5b05",
+   "hash": "340f7d6f69ed",
+   "observed": "tutti i passi del caso hanno dato il risultato atteso scritto nel libro",
+   "outcome": "pass"
+  },
+  "pagare-senza-accesso": {
+   "at": "2026-12-30T15:50:59Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "4eb74b78403d69a54153569398ab09f4482d5b05",
+   "hash": "7ccefad5057c",
+   "observed": "tutti i passi del caso hanno dato il risultato atteso scritto nel libro",
+   "outcome": "pass"
+  },
+  "pagare-totale-cambiato": {
+   "at": "2026-12-30T15:50:59Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "4eb74b78403d69a54153569398ab09f4482d5b05",
+   "hash": "81cc26c414ce",
+   "observed": "ripetuto senza il codice sconto rimasto da un altro caso: nuovo totale 4,25 €, nessun ordine prima della conferma, poi un ordine solo da 4,25 €",
+   "outcome": "pass"
+  },
+  "registrarsi": {
+   "at": "2026-12-30T15:51:00Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "4eb74b78403d69a54153569398ab09f4482d5b05",
+   "hash": "0b88a0d53c6f",
+   "observed": "tutti i passi del caso hanno dato il risultato atteso scritto nel libro",
+   "outcome": "pass"
+  },
+  "sconto-arrotondato-una-volta": {
+   "at": "2026-12-30T15:50:59Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "4eb74b78403d69a54153569398ab09f4482d5b05",
+   "hash": "fe9ddef93d5f",
+   "observed": "tutti i passi del caso hanno dato il risultato atteso scritto nel libro",
+   "outcome": "pass"
+  },
+  "sconto-valido": {
+   "at": "2026-12-30T15:50:59Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "4eb74b78403d69a54153569398ab09f4482d5b05",
+   "hash": "bee689e3aef6",
+   "observed": "tutti i passi del caso hanno dato il risultato atteso scritto nel libro",
+   "outcome": "pass"
+  },
+  "simili-etichette": {
+   "at": "2026-12-30T15:51:00Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "4eb74b78403d69a54153569398ab09f4482d5b05",
+   "hash": "3e5afd08323e",
+   "observed": "Vaso: Paralume, Razzo, Portapenne; Ingranaggio: solo la Manopola, che si apre",
+   "outcome": "pass"
+  },
+  "simili-senza-doppi": {
+   "at": "2026-12-30T15:51:00Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "4eb74b78403d69a54153569398ab09f4482d5b05",
+   "hash": "69a2f88a81a9",
+   "observed": "il Paralume è solo in «Chi ha comprato questo ha comprato anche»; provato su un negozio a parte, senza gli acquisti degli altri casi",
+   "outcome": "pass"
+  },
+  "tempo-e-ricerca": {
+   "at": "2026-12-30T15:51:00Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "4eb74b78403d69a54153569398ab09f4482d5b05",
+   "hash": "4d2fa3e3067e",
+   "observed": "tutti i passi del caso hanno dato il risultato atteso scritto nel libro",
+   "outcome": "pass"
+  },
+  "tempo-limiti": {
+   "at": "2026-12-30T15:51:00Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "4eb74b78403d69a54153569398ab09f4482d5b05",
+   "hash": "496e8416976a",
+   "observed": "tutti i passi del caso hanno dato il risultato atteso scritto nel libro",
+   "outcome": "pass"
+  },
+  "tempo-vuoto": {
+   "at": "2026-12-30T15:51:00Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "4eb74b78403d69a54153569398ab09f4482d5b05",
+   "hash": "f038279341f7",
+   "observed": "tutti i passi del caso hanno dato il risultato atteso scritto nel libro",
+   "outcome": "pass"
+  }
+ },
+ "explored": [
+  {
+   "areas": "giro breve, circa un minuto: indirizzi del filtro sbagliati o ripetuti, tasto indietro con i filtri, doppio clic e condivisione annullata, i due riquadri a 320 px in inglese, testo doppio, indirizzi che non esistono",
+   "at": "2026-12-30T15:51:00Z",
+   "by": "standard:claude/claude-opus-5-6/medium",
+   "commit": "4eb74b78403d69a54153569398ab09f4482d5b05"
+  }
+ ]
+}

@@ -1,39 +1,8 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
-import { expect, test, type Page } from '@playwright/test'
-import { price, readCode, register, typeCode } from './helpers'
-
-type Tool = { name: string; execute: (input: unknown, options: object) => Promise<unknown> }
-type Entry = { component: string; label?: string; ref: string }
-type ActResult = { ok: boolean; error?: { message: string } }
-
-/** Stands in for a browser with WebMCP, which no browser here has yet: it keeps the tools the page offers. */
-async function browserAgent(page: Page) {
-  await page.addInitScript(() => {
-    const tools = new Map<string, Tool>()
-    Object.assign(window, { tools })
-    Object.defineProperty(document, 'modelContext', {
-      value: {
-        async registerTool(tool: Tool, { signal }: { signal?: AbortSignal } = {}) {
-          tools.set(tool.name, tool)
-          signal?.addEventListener('abort', () => tools.get(tool.name) === tool && tools.delete(tool.name))
-        },
-      },
-    })
-  })
-  const names = () => page.evaluate(() => [...(window as unknown as { tools: Map<string, Tool> }).tools.keys()].sort())
-  const call = <Result>(name: string, input: unknown = {}) =>
-    page.evaluate(([tool, value]) => (window as unknown as { tools: Map<string, Tool> }).tools.get(tool as string)?.execute(value, {}), [name, input]) as Promise<Result>
-  return {
-    names,
-    call,
-    ready: (tool = 'act') => expect.poll(names).toContain(tool),
-    act: (...steps: { ref: string; action: string; args?: unknown[] }[]) => call<ActResult>('act', { steps }),
-    snapshot: () => call<Entry[]>('snapshot'),
-  }
-}
-
-const question = (page: Page) => page.getByRole('alertdialog', { name: 'Un agente chiede il permesso' })
+import { expect, test } from '@playwright/test'
+import { browserAgent, question } from './browser-agent'
+import { buy, price, readCode, register, review, typeCode } from './helpers'
 
 test.describe('the browser’s agent', () => {
   test('reads the catalogue, changes the cart and applies a code by itself', async ({ page }) => {
@@ -129,7 +98,7 @@ test.describe('the browser’s agent', () => {
   })
 })
 
-test('over MCP there is only the catalogue', async ({ baseURL, request }) => {
+test('over MCP there is only the catalogue', async ({ baseURL, request, page }) => {
   const client = new Client({ name: 'mini-shop-test', version: '1.0.0' })
   await client.connect(new StreamableHTTPClientTransport(new URL('/eve/v1/mcp', baseURL)))
   const { tools } = await client.listTools()
@@ -137,6 +106,29 @@ test('over MCP there is only the catalogue', async ({ baseURL, request }) => {
 
   const found = await client.callTool({ name: 'find_projects', arguments: { maxPrintMinutes: 60, locale: 'en' } })
   expect(found.structuredContent).toMatchObject({ projects: expect.arrayContaining([expect.objectContaining({ id: 'trottola', printMinutes: 50, price: '€0.35' })]) })
+
+  // What is similar, as the project's page says it, and nothing more about why.
+  const similar = await client.callTool({ name: 'find_projects', arguments: { likeId: 'ingranaggio-a-sedici-denti' } })
+  expect(similar.structuredContent).toMatchObject({ projects: [{ id: 'manopola-zigrinata' }] })
+  expect(JSON.stringify(similar)).not.toContain('labels')
+  for (const [likeId, maxPrintMinutes, ids] of [
+    ['vaso-a-spirale', 200, ['razzo-da-scrivania', 'portapenne-esagonale']],
+    ['vaso-a-spirale', 60, []],
+    ['drago', 1000, []],
+  ] as const) {
+    const { structuredContent } = await client.callTool({ name: 'find_projects', arguments: { likeId, maxPrintMinutes } })
+    expect((structuredContent as { projects: { id: string }[] }).projects.map(({ id }) => id)).toEqual(ids)
+  }
+
+  // The vote and how many gave it, never their words or names.
+  const email = await register(page, '/', undefined, 'Nome Riservato')
+  buy(email, 'torre-degli-scacchi')
+  review(email, 'torre-degli-scacchi', 4)
+  const rated = await client.callTool({ name: 'find_projects', arguments: { bestRatedFirst: true } })
+  const rook = (rated.structuredContent as { projects: { id: string }[] }).projects.find(({ id }) => id === 'torre-degli-scacchi')
+  expect(rook).toMatchObject({ rating: { average: expect.stringMatching(/^[1-5](,\d)?$/), reviews: expect.any(Number) } })
+  expect(Object.keys((rook as unknown as { rating: object }).rating)).toEqual(['average', 'reviews'])
+  expect(JSON.stringify(rated)).not.toContain('Nome Riservato')
 
   // What it does not list, it does not run either.
   for (const name of ['read_orders', 'show_project', 'agent_start']) {

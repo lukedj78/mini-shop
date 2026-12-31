@@ -6,6 +6,8 @@
   "Nav": {
     "label": "Principale",
     "catalog": "Catalogo",
+    "favourites": "Preferiti",
+    "favouritesCount": "Preferiti {count}",
     "cart": "Carrello",
     "cartCount": "Carrello {count}",
     "login": "Entra",
@@ -33,7 +35,8 @@
     "retry": "Riprova"
   },
   "Catalogue": {
-    "title": "{count, plural, =8 {Otto progetti} one {Un progetto} other {# progetti}}",
+    "title": "{count, plural, =2 {Due progetti} =3 {Tre progetti} =4 {Quattro progetti} =5 {Cinque progetti} =6 {Sei progetti} =7 {Sette progetti} =8 {Otto progetti} one {Un progetto} other {# progetti}}",
+    "noneInTime": "Nessun progetto si stampa in questo tempo.",
     "perCopy": "Il prezzo vale per una copia da stampare.",
     "printTime": "{hours, plural, =0 {} other {# h }}{minutes, plural, =0 {} other {# min }}di stampa",
     "add": "Aggiungi",
@@ -47,8 +50,35 @@
     "submit": "Cerca",
     "title": "Catalogo",
     "found": "{count, plural, one {Un progetto} other {# progetti}} con «{name}» nel nome.",
+    "noneInTime": "Nessun progetto con «{name}» nel nome si stampa in questo tempo.",
     "none": "Nessun progetto si chiama «{name}».",
     "all": "Vedi tutti i progetti"
+  },
+  "Sort": {
+    "label": "Ordina per",
+    "shop": "Vetrina",
+    "price-low": "Prezzo più basso",
+    "price-high": "Prezzo più alto",
+    "rating": "Voto più alto"
+  },
+  "Time": {
+    "label": "Tempo di stampa",
+    "all": "Tutti",
+    "1h": "Fino a 1 ora",
+    "3h": "Fino a 3 ore",
+    "over-3h": "Più di 3 ore",
+    "clear": "Vedi tutti i tempi di stampa"
+  },
+  "Favourites": {
+    "title": "Preferiti",
+    "mark": "{name} tra i preferiti",
+    "marked": "{name} è tra i preferiti.",
+    "unmarked": "{name} non è più tra i preferiti.",
+    "gone": "{name} non è più in vendita.",
+    "open": "I tuoi preferiti ({count})",
+    "emptyTitle": "Nessun preferito",
+    "emptyText": "Premi il cuore su un progetto per ritrovarlo qui.",
+    "emptyAction": "Vai al catalogo"
   },
   "Cart": {
     "title": "Carrello",
@@ -72,7 +102,10 @@
     "unknown": "Questo codice non esiste.",
     "expired": "Questo codice è scaduto.",
     "noLongerValid": "Il codice {code} è scaduto: lo sconto non vale più.",
-    "checkout": "Vai al pagamento"
+    "checkout": "Vai al pagamento",
+    "again": "I progetti dell’ordine {number} sono nel carrello, ai prezzi di oggi.",
+    "againGone": "{names} {count, plural, one {non è più in vendita e non è stato aggiunto} other {non sono più in vendita e non sono stati aggiunti}}.",
+    "againFull": "Al massimo di 99 copie, quindi non tutte aggiunte: {names}."
   },
   "Totals": {
     "title": "Riepilogo",
@@ -151,6 +184,53 @@
     "totalChanged": "Il totale è cambiato: ora è {total}.",
     "totalChangedText": "Non hai pagato niente. Controlla il riepilogo e conferma il nuovo totale."
   },
+  "Related": {
+    "alsoBought": "Chi ha comprato questo ha comprato anche",
+    "similar": "Progetti simili"
+  },
+  "Share": {
+    "share": "Condividi",
+    "copied": "Indirizzo copiato",
+    "byHand": "Copia l’indirizzo da qui"
+  },
+  "Reviews": {
+    "heading": "Recensioni",
+    "back": "Torna al catalogo",
+    "card": "{average} · {count, plural, one {# recensione} other {# recensioni}}",
+    "cardNamed": "Voto medio {average} · {count, plural, one {# recensione} other {# recensioni}} di {name}",
+    "stars": "{value} su 5",
+    "none": "Ancora nessuna recensione.",
+    "write": "Lascia una recensione",
+    "writeNamed": "Lascia una recensione di {name}",
+    "yours": "La tua recensione",
+    "yoursNamed": "La tua recensione di {name}",
+    "vote": "Voto",
+    "voteMissing": "Scegli da 1 a 5 stelle.",
+    "star": "{value, plural, one {# stella} other {# stelle}}",
+    "comment": "Commento, se vuoi",
+    "commentLong": "Scrivi al massimo 500 caratteri: ora sono {length}.",
+    "commentHint": "Al massimo 500 caratteri. Compare con il tuo nome, {name}.",
+    "publish": "Pubblica",
+    "save": "Salva",
+    "cancel": "Annulla",
+    "published": "La recensione è pubblicata.",
+    "saved": "La recensione è cambiata.",
+    "deleted": "La recensione è eliminata.",
+    "notPublished": "La sessione è finita: la recensione non è stata pubblicata. Entra di nuovo e qui ritrovi quello che hai scritto.",
+    "notDeleted": "La sessione è finita: la recensione non è stata eliminata. Entra di nuovo per farlo.",
+    "publishedOn": "Pubblicata il {date}",
+    "edit": "Modifica",
+    "delete": "Elimina",
+    "deleteTitle": "Eliminare la tua recensione?",
+    "deleteText": "Il voto e il commento spariscono dal negozio. Potrai scriverne un’altra.",
+    "agentPublish": "Pubblica la recensione di {project} con il nome {name}",
+    "agentDelete": "Elimina la tua recensione di {project}",
+    "buyersTitle": "Hai comprato questo progetto?",
+    "buyersText": "Può recensirlo solo chi l’ha comprato. Entra con il tuo account per lasciare la tua recensione.",
+    "enter": "Entra",
+    "notBoughtTitle": "Non hai comprato questo progetto",
+    "notBoughtText": "Può recensirlo solo chi l’ha comprato. Dopo l’acquisto potrai lasciare la tua recensione da qui o dall’ordine."
+  },
   "Orders": {
     "title": "I miei ordini",
     "signOut": "Esci",
@@ -178,7 +258,10 @@
     "copiesAt": "{copies, plural, one {# copia} other {# copie}} da {price}",
     "download": "Scarica",
     "downloadNamed": "Scarica il file di {name}",
-    "file": "Mini Shop, file dimostrativo\n\nProgetto: {name}\nOrdine: {number}\nCopie consentite: {copies, number}\n"
+    "file": "Mini Shop, file dimostrativo\n\nProgetto: {name}\nOrdine: {number}\nCopie consentite: {copies, number}\n",
+    "again": "Ricompra",
+    "againText": "Rimette questi progetti nel carrello, ai prezzi di oggi.",
+    "againNone": "Nessuno di questi progetti è ancora in vendita: non si possono ricomprare."
   },
   "Assistant": {
     "open": "Assistente",

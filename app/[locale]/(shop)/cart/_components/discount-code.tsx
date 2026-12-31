@@ -19,7 +19,7 @@ export function DiscountCode({ applied, expired }: { applied: string | null; exp
     )
   }
   return (
-    <div className="flex items-center justify-between gap-item">
+    <div className="flex flex-wrap items-center justify-between gap-x-item">
       <p role="status">{t('applied', { code: applied })}</p>
       <Button
         variant="link-ink"
@@ -47,9 +47,9 @@ function CodeForm() {
   return (
     <form.AppForm>
       <form.Form className="flex items-start gap-item">
-        <form.AppField name="code">{(field) => <field.TextField label={t('codeLabel')} autoComplete="off" autoCapitalize="characters" />}</form.AppField>
-        {/* As far down as the label is tall, so the button lines up with the field whether or not an error is under it. */}
-        <form.SubmitButton className="mt-7">{t('apply')}</form.SubmitButton>
+        <form.AppField name="code">
+          {(field) => <field.TextField label={t('codeLabel')} autoComplete="off" autoCapitalize="characters" action={<form.SubmitButton>{t('apply')}</form.SubmitButton>} />}
+        </form.AppField>
       </form.Form>
     </form.AppForm>
   )

@@ -115,3 +115,36 @@ text later changes.
 
 Before saying a feature works, prove it on the running app with this project's verification manual: `.claude/skills/verify-web/`, `.claude/skills/verify-agent/`. Follow its Launch, Doctor, Drive, Evidence and Cleanup, then report what you did and where the evidence is. A journey that cannot be driven is reported as such, with the reason, never proven through a neighbouring one. Never drive or stop an instance you did not start.
 <!-- app-verification:end -->
+
+## Checking a page, writing its tests
+
+- Before asking for a review of a page that shows projects, look at it with the tallest drawing (Razzo da scrivania) and the longest name
+  (Ingranaggio a sedici denti), on a phone and on a computer.
+- A browser test looks inside the list or the region it is about, by its accessible name, never through the whole page: another box added
+  later must not break it.
+- A change to how the assistant reads questions (`agent/lib/program.ts`): before asking for a review, compare its answers with those of
+  `develop` on a few hundred questions, in both languages, and look at every one that changed. A word added for one loses another.
+
+## Merging
+
+- Run `gitflow.py ready` alone, never piped into another command, which hides its refusal. Merge only when it exits with 0.
+
+<!-- BEGIN:scrum-flow -->
+## Issues on GitHub: whoever does the work moves them
+
+The board says what is happening now. Move the issue in the same step as the work, without being asked:
+
+- **Before the first change**, a new feature as much as a bug: In Progress (the label `status: in progress`). It is the first step, not one to
+  catch up on with the pull request: the user looks there to see who is on what. Already in progress by someone else: take another.
+  A bug that `bug-fix` has taken carries `fix: in progress`, which counts the same.
+- **Pull request opened**: In Review (the label `status: in review`), with `Closes #<n>` in the description. A part of the work: `Refs` instead.
+- **Then say where it stands**, in one comment on the issue that is rewritten at each step, never a new one (`flow.py say`): the pull request, what
+  is missing, what has to be decided. When a person has to choose, the merge included, also the label `needs decision`; off with the answer.
+- **Merged** into the branch the work goes to: Done. Closing words alone do not always do it: check.
+  With a test book (`docs/test-book/`) it is not Done yet: it stays open (the label `status: in testing`) until another agent has tried it on the
+  running app. It works: the tester says what it tried and closes it. It does not: back to Todo with the reason. Nobody else closes it.
+- **Stopped or dropped**: back to Todo, with a comment that says what is left.
+- **Blocked**: the `blocked` label and a comment, `Waits for: <the issue, or the thing and by when>`.
+
+How, and closing a sprint or the project: the `scrum` skill, `references/flow.md`.
+<!-- END:scrum-flow -->

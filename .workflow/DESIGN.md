@@ -132,6 +132,8 @@ Solo modalità chiara, con tavole scure dentro la pagina.
 
 Una famiglia in due larghezze, entrambe su Google Fonts: **Barlow** per titoli e testi, **Barlow Condensed** per le didascalie. I caratteri originali sono proprietari. I titoli grandi sono leggeri, mai in grassetto: contano la misura e lo spazio. Le didascalie sono in maiuscolo con spaziatura 0.08em e non superano poche parole. Gli importi usano cifre a larghezza fissa.
 
+**Il testo segue il browser.** Le misure in px di questo documento sono quelle di chi non ha cambiato la dimensione del carattere nel browser (16 px). Nel codice le misure del testo sono in rem (16 px = 1rem) e la radice non ne fissa una propria, così il testo cresce e cala con la scelta di chi legge. Fino al doppio della misura solita (32) niente esce dallo schermo, neanche a 320 px: le righe e le scritte dei pulsanti vanno a capo, e una parola più larga dello schermo si spezza. Sul telefono il titolo grande non supera il 21% della larghezza, per quanto grande sia il testo, e non scende sotto i suoi 50 px. Spazi e bordi restano in px.
+
 ## Layout
 
 La tavola di apertura occupa tutta la larghezza; il resto sta in 1200 px. Catalogo a quattro colonne da desktop, due su telefono. Carrello e pagamento hanno il riepilogo a destra da desktop. Su telefono nel carrello sta sotto; nel pagamento sta sopra il modulo, così si vede che cosa si paga prima di scrivere la carta. Spazio di base 15 px tra gli elementi, 90 px tra le sezioni.
@@ -148,7 +150,15 @@ Tutto ad angolo vivo. Pulsanti e campi 3 px. Solo i contrassegni sono arrotondat
 
 - **Button:** contorno di 1 px, fondo trasparente, testo in didascalia, alto 44 px. Al passaggio il bordo diventa di 2 px. Le azioni secondarie sono testo sottolineato.
 - **Tavola:** fondo inchiostro, un oggetto solo, disegnato a strati visibili con l'ultimo in brace.
-- **Progetto:** tavola, didascalia con il tempo di stampa, nome, descrizione, prezzo, pulsante.
+- **Progetto:** tavola, didascalia con il tempo di stampa, nome, descrizione, prezzo, pulsante. In alto a destra sulla tavola c'è il cuore dei preferiti: solo contorno, pieno quando il progetto è segnato, sempre in bianco e mai in brace.
+- **Stelle:** voto da 1 a 5, piene in inchiostro e vuote con il solo contorno, mai in brace. Dove si vota il contorno vuoto è #625F5C, perché prima del voto è l'unica cosa che si vede; dove si legge è #C9C6C3. 28 px dove si vota, 20 px dove si legge; nel catalogo una sola stella da 18 px accanto al voto medio.
+- **Recensioni:** elenco con un bordo sottile tra una e l'altra; la propria sta a destra in un riquadro velo largo 390 px, su telefono sopra l'elenco. Se la sessione finisce prima di pubblicare, nel riquadro dell'invito a entrare un avviso con il bordo rosso lo dice, sopra il testo.
+- **Ordina per:** una riga di collegamenti in didascalia sopra i progetti, a 28 px l'uno dall'altro; quello in uso è in inchiostro con una sottolineatura di 2 px, gli altri in grigio. Su telefono l'etichetta sta sopra e i collegamenti vanno su due colonne, a 32 px.
+- **Pagina di un progetto:** tavola a sinistra, alta 480 px, con il cuore in alto a destra; accanto, al centro in verticale, didascalia con il tempo di stampa, nome, descrizione, stelle con il voto, poi un bordo sottile, prezzo e pulsante. Sotto, le recensioni. Su telefono una colonna sola, con la tavola alta 300 px.
+- **Tempo di stampa:** una riga di collegamenti come «Ordina per», subito sotto, con gli stessi caratteri e la stessa sottolineatura.
+- **Condividi:** collegamento in inchiostro sotto il prezzo nella pagina di un progetto; quando l'indirizzo è copiato il testo diventa «Indirizzo copiato».
+- **Altri progetti:** nella pagina di un progetto, sotto le recensioni, due gruppi con il titolo grande leggero: prima «Chi ha comprato questo ha comprato anche», poi «Progetti simili». Fino a tre schede in riga con tavola, nome e prezzo, senza pulsante. Su telefono scorrono una sotto l'altra, con la tavola piccola a sinistra.
+- **Avviso di un ordine ricomprato:** in cima al carrello, riquadro con il bordo verde: il titolo dice da quale ordine arrivano i progetti, sotto, in inchiostro, una riga nomina quelli non più in vendita e una quelli fermi a 99 copie.
 - **Assistente:** pannello a destra da desktop, tutta la pagina su telefono. Le sue risposte sono testo semplice, quelle di chi scrive hanno il fondo velo.
 
 ## Do's and Don'ts

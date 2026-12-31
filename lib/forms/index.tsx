@@ -9,6 +9,8 @@ import { Alert, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { Rating } from '@/components/ui/rating'
+import { Textarea } from '@/components/ui/textarea'
 
 // The one way to write a form here: a zod schema whose messages are already in the page's language, `useShopForm`, and
 // the parts below. Errors appear after the first attempt to send and then follow the typing; the button is never
@@ -18,19 +20,25 @@ const { fieldContext, formContext, useFieldContext, useFormContext } = createFor
 
 /** The first error of the field in use, as text. */
 export function useFieldMessage() {
-  const [first] = useFieldContext<string>().state.meta.errors as unknown[]
+  const [first] = useFieldContext<unknown>().state.meta.errors as unknown[]
   if (!first) return undefined
   return typeof first === 'string' ? first : (first as { message: string }).message
 }
 
-type TextFieldProps = Omit<ComponentProps<typeof Input>, 'value' | 'onChange' | 'onBlur' | 'name'> & { label: ReactNode; description?: ReactNode }
+type TextFieldProps = Omit<ComponentProps<typeof Input>, 'value' | 'onChange' | 'onBlur' | 'name'> & {
+  label: ReactNode
+  description?: ReactNode
+  /** The button that sends this field: beside its box (see Field's `action`). */
+  action?: ReactNode
+  grow?: boolean
+}
 
-function TextField({ label, description, ...props }: TextFieldProps) {
+function TextField({ label, description, action, grow, ...props }: TextFieldProps) {
   const field = useFieldContext<string>()
   const message = useFieldMessage()
   // No blur handler: leaving the field would take the server's answer away, and the page would move under the click.
   return (
-    <Field name={field.name} invalid={Boolean(message)}>
+    <Field name={field.name} invalid={Boolean(message)} action={action} grow={grow}>
       <FieldLabel>{label}</FieldLabel>
       <Input value={field.state.value} onChange={(event) => field.handleChange(event.target.value)} {...props} />
       {description && <FieldDescription>{description}</FieldDescription>}
@@ -39,15 +47,46 @@ function TextField({ label, description, ...props }: TextFieldProps) {
   )
 }
 
+type TextAreaFieldProps = Omit<ComponentProps<typeof Textarea>, 'value' | 'onChange' | 'onBlur' | 'name'> & { label: ReactNode; description?: ReactNode }
+
+function TextAreaField({ label, description, ...props }: TextAreaFieldProps) {
+  const field = useFieldContext<string>()
+  const message = useFieldMessage()
+  return (
+    <Field name={field.name} invalid={Boolean(message)}>
+      <FieldLabel>{label}</FieldLabel>
+      <Textarea value={field.state.value} onChange={(event) => field.handleChange(event.target.value)} {...props} />
+      {description && <FieldDescription>{description}</FieldDescription>}
+      {message && <FieldError match>{message}</FieldError>}
+    </Field>
+  )
+}
+
+type RatingFieldProps = Omit<ComponentProps<typeof Rating>, 'value' | 'onValueChange' | 'name'> & { label: ReactNode }
+
+/** Stars to pick from. Null until the person picks. */
+function RatingField({ label, ...props }: RatingFieldProps) {
+  const field = useFieldContext<number | null>()
+  const message = useFieldMessage()
+  return (
+    <Field name={field.name} invalid={Boolean(message)}>
+      <FieldLabel>{label}</FieldLabel>
+      <Rating value={field.state.value} onValueChange={(value) => field.handleChange(value)} {...props} />
+      {message && <FieldError match>{message}</FieldError>}
+    </Field>
+  )
+}
+
 type Sendable = {
-  state: { fieldMeta: object }
+  state: { fieldMeta: object; isSubmitting: boolean }
   setFieldMeta: (name: never, update: (meta: { errorMap: object }) => never) => void
   handleSubmit: () => Promise<void>
 }
 
-/** Sends the form. What the server refused last time may be fine by now, so its answers are dropped and it is asked again. */
+/** Sends the form, once at a time: pressed again while it leaves, it would send what is left of it. What the server refused last time may be fine by now, so its answers are dropped and it is asked again. */
 export function sendForm(form: unknown) {
   const { state, setFieldMeta, handleSubmit } = form as Sendable
+  if (state.isSubmitting) return
   for (const name of Object.keys(state.fieldMeta)) {
     setFieldMeta(name as never, (meta) => ({ ...meta, errorMap: { ...meta.errorMap, onSubmit: undefined } }) as never)
   }
@@ -109,7 +148,7 @@ function SubmitButton({ children, ...props }: ComponentProps<typeof Button>) {
   )
 }
 
-const { useAppForm } = createFormHook({ fieldContext, formContext, fieldComponents: { TextField }, formComponents: { Form, SubmitButton } })
+const { useAppForm } = createFormHook({ fieldContext, formContext, fieldComponents: { TextField, TextAreaField, RatingField }, formComponents: { Form, SubmitButton } })
 
 /** Messages by field, when the server refuses what the schema let through. */
 export type Refusals<Values> = Partial<Record<keyof Values & string, string>>

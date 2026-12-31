@@ -20,6 +20,8 @@ L'interfaccia è in italiano e in inglese; la lingua predefinita è l'italiano.
   - Acceptance: il catalogo mostra nome, descrizione e prezzo di ogni progetto.
   - Acceptance: dal catalogo aggiungo un progetto; aggiungerlo di nuovo aumenta di uno le copie della licenza.
   - Acceptance: se dal catalogo una copia non si può aggiungere perché nel carrello ce ne sono già 99, il motivo si legge sullo schermo accanto al pulsante premuto, che resta attivo. (Scelto dagli agenti il 29 dicembre 2026, #150, non da chi mantiene il progetto: prima il motivo lo sentiva solo chi usa un lettore di schermo.)
+  - Acceptance: se dal catalogo, dalla ricerca o dai preferiti premo «Aggiungi» su un progetto che nel frattempo non è più in vendita, lo leggo sullo schermo, anche se la sua scheda è sparita. (Deciso da chi mantiene il progetto il 29 dicembre 2026, #154.)
+  - Acceptance: se dal catalogo o dalla ricerca premo il cuore di un progetto che nel frattempo non è più in vendita, per segnarlo o per toglierlo, lo leggo sullo schermo, anche se la sua scheda è sparita. (Deciso da chi mantiene il progetto il 29 dicembre 2026, #178: stesso avviso di «Aggiungi».)
   - Acceptance: nel carrello cambio le copie della licenza (da 1 a 99) o tolgo un progetto, e i totali si aggiornano.
   - Acceptance: il carrello vuoto mostra un messaggio e il collegamento al catalogo.
 - **US-2.** Come visitatore, voglio applicare un codice sconto, così pago meno.
@@ -76,6 +78,8 @@ Gli agenti sono tre, con permessi diversi:
 |---|---|---|
 | cercare e leggere il catalogo | alone | — |
 | cambiare il carrello o il codice sconto (solo agente del browser) | alone | — |
+| segnare e togliere un preferito (solo agente del browser) | alone | — |
+| pubblicare, modificare o eliminare una recensione (solo agente del browser; scelto dagli agenti il 29 dicembre 2026: esce con il nome della persona) | **ask first** | "Pubblica la recensione di <progetto> con il nome <nome>." / "Elimina la tua recensione di <progetto>." |
 | pagare (solo agente del browser) | **ask first** | "Paga <totale> con la carta di prova e conferma l'ordine." |
 | creare un account (solo agente del browser) | **ask first** | "Crea un account per <email>." |
 | leggere il codice di accesso e il numero di carta | **never** — nascosti all'agente | — |
@@ -93,6 +97,81 @@ Gli agenti sono tre, con permessi diversi:
   - Acceptance: la ricerca filtra il catalogo per nome, senza distinguere le maiuscole; senza risultati mostra un messaggio.
   - Acceptance: cambiando lingua con una ricerca aperta ritrovo gli stessi progetti: la ricerca guarda i nomi in italiano e in inglese. (Deciso il 28 dicembre 2026, #105.)
 
+- **US-10.** Come visitatore, voglio segnare i progetti che mi piacciono, così li ritrovo senza cercarli. Prevista per la 1.2.0.
+  - Acceptance: ogni progetto, nel catalogo e nella ricerca, ha un cuore. Premendolo il progetto entra nei preferiti e il cuore si riempie; premendolo di nuovo ne esce.
+  - Acceptance: la pagina «Preferiti» mostra i progetti segnati, dall'ultimo aggiunto, con prezzo e pulsante per il carrello. Si apre dall'intestazione su computer e dal catalogo su telefono.
+  - Acceptance: senza preferiti la pagina mostra un messaggio e il collegamento al catalogo.
+  - Acceptance: funziona senza account. I preferiti restano su quel browser per un anno dall'ultima modifica, anche dopo l'accesso, e uscendo si svuotano come il carrello. (Dove si conservano l'ha deciso chi mantiene il progetto il 29 dicembre 2026, #94: nessun obbligo di entrare e nessuna tabella nuova. La durata di un anno l'hanno scelta gli agenti.)
+  - Acceptance: un progetto non più in vendita non compare tra i preferiti e non si conta.
+
+- **US-11.** Come cliente, voglio recensire i progetti che ho comprato, così chi visita sa come si stampano prima di comprarli. Prevista per la 1.2.0. (Regole e schermate decise da chi mantiene il progetto il 29 dicembre 2026; dove è scritto «scelto dagli agenti», no.)
+  - Acceptance: recensisce un progetto solo chi l'ha comprato, con una recensione sola per progetto, anche se l'ha comprato più volte. Chi non è entrato è invitato a entrare; chi è entrato e non l'ha comprato legge perché non può.
+  - Acceptance: una recensione ha un voto da 1 a 5 stelle, obbligatorio, e un commento facoltativo di 500 caratteri al massimo. Se qualcosa manca o è troppo lungo, il messaggio sta accanto al campo.
+  - Acceptance: compare subito, senza approvazione, con il nome dell'account e la data. La legge chiunque, anche chi non è entrato.
+  - Acceptance: chi l'ha scritta la modifica o la elimina quando vuole; nessun altro può farlo. Prima di eliminarla una domanda chiede conferma, e modificandola resta la data della prima pubblicazione. (Conferma e data scelte dagli agenti.)
+  - Acceptance: se la sessione finisce mentre scrivo, un messaggio dice che la recensione non è stata pubblicata; quando rientro ritrovo stelle e commento, solo in quella scheda del browser e solo con lo stesso account; premendo «Esci» in quella scheda si cancellano. Vale anche per una modifica; un'eliminazione dice di non essere avvenuta. (Deciso da chi mantiene il progetto il 30 dicembre 2026, #209; modifica, eliminazione e «Esci»: scelto dagli agenti.)
+  - Acceptance: nel catalogo, nella ricerca e nei preferiti un progetto recensito mostra il voto medio, con un decimale al massimo, e il numero di recensioni; da lì si apre la pagina delle sue recensioni, dalla più recente. Un progetto senza recensioni non mostra niente.
+  - Acceptance: dal dettaglio di un ordine si apre la pagina delle recensioni di ogni progetto comprato, per scrivere la propria o rivederla. Un progetto non più in vendita non ha né il collegamento né la pagina. (I progetti tolti dalla vendita: scelto dagli agenti.)
+
+- **US-12.** Come visitatore, voglio ordinare il catalogo per prezzo o per voto, così trovo prima il progetto che fa per me. Prevista per la 1.2.0. (Regole e schermate decise da chi mantiene il progetto il 29 dicembre 2026.)
+  - Acceptance: sopra i progetti «Ordina per» offre quattro scelte: «Vetrina», cioè l'ordine del negozio, da cui si parte; «Prezzo più basso»; «Prezzo più alto»; «Voto più alto». Quella in uso si riconosce.
+  - Acceptance: con «Voto più alto» conta il voto medio che si legge sulla scheda, con un decimale; a parità di voto viene prima il progetto con più recensioni. I progetti senza recensioni vanno in fondo, nell'ordine della vetrina.
+  - Acceptance: a parità di prezzo, o di voto e numero di recensioni, vale l'ordine della vetrina.
+  - Acceptance: l'ordine vale anche nella ricerca. Resta quando cerco, cambio lingua, ricarico o condivido l'indirizzo; il negozio non lo ricorda alla visita dopo. Un indirizzo con un ordine che non esiste mostra la vetrina.
+  - Acceptance: la pagina «Preferiti» non cambia: resta dall'ultimo aggiunto.
+
+- **US-13.** Come cliente, voglio ricomprare un ordine già fatto, così ritrovo gli stessi progetti nel carrello senza cercarli. Prevista per la 1.3.0. (L'idea e le copie che si sommano le ha approvate chi mantiene il progetto il 30 dicembre 2026; dove è scritto «scelto dagli agenti», no.)
+  - Acceptance: nel dettaglio di un ordine «Ricompra» mette nel carrello tutti i suoi progetti ancora in vendita, con le stesse copie, e apre il carrello. Le copie si sommano a quelle già presenti.
+  - Acceptance: valgono i prezzi di oggi, non quelli dell'ordine. Il codice sconto dell'ordine non torna; quello già nel carrello resta. (Il codice: scelto dagli agenti.)
+  - Acceptance: nel carrello un avviso dice da quale ordine arrivano i progetti e nomina quelli non più in vendita, che non sono stati aggiunti.
+  - Acceptance: un progetto non supera le 99 copie: si ferma lì e l'avviso lo nomina. (Scelto dagli agenti: è il limite che il carrello ha già.)
+  - Acceptance: se nessun progetto dell'ordine è ancora in vendita, al posto del pulsante una frase lo spiega. (Scelto dagli agenti.)
+  - Acceptance: si ricompra solo un ordine proprio; quello di un'altra persona risulta inesistente. «Ricompra» non paga niente: si passa sempre dal carrello e dal pagamento.
+
+- **US-14.** Come visitatore, voglio che l'assistente tenga conto delle recensioni, così scelgo anche in base a chi ha già stampato. Prevista per la 1.3.0. (L'idea, e il fatto che i commenti non si riportano, li ha approvati chi mantiene il progetto il 30 dicembre 2026; dove è scritto «scelto dagli agenti», no.)
+  - Acceptance: quando l'assistente parla di un progetto recensito dice il voto medio e il numero di recensioni, uguali a quelli del catalogo. Se non ha recensioni non dice niente.
+  - Acceptance: a «qual è il più apprezzato?» risponde con il progetto che il catalogo mette primo per «Voto più alto». Se nessun progetto ha recensioni lo dice, e non ne inventa uno. (A parità vale la regola di US-12: scelto dagli agenti.)
+  - Acceptance: non riporta i commenti né i nomi di chi li ha scritti: i suoi strumenti non glieli danno. Per leggerli rimanda al progetto.
+  - Acceptance: la scheda del progetto nella conversazione mostra il voto medio e il numero di recensioni. (Scelto dagli agenti.)
+  - Acceptance: vale in italiano e in inglese. Anche un agente esterno, che cerca nel catalogo via MCP, legge voto medio e numero: sono già pubblici. (Scelto dagli agenti.)
+
+- **US-15.** Come visitatore, voglio una pagina per ogni progetto, così lo guardo bene prima di comprarlo e posso condividerne l'indirizzo. Prevista per la 1.3.0. (Una pagina sola, con le recensioni dentro, l'ha scelta chi mantiene il progetto il 30 dicembre 2026; dove è scritto «scelto dagli agenti», no.)
+  - Acceptance: ogni progetto in vendita ha un indirizzo suo, che si apre senza entrare. La pagina mostra disegno, nome, descrizione, tempo di stampa, prezzo di una copia, il cuore dei preferiti, il pulsante per il carrello e le recensioni.
+  - Acceptance: prende il posto della pagina delle recensioni. Tutte le regole di US-11 restano, e i vecchi indirizzi delle recensioni portano alla pagina nuova.
+  - Acceptance: si apre dal disegno e dal nome nel catalogo, nella ricerca e nei preferiti, e dalla scheda che mostra l'assistente. Il voto medio e i collegamenti dell'ordine la aprono alle recensioni. (I punti da cui si apre: scelto dagli agenti.)
+  - Acceptance: il pulsante aggiunge una copia, con gli stessi avvisi del catalogo. Da «Aggiungi» si resta sulla pagina. (Scelto dagli agenti.)
+  - Acceptance: un progetto non più in vendita, o che non esiste, mostra «Pagina non trovata», come oggi.
+  - Acceptance: non ci sono dati nuovi: materiale, misure e difficoltà restano fuori.
+- **US-16.** Come visitatore, voglio filtrare il catalogo per tempo di stampa, così trovo che cosa posso stampare nel tempo che ho. Prevista per la 1.4.0. (Le quattro funzioni dello sprint 3 le ha approvate chi mantiene il progetto il 30 dicembre 2026; dove è scritto «scelto dagli agenti», no.)
+  - Acceptance: sopra i progetti, accanto a «Ordina per», c'è «Tempo di stampa» con «Tutti», «Fino a 1 ora», «Fino a 3 ore» e «Più di 3 ore». «Fino a 3 ore» comprende anche i progetti da meno di un'ora; un progetto da 3 ore esatte sta in «Fino a 3 ore». (Le fasce: scelto dagli agenti.)
+  - Acceptance: il filtro si somma alla ricerca e all'ordine, e resta quando cambio uno di questi, cambio lingua, ricarico o condivido l'indirizzo. Il negozio non lo ricorda alla visita dopo. Un indirizzo con una fascia che non esiste mostra tutti i progetti. (Scelto dagli agenti.)
+  - Acceptance: il titolo del catalogo, e nella ricerca la frase sotto il campo, dicono quanti progetti si vedono. Se non ce n'è nessuno, una frase lo dice e un collegamento toglie il filtro.
+- **US-17.** Come visitatore, voglio condividere un progetto con un pulsante, così lo mando a chi potrebbe volerlo. Prevista per la 1.4.0.
+  - Acceptance: nella pagina di un progetto su un telefono o un tablet «Condividi» apre la condivisione del dispositivo. Su un computer, o dove la condivisione non c'è, copia l'indirizzo e lo dice. Se nemmeno la copia riesce, mostra l'indirizzo da copiare a mano. Chi chiude la condivisione senza inviare non vede errori. (Scelto dagli agenti.)
+  - Acceptance: l'indirizzo condiviso è quello del progetto nella lingua della pagina, senza altro.
+  - Acceptance: chi riceve il collegamento vede in anteprima il disegno, il nome e il prezzo. (Scelto dagli agenti.)
+  - Acceptance: le condivisioni non si contano, come dicono i Non-goals.
+- **US-18.** Come visitatore, voglio vedere che cosa ha comprato anche chi ha comprato un progetto, così scopro progetti che stanno bene insieme. Prevista per la 1.4.0.
+  - Acceptance: nella pagina di un progetto, sotto le recensioni, «Chi ha comprato questo ha comprato anche» mostra fino a tre progetti in vendita, con disegno, nome e prezzo. Ognuno porta alla sua pagina.
+  - Acceptance: un progetto compare solo se almeno tre persone diverse hanno comprato tutti e due, anche in ordini separati. Prima viene quello comprato insieme da più persone; a pari numero vale l'ordine della vetrina. Se nessuno ci arriva, il riquadro non c'è. (Il numero tre: scelto dagli agenti. Serve anche a non far capire che cosa ha comprato una persona sola.)
+  - Acceptance: la pagina non dice quante persone, né chi. L'assistente e gli agenti esterni non ricevono questo dato. (Scelto dagli agenti.)
+- **US-19.** Come visitatore, voglio vedere progetti simili a quello che guardo, così trovo un'alternativa senza tornare al catalogo. Prevista per la 1.4.0.
+  - Acceptance: ogni progetto ha una o più etichette: casa, scrivania, decorazione, gioco, meccanica. Le etichette degli otto progetti di oggi sono: Vaso a spirale e Paralume a coste, casa e decorazione; Portapenne esagonale, casa e scrivania; Razzo da scrivania, scrivania, decorazione e gioco; Torre degli scacchi e Trottola, gioco; Ingranaggio a sedici denti e Manopola zigrinata, meccanica. (L'elenco e l'assegnazione: scelto dagli agenti.)
+  - Acceptance: in fondo alla pagina di un progetto «Progetti simili» ne mostra fino a tre con almeno un'etichetta in comune. Prima chi ha più etichette in comune; a pari numero chi è più vicino per tempo di stampa e prezzo, che contano uguale e si misurano in proporzione (il doppio del tempo pesa come il doppio del prezzo); poi l'ordine della vetrina. (Come si misura: scelto dagli agenti.) Senza nessuno simile il riquadro non c'è.
+  - Acceptance: un progetto che è già in «Chi ha comprato questo ha comprato anche» non si ripete qui. Le etichette non si vedono nella pagina. (Scelto dagli agenti.)
+  - Acceptance: la somiglianza si calcola in un punto solo del codice, così si può sostituire senza toccare la pagina.
+- **US-20.** Come visitatore, voglio tornare al catalogo come l'avevo lasciato, così non rifaccio filtro e ricerca per ogni progetto che guardo. Prevista per la 1.5.0. (Le due funzioni dello sprint 4 le ha approvate chi mantiene il progetto il 30 dicembre 2026; dove è scritto «scelto dagli agenti», no.)
+  - Acceptance: «Torna al catalogo», nella pagina di un progetto, riporta a filtro, ricerca e ordine dell'ultimo catalogo visto in quella scheda del browser, vicino al progetto quando è nell'elenco.
+  - Acceptance: vale anche dopo essere passati da un progetto a un altro, e dopo aver cambiato lingua o ricaricato la pagina. (Scelto dagli agenti.)
+  - Acceptance: chi non ha ancora visto il catalogo in quella scheda, per esempio perché arriva da un collegamento condiviso, torna al catalogo intero. Lo stesso dove il browser non lascia ricordare niente. (Scelto dagli agenti.)
+  - Acceptance: l'indirizzo del progetto resta senza altro, come dice US-17, e il negozio non ricorda la scelta alla visita dopo, come dice US-16.
+- **US-21.** Come visitatore, voglio chiedere all'assistente progetti simili a uno, così trovo un'alternativa parlando. Prevista per la 1.5.0.
+  - Acceptance: a «Hai qualcosa di simile al Vaso a spirale?» l'assistente dice i nomi dei progetti simili, fino a tre, e mostra la scheda di ognuno. Valgono etichette e ordine di US-19, con lo stesso calcolo. (Le schede di tutti: scelto dagli agenti.)
+  - Acceptance: l'assistente non dice e non riceve che cosa hanno comprato gli altri. Per questo il suo elenco non toglie i progetti che la pagina mostra già in «Chi ha comprato questo ha comprato anche». (Scelto dagli agenti.)
+  - Acceptance: con un tempo massimo («simile al Vaso, in meno di due ore») propone solo i progetti che ci stanno. Se non ne resta nessuno lo dice. (Scelto dagli agenti.)
+  - Acceptance: se la domanda non nomina un progetto in vendita, chiede a quale. (Scelto dagli agenti.)
+  - Acceptance: vale in italiano e in inglese. Anche un agente esterno, che cerca nel catalogo via MCP, può chiedere i progetti simili: sono già pubblici. (Scelto dagli agenti.)
+
 ## Non-goals
 
 - Pagamenti veri, dati di carte vere, email, resi.
@@ -100,7 +179,7 @@ Gli agenti sono tre, con permessi diversi:
 - Password, email vere e recupero dell'account.
 - Un assistente che compra, cambia il carrello o apre richieste di aiuto.
 - Gestione dei contenuti e misurazione dell'uso.
-- Pannello di amministrazione, magazzino, recensioni.
+- Pannello di amministrazione, magazzino, approvazione delle recensioni.
 
 ## Scope rules
 
@@ -127,3 +206,22 @@ Gli agenti sono tre, con permessi diversi:
 ## Open questions
 
 - Nessuna aperta sull'assistente: la prima versione usa un modello finto con risposte fisse, senza chiave né costi (deciso il 28 dicembre 2026). Un modello vero si collega più avanti; da quel momento i messaggi scritti all'assistente arrivano al suo fornitore.
+
+## Scope changes
+
+| Date | Request | Decision | Evidence / reason | Decided by |
+|---|---|---|---|---|
+| 2026-12-29 | Preferiti (#94) | add | Richiesta di un cliente; serve anche a provare il flusso con una funzione nuova. Non contraddice i Non-goals e non sposta altro lavoro | chi mantiene il progetto |
+| 2026-12-29 | Recensioni sui progetti (#182) | add | Serve a provare feature-build su una funzione vera. Era tra i Non-goals: tolta di proposito. Non sposta altro lavoro | chi mantiene il progetto |
+| 2026-12-29 | Ordinare il catalogo per prezzo o voto (#187) | add | Usa il voto delle recensioni appena arrivate e riprova feature-build dopo le correzioni. Non contraddice i Non-goals e non sposta altro lavoro | chi mantiene il progetto |
+| 2026-12-30 | Ricomprare un ordine (#196) | add | Approvata tra le idee dopo lo Sprint 1: chi finisce le copie oggi deve ricercare ogni progetto. Non contraddice i Non-goals e non sposta altro lavoro | chi mantiene il progetto |
+| 2026-12-30 | L'assistente tiene conto delle recensioni (#196) | add | Approvata tra le idee dopo lo Sprint 1: le recensioni ci sono e l'assistente non le conosce. Può solo leggere, come prima. Non sposta altro lavoro | chi mantiene il progetto |
+| 2026-12-30 | Una pagina per ogni progetto (#196) | add | Approvata tra le idee dopo lo Sprint 1. Tra tre strade scelta una pagina sola, recensioni comprese; scartate la stessa pagina con dati di stampa nuovi e il solo pulsante per condividere. Non contraddice i Non-goals e non sposta altro lavoro | chi mantiene il progetto |
+| 2026-12-30 | Filtro per tempo di stampa (#217) | add | Approvata tra le idee dopo lo Sprint 2: oggi solo l'assistente risponde a «che cosa stampo in un'ora?». Non contraddice i Non-goals e non sposta altro lavoro | chi mantiene il progetto |
+| 2026-12-30 | Condividere un progetto (#217) | add | Approvata tra le idee dopo lo Sprint 2: ogni progetto ha un indirizzo suo. Senza conteggi, che i Non-goals escludono | chi mantiene il progetto |
+| 2026-12-30 | «Chi ha comprato questo ha comprato anche» (#217) | add | Approvata tra le idee dopo lo Sprint 2, a condizione che si veda solo con abbastanza ordini. Non contraddice i Non-goals | chi mantiene il progetto |
+| 2026-12-30 | Progetti simili (#217) | add | Chiesta da chi mantiene il progetto insieme alla precedente: funziona anche con pochi ordini. Si parte dalle etichette | chi mantiene il progetto |
+| 2026-12-30 | Progetti simili con un modello AI (#217) | defer | Con 8 progetti non si può capire se consiglia meglio delle etichette. Un modello trasformerebbe nome, descrizione ed etichette in numeri quando si aggiunge un progetto, e la pagina leggerebbe una lista già pronta. Da riparlarne verso i 50 progetti: è una stima | chi mantiene il progetto |
+| 2026-12-30 | Tornare al catalogo come lo si era lasciato (#217) | add | Approvata tra le idee dopo lo Sprint 3: con il filtro nuovo, tornando indietro si perde la scelta. Non contraddice i Non-goals e non sposta altro lavoro | chi mantiene il progetto |
+| 2026-12-30 | L'assistente propone progetti simili (#217) | add | Approvata tra le idee dopo lo Sprint 3: la somiglianza c'è già e l'assistente non la conosce. Può solo leggere, come prima | chi mantiene il progetto |
+| 2026-12-30 | Sfogliare il catalogo per tipo (#217) | defer | Tra le idee dopo lo Sprint 3, non scelta: con otto progetti serve poco. Le etichette ci sono già | chi mantiene il progetto |

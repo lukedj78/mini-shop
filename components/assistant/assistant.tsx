@@ -74,13 +74,14 @@ export function Assistant() {
         padding="none"
         className="data-[side=right]:w-full md:data-[side=right]:w-120"
       >
-        <div className="flex items-center justify-between gap-item border-b border-border px-item py-tight md:px-panel md:py-snug">
+        <div className="flex flex-wrap items-center justify-between gap-x-item border-b border-border px-item py-tight md:px-panel md:py-snug">
           <DrawerTitle>
             <span className="text-heading leading-heading">{t('title')}</span>
           </DrawerTitle>
           <DrawerClose render={<Button variant="link-ink" className="min-h-11" />}>{t('close')}</DrawerClose>
         </div>
-        <div className="flex min-h-0 flex-1 flex-col gap-row overflow-y-auto px-item py-row md:p-panel" aria-live="polite">
+        {/* Relative: the text for screen readers is placed from here, and would otherwise make the whole panel scroll. */}
+        <div className="relative flex min-h-0 flex-1 flex-col gap-row overflow-y-auto px-item py-row md:p-panel" aria-live="polite">
           {shown.length === 0 && <p className="text-muted-foreground">{t('empty')}</p>}
           {shown.map((message) =>
             message.role === 'user' ? (
@@ -129,13 +130,16 @@ function QuestionForm({ onAsk }: { onAsk: (question: string) => void }) {
   return (
     <form.AppForm>
       <form.Form className="flex flex-col gap-snug">
-        <div className="flex items-start gap-item">
-          <div className="flex-1">
-            <form.AppField name="question">{(field) => <field.TextField label={t('question')} autoComplete="off" />}</form.AppField>
-          </div>
-          {/* As far down as the label is tall, so the button lines up with the field. */}
-          <form.SubmitButton className="mt-7">{t('send')}</form.SubmitButton>
-        </div>
+        <form.AppField name="question">
+          {(field) => (
+            <field.TextField
+              label={t('question')}
+              autoComplete="off"
+              grow
+              action={<form.SubmitButton>{t('send')}</form.SubmitButton>}
+            />
+          )}
+        </form.AppField>
         <p className="text-sm text-muted-foreground">{t('notice')}</p>
       </form.Form>
     </form.AppForm>

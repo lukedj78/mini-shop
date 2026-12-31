@@ -2,7 +2,7 @@
   "project_slug": "mini-shop",
   "project_name": "Mini Shop",
   "created_at": "2026-12-28T10:27:11Z",
-  "updated_at": "2026-12-28T14:46:19Z",
+  "updated_at": "2026-12-30T13:17:06Z",
   "phase": "scaffolded",
   "contract_version": 1,
   "stack": {
@@ -214,10 +214,75 @@
       ],
       "phase_before": "scaffolded",
       "phase_after": null
+    },
+    {
+      "skill": "prd-from-idea",
+      "ran_at": "2026-12-29T19:37:19Z",
+      "inputs": {
+        "scope_change": "favourites (#94)"
+      },
+      "outputs": [
+        "PRD.md",
+        "tasks.md"
+      ],
+      "phase_before": "scaffolded",
+      "phase_after": null
+    },
+    {
+      "skill": "prd-from-idea",
+      "ran_at": "2026-12-29T21:59:46Z",
+      "inputs": {
+        "scope_change": "Recensioni sui progetti"
+      },
+      "outputs": [
+        "PRD.md",
+        "tasks.md"
+      ],
+      "phase_before": "scaffolded",
+      "phase_after": null
+    },
+    {
+      "skill": "prd-from-idea",
+      "ran_at": "2026-12-29T23:42:13Z",
+      "inputs": {
+        "scope_change": "Ordinare il catalogo per prezzo o voto"
+      },
+      "outputs": [
+        "PRD.md",
+        "tasks.md"
+      ],
+      "phase_before": "scaffolded",
+      "phase_after": null
+    },
+    {
+      "skill": "prd-from-idea",
+      "ran_at": "2026-12-30T07:46:18Z",
+      "inputs": {
+        "scope_change": "Ricomprare, voto nell'assistente, pagina di un progetto (#196)"
+      },
+      "outputs": [
+        "PRD.md",
+        "tasks.md"
+      ],
+      "phase_before": "scaffolded",
+      "phase_after": null
+    },
+    {
+      "skill": "prd-from-idea",
+      "ran_at": "2026-12-30T13:17:06Z",
+      "inputs": {
+        "scope_change": "Filtro per tempo di stampa, condividere, ha comprato anche, progetti simili (#217)"
+      },
+      "outputs": [
+        "PRD.md",
+        "tasks.md"
+      ],
+      "phase_before": "scaffolded",
+      "phase_after": null
     }
   ],
   "meta_digest": {
-    "sha256": "99f39575d49df316",
+    "sha256": "fb58c1640ee3ceec",
     "checked_phase": "scaffolded"
   },
   "inventory": {
@@ -252,13 +317,39 @@
       "6217c661fdd7": "#12",
       "deac12791147": "#13",
       "6951758ad3f5": "#14",
-      "46c31b620aa8": "#15"
+      "46c31b620aa8": "#15",
+      "2252c4f21ab3": "#94",
+      "a9f8bcab2465": "#182",
+      "3f886df055f7": "#187",
+      "90527ff4a8ad": "#197",
+      "fb80640498cc": "#198",
+      "8e58d1bbc6fa": "#199",
+      "6d9286a97418": "#224",
+      "0affce9c421e": "#225",
+      "00179ec30416": "#226",
+      "7e0668457fff": "#227",
+      "e0715faa3786": "#236",
+      "073c71a3eb08": "#237"
     },
-    "last_synced_at": "2026-12-28T10:56:13Z",
+    "last_synced_at": "2026-12-30T15:58:46Z",
     "project": {
       "repo": "lukedj78/mini-shop"
     },
-    "url": "https://github.com/lukedj78/mini-shop/issues"
+    "url": "https://github.com/lukedj78/mini-shop/issues",
+    "task_revs": {
+      "2252c4f21ab3": "aaa837153eb8",
+      "a9f8bcab2465": "231166af989a",
+      "3f886df055f7": "00fa99086915",
+      "90527ff4a8ad": "27aeba588950",
+      "fb80640498cc": "b6a3ba6532f5",
+      "8e58d1bbc6fa": "4f6c371a4665",
+      "6d9286a97418": "822cb03e971f",
+      "0affce9c421e": "d6cd9ff8af9f",
+      "00179ec30416": "19bea0ed6e09",
+      "7e0668457fff": "324f9d624388",
+      "e0715faa3786": "58439ef46489",
+      "073c71a3eb08": "76efcdf6ab9e"
+    }
   },
   "stack_config": {
     "git_flow": {
@@ -312,7 +403,27 @@
       "decided_at": "2026-12-28T11:02:40Z"
     },
     "eve_version": "1.29.0",
-    "agent_model": "fixed answers, no key"
+    "agent_model": "fixed answers, no key",
+    "work_levels": {
+      "agents": {
+        "claude": {
+          "light": {
+            "model": "haiku",
+            "effort": "low"
+          },
+          "standard": {
+            "model": "sonnet",
+            "effort": "medium"
+          },
+          "deep": {
+            "model": "opus",
+            "effort": "high"
+          }
+        }
+      },
+      "user_said": "Scelta dell'utente, 29 dicembre 2026 (sintesi): i modelli secondo le nostre usanze",
+      "decided_at": "2026-12-29T19:27:58Z"
+    }
   },
   "compliance": {
     "data_categories": [],

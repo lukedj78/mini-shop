@@ -7,24 +7,37 @@ import { Thumbnail } from '@/components/shop/thumbnail'
 import { SummaryPanel, TotalsList } from '@/components/shop/totals'
 import { Alert, AlertTitle } from '@/components/ui/alert'
 import { getOrderOf } from '@/lib/queries/orders'
+import { getReviewedBy } from '@/lib/queries/reviews'
 import { requireUser } from '@/lib/queries/session'
+import { getProducts } from '@/lib/queries/shop'
 import { justPaid } from '@/lib/shop/orders'
+import { BuyAgain } from './_components/buy-again'
 
 type Props = PageProps<'/[locale]/orders/[number]'>
 
 async function findOrder(params: Props['params']) {
   const { number } = await params
   const user = await requireUser(`/orders/${encodeURIComponent(number)}`)
-  return (await getOrderOf(user.id, number)) ?? notFound()
+  const order = (await getOrderOf(user.id, number)) ?? notFound()
+  return { order, userId: user.id }
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { number } = await findOrder(params)
+  const { number } = (await findOrder(params)).order
   return { title: (await getTranslations('Orders'))('order', { number: String(number) }) }
 }
 
 export default async function OrderPage({ params, searchParams }: Props) {
-  const [order, { paid }, t, format] = await Promise.all([findOrder(params), searchParams, getTranslations('Orders'), getFormatter()])
+  const [{ order, userId }, { paid }, t, tReviews, format, products] = await Promise.all([
+    findOrder(params),
+    searchParams,
+    getTranslations('Orders'),
+    getTranslations('Reviews'),
+    getFormatter(),
+    getProducts(),
+  ])
+  const reviewed = await getReviewedBy(userId)
+  const onSale = new Set(products.map(({ id }) => id))
   const price = (cents: number) => format.number(cents / 100, 'price')
   return (
     <PageBody>
@@ -51,9 +64,19 @@ export default async function OrderPage({ params, searchParams }: Props) {
                   <p className="text-muted-foreground tabular-nums">
                     {t('copiesAt', { copies: line.copies, price: price(line.unitPriceCents) })}
                   </p>
+                  {onSale.has(line.productId) && (
+                    <ButtonLink
+                      variant="link-ink"
+                      className="min-h-11"
+                      href={`/projects/${line.productId}#recensioni`}
+                      aria-label={tReviews(reviewed.has(line.productId) ? 'yoursNamed' : 'writeNamed', { name: line.name })}
+                    >
+                      {tReviews(reviewed.has(line.productId) ? 'yours' : 'write')}
+                    </ButtonLink>
+                  )}
                 </div>
               </div>
-              <div className="flex items-center justify-between gap-item md:gap-panel">
+              <div className="flex flex-wrap items-center justify-between gap-item md:gap-panel">
                 {/* A download, not a page: nothing to prefetch, and the browser keeps the address where it is. */}
                 <ButtonLink
                   href={`/orders/${order.number}/files/${line.productId}`}
@@ -70,8 +93,9 @@ export default async function OrderPage({ params, searchParams }: Props) {
         </ul>
         <SummaryPanel title={t('paidTitle')}>
           <TotalsList {...order} />
+          {order.lines.some(({ productId }) => onSale.has(productId)) ? <BuyAgain number={order.number} /> : <p>{t('againNone')}</p>}
           <p className="text-sm text-muted-foreground">{t('filesNotice')}</p>
-          <div className="flex gap-row">
+          <div className="flex flex-wrap gap-x-row">
             <ButtonLink variant="link-ink" className="min-h-11" href={`/orders/${order.number}/receipt`}>
               {t('receipt')}
             </ButtonLink>

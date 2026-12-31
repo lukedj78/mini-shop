@@ -5,6 +5,7 @@ import { ButtonLink } from '@/components/shop/button-link'
 import { EmptyPlate } from '@/components/shop/empty-plate'
 import { PageBody, PageTitle } from '@/components/shop/page-body'
 import { Thumbnail } from '@/components/shop/thumbnail'
+import { safeDestination } from '@/lib/auth/destination'
 import { getOrdersPage } from '@/lib/queries/orders'
 import { requireUser } from '@/lib/queries/session'
 import { SignOutButton } from './_components/sign-out-button'
@@ -14,14 +15,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function OrdersPage({ searchParams }: PageProps<'/[locale]/orders'>) {
-  const user = await requireUser('/orders')
   const { page: asked } = await searchParams
+  const here = `/orders?page=${asked}`
+  // An address that names no page is the list from the start.
+  const address = safeDestination(here) === here ? here : '/orders'
+  const user = await requireUser(address)
   const [t, format, { orders, page, pages }] = await Promise.all([getTranslations('Orders'), getFormatter(), getOrdersPage(user.id, typeof asked === 'string' ? asked : undefined)])
   if (orders.length === 0) {
     return (
       <PageBody>
         <div className="flex justify-end">
-          <AccountActions />
+          <AccountActions back={address} />
         </div>
         <EmptyPlate title={t('emptyTitle')} text={t('emptyText')} action={t('emptyAction')} />
       </PageBody>
@@ -31,7 +35,7 @@ export default async function OrdersPage({ searchParams }: PageProps<'/[locale]/
     <PageBody>
       <div className="flex flex-wrap items-center justify-between gap-x-item">
         <PageTitle>{t('title')}</PageTitle>
-        <AccountActions />
+        <AccountActions back={address} />
       </div>
       <ul className="border-b border-border">
         {orders.map((order) => (
@@ -90,11 +94,11 @@ async function PageLinks({ page, pages }: { page: number; pages: number }) {
   )
 }
 
-async function AccountActions() {
+async function AccountActions({ back }: { back: string }) {
   const t = await getTranslations('Orders')
   return (
-    <div className="flex gap-row">
-      <ButtonLink variant="link-ink" className="min-h-11" href={{ pathname: '/passkey', query: { next: '/orders' } }}>
+    <div className="flex flex-wrap justify-end gap-x-row">
+      <ButtonLink variant="link-ink" className="min-h-11" href={{ pathname: '/passkey', query: { next: back } }}>
         {t('addPasskey')}
       </ButtonLink>
       <SignOutButton />
