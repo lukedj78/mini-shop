@@ -49,7 +49,7 @@ const TEXT = {
     noneSimilar: 'Non ho progetti simili a quello.',
     noneSimilarWithin: (time: Time) => `Nessun progetto simile si stampa in ${timeAsked('it', time)}.`,
     similarToWhich: 'A quale progetto deve somigliare? Dimmi il nome, per esempio Vaso a spirale.',
-    eurosOrHours: (number: string) => `Intendi ${number} euro o ${number} ore di stampa?`,
+    eurosOrHours: (number: string) => `Intendi ${number} euro o ${number} ${number === '1' ? 'ora' : 'ore'} di stampa?`,
     comments: 'Che cosa ne dicono le persone non lo vedo: si legge nella sua pagina.',
     bought: 'Che cosa hanno comprato gli altri non lo vedo: quando si può dire, è scritto nella sua pagina.',
     boughtByOthers: 'Che cosa hanno comprato gli altri non lo vedo. Posso consigliarti un progetto: che cosa cerchi?',
@@ -83,7 +83,7 @@ const TEXT = {
     noneSimilar: 'I have no designs similar to that one.',
     noneSimilarWithin: (time: Time) => `No similar design prints in ${timeAsked('en', time)}.`,
     similarToWhich: 'Similar to which design? Tell me its name, for example Spiral vase.',
-    eurosOrHours: (number: string) => `Do you mean ${number} euros or ${number} hours of printing?`,
+    eurosOrHours: (number: string) => (number === '1' ? 'Do you mean 1 euro or 1 hour of printing?' : `Do you mean ${number} euros or ${number} hours of printing?`),
     comments: 'I can’t see what people say about it: you can read it on its page.',
     bought: 'I can’t see what others bought: when it can be told, it is on its page.',
     boughtByOthers: 'I can’t see what others bought. I can recommend a design: what are you looking for?',
@@ -244,7 +244,15 @@ const AHEAD = /metti|aggiung|togli|carrello|\bcart\b|\badd\b|\bremove\b|applic(?
 /** "Anything similar?" */
 const SIMILAR = /\bsimil[ei]\b|somigli|\bsimilar\b/
 /** The same, but only beside a project's name and when nothing is paid or bought: "something like a toy" asks for advice, "an alternative to the card for the vase" how to pay. */
-const LIKE = /\balternativ[ae]\b|\balternatives?\b|\b(something|anything|more|ones?|projects?|designs?) like\b|\b(qualcosa|qualcos['’]altro|altr[oi]|progett[oi]|modell[oi]|disegn[oi]|oggett[oi]|quell[oi]|uno|niente|nulla)( \p{L}+)? come (?=il |lo |la |l['’]|i |gli |le |un)|^(vorrei |cerco |voglio )?come (il|lo|la|l['’]).*\bma\b/u
+const LIKE = /\balternativ[ae]\b|\balternatives?\b|\b(something|anything|more|ones?|projects?|designs?) like\b/
+/** The same in Italian, where "come" is also "how" and "as": "qualcosa come il vaso", "come il vaso, ma più piccolo". Not "come lo stampo?", nor "è un progetto facile come il vaso?". */
+const NAME = `(?:il |lo |la |l['’]|i |gli |le |un |una |un['’])?(?:${NAMED.map(([words]) => words.source).join('|')})`
+const LIKE_THAT = new RegExp(
+  `(?<!(?<![\\p{L}'’])(?:è|sono|era) (?:un |una )?)\\b(?:qualcosa|qualcos['’]altro|cos[ae]|altr[oi]|progett[oi]|modell[oi]|disegn[oi]|oggett[oi]|quell[oi]|uno|niente|nulla)(?: (?!che |si )(?!è )\\p{L}+){0,3} come ${NAME}|^(?:vorrei |cerco |voglio )?come ${NAME}.*\\bma\\b`,
+  'u',
+)
+/** What it costs, or how long it takes, is about the project named. */
+const HOW_MUCH = /^quant[oiae]\b/
 /** Before the name of a project to leave out: "but not the rocket". */
 const EXCEPT = /\b(non|né|don['’]?t|do not|nor|tranne|eccetto|salvo|esclus[oa]|a parte|oltre|senza|not|besides|except|excluding|without|other than|apart from)( \p{L}+['’]?){0,3}\s*$/u
 
@@ -279,7 +287,7 @@ function similarAsked(question: string) {
   // "Can I buy a vase or similar?" is not: there the words before "or" name a project.
   const [, before] = /((?:\S+ )?\S+) (?:o|or) $/.exec(question.slice(0, similar?.index ?? 0)) ?? []
   const besides = before && PAYING.test(question) && !NAMED.some(([words]) => words.test(before))
-  const asked = besides ? null : (similar ?? (buying || aboutOrders(question) ? null : LIKE.exec(question)))
+  const asked = besides ? null : (similar ?? (buying || aboutOrders(question) ? null : LIKE.exec(question) ?? (HOW_MUCH.test(question) ? null : LIKE_THAT.exec(question))))
   if (!asked) return undefined
   const named = namedIn(question)
   // "Besides the vase, anything similar?" names only the model.
@@ -305,7 +313,7 @@ const ONESELF =
 const AN_ORDER = /\bordin[ei]\b|\b(the|an|this|that|your|last|latest|which|what) orders?\b|\border(s|ed)? \d/
 /** Other people, wherever the question names them: "gli altri cosa comprano?", "cosa hanno comprato?", "what do people usually buy?". */
 const OTHERS =
-  /\b(altri(?! (progett|ordin|acquist))|altre persone|le altre(?! )|gente|persone|client[ei]|utenti|tutti(?! (i|gli|quelli)\b)|qualcuno|nessuno|(qualcun|nessun) altro|chi (altro |altri )?(lo |la |l['’])?(ha (\p{L}+ )?(comprat|acquistat|ordinat|pres|scelt)[oaie]|compra|acquista|ordina|prende|sceglie)|da chi|by (many|lots|most|several)(?! (days?|hours?|minutes?|weeks?|months?|years?|times?))|da (molt|tant|poch|parecch)[ieh]+(?! (giorn|settiman|mes|temp|or[ae]|ann|minut|second|istant|attim))|others|people|(any|some|every|no)(one|body)|customers?|buyers|users|shoppers|who(['’]s|['’]ve)?( \p{L}+){0,2} (buys?|bought|orders?|ordered|purchased?))\b|\bhanno (\p{L}+ )?(comprat|acquistat|ordinat)|\b(compr|acquist|ordin)ano\b/u
+  /\b(altri(?! (progett|ordin|acquist))|altre persone|le altre(?! )|gente|persone|client[ei]|utenti|tutti(?! (i|gli|quelli)\b)|qualcuno|nessuno|(qualcun|nessun) altro|chi (altro |altri )?(lo |la |l['’])?(ha (\p{L}+ )?(comprat|acquistat|ordinat|pres|scelt)[oaie]|compra|acquista|ordina|prende|sceglie)|da chi|by ((so|quite|very|too|not) )?(many|lots|most|several|a lot|a few|few|plenty)(?! (days?|hours?|minutes?|weeks?|months?|years?|times?))|da (molt|tant|poch|parecch)[ieh]+(?! (giorn|settiman|mes|temp|or[ae]|ann|minut|second|istant|attim))|(how )?(many|few|lots|several) (have |has )?(bought|buy|purchased?|ordered)|others|people|(any|some|every|no)(one|body)|customers?|buyers|users|shoppers|who(['’]s|['’]ve)?( \p{L}+){0,2} (buys?|bought|orders?|ordered|purchased?))\b|\bhanno (\p{L}+ )?(comprat|acquistat|ordinat)|\b(compr|acquist|ordin)ano\b/u
 /** Whom one asks about a purchase of one's own, not who bought: "qualcuno mi sa dire dov'è…". */
 const SERVICE = new RegExp(
   [
@@ -335,7 +343,7 @@ const PAID_BY_OTHERS = new RegExp(
 const PAID = /\b(ha |hanno |stat[oaie] )?(pagat[oaie]|speso)\b|\b(paid|spent|pay|spend)\b/g
 /** What is bought in general, by nobody in particular: "cosa si compra con il vaso?", "what's usually bought with the vase?", "il più comprato". */
 const IN_GENERAL =
-  /\bdi solito\b|\bspesso\b|\bquante volte\b|\bhow many times\b|\bhow often\b|\binsieme\b|\b(viene|vengono) (\p{L}+ )?(comprat|acquistat|ordinat)|\b(cosa|cos['’]altro|che|quale|quali)\b.*\b(comprat|acquistat|ordinat)[oaie] con (il|lo|la|i|gli|le|un|una|l['’])|\bsi (compra|acquista|ordina)\b.*\bcon (il|lo|la|un|una|l['’])(?! ?carta)|\bcon (il|lo|la|un|una|l['’])(?! ?carta).*\bsi (compra|acquista|ordina)\b|\bpi[uù] (comprat|acquistat|ordinat)|\bordinat[ie] (per|dal)\b|\busually\b|\boften\b|\btogether\b|\b(what|which)\b.*\b(bought|purchased|ordered) with (the|a|an)\b|\bmost (often )?(bought|purchased|ordered)\b|\b(bought|purchased|ordered) (a lot|much)\b|\bordered by\b/u
+  /\bdi solito\b|\bspesso\b|\bquante volte\b|\bhow many times\b|\bhow often\b|\binsieme\b|\b(viene|vengono) (\p{L}+ )?(comprat|acquistat|ordinat)|\b(cosa|cos['’]altro|che|quale|quali)\b.*\b(comprat|acquistat|ordinat)[oaie] con (il|lo|la|i|gli|le|un|una|l['’])|\bsi (compra|acquista|ordina)\b.*\bcon (il|lo|la|un|una|l['’])(?! ?carta)|\bcon (il|lo|la|un|una|l['’])(?! ?carta).*\bsi (compra|acquista|ordina)\b|\bpi[uù] (comprat|acquistat|ordinat)|\bordinat[ie] (per|dal)\b|\busually\b|\boften\b|\btogether\b|\b(what|which)\b.*\b(bought|purchased|ordered) with (the|a|an)\b|\bmost (often )?(bought|purchased|ordered)\b|\b(bought|purchased|ordered) (a lot|much|(so |very )?many times|several times)\b|\bordered by\b/u
 /** The purchase of a day, its price, a parcel on its way: of the person asking, even with "insieme" or "with the" beside it. */
 const UNSAID = /\ba che punto\b|\bche fine\b|\bwhat happened\b|\bdov['’]|\barriv|\bspedi|\bconsegn|\bieri\b|\bscors[oa]\b|\bcost(at|av)[oaie]\b|\bcost\b|\bprezzo aveva\b|\bstato d|\bpartit[oaie]\b|\bscont|\bwhere\b|\bhow much\b|\bstatus\b|\bdiscount|\bdeliver|\bship|\byesterday\b|\blast (week|month)\b/
 /** "Cosa compra la gente?", "what do people buy?": the same words also ask the assistant to buy. */
@@ -376,21 +384,31 @@ const isName = (reply: string) =>
   NAMED.some(([words]) => words.test(reply)) && (reply.match(/[\p{L}\d]+/gu) ?? []).every((word) => BESIDE.has(word) || /^\d+h?$/.test(word) || NAMED.some(([words]) => words.test(word)))
 
 /** The assistant's own question about a number without a unit, in either language. */
-const EUROS_OR_HOURS = /^(Intendi|Do you mean) .+ (ore di stampa|hours of printing)\?$/
-/** The unit in the reply to it, with the number when it is said again: "3 euro", "ore". */
-const UNIT = new RegExp(`(?:(?<count>${NUMBER}|un['’]|una|one) ?)?(?:(?<money>€|euros?\\b|eur\\b|prezzo|price)|(?<hours>or[ae]\\b|hours?\\b|h\\b|tempo|time)|(?<minutes>minut[oi]|minutes?|min\\b))`, 'g')
+const EUROS_OR_HOURS = /^(Intendi|Do you mean) .+ (or[ae] di stampa|hours? of printing)\?$/
+/** The unit in the reply to it, with the number when it is said again: "3 euro", "due ore e mezza", "ore". */
+const UNIT = new RegExp(
+  `(?:(?<count>${NUMBER}|un|una|one)(?<and> and a half)? ?|un['’])?(?:(?<money>€|euros?\\b|eur\\b|prezzo|price|soldi|money|costo\\b|cost\\b|spendere)|(?<hours>or[ae]\\b|hours?\\b|h\\b|tempo|time)|(?<minutes>minut[oi]|minutes?|min\\b))(?<half> e mezz[ao]| and a half)?`,
+  'g',
+)
 const BESIDE_UNIT = new Set(
-  `euro euros eur prezzo price ora ore hour hours h tempo time minuto minuti minute minutes min un una one intendo intendevo dico dicevo mean meant i in di del of the il le lo l per stampa printing
-  print grazie please thanks sì si yes ok non no not scusa sorry e and sotto under massimo max ${Object.keys(COUNTS).join(' ')}`.split(/\s+/),
+  `euro euros eur prezzo price soldi money costo cost spendere ora ore hour hours h tempo time minuto minuti minute minutes min un una one half a mezza mezzo
+  intendo intendevo dico dicevo parlo parlavo volevo voglio vorrei dire direi sono era è it i m mean meant want say in di del of the il le lo l gli per stampa printing print
+  grazie please thanks sì si yes ok certo non no not ma but scusa sorry e and sotto under below al ai massimo max at most up to meno less than fino solo only circa about ${Object.keys(COUNTS).join(' ')}`.split(/\s+/),
 )
 /** The question with the unit that the reply gives to its number. Undefined when the reply is another question. */
 function withUnit(question: string, reply: string) {
-  const bare = bareLimit(question, false)
+  const bare = bareLimit(question)
   if (!bare || !(reply.match(/[\p{L}\d]+/gu) ?? []).every((word) => BESIDE_UNIT.has(word) || /^\d+$/.test(word))) return undefined
-  const said = reply.replace(/€ ?(\d+(?:[.,]\d+)?)/g, '$1 euro').replace(/\b(non|not) (in )?\p{L}+/gu, '')
-  const units = [...said.matchAll(UNIT)].map(({ groups }) => `${groups!.count ?? bare.number} ${groups!.money ? 'euro' : groups!.hours ? 'ore' : 'minuti'}`)
-  if (units.length === 0) return undefined
-  return `${question.slice(0, bare.end - bare.number.length)}${units.join(', ')}${question.slice(bare.end)}`
+  // "Not hours, euros": what is refused goes first.
+  const said = reply.replace(/€ ?(\d+(?:[.,]\d+)?)/g, '$1 euro').replace(/\b(?:non|no|not)(?: (?:in|le|gli|di|the|of|sono|è))* (?:euros?|or[ae]|hours?|minut\p{L}+|prezzo|price|tempo|time)\b/gu, '')
+  const amount = (kind: 'money' | 'hours' | 'minutes', unit: string) => {
+    const found = [...said.matchAll(UNIT)].find(({ groups }) => groups![kind])?.groups
+    return found && `${found.count ?? bare.number} ${unit}${found.half || found.and ? ' e mezza' : ''}`
+  }
+  const money = amount('money', 'euro')
+  const time = amount('hours', 'ore') ?? amount('minutes', 'minuti')
+  if (!money && !time) return undefined
+  return `${question.slice(0, bare.end - bare.number.length)}${money ?? time}${money && time ? `, in ${time}` : ''}${question.slice(bare.end)}`
 }
 
 /** Whether the question is about orders already placed, and not about placing one. */
@@ -418,8 +436,11 @@ export function answer({ messages, lastUserMessage, toolResults }: MockModelRequ
       if (reply.includes(t.similarToWhich) && isName(last)) return { last, asWritten: `${read(back + 1).asWritten}, ${last}` }
       if (EUROS_OR_HOURS.test(reply)) {
         const before = read(back + 1)
+        // The number may be in the reply to "Similar to which design?", which ends the question.
+        const inLast = withUnit(before.last, last)
+        if (inLast) return { last: inLast, asWritten: `${before.asWritten.slice(0, -before.last.length)}${inLast}` }
         const asWritten = withUnit(before.asWritten, last)
-        if (asWritten) return { last: before.last === before.asWritten ? asWritten : withUnit(before.last, last) ?? before.last, asWritten }
+        if (asWritten) return { last: before.last, asWritten }
       }
     }
     return { last, asWritten: last }
@@ -438,11 +459,10 @@ export function answer({ messages, lastUserMessage, toolResults }: MockModelRequ
   const inQuestion = similarAsked(question)
   const similar = chosen ? { ...chosen, without: [...chosen.without, ...(inQuestion?.without ?? [])] } : inQuestion
   if (similar) {
-    const timed = time !== undefined
-    const bare = bareLimit(last, timed) ?? bareLimit(question, timed)
+    const bare = bareLimit(last) ?? bareLimit(question)
     if (bare && !bare.unit && !spending(last).limit) return { text: t.eurosOrHours(bare.number) }
     const settle = (text: string) => {
-      const each = bareLimit(text, timed)
+      const each = bareLimit(text)
       return each?.unit ? `${text.slice(0, each.end)} ${each.unit}${text.slice(each.end)}` : text
     }
     const printing = printTime(settle(last)) ?? printTime(settle(question))

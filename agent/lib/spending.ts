@@ -124,25 +124,31 @@ export function spending(asked: string): Spending {
 }
 
 /** A number that ends there, or before a word that says nothing of what it counts: not "3 projects" nor "3 or 4 hours". */
-const BARE = new RegExp(`(?<![\\d.,€\\p{L}]|€ )(?<count>${NUMBER})(?=\\s*$|\\s*[?!;:)]|\\s*[.,](?!\\d)|\\s+(?:e|ed|ma|però|and|but|al massimo|massimo|max|o meno|or less|at most|grazie|per favore|please|thanks)(?!\\p{L}))`, 'gu')
-/** With something for someone, or for so many people: "qualcosa per 3". */
-const FOR_SOME = /\b(?:per|con|for|with) $/
+const BARE = new RegExp(
+  `(?<![\\d.,€\\p{L}]|€ )(?<count>${NUMBER})(?=\\s*$|\\s*[?!;:)]|\\s*[.,](?!\\d)|\\s+(?:e|ed|ma|però|and|but|al massimo|massimo|max|o meno|or less|at most|grazie|per favore|please|thanks|simil\\p{L}*|like|come|qualcosa|something)(?!\\p{L}))`,
+  'gu',
+)
+/** What one has or needs, how many to be shown, how big: not a limit to spend or to wait. "Ne ho 2", "me ne servono al massimo 3", "alto massimo 10". */
+const HOW_MANY =
+  /\b(?:per|con|for|with|ho|abbiamo|have|got) (?:già |solo |soltanto |circa |already |only |just |about )?$|\b(?:serv|bisogn|need|mostr|show|dammi|dammene|fammi|propon|suggest|give|alt[oaie]\b|larg|lung|profond|tall\b|wide\b|long\b|deep\b)\p{L}*(?: (?:me|vedere|ne))? (?:al massimo|massimo|max|fino a|at most|up to|under|less than|meno di) $/u
 const OF_MONEY = /\b(?:cost|spend|prezz|pric|budget|pag|pay)/
-const OF_TIME = /\b(?:stamp|print|dur|tak)\p{L}*(?: (?:in|al|at|up|for))?(?: \p{L}+){1,3} $/u
+/** "Che si stampi in meno di", "tempo massimo". Not "something to print under". */
+const OF_TIME = /(?<!\b(?:da|to) )\b(?:stamp|print|dur|tak|tempo\b|time\b)\p{L}*((?: \p{L}+){1,4}) $/u
 
 /**
- * The limit said without its unit, "sotto i 3": where the number ends, and the unit when the question tells it. Cents are
- * of a price, and beside a time it is the price that was still to be said.
+ * The limit said without its unit, "sotto i 3": where the number ends, and the unit when the question tells it: from the
+ * nearest word, or from the cents of a price.
  */
-export function bareLimit(question: string, timed: boolean): { number: string; end: number; unit?: 'euro' | 'ore' } | undefined {
+export function bareLimit(question: string): { number: string; end: number; unit?: 'euro' | 'ore' } | undefined {
   if (spending(question).limit) return undefined
   for (const match of [...question.matchAll(BARE)].slice(0, MOST)) {
     const number = match.groups!.count!
     const end = match.index + match[0].length
     const before = question.slice(0, match.index)
-    if (FOR_SOME.test(before) || !spending(`${question.slice(0, end)} euro${question.slice(end)}`).limit) continue
+    if (HOW_MANY.test(before) || !spending(`${question.slice(0, end)} euro${question.slice(end)}`).limit) continue
     const part = before.split(PART).at(-1)!
-    const unit = /[.,]\d\d$/.test(number) || timed || OF_MONEY.test(part) ? 'euro' : OF_TIME.test(part) ? 'ore' : undefined
+    const ofTime = OF_TIME.exec(part)
+    const unit = ofTime && !OF_MONEY.test(ofTime[1]!) ? 'ore' : /[.,]\d\d$/.test(number) || OF_MONEY.test(part) || /\bcheaper than $/.test(part) ? 'euro' : undefined
     return { number, end, unit }
   }
   return undefined
