@@ -120,6 +120,13 @@ test('over MCP there is only the catalogue', async ({ baseURL, request, page }) 
     expect((structuredContent as { projects: { id: string }[] }).projects.map(({ id }) => id)).toEqual(ids)
   }
 
+  // Longer than 3 hours, and a project that is not on sale: nothing is similar to it, and the tool says why.
+  const longer = await client.callTool({ name: 'find_projects', arguments: { likeId: 'vaso-a-spirale', minPrintMinutes: 181 } })
+  expect((longer.structuredContent as { projects: { id: string }[] }).projects.map(({ id }) => id)).toEqual(['paralume-a-coste', 'razzo-da-scrivania'])
+  expect(longer.structuredContent).not.toHaveProperty('notOnSale')
+  const withdrawn = await client.callTool({ name: 'find_projects', arguments: { likeId: 'drago' } })
+  expect(withdrawn.structuredContent).toEqual({ notOnSale: true, projects: [] })
+
   // The vote and how many gave it, never their words or names.
   const email = await register(page, '/', undefined, 'Nome Riservato')
   buy(email, 'torre-degli-scacchi')

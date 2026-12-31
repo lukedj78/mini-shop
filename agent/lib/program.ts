@@ -37,16 +37,16 @@ const TEXT = {
     best: ({ name, printMinutes }: PlainProject, { average, reviews }: Rating) =>
       `Il più apprezzato è ${name}: ${average} su 5, con ${reviews} ${reviews === 1 ? 'recensione' : 'recensioni'}. Si stampa in ${duration('it', printMinutes)}.`,
     noRatings: 'Nessun progetto ha ancora recensioni, quindi non so dirti qual è il più apprezzato.',
-    noRatingsWithin: (minutes: number) => `Tra i progetti che si stampano in ${duration('it', minutes)} o meno nessuno ha ancora recensioni.`,
+    noRatingsWithin: (time: Time) => `Tra i progetti che si stampano in ${timeAsked('it', time)} nessuno ha ancora recensioni.`,
     similar: (names: string[]) => (names.length === 1 ? `Il più simile è ${names[0]}.` : `I più simili sono ${new Intl.ListFormat('it').format(names)}.`),
     noneSimilar: 'Non ho progetti simili a quello.',
-    noneSimilarWithin: (minutes: number) => `Nessun progetto simile si stampa in ${duration('it', minutes)} o meno.`,
+    noneSimilarWithin: (time: Time) => `Nessun progetto simile si stampa in ${timeAsked('it', time)}.`,
     similarToWhich: 'A quale progetto deve somigliare? Dimmi il nome, per esempio Vaso a spirale.',
     comments: 'Che cosa ne dicono le persone non lo vedo: si legge nella sua pagina.',
     bought: 'Che cosa hanno comprato gli altri non lo vedo: quando si può dire, è scritto nella sua pagina.',
     howToGet: 'Per aggiungere un progetto usa il pulsante nel catalogo: io posso solo consigliare.',
     buy: 'Io posso solo consigliare: non compro e non cambio il carrello. Aggiungi i progetti dal [catalogo](/#progetti), poi trovi il codice sconto e il pagamento nel [carrello](/cart).',
-    tooFast: (minutes: number) => `Nessun progetto si stampa in ${duration('it', minutes)} o meno.`,
+    noneWithin: (time: Time) => `Nessun progetto si stampa in ${timeAsked('it', time)}.`,
     signIn: 'Per parlarti dei tuoi ordini devo sapere chi sei. [Entra](/login?next=/orders) e chiedimelo di nuovo.',
     noOrders: 'Non hai ancora ordini.',
     notFound: (number: number) => `Non trovo un ordine ${number} tra i tuoi.`,
@@ -64,16 +64,16 @@ const TEXT = {
     best: ({ name, printMinutes }: PlainProject, { average, reviews }: Rating) =>
       `The best rated is ${name}: ${average} out of 5, from ${reviews} ${reviews === 1 ? 'review' : 'reviews'}. It prints in ${duration('en', printMinutes)}.`,
     noRatings: 'No design has reviews yet, so I can’t tell you which is the best rated.',
-    noRatingsWithin: (minutes: number) => `None of the designs that print in ${duration('en', minutes)} or less has reviews yet.`,
+    noRatingsWithin: (time: Time) => `None of the designs that print in ${timeAsked('en', time)} has reviews yet.`,
     similar: (names: string[]) => (names.length === 1 ? `The most similar is ${names[0]}.` : `The most similar are ${new Intl.ListFormat('en').format(names)}.`),
     noneSimilar: 'I have no designs similar to that one.',
-    noneSimilarWithin: (minutes: number) => `No similar design prints in ${duration('en', minutes)} or less.`,
+    noneSimilarWithin: (time: Time) => `No similar design prints in ${timeAsked('en', time)}.`,
     similarToWhich: 'Similar to which design? Tell me its name, for example Spiral vase.',
     comments: 'I can’t see what people say about it: you can read it on its page.',
     bought: 'I can’t see what others bought: when it can be told, it is on its page.',
     howToGet: 'To add a design, use the button in the catalogue: I can only recommend.',
     buy: 'I can only recommend: I don’t buy and I don’t change the cart. Add designs from the [catalogue](/#progetti), then find the discount code and the payment in the [cart](/cart).',
-    tooFast: (minutes: number) => `No design prints in ${duration('en', minutes)} or less.`,
+    noneWithin: (time: Time) => `No design prints in ${timeAsked('en', time)}.`,
     signIn: 'To talk about your orders I need to know who you are. [Sign in](/login?next=/orders) and ask me again.',
     noOrders: 'You have no orders yet.',
     notFound: (number: number) => `I can’t find an order ${number} among yours.`,
@@ -97,20 +97,120 @@ const COUNTS: Record<string, number> = {
   un: 1, una: 1, an: 1, one: 1, due: 2, two: 2, tre: 3, three: 3, quattro: 4, four: 4, cinque: 5, five: 5,
   sei: 6, six: 6, sette: 7, seven: 7, otto: 8, eight: 8, nove: 9, nine: 9, dieci: 10, ten: 10,
 }
-/** "2 ore", "un’ora", "3,5 hours", with the minutes after them: "3 ore e 20 minuti", "3h20". Not "half an hour". */
-const HOURS = new RegExp(`(?<!half )\\b(\\d+(?:[.,]\\d+)?|${Object.keys(COUNTS).join('|')})(?: and a half)?\\s*['’]?\\s*(?:or(?:[ae]|ette)\\b|hours?\\b|h(?=\\d|\\b))(?:\\s*(?:e|and|,)?\\s*(\\d+)(?=\\s*min|\\s*$|\\?))?`)
-const AND_HALF = /(?:or[ae]|hours?|\d ?h?) (?:e mezz|and a half|and half an hour)|\band a half hours?\b/
+const COUNT = `\\d+(?:[.,]\\d+)?|${Object.keys(COUNTS).join('|')}`
+/** A half or some quarters of an hour, said alone or after the hours. */
+const PART = "mezz(?:[ao] |[^\\p{L}\\d])?ora\\b|(?:tre|3) quarti d.ora|un quarto d.ora|half an hour|(?:three|3) quarters of an hour|(?:a |one )?quarter of an hour"
+/** "2 ore", "un’ora", "3,5 hours", with all that follows them: "3 ore e 20 minuti", "3h20", "un’ora e un quarto", "two and a half hours". One time, whole. */
+const HOURS = new RegExp(
+  `(?<!half |quarters? of )\\b(${COUNT})(?: (?:and|e) (a half|a quarter|three quarters|mezz[ao]))?\\s*['’]?\\s*(?:or(?:[ae]|ett[ae])\\b|hours?\\b|h(?=\\d|\\b))` +
+    `(?:\\s*(?:e|and|,)?\\s*(\\d+)(?=\\s*min|\\s*$|\\?)(?:\\s*min\\p{L}*)?| (?:e|and) (${PART}|mezz[ao]\\b|(?:tre|3) quarti\\b|un quarto\\b|a half\\b|(?:three|3) quarters\\b|a quarter\\b))?`,
+  'gu',
+)
+const MINUTES = /\b(\d+)\s*min\p{L}*/gu
+const PARTS = new RegExp(PART, 'gu')
 
-/** The longest print asked for: "meno di un'ora", "due ore e mezza", "in 40 minuti". Never under a minute, the least the catalogue can be asked for. */
-function timeLimit(question: string) {
-  const [, count, minutes] = HOURS.exec(question) ?? []
-  if (count) {
-    const hours = COUNTS[count] ?? Number(count.replace(',', '.'))
-    return Math.max(1, Math.round(hours * 60) + (minutes ? Number(minutes) : AND_HALF.test(question) ? 30 : 0))
+const partOfHour = (words: string) => (/tre|three|3/.test(words) ? 45 : /quart/.test(words) ? 15 : 30)
+
+/** Before the time, when longer prints are wanted: "più di 3 ore", "che superi le 3 ore", "that takes over 3 hours". */
+const OVER =
+  /(?:\b(?:(?:pi[uù]|maggior[ei]|superior[ei])(?: (?:lung[oahie]+|a lungo|tempo))? (?:di|del|delle|dei|a|alle|ai)|(?:oltre|sopra)(?: (?:a|le|alle))?|super(?:i|a)(?:no)?(?: le)?|more than|longer than|over|above)|\+ di)\s*$/
+/** The same, that time included: "almeno 3 ore", "non meno di 3 ore". */
+const FROM = /\b(?:almeno|minimo|at least|a minimum of|minimum|(?:non|no|not) (?:meno di|less than|under))\s*$/
+/** After the time: "3 ore o più", "3 hours or more", "da 3 ore in su". Not "3 ore o più veloce". */
+const OR_MORE = /^\s*(?:in su|in poi|and (?:up|over|more)|(?:o (?:di )?pi[uù]|or (?:more|longer|over))(?! ?(?:o meno|or less|veloc|rapid|cort|brev|piccol|semplic|economic|quick|fast|short|small|simpl|cheap)))(?!\p{L})/u
+/** The longer prints are named to be left out, in the same part of the sentence: "niente sopra le 3 ore", "avoid anything over 3 hours". */
+const UNWANTED =
+  /\b(?:non|niente|nulla|nessun[oa]?|mai|neanche|nemmeno|neppure|né|(?:senza|without)(?! (?:support|colla|glue|fretta|problem))|odi[oa]|detest\p{L}*|hate|dislike|evit\p{L}*|esclu\p{L}*|tranne|eccetto|salvo|not|no|nothing|none|never|cannot|(?:can|don|doesn|didn|won|wouldn|shouldn|couldn|mustn|isn)['’]?t|avoid\p{L}*|exclud\p{L}*|except|skip)(?!\p{L})/u
+/** Looking for them is not leaving them out: "non trovo niente che duri più di 3 ore", "non hai niente sopra le 3 ore?". */
+const LOOKED_FOR = /(?:\bnon (?:riesco a |sono riuscit[oa] a )?trov\p{L}*|\bnon (?:hai|avete|c['’]è|ci sono)(?!\p{L})|\b(?:can|do|did|could)(?:not|n?['’]?t| not) (?:seem to )?find\b|\b(?:don['’]?t you have|isn['’]?t there|haven['’]?t you)\b)(?: (?:niente|nulla|nessun\p{L}*|anything))?/u
+/** Where another part of the sentence begins: "non ho fretta e vorrei…". */
+const PART_OF_SENTENCE = /[,.;:?!]|\b(?:ma|però|but)\b|\b(?:e|ed|and|so|quindi) (?=(?:vorrei|voglio|cerco|mi (?:serv|piac)|preferi|fammi|dammi|i want|i['’]d|i would|i need|i['’]m|show|give)\b)/
+/** Refused after it was said: "più di 3 ore è troppo", "over 3 hours is no good", "più di 3 ore? No grazie". */
+const REFUSED = /\b(?:non|not)\b(?! (?:tropp|too))|\bno\b|n['’]t\b|\b(?:won|isn|can|doesn|don)t\b|(?<!\bnon )\b(?:tropp[oe]|esagerat[oaie]|eccessiv[oaie])\b|(?<!\p{L})(?:è|sono) (?:tant|molt)[oaie]\b|(?<!\p{L})(?:è|sono|is|are) (?:un|a) problem\p{L}*|\b(?:is|are) (?:a lot|a long time)\b|(?<!\bnot )\btoo (?:long|much|slow)\b/u
+/** Accepted, though said with a "no": "più di 3 ore non è un problema", "over 3 hours is no problem". */
+const NO_TROUBLE =
+  /(?<!\p{L})(?:non (?:è|sono|sarebbe|sarebbero|c['’]è) (?:un |alcun |nessun )?problem\p{L}*|non (?:mi|ci) (?:spavent|disturb|dispiac|pes|preoccup)\p{L}*|(?:not|isn['’]?t|aren['’]?t|wouldn['’]?t be|won['’]?t be) (?:a |any )?problem|(?:is |are )?no problem|(?:i )?(?:don['’]?t|do not) mind)(?!\p{L})/gu
+/** What is asked of the print, not of its time: "più di 3 ore che non abbia bisogno di supporti". Not "che non ho", said of the person. */
+const OF_THE_PRINT = /^\s*(?:che|that|which)\b(?! (?:non )?(?:ho|abbiamo|posso|possiamo|voglio|vogliamo|mi|ci|i|we)\b)/
+/** Where what is said of a time ends. */
+const NEXT_PART = /\?(?! ?no\b)|[,.;:!]|\b(?:ma|però|but|e|ed|and)\b/
+/** Quicker ones are wanted: a long time in the question is what the person has seen already, not what they look for. */
+const QUICKER = /\bpi[uù] (?:veloc|rapid|cort|brev)|\b(?:fast|quick|short)er\b|\bmeno tempo\b|\bless time\b/
+/** Said of a project already known, "il vaso ci mette più di 5 ore", not asked for: "che ci mette", "what takes". */
+const SAID_OF_ONE = /\b(?:ci (?:mett|vuole|vogliono)\p{L}*|richied(?:e|ono)|dura(?:no)?|impiega(?:no)?|takes?|needs?|requires?)$/u
+const ASKED = /\b(?:che|cosa|cos['’]|chi|qual[ei]?|quant[ie]|qualcosa|that(?! one)|which|what|any|anything|something|ones)\b/
+
+/** The time at hand, not the print's: "ho più di 3 ore, che cosa stampo?". Nor is "poco più di un’ora" a long print. */
+const AT_HAND = /(?:\b(?:ho|abbiamo|avrei|have|got|poco|po|appena|quasi|just|slightly|little|bit|somewhat|hardly|barely)|po['’]|['’]ve)\s*(?:a )?$/
+
+/** The print time asked for, in minutes: the longest, the shortest, or both. `over` when the shortest itself is not wanted. */
+type Time = { max?: number; min?: number; over?: boolean }
+
+/** Between the two ends of a range. */
+const RANGE = /^\s*(?:e|ed|a|ad|o|and|to|or|[-–])\s*(?:le |the )?$/
+
+/** How much of the question around a time says what is meant by it: enough for a sentence, and a long message costs no more. */
+const AROUND = 120
+
+/** Every time in the question, in minutes. */
+function times(question: string) {
+  const found: { at: number; end: number; minutes: number; hours: boolean }[] = []
+  const add = (pattern: RegExp, minutes: (match: RegExpExecArray) => number) => {
+    for (const match of question.matchAll(pattern)) {
+      const at = match.index
+      const end = at + match[0].length
+      // "3 ore e 20 minuti" is one time, not two.
+      if (!found.some((each) => at < each.end && end > each.at)) found.push({ at, end, minutes: Math.max(1, Math.round(minutes(match))), hours: pattern === HOURS })
+      if (found.length > 9) return
+    }
   }
-  const [, only] = /(\d+)\s*min/.exec(question) ?? []
-  if (only) return Math.max(1, Number(only))
-  return /mezz(a |.)?ora|half an hour/.test(question) ? 30 : undefined
+  add(HOURS, ([, count = '', between, minutes, part]) => {
+    const words = between ?? part
+    return (COUNTS[count] ?? Number(count.replace(',', '.'))) * 60 + (minutes ? Number(minutes) : words ? partOfHour(words) : 0)
+  })
+  add(MINUTES, ([, count]) => Number(count))
+  add(PARTS, ([words]) => partOfHour(words))
+  return found.toSorted((a, b) => a.at - b.at)
+}
+
+/** Whether a time is the shortest wanted. Anything unclear is a longest, which is what people mostly ask for. */
+function isShortest(before: string, after: string) {
+  const longer = OVER.exec(before) ?? FROM.exec(before)
+  if (!longer && !OR_MORE.test(after)) return false
+  const said = longer ? before.slice(0, longer.index) : before
+  const part = said.split(PART_OF_SENTENCE).at(-1) ?? ''
+  if (SAID_OF_ONE.test(part.trimEnd()) && !ASKED.test(part)) return false
+  return !UNWANTED.test(part.replace(LOOKED_FOR, '')) && !AT_HAND.test(said) && (OF_THE_PRINT.test(after) || !REFUSED.test(after.replace(OR_MORE, '').replace(NO_TROUBLE, '').split(NEXT_PART)[0] ?? ''))
+}
+
+/** How long the print may take: "meno di un'ora", "due ore e mezza", "in 40 minuti", "più di 3 ore". Never under a minute, the least the catalogue can be asked for. */
+function printTime(question: string): Time | undefined {
+  const quicker = QUICKER.test(question)
+  const all = times(question).map((each) => {
+    const before = question.slice(Math.max(0, each.at - AROUND), each.at)
+    return { ...each, over: OVER.test(before), shortest: !quicker && isShortest(before, question.slice(each.end, each.end + AROUND)) }
+  })
+  if (all.length === 0) return undefined
+  const longest = all.filter((each) => !each.shortest)
+  // Minutes beside hours are mostly of something else: "tra 20 minuti esco, che cosa si stampa in 2 ore?".
+  let last = longest.find(({ hours }) => hours) ?? longest[0]
+  // "Da un’ora a 3 ore" ends at the second.
+  for (const next of longest) if (last && next.at > last.at && RANGE.test(question.slice(last.end, next.at))) last = next.minutes > last.minutes ? next : last
+  const max = last?.minutes
+  const shortest = all.find((each) => each.shortest)
+  // "Massimo 3 ore, più di 3 ore non posso": the two leave nothing between them.
+  return shortest && (max === undefined || max > shortest.minutes) ? { max, min: shortest.minutes, over: shortest.over } : { max }
+}
+
+/** What the catalogue is asked for. It knows whole minutes: more than 180 is 181 or more. */
+const within = (time?: Time) => ({ maxPrintMinutes: time?.max, ...(time?.min && { minPrintMinutes: time.min + (time.over ? 1 : 0) }) })
+
+/** "3 ore o meno", "più di 3 ore", "3 ore o più": how the replies say the time that was asked for. */
+function timeAsked(locale: Locale, { max, min, over }: Time) {
+  const it = locale === 'it'
+  const least = min && (over ? `${it ? 'più di' : 'more than'} ${duration(locale, min)}` : `${duration(locale, min)} ${it ? 'o più' : 'or more'}`)
+  const most = max && `${duration(locale, max)} ${it ? 'o meno' : 'or less'}`
+  return [least, most].filter(Boolean).join(it ? ' e ' : ' and ')
 }
 
 /**
@@ -211,7 +311,7 @@ const BESIDE = new Set(
   `spirale spiral sedici denti sixteen tooth ribbed coste zigrinata knurled esagonale hexagonal pen holder da scrivania desk degli scacchi top spinning
   a al allo alla all ai agli alle il lo la l i gli le un uno una del della dei di the to an my mio mia
   ok sì si yes magari forse direi maybe grazie per favore thanks thank you please ma non but not e o and or come like quello quella one
-  in meno entro massimo max min minuti minutes ora ore h hour hours half mezz mezza mezzo under less than within ${Object.keys(COUNTS).join(' ')}`.split(/\s+/),
+  in meno più piu oltre almeno minimo su quarto quarti d quarter quarters of a more over at least longer entro massimo max min minuti minutes ora ore h hour hours half mezz mezza mezzo under less than within ${Object.keys(COUNTS).join(' ')}`.split(/\s+/),
 )
 /** The name of a project and little else, as the reply to "Similar to which design?". Anything more is another question. */
 const isName = (reply: string) =>
@@ -240,14 +340,19 @@ export function answer({ messages, userMessages, lastUserMessage, toolResults }:
   const result = messages.slice(asked + 1).some(({ role }) => role === 'tool') ? toolResults.at(-1) : undefined
 
   const named = NAMED.filter(([words]) => words.test(question)).map(([, id]) => id)
-  const limit = timeLimit(last) ?? timeLimit(question)
+  const time = printTime(last) ?? printTime(question)
   // Like a project asked for by name: that is the question, even if the project was bought or is to be.
-  const similar = similarAsked(question)
+  // The project named in the reply is the one, whatever the question before it named: that one may not be on sale.
+  const chosen = asWritten === last ? undefined : similarAsked(`simile ${last}`)
+  const inQuestion = similarAsked(question)
+  const similar = chosen ? { ...chosen, without: [...chosen.without, ...(inQuestion?.without ?? [])] } : inQuestion
   if (similar) {
     if (result?.name === 'show_project') return { text: t.howToGet }
-    if (!result) return { toolCalls: [{ name: 'find_projects', input: { locale, maxPrintMinutes: limit, likeId: similar.likeId } }] }
-    const projects = (result.output as { projects: PlainProject[] }).projects.filter(({ id }) => !similar.without.includes(id))
-    if (projects.length === 0) return { text: limit === undefined ? t.noneSimilar : t.noneSimilarWithin(limit) }
+    if (!result) return { toolCalls: [{ name: 'find_projects', input: { locale, ...within(time), likeId: similar.likeId } }] }
+    const found = result.output as { projects: PlainProject[]; notOnSale?: true }
+    if (found.notOnSale) return { text: t.similarToWhich }
+    const projects = found.projects.filter(({ id }) => !similar.without.includes(id))
+    if (projects.length === 0) return { text: time ? t.noneSimilarWithin(time) : t.noneSimilar }
     return { text: t.similar(projects.map(({ name }) => name)), toolCalls: projects.map(({ id }) => ({ name: 'show_project', input: { locale, id } })) }
   }
 
@@ -270,22 +375,22 @@ export function answer({ messages, userMessages, lastUserMessage, toolResults }:
   const bestRated = named.length === 0 && BEST_RATED.test(question)
   if (result?.name === 'show_project') return { text: t.howToGet }
   if (!result) {
-    if (!bestRated && named.length === 0 && wanted.length === 0 && limit === undefined) return { text: t.hello }
-    if (bestRated) return { toolCalls: [{ name: 'find_projects', input: { locale, maxPrintMinutes: limit, bestRatedFirst: true } }] }
+    if (!bestRated && named.length === 0 && wanted.length === 0 && !time) return { text: t.hello }
+    if (bestRated) return { toolCalls: [{ name: 'find_projects', input: { locale, ...within(time), bestRatedFirst: true } }] }
     // Asked for by name, a project is found however long it takes to print: the reply says it.
-    return { toolCalls: [{ name: 'find_projects', input: { locale, maxPrintMinutes: named.length > 0 ? undefined : limit } }] }
+    return { toolCalls: [{ name: 'find_projects', input: { locale, ...within(named.length > 0 ? undefined : time) } }] }
   }
   const { projects } = result.output as { projects: PlainProject[] }
   const card = ({ id }: PlainProject) => [{ name: 'show_project', input: { locale, id } }]
   if (bestRated && projects[0]) {
     const [best] = projects
-    if (!best.rating) return { text: limit === undefined ? t.noRatings : t.noRatingsWithin(limit) }
+    if (!best.rating) return { text: time ? t.noRatingsWithin(time) : t.noRatings }
     return { text: t.best(best, best.rating), toolCalls: card(best) }
   }
   const first = (ids: string[]) => ids.map((id) => projects.find((project) => project.id === id)).find(Boolean)
   const requested = first(named)
   const best = requested ?? first(wanted) ?? projects[0]
-  if (!best) return { text: t.tooFast(limit ?? 1) }
+  if (!best) return { text: t.noneWithin(time ?? { max: 1 }) }
   const text = [requested ? t.about(best) : t.recommend(best), best.rating && t.rated(best.rating), requested && best.rating && REVIEWS.test(question) && t.comments, requested && whatTheyBought && t.bought]
   return { text: text.filter(Boolean).join(' '), toolCalls: card(best) }
 }
