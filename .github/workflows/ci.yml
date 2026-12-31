@@ -38,9 +38,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BASE: ${{ github.base_ref || github.ref_name }}
-        # Only towards `develop` and `main`, with the script of that branch. Anywhere else, or where there is none yet, everything is checked.
+          HEAD: ${{ github.head_ref }}
+        # Only on `develop`, with the script of that branch. What goes to `main`, a release or a hotfix is always checked in full, wherever
+        # its pull request points now: the answer stays on the commit if the base changes later.
         run: |
-          if [[ "$BASE" =~ ^(develop|main)$ ]] && git show "origin/$BASE:.github/ci_scope.py" > "$RUNNER_TEMP/ci_scope.py"; then
+          if [[ "$BASE" == develop && ! "$HEAD" =~ ^(release|hotfix)/ ]] && git show "origin/$BASE:.github/ci_scope.py" > "$RUNNER_TEMP/ci_scope.py"; then
             python3 "$RUNNER_TEMP/ci_scope.py" >> "$GITHUB_OUTPUT"
           else
             echo "full=true" >> "$GITHUB_OUTPUT"
