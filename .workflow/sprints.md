@@ -124,7 +124,7 @@ Obiettivo raggiunto il 31 dicembre 2026, il primo giorno: 3 issue, 4 punti, ness
 - L'assistente propone un'alternativa che costa meno, o entro un prezzo.
 - In «Preferiti» un pulsante mette nel carrello tutti i progetti segnati.
 
-Libro di prova: 32 casi su 32 superati, 6 delle funzioni nuove e 26 dei percorsi principali del negozio. Riprovati anche otto errori corretti prima: funzionano. La prova libera ha trovato tre errori piccoli dell'assistente: #274, #275, #276.
+Libro di prova: 32 casi su 32 superati, 6 delle funzioni nuove e 26 dei percorsi principali del negozio. Riprovati a parte anche otto errori corretti prima, #246, #248, #253, #254, #255, #256, #257 e #258: funzionano, e l'esito è scritto su ogni issue. Riprovando la #246 è emersa la #274; la prova libera ha trovato la #275 e la #276. Sono tre errori piccoli dell'assistente.
 
 Tutto è su `develop`, non ancora pubblicato: la versione che si usa è la 1.5.0.
 
