@@ -568,7 +568,7 @@ in every sprint. The rest runs at every release.
   1. Copiare l'indirizzo del CSV di un proprio ordine e mettere 1002, che è di Grace
   2. Mettere 999999
   3. Uscire e aprire l'indirizzo con 1002
-- **Expected:** da entrati la stessa risposta di una pagina che non esiste, senza nessun dato di Grace; da usciti nessun dato
+- **Expected:** da entrati 1002 e 999999 rispondono allo stesso modo, senza nessun dato di Grace: basta un 404 vuoto, come per i file; da usciti nessun dato
 
 ### esporta-numeri — nel foglio di calcolo gli importi sono numeri
 

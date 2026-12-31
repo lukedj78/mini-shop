@@ -17,11 +17,11 @@
    "outcome": "pass"
   },
   "accesso-codice": {
-   "at": "2026-12-30T20:54:09Z",
+   "at": "2026-12-30T22:05:51Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "3220cf183285",
-   "observed": "la casella dice di essere finta; con il codice Ada entra, il carrello ha ancora 2 Trottole (0,70 €) e in Ordini c'è il 1001",
+   "observed": "La casella di prova dice «È finta: il negozio non invia email»; dopo il codice Ada è entrata, carrello con 2 Trottole, tra gli ordini il 1001",
    "outcome": "pass"
   },
   "accesso-codice-sbagliato": {
@@ -49,19 +49,19 @@
    "outcome": "pass"
   },
   "accesso-uscita": {
-   "at": "2026-12-30T20:54:09Z",
+   "at": "2026-12-30T22:05:52Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "ed6d6e220422",
-   "observed": "dopo Esci, indietro e ricarica portano all'accesso, così come /orders; nessun ordine visibile",
+   "observed": "Dopo «Esci» nessun ordine visibile; indietro, ricaricamento e /orders portano alla pagina Entra",
    "outcome": "pass"
   },
   "aggiornare-dalla-precedente": {
-   "at": "2026-12-30T21:12:01Z",
+   "at": "2026-12-30T22:06:47Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "b631f0d55ddb",
-   "observed": "da v1.1.0 (porta 3322) al nuovo codice sugli stessi dati: parte da sola; carrello (Manopola 0,65 €), ordini, ordine 1003 (6,93 €), file e ricevuta (rif. 1227) uguali; nuovo ordine 1004 e recensione del Vaso restano dopo la ricarica",
+   "observed": "v1.1.0 su database nuovo (ordine 1003 di 6,93 € con MINI15, Manopola nel carrello), chiusa; avviata la 1.5.0 sullo stesso database e stesso browser: parte da sola, carrello, ordini, ordine, ricevuta e i due file sono quelli di prima; nuovo ordine 1004 (0,65 €) e recensione del Vaso presenti anche dopo ricarica; nessun errore in console",
    "outcome": "pass"
   },
   "anteprima-proporzioni": {
@@ -73,11 +73,11 @@
    "outcome": "pass"
   },
   "assistente-commenti-e-acquisti": {
-   "at": "2026-12-30T21:22:22Z",
+   "at": "2026-12-30T22:08:13Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "389be378dd53",
-   "observed": "con due recensioni sul Vaso le domande 1, 2, 3 e 5 rimandano alla pagina del progetto e nessuna chiede di entrare; Ada riceve il proprio ordine solo quando chiede dei propri; nessun nome né acquisto di altri. Nel negozio nuovo, senza recensioni, le domande 1, 2 e 5 danno solo la scheda: il caso è stato corretto, come nei passi della #208",
+   "observed": "con due recensioni (una con commento) le domande sul vaso, anche in inglese, rimandano alla pagina del progetto senza chiedere di entrare e senza nomi, commenti o acquisti altrui; Ada vede il suo ordine solo chiedendo «Che cosa ho comprato?»",
    "outcome": "pass"
   },
   "assistente-consiglio": {
@@ -113,19 +113,19 @@
    "outcome": "pass"
   },
   "assistente-ordini-altrui": {
-   "at": "2026-12-30T20:53:59Z",
+   "at": "2026-12-30T22:10:52Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "c8cde5bdfb4d",
-   "observed": "Da Ada, ordine 1002 e 999999: stessa risposta «Non trovo un ordine … tra i tuoi.»; dopo l'uscita la conversazione riparte vuota e per il 1001 invita a entrare.",
+   "observed": "Per 1002 e 999999 «Non trovo un ordine … tra i tuoi»; dopo l'uscita la conversazione è vuota e alla domanda sul 1001 invita a entrare",
    "outcome": "pass"
   },
   "assistente-pannello": {
-   "at": "2026-12-30T21:08:47Z",
+   "at": "2026-12-30T22:13:43Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "abc846342557",
-   "observed": "390, 320 e 1280×720: scorre solo la conversazione, fino alla prima domanda; titolo, «Chiudi» e casella non si muovono, anche trascinando o girando la rotella dalla casella.",
+   "observed": "quattro domande; su telefono 390 (dito) e computer 1280x720 (rotella) scorre solo la conversazione fino alla prima domanda; partendo dalla casella niente si sposta; titolo, «Chiudi» e casella restano fermi",
    "outcome": "pass"
   },
   "assistente-senza-voti": {
@@ -137,19 +137,19 @@
    "outcome": "pass"
   },
   "assistente-simili": {
-   "at": "2026-12-30T20:56:45Z",
+   "at": "2026-12-30T22:19:45Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "02e449372aa3",
-   "observed": "Paralume a coste, Razzo da scrivania, Portapenne esagonale con le schede, in quest'ordine; la prima apre la pagina del Paralume; in inglese la sola Knurled knob.",
+   "observed": "propone con le schede Paralume, Razzo, Portapenne in quest'ordine; la prima scheda apre il Paralume; in inglese per l'ingranaggio solo Knurled knob",
    "outcome": "pass"
   },
   "assistente-simili-riservato": {
-   "at": "2026-12-30T21:01:35Z",
+   "at": "2026-12-30T22:22:25Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "b38e56618abc",
-   "observed": "Nella pagina del Vaso il Paralume è in «ha comprato anche»; l'assistente lo propone lo stesso primo tra i simili; alla domanda sugli acquisti altrui dice che non li vede.",
+   "observed": "con tre acquirenti il Paralume è in «Chi ha comprato questo ha comprato anche»; l'assistente lo propone comunque primo tra i simili e alla domanda sugli acquisti altrui dice che non li vede (da visitatore e da Ada)",
    "outcome": "pass"
   },
   "assistente-simili-tempo": {
@@ -177,11 +177,11 @@
    "outcome": "pass"
   },
   "carrello-aggiunta": {
-   "at": "2026-12-30T20:52:26Z",
+   "at": "2026-12-30T22:04:57Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "cdd201a2caa7",
-   "observed": "Accanto a «Carrello» 3 subito; Vaso 2 copie 7,80 €, Trottola 0,35 €, totale 8,15 €, uguale dopo il ricaricamento",
+   "observed": "Numero accanto a Carrello 3 senza ricaricare; Vaso 2 copie 7,80 €, Trottola 1 copia 0,35 €, totale 8,15 €, uguale dopo il ricaricamento",
    "outcome": "pass"
   },
   "carrello-aggiunta-oltre-99": {
@@ -225,11 +225,11 @@
    "outcome": "pass"
   },
   "comprato-anche-soglia": {
-   "at": "2026-12-30T21:00:38Z",
+   "at": "2026-12-30T22:22:25Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "ef353945c49d",
-   "observed": "Con due persone (una ha comprato due volte) il riquadro non c'è; dopo la terza, in due ordini, il Vaso mostra la Trottola e la Trottola il Vaso, senza numeri né nomi.",
+   "observed": "con due persone (una due volte) nessun riquadro; con la terza, Vaso e Trottola in ordini separati, il Vaso mostra «ha comprato anche» Trottola e la Trottola il Vaso, senza numeri né nomi",
    "outcome": "pass"
   },
   "condividere-anteprima": {
@@ -241,11 +241,11 @@
    "outcome": "pass"
   },
   "condividere-copia": {
-   "at": "2026-12-30T20:59:54Z",
+   "at": "2026-12-30T22:19:06Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "a23506c7f8a3",
-   "observed": "«Share» dice «Address copied»; l'indirizzo è /en/projects/trottola senza #recensioni e in un altro browser apre la Spinning top in inglese.",
+   "observed": "da /en/projects/trottola#recensioni «Share» dice «Address copied»; l'indirizzo incollato in un altro browser è /en/projects/trottola, apre Spinning top in inglese, senza #recensioni",
    "outcome": "pass"
   },
   "condividere-negata": {
@@ -257,19 +257,19 @@
    "outcome": "pass"
   },
   "due-tocchi": {
-   "at": "2026-12-30T21:08:47Z",
+   "at": "2026-12-30T22:22:48Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "55423ca27663",
-   "observed": "Telefono con rete lenta: due tocchi su Invia, Entra, Paga e Pubblica danno una domanda, un accesso, un ordine, una recensione, e i moduli restano usabili. Dopo il doppio Invia compare però «Scrivi una domanda.», segnalato a parte.",
+   "observed": "telefono con rete lenta: due tocchi su Invia, Entra, Paga e Pubblica danno una sola domanda con risposta, un solo accesso, un solo ordine (1003) e una sola recensione, e i moduli restano usabili; due tocchi su «Conferma» (codice di registrazione) un solo accesso. Dopo il doppio Invia compare anche «Scrivi una domanda.» (già segnalato)",
    "outcome": "pass"
   },
   "esporta-altrui": {
-   "at": "2026-12-30T20:54:09Z",
+   "at": "2026-12-30T22:24:24Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
-   "hash": "71d151e05c33",
-   "observed": "CSV di 1002 e di 999999: lo stesso 404 vuoto (pagina di errore del browser), nessun dato di Grace; da usciti 1002 dà 404 vuoto",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
+   "hash": "9e02db4bcdef",
+   "observed": "Con il testo chiarito: CSV del proprio ordine scaricato; con 1002 e con 999999 lo stesso 404 vuoto, nessun dato di Grace; da usciti 1002 dà 404 vuoto",
    "outcome": "pass"
   },
   "esporta-numeri": {
@@ -321,11 +321,11 @@
    "outcome": "pass"
   },
   "ordini-altrui": {
-   "at": "2026-12-30T20:54:09Z",
+   "at": "2026-12-30T22:09:02Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "75e717652840",
-   "observed": "/orders/1002 e /orders/999999: stessa pagina «Questa pagina non esiste», senza dati di Grace; i file di 1002 e 999999 danno lo stesso 404 vuoto",
+   "observed": "/orders/1002 e /orders/999999 danno la pagina «Questa pagina non esiste» (404); i file con 1002 e 999999 un 404 vuoto uguale; nessun dato di Grace",
    "outcome": "pass"
   },
   "ordini-dettaglio": {
@@ -337,11 +337,11 @@
    "outcome": "pass"
   },
   "ordini-elenco": {
-   "at": "2026-12-30T20:54:09Z",
+   "at": "2026-12-30T22:09:02Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "08c097b44dae",
-   "observed": "in elenco 1004, 1003 (nuovi, dal più recente) e in fondo 1001 del 20 dicembre 2026; il 1002 non c'è",
+   "observed": "Ordini 1005, 1004, 1003 in cima dal più recente, in fondo 1001 del 20 dicembre 2026; nessun 1002",
    "outcome": "pass"
   },
   "ordini-pagina-tre": {
@@ -353,11 +353,11 @@
    "outcome": "pass"
   },
   "ordini-scaricare": {
-   "at": "2026-12-30T20:54:09Z",
+   "at": "2026-12-30T22:09:02Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "16e583eeba0c",
-   "observed": "due file, 1003-vaso-a-spirale.txt (ordine 1003, copie 2) e 1003-trottola.txt (copie 1)",
+   "observed": "Due file (1003-vaso-a-spirale.txt e 1003-trottola.txt) con progetto, ordine 1003 e copie consentite 2 e 1",
    "outcome": "pass"
   },
   "ordini-vuoto": {
@@ -369,19 +369,19 @@
    "outcome": "pass"
   },
   "pagare-accettata": {
-   "at": "2026-12-30T20:56:17Z",
+   "at": "2026-12-30T22:07:29Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "c9b1ac9ae408",
-   "observed": "Pagamento 8,15 € meno 1,22 € = 6,93 €; ordine 1003 con gli stessi importi, carrello vuoto, ordine primo in «Ordini»",
+   "observed": "Pagamento 8,15 € meno 1,22 € = 6,93 €; ordine 1003 con gli stessi importi, carrello vuoto, ordine primo nell'elenco",
    "outcome": "pass"
   },
   "pagare-doppio-invio": {
-   "at": "2026-12-30T20:56:41Z",
+   "at": "2026-12-30T22:09:02Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "9d624af387c1",
-   "observed": "Doppio clic su «Paga»: un solo ordine (1004); «indietro» porta al carrello vuoto, non si può ripagare; nessun secondo ordine",
+   "observed": "Doppio clic su «Paga»: un solo ordine (1005); «indietro» porta al carrello vuoto, senza modo di ripagare; ordini passati da 3 a 4",
    "outcome": "pass"
   },
   "pagare-numero-non-valido": {
@@ -393,51 +393,51 @@
    "outcome": "pass"
   },
   "pagare-oltre-cento-euro": {
-   "at": "2026-12-30T20:57:22Z",
+   "at": "2026-12-30T22:04:33Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "d23fa065ea2b",
-   "observed": "30 Vasi: pagamento e ordine 1006 da 117,00 €; 99 Vasi: pagamento e ordine 1007 da 386,10 €",
+   "observed": "con 30 Vasi il pagamento mostra 117,00 € e l'ordine 1003 è di 117,00 €; con 99 Vasi 386,10 € in pagina di pagamento e nell'ordine 1004; importi uguali dopo ricarica, carrello vuoto",
    "outcome": "pass"
   },
   "pagare-rifiutata": {
-   "at": "2026-12-30T20:56:17Z",
+   "at": "2026-12-30T22:07:30Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "340f7d6f69ed",
-   "observed": "«La carta è stata rifiutata.» con «Non hai pagato niente»; nessun ordine nuovo, nel carrello 1 Vaso con sconto a 3,31 €",
+   "observed": "«La carta è stata rifiutata.»; nessun ordine nuovo; nel carrello 1 Vaso con MINI15 a 3,31 €",
    "outcome": "pass"
   },
   "pagare-senza-accesso": {
-   "at": "2026-12-30T20:56:41Z",
+   "at": "2026-12-30T22:07:30Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "7ccefad5057c",
-   "observed": "Da «Vai al pagamento» si va all'accesso; dopo il codice (e «Non ora» alla proposta di passkey) si arriva al pagamento con 1 Trottola, totale 0,35 €",
+   "observed": "Dal pagamento alla pagina Entra; dopo il codice (e «Non ora» sulla passkey) si arriva al pagamento con 1 Trottola a 0,35 €",
    "outcome": "pass"
   },
   "pagare-totale-cambiato": {
-   "at": "2026-12-30T20:57:22Z",
+   "at": "2026-12-30T22:07:30Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "81cc26c414ce",
-   "observed": "Aggiunto il Vaso in un'altra scheda, il primo «Paga» non crea l'ordine: «Il totale è cambiato: ora è 4,25 €.»; pagando di nuovo ordine 1005 da 4,25 €",
+   "observed": "Il primo invio non crea l'ordine: «Il totale è cambiato: ora è 4,25 €»; pagando di nuovo ordine 1004 da 4,25 €",
    "outcome": "pass"
   },
   "pagina-progetto": {
-   "at": "2026-12-30T21:09:51Z",
+   "at": "2026-12-30T22:18:10Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "484518b02252",
-   "observed": "Telefono: dal disegno si apre la pagina con disegno, nome, descrizione, tempo, prezzo e recensione; cuore e «Aggiungi» funzionano restando lì; in un altro browser la stessa pagina.",
+   "observed": "telefono: il disegno apre la pagina con disegno, nome, descrizione, tempo, prezzo e recensione; cuore e Aggiungi mettono il Vaso in preferiti e carrello restando sulla pagina, anche dopo ricarica; in un altro browser stesso indirizzo e stessa pagina",
    "outcome": "pass"
   },
   "pagina-recensione": {
-   "at": "2026-12-30T21:09:51Z",
+   "at": "2026-12-30T22:18:10Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "b392c2b2c7a5",
-   "observed": "Dall'ordine si arriva alle recensioni nella pagina del Vaso; pubblicata (4), modificata (3) ed eliminata, con elenco e media aggiornati subito; /reviews porta alla stessa pagina.",
+   "observed": "da «Lascia una recensione» dell'ordine 1002 si arriva a #recensioni del Vaso; 4 stelle pubblicate, modificate a 2 e poi eliminate: elenco e voto cambiano subito; /projects/vaso-a-spirale/reviews porta a /projects/vaso-a-spirale#recensioni",
    "outcome": "pass"
   },
   "preferiti-segnare": {
@@ -513,11 +513,11 @@
    "outcome": "pass"
   },
   "registrarsi": {
-   "at": "2026-12-30T20:55:35Z",
+   "at": "2026-12-30T22:11:09Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "0b88a0d53c6f",
-   "observed": "account nuovo con codice: la persona è entrata e il carrello ha ancora 1 Trottola (0,35 €)",
+   "observed": "Account nuovo (indirizzo @example.com) creato con il codice; entrata, carrello con ancora 1 Trottola anche dopo il ricaricamento",
    "outcome": "pass"
   },
   "registrarsi-dal-pagamento": {
@@ -577,11 +577,11 @@
    "outcome": "pass"
   },
   "ricevuta-altrui": {
-   "at": "2026-12-30T20:54:09Z",
+   "at": "2026-12-30T22:09:02Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "762f46c971c0",
-   "observed": "ricevuta di 1002 e di 999999: «Questa pagina non esiste» (404), niente di Grace; da usciti si va all'accesso, nessun dato",
+   "observed": "Ricevute 1002 e 999999: «Questa pagina non esiste» (404) come una pagina inesistente; da usciti si arriva a Entra, nessun dato",
    "outcome": "pass"
   },
   "ricevuta-propria": {
@@ -593,11 +593,11 @@
    "outcome": "pass"
   },
   "ricomprare-altrui": {
-   "at": "2026-12-30T20:59:57Z",
+   "at": "2026-12-30T22:17:25Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "efabe913b3de",
-   "observed": "l'ordine di Grace dà la pagina «Questa pagina non esiste»; da usciti il proprio 1001 porta all'accesso e dopo il codice si vede il 1001",
+   "observed": "con Ada l'ordine 1002 di Grace dà la pagina non trovata («Questa pagina non esiste», 404); da usciti l'indirizzo del proprio ordine porta all'accesso e dopo il codice si vede il 1003; anche Grace non vede l'ordine di Ada",
    "outcome": "pass"
   },
   "ricomprare-massimo": {
@@ -617,27 +617,27 @@
    "outcome": "pass"
   },
   "ricomprare-somma": {
-   "at": "2026-12-30T20:59:57Z",
+   "at": "2026-12-30T22:17:25Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "feb5ebf6cd40",
-   "observed": "carrello con Vaso 2 e Trottola 2 (1 che c'era + 1), 8,50 € senza sconto, avviso con l'ordine 1003; tolta la Trottola l'avviso sparisce; nessun ordine nuovo",
+   "observed": "Ricompra apre il carrello con Vaso 2 copie e Trottola 2 (8,50 €, prezzi di catalogo, senza sconto) e l'avviso con l'ordine 1003; tolta la Trottola l'avviso sparisce, anche dopo ricarica; nessun ordine nuovo",
    "outcome": "pass"
   },
   "sconto-arrotondato-una-volta": {
-   "at": "2026-12-30T20:53:50Z",
+   "at": "2026-12-30T22:04:57Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "fe9ddef93d5f",
    "observed": "Subtotale 4,80 €, sconto 0,72 €, totale 4,08 €",
    "outcome": "pass"
   },
   "sconto-mezzo-centesimo": {
-   "at": "2026-12-30T20:53:50Z",
+   "at": "2026-12-30T22:10:52Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "f821a60981fe",
-   "observed": "2 Razzi: subtotale 4,30 €, sconto 0,65 €, totale 3,65 €",
+   "observed": "2 Razzi: subtotale 4,30 €, sconto 0,65 €, totale 3,65 €, uguale dopo il ricaricamento",
    "outcome": "pass"
   },
   "sconto-rifiutato": {
@@ -649,19 +649,19 @@
    "outcome": "pass"
   },
   "sconto-scade-mentre-paga": {
-   "at": "2026-12-30T21:01:04Z",
+   "at": "2026-12-30T22:14:38Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "ac88f8cba94c",
-   "observed": "Codice del 20% scaduto con il pagamento aperto: la carta rifiutata lascia 3,12 €; la carta accettata crea l'ordine 1008 da 3,12 € con sconto 0,78 €",
+   "observed": "Codice del 20% scaduto con il pagamento aperto: dopo il rifiuto totale ancora 3,12 €; con la carta accettata ordine 1006 da 3,12 € con sconto 0,78 €",
    "outcome": "pass"
   },
   "sconto-scade-nel-carrello": {
-   "at": "2026-12-30T21:03:11Z",
+   "at": "2026-12-30T22:17:08Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "31eed87f1af3",
-   "observed": "Scaduto il codice, il carrello dice «Il codice DUE20 è scaduto: lo sconto non vale più.»; carrello e pagamento a 3,90 €, ordine 1009 da 3,90 €",
+   "observed": "Scaduto il codice del 20%, il carrello dice «Il codice PROVA20B è scaduto: lo sconto non vale più»; carrello e pagamento a 3,90 €, ordine 1007 di 3,90 €",
    "outcome": "pass"
   },
   "sconto-segue-il-carrello": {
@@ -681,19 +681,19 @@
    "outcome": "pass"
   },
   "sconto-valido": {
-   "at": "2026-12-30T20:52:26Z",
+   "at": "2026-12-30T22:04:57Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "bee689e3aef6",
-   "observed": "«  mini15 » accettato: sconto -0,59 €, totale 3,31 €, uguale dopo il ricaricamento",
+   "observed": "«  mini15 » accettato come MINI15: sconto 0,59 €, totale 3,31 €, uguale dopo il ricaricamento",
    "outcome": "pass"
   },
   "simili-etichette": {
-   "at": "2026-12-30T20:59:04Z",
+   "at": "2026-12-30T22:19:45Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "3e5afd08323e",
-   "observed": "Telefono: per il Vaso Paralume, Razzo, Portapenne in quest'ordine; per l'Ingranaggio solo la Manopola, che si apre.",
+   "observed": "telefono: per il Vaso Paralume, Razzo, Portapenne in quest'ordine; per l'Ingranaggio solo la Manopola, che si apre",
    "outcome": "pass"
   },
   "simili-senza-doppi": {
@@ -713,11 +713,11 @@
    "outcome": "pass"
   },
   "tempo-e-ricerca": {
-   "at": "2026-12-30T20:59:04Z",
+   "at": "2026-12-30T22:19:06Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "4d2fa3e3067e",
-   "observed": "Fino a 3 ore + prezzo: Trottola, Manopola, Torre, Ingranaggio, Portapenne, «Cinque progetti»; con «tor» la sola Torre e la frase sotto il campo; in inglese e dopo ricaricamento uguali.",
+   "observed": "«Fino a 3 ore» + «Prezzo più basso»: Trottola, Manopola, Torre, Ingranaggio, Portapenne, titolo «Cinque progetti»; cercando «tor» solo la Torre e «Un progetto con «tor» nel nome»; in inglese e dopo ricarica stessi filtro, ordine e ricerca (Chess rook)",
    "outcome": "pass"
   },
   "tempo-limiti": {
@@ -729,11 +729,11 @@
    "outcome": "pass"
   },
   "tempo-vuoto": {
-   "at": "2026-12-30T20:59:04Z",
+   "at": "2026-12-30T22:19:06Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "f038279341f7",
-   "observed": "«vaso» + Fino a 1 ora: «Nessun progetto con «vaso» nel nome si stampa in questo tempo»; «Vedi tutti i tempi di stampa» mostra il Vaso, ricerca ancora «vaso».",
+   "observed": "«vaso» + «Fino a 1 ora»: «Nessun progetto con «vaso» nel nome si stampa in questo tempo»; «Vedi tutti i tempi di stampa» mostra il Vaso con la ricerca ancora «vaso»",
    "outcome": "pass"
   },
   "testo-grande": {
@@ -745,35 +745,35 @@
    "outcome": "pass"
   },
   "tornare-condiviso": {
-   "at": "2026-12-30T20:59:54Z",
+   "at": "2026-12-30T22:19:06Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "ddc782dff36c",
-   "observed": "«Torna al catalogo» da un indirizzo aperto a freddo: tutti e otto; l'indirizzo del progetto non ha mai niente in fondo.",
+   "observed": "dall'indirizzo della Trottola «Torna al catalogo» mostra tutti e otto i progetti; aprendo, tornando e riaprendo un progetto il suo indirizzo resta /projects/<nome> senza altro",
    "outcome": "pass"
   },
   "tornare-filtro": {
-   "at": "2026-12-30T20:59:54Z",
+   "at": "2026-12-30T22:19:06Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "338b18961f0d",
-   "observed": "Tornando dal Portapenne: gli stessi cinque progetti dal più economico, con il Portapenne in vista; tornando dalla Torre restano «tor», filtro e ordine.",
+   "observed": "tornando dal Portapenne ci sono i cinque progetti dal più economico e il Portapenne è in vista; tornando dalla Torre restano ricerca «tor», filtro e ordine",
    "outcome": "pass"
   },
   "tornare-passando": {
-   "at": "2026-12-30T20:59:54Z",
+   "at": "2026-12-30T22:19:45Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "5e7d828cd06b",
-   "observed": "Telefono: dal Vaso al Portapenne, ricarica, inglese, «Back to the catalogue»: catalogo inglese con i soli tre progetti oltre 3 ore.",
+   "observed": "telefono: Più di 3 ore, Vaso, poi Portapenne da «Progetti simili», ricarica, inglese, «Back to the catalogue»: solo Spiral vase, Ribbed lampshade, Desk rocket con «Over 3 hours» attivo",
    "outcome": "pass"
   },
   "uscita-svuota-il-carrello": {
-   "at": "2026-12-30T20:54:09Z",
+   "at": "2026-12-30T22:04:33Z",
    "by": "standard:claude/sonnet/medium",
-   "commit": "abbf59925905be3e51664c37178a866685f611b4",
+   "commit": "728fd3a9c98e3d54c3ea510bf4375f3300a47d42",
    "hash": "b7f0e7e3eead",
-   "observed": "dopo Esci il carrello nello stesso browser dice «Il carrello è vuoto», nessuna traccia della Trottola",
+   "observed": "dopo Esci l'intestazione mostra Entra e /cart dice «Il carrello è vuoto», anche dopo il ricaricamento, senza la Trottola",
    "outcome": "pass"
   }
  },
