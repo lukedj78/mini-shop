@@ -121,7 +121,7 @@ const partOfHour = (words: string) => (/tre|three|3/.test(words) ? 45 : /quart/.
 
 /** Before the time, when longer prints are wanted: "più di 3 ore", "che superi le 3 ore", "that takes over 3 hours". */
 const OVER =
-  /(?:\b(?:(?:pi[uù]|maggiore|superiore)(?: (?:lung[oahie]+|a lungo|tempo))? (?:di|del|delle|a)|(?:oltre|sopra)(?: (?:a|le|alle))?|super(?:i|a)(?:no)?(?: le)?|more than|longer than|over|above)|\+ di)\s*$/
+  /(?:\b(?:(?:pi[uù]|maggior[ei]|superior[ei])(?: (?:lung[oahie]+|a lungo|tempo))? (?:di|del|delle|dei|a|alle|ai)|(?:oltre|sopra)(?: (?:a|le|alle))?|super(?:i|a)(?:no)?(?: le)?|more than|longer than|over|above)|\+ di)\s*$/
 /** The same, that time included: "almeno 3 ore", "non meno di 3 ore". */
 const FROM = /\b(?:almeno|minimo|at least|a minimum of|minimum|(?:non|no|not) (?:meno di|less than|under))\s*$/
 /** After the time: "3 ore o più", "3 hours or more", "da 3 ore in su". Not "3 ore o più veloce". */
@@ -134,7 +134,9 @@ const LOOKED_FOR = /(?:\bnon (?:riesco a |sono riuscit[oa] a )?trov\p{L}*|\bnon 
 /** Where another part of the sentence begins: "non ho fretta e vorrei…". */
 const PART_OF_SENTENCE = /[,.;:?!]|\b(?:ma|però|but)\b|\b(?:e|ed|and|so|quindi) (?=(?:vorrei|voglio|cerco|mi (?:serv|piac)|preferi|fammi|dammi|i want|i['’]d|i would|i need|i['’]m|show|give)\b)/
 /** Refused after it was said: "più di 3 ore è troppo", "over 3 hours is no good", "più di 3 ore? No grazie". */
-const REFUSED = /\b(?:non|not)\b(?! (?:tropp|too))|\bno\b|n['’]t\b|\b(?:won|isn|can|doesn|don)t\b|(?<!\bnon )\b(?:tropp[oe]|esagerat[oaie]|eccessiv[oaie])\b|(?<!\bnot )\btoo (?:long|much|slow)\b/
+const REFUSED = /\b(?:non|not)\b(?! (?:tropp|too))|\bno\b|n['’]t\b|\b(?:won|isn|can|doesn|don)t\b|(?<!\bnon )\b(?:tropp[oe]|esagerat[oaie]|eccessiv[oaie])\b|(?<!\p{L})(?:è|sono) (?:tant|molt)[oaie]\b|\b(?:is|are) (?:a lot|a long time)\b|(?<!\bnot )\btoo (?:long|much|slow)\b/u
+/** What is asked of the print, not of its time: "più di 3 ore che non abbia bisogno di supporti". Not "che non ho", said of the person. */
+const OF_THE_PRINT = /^\s*(?:che|that|which)\b(?! (?:non )?(?:ho|abbiamo|posso|possiamo|voglio|vogliamo|mi|ci|i|we)\b)/
 /** Where what is said of a time ends. */
 const NEXT_PART = /\?(?! ?no\b)|[,.;:!]|\b(?:ma|però|but|e|ed|and)\b/
 /** Quicker ones are wanted: a long time in the question is what the person has seen already, not what they look for. */
@@ -183,7 +185,7 @@ function isShortest(before: string, after: string) {
   const said = longer ? before.slice(0, longer.index) : before
   const part = said.split(PART_OF_SENTENCE).at(-1) ?? ''
   if (SAID_OF_ONE.test(part.trimEnd()) && !ASKED.test(part)) return false
-  return !UNWANTED.test(part.replace(LOOKED_FOR, '')) && !AT_HAND.test(said) && !REFUSED.test(after.replace(OR_MORE, '').split(NEXT_PART)[0] ?? '')
+  return !UNWANTED.test(part.replace(LOOKED_FOR, '')) && !AT_HAND.test(said) && (OF_THE_PRINT.test(after) || !REFUSED.test(after.replace(OR_MORE, '').split(NEXT_PART)[0] ?? ''))
 }
 
 /** How long the print may take: "meno di un'ora", "due ore e mezza", "in 40 minuti", "più di 3 ore". Never under a minute, the least the catalogue can be asked for. */
