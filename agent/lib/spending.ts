@@ -125,7 +125,7 @@ export function spending(asked: string): Spending {
 
 /** A number that ends there, or before a word that says nothing of what it counts: not "3 projects", "3 or 4 hours" nor "two and a half hours". */
 const BARE = new RegExp(
-  `(?<![\\d.,€\\p{L}]|€ )(?<count>${NUMBER})(?<half> e mezz[ao]| and a half)?(?=\\s*$|\\s*[?!;:)]|\\s*[.,](?!\\d)|\\s+(?:e|ed|ma|però|and|but|che|that|which|al massimo|massimo|max|maximum|tops|o meno|or less|at most|a copia|each|grazie|per favore|please|thanks|simil\\p{L}*|like|come|qualcosa|something)(?!\\p{L})(?! (?:mezz|a half|half|a quarter|un quarto|\\d)))`,
+  `(?<![\\d.,€\\p{L}]|€ )(?<count>${NUMBER})(?<half> e mezz[ao]| and a half)?(?=\\s*$|\\s*[?!;:)]|\\s*[.,](?!\\d|\\s*(?:${NUMBER})(?!\\p{L}))|\\s+(?:e|ed|ma|però|and|but|che|that|which|al massimo|massimo|max|maximum|tops|o meno|or less|at most|a copia|each|grazie|per favore|please|thanks|simil\\p{L}*|like|come|qualcosa|something)(?!\\p{L})(?! (?:mezz|a half|half|a quarter|un quarto|(?:three|tre) quart|\\d)))`,
   'gu',
 )
 const SOMETHING_SIMILAR = /simil|somigli|\blike\b|\bcome\b|alternativ|\bpi[uù] |\b(?:meno|less|cheaper|smaller|faster|quicker|qualcosa|niente|nulla|something|anything|nothing|progett[oi]|projects?|designs?|prints?)\b/
@@ -145,23 +145,26 @@ export type Bare = { number: string; half: boolean; at: number; end: number; uni
 export function bareLimit(asked: string): Bare | undefined {
   // "Budget: 3" is one thing. The same length, so that the places stay.
   const question = asked.replace(/(?<=\b(?:budget|massim[oa]|max|maximum|prezzo|price|spesa|tempo|time)):/g, ' ')
-  if (spending(question).limit) return undefined
+  // With the price said, only a time may still be missing its unit.
+  const priced = Boolean(spending(question).limit)
   for (const match of [...question.matchAll(BARE)].slice(0, MOST)) {
     const { count: number, half } = match.groups!
     const at = match.index
     const end = at + match[0].length
-    if (!spending(`${question.slice(0, at)}${number} euro${question.slice(end)}`).limit) continue
+    if (!spending(`${priced ? question.slice(0, at).split(PART).at(-1) : question.slice(0, at)}${number} euro${question.slice(end)}`).limit) continue
     const part = question.slice(0, at).split(PART).at(-1)!
     const link = UNDER.exec(part) ?? UP_TO.exec(part) ?? OVER.exec(part)
     const said = part.slice(0, link?.index).trim()
     const cents = /[.,]\d\d$/.test(number!)
     const ofTime = OF_TIME.exec(said)
+    const isTime = ofTime && !OF_MONEY.test(ofTime[1]!)
+    if (priced && !(isTime && link)) continue
     const ofMoney = OF_MONEY.test(part) || /\bcheaper than\b/.test(part)
-    const alone = said === '' || /^(?:e|ma|and|but|non|not|no|in|per|ma non)$/.test(said)
+    const alone = said === '' || /^(?:e|ma|and|but|non|not|no|in|per|for|al|ai|ma non|che sia|che siano|that is|that['’]s)$/.test(said)
     if (NOT_A_LIMIT.test(said) || !(alone || ofMoney || ofTime || cents || (link && SOMETHING_SIMILAR.test(said)))) continue
     // "With 3" may be so many people.
     if (!link && !ofMoney && !cents && !OR_LESS.test(question.slice(end))) continue
-    return { number: number!, half: Boolean(half), at, end, unit: ofTime && !OF_MONEY.test(ofTime[1]!) ? 'ore' : cents || ofMoney ? 'euro' : undefined }
+    return { number: number!, half: Boolean(half), at, end, unit: isTime ? 'ore' : cents || ofMoney ? 'euro' : undefined }
   }
   return undefined
 }
