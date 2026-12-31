@@ -2,7 +2,7 @@
   "project_slug": "mini-shop",
   "project_name": "Mini Shop",
   "created_at": "2026-12-28T10:27:11Z",
-  "updated_at": "2026-12-31T22:35:38Z",
+  "updated_at": "2026-12-31T22:36:03Z",
   "phase": "scaffolded",
   "contract_version": 1,
   "stack": {
@@ -282,7 +282,7 @@
     }
   ],
   "meta_digest": {
-    "sha256": "5f6ea1aa7d4c3f4b",
+    "sha256": "4cd082e641e4c084",
     "checked_phase": "scaffolded"
   },
   "inventory": {
@@ -477,6 +477,99 @@
         },
         "user_said": "Nessun limite, com'è oggi",
         "decided_at": "2026-12-31T22:35:38Z"
+      },
+      "services": {
+        "answer": "tutto in locale, dati inventati, pagamenti finti, nessuna pubblicazione online",
+        "asked": {
+          "question": "Vanno bene le scelte di base elencate nel messaggio qui sopra? Servizi: tutto in locale, con dati inventati, pagamenti finti e nessuna pubblicazione online.",
+          "options": [
+            {
+              "key": "yes",
+              "label": "Sì, vanno bene tutte: le registro come decise da te e non te le chiedo più"
+            },
+            {
+              "key": "change",
+              "label": "No, qualcosa cambia: mi scrivi quale voce cambia, registro le altre e ti propongo come cambiare quella"
+            }
+          ]
+        },
+        "user_said": "Sì, vanno bene tutte",
+        "given": {
+          "agent": "eve"
+        },
+        "decided_at": "2026-12-31T22:36:03Z"
+      },
+      "scope-rule": {
+        "answer": "le idee nuove le decide chi mantiene il progetto",
+        "asked": {
+          "question": "Vanno bene le scelte di base elencate nel messaggio qui sopra? Il tuo sì serve per: idee nuove, pubblicazioni, modifiche ai controlli e, finché la porta è in prova, le unioni.",
+          "options": [
+            {
+              "key": "yes",
+              "label": "Sì, vanno bene tutte: le registro come decise da te e non te le chiedo più"
+            },
+            {
+              "key": "change",
+              "label": "No, qualcosa cambia: mi scrivi quale voce cambia, registro le altre e ti propongo come cambiare quella"
+            }
+          ]
+        },
+        "user_said": "Sì, vanno bene tutte",
+        "decided_at": "2026-12-31T22:36:03Z"
+      },
+      "stages": {
+        "answer": "idee nuove, pubblicazioni, modifiche ai controlli e, finché la porta è in prova, le unioni",
+        "asked": {
+          "question": "Vanno bene le scelte di base elencate nel messaggio qui sopra? Il tuo sì serve per: idee nuove, pubblicazioni, modifiche ai controlli e, finché la porta è in prova, le unioni.",
+          "options": [
+            {
+              "key": "yes",
+              "label": "Sì, vanno bene tutte: le registro come decise da te e non te le chiedo più"
+            },
+            {
+              "key": "change",
+              "label": "No, qualcosa cambia: mi scrivi quale voce cambia, registro le altre e ti propongo come cambiare quella"
+            }
+          ]
+        },
+        "user_said": "Sì, vanno bene tutte",
+        "decided_at": "2026-12-31T22:36:03Z"
+      },
+      "velocity": {
+        "answer": "nessun tetto di punti per sprint",
+        "asked": {
+          "question": "Vanno bene le scelte di base elencate nel messaggio qui sopra? Lavoro: issue su GitHub, senza un tetto di punti per sprint.",
+          "options": [
+            {
+              "key": "yes",
+              "label": "Sì, vanno bene tutte: le registro come decise da te e non te le chiedo più"
+            },
+            {
+              "key": "change",
+              "label": "No, qualcosa cambia: mi scrivi quale voce cambia, registro le altre e ti propongo come cambiare quella"
+            }
+          ]
+        },
+        "user_said": "Sì, vanno bene tutte",
+        "decided_at": "2026-12-31T22:36:03Z"
+      },
+      "other: scelte di base": {
+        "answer": "confermate com'erano: sito web con l'assistente nella stessa app; codice via email o passkey, senza password; issue su GitHub; piano di tutto il progetto; niente gestione dei contenuti né statistiche d'uso",
+        "asked": {
+          "question": "Vanno bene le scelte di base elencate nel messaggio qui sopra? Prodotto: un sito web, con l'assistente dentro la stessa app. Accesso: codice via email o passkey, senza password. Lavoro: issue su GitHub, senza un tetto di punti per sprint. Il piano copre tutto il progetto. Fuori dal progetto: gestione dei contenuti e statistiche d'uso.",
+          "options": [
+            {
+              "key": "yes",
+              "label": "Sì, vanno bene tutte: le registro come decise da te e non te le chiedo più"
+            },
+            {
+              "key": "change",
+              "label": "No, qualcosa cambia: mi scrivi quale voce cambia, registro le altre e ti propongo come cambiare quella"
+            }
+          ]
+        },
+        "user_said": "Sì, vanno bene tutte",
+        "decided_at": "2026-12-31T22:36:03Z"
       }
     },
     "eve_integrations": {
