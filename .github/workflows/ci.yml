@@ -3,12 +3,17 @@ name: ci
 on:
   pull_request:
   push:
-    branches: [main, develop]
-  # GitHub starts no run for a merge made by a workflow: the door starts it.
+    branches: [main]
+  # `develop` twice a day, and only when something was merged since the last green run.
+  schedule:
+    - cron: '23 7,14 * * *'
+      timezone: 'Europe/Rome'
+  # To check `develop` now: before a release, or after putting it right.
   workflow_dispatch:
 
 permissions:
   contents: read
+  checks: read # `ci_scope.py`: did this commit pass already?
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -27,28 +32,64 @@ jobs:
         with:
           # The lint compares the branch with its base, so it needs the history.
           fetch-depth: 0
+      # Documents that nothing reads need no checks. The job answers all the same, so the merge never waits for it.
+      - name: Is there something to check?
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/ci_scope.py >> "$GITHUB_OUTPUT"
       - uses: pnpm/action-setup@v4
+        if: steps.scope.outputs.full == 'true'
       - uses: actions/setup-node@v6
+        if: steps.scope.outputs.full == 'true'
         with:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+        if: steps.scope.outputs.full == 'true'
       - name: Types
+        if: steps.scope.outputs.full == 'true'
         run: pnpm typecheck
       - name: Lint
+        if: steps.scope.outputs.full == 'true'
         run: pnpm lint
       - name: Unit tests
+        if: steps.scope.outputs.full == 'true'
         run: pnpm test
       - name: Assistant
+        if: steps.scope.outputs.full == 'true'
         run: pnpm test:agent
       - name: Build
+        if: steps.scope.outputs.full == 'true'
         run: pnpm build
       - name: Browser
+        if: steps.scope.outputs.full == 'true'
         run: pnpm exec playwright install --with-deps chromium
       - name: End-to-end tests
+        if: steps.scope.outputs.full == 'true'
         run: pnpm test:e2e
+      # The door looks at these pictures and only says what it sees. Anyone can download them: made-up data only.
+      - name: Photos for the door
+        if: github.event_name == 'pull_request' && steps.scope.outputs.full == 'true'
+        continue-on-error: true
+        timeout-minutes: 4
+        env:
+          APP_URL: http://localhost:3311
+        run: |
+          export DATABASE_FILE="$RUNNER_TEMP/photos-shop/shop.db"
+          git init -q "$RUNNER_TEMP/dev-flow" && git -C "$RUNNER_TEMP/dev-flow" fetch -q --depth 1 https://github.com/lukedj78/dev-flow 8938cf9f594d78af75a3122e22d074dfc57bd5c5
+          git -C "$RUNNER_TEMP/dev-flow" checkout -q FETCH_HEAD
+          python3 "$RUNNER_TEMP/dev-flow/git-flow/scripts/photos.py" --start "pnpm start --port 3311" --url http://localhost:3311 \
+            --out "$RUNNER_TEMP/photos" / /cart /projects/vaso-a-spirale /login
       - uses: actions/upload-artifact@v6
-        if: failure()
+        if: github.event_name == 'pull_request' && steps.scope.outputs.full == 'true'
+        with:
+          name: door-photos
+          path: ${{ runner.temp }}/photos
+          if-no-files-found: ignore
+          retention-days: 3
+      - uses: actions/upload-artifact@v6
+        if: failure() && steps.scope.outputs.full == 'true'
         with:
           name: playwright
           path: test-results
