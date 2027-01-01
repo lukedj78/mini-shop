@@ -2,7 +2,7 @@
   "project_slug": "mini-shop",
   "project_name": "Mini Shop",
   "created_at": "2026-12-28T10:27:11Z",
-  "updated_at": "2027-01-01T11:15:20+00:00",
+  "updated_at": "2027-01-01T11:16:59Z",
   "phase": "scaffolded",
   "contract_version": 1,
   "stack": {
@@ -282,7 +282,7 @@
     }
   ],
   "meta_digest": {
-    "sha256": "90f266b933f8c952",
+    "sha256": "4a0699c483b25326",
     "checked_phase": "scaffolded"
   },
   "inventory": {
@@ -738,6 +738,32 @@
       "chosen": [],
       "user_said": "Nessuna, per ora",
       "decided_at": "2026-12-31T22:35:27Z"
+    },
+    "choices_confirmed": {
+      "user_said": "Sì, confermo tutto",
+      "digest": "feab0f3ddd271131",
+      "seen": {
+        "agent-authority": "fd8e3506fdfe35b3",
+        "minimum-age": "b226a7ce558a4132",
+        "services": "2256477af5219e33",
+        "scope-rule": "9fc0ad2f38274a85",
+        "stages": "0041113e39f0fa6e",
+        "velocity": "25d2366bbd4894e8",
+        "other: scelte di base": "8262457ba87c2699",
+        "app": "e30572711b7a9e55",
+        "agent": "fd5e540e90e6d1d5",
+        "shape": "79953e684b4f9003",
+        "tracker": "7a5f1af3191fd11f",
+        "access": "c30d060cafb0393f",
+        "cms": "5962b7e220406496",
+        "measurement": "c71ac588a16b871e",
+        "plan-scope": "8f950229e192cf50",
+        "forms": "6e20edd15bd22c25",
+        "residency": "496312e6aeade4dd",
+        "git": "2cf8ccfdf0e2e8e3",
+        "ui": "07946854e1fe4696"
+      },
+      "at": "2027-01-01T11:16:59Z"
     }
   },
   "compliance": {
