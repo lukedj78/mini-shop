@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { safeDestination } from '@/lib/auth/destination'
 
 describe('where to go after signing in', () => {
-  it.each(['/', '/cart', '/checkout', '/orders', '/orders?page=3', '/orders?page=60', '/orders?page=03', '/orders/1001', '/orders/1001/receipt', '/projects/trottola#recensioni'])('goes back to %s', (page) => {
+  it.each(['/', '/cart', '/checkout', '/orders', '/orders?page=3', '/orders?page=60', '/orders?page=03', '/orders/files', '/orders/1001', '/orders/1001/receipt', '/projects/trottola#recensioni'])('goes back to %s', (page) => {
     expect(safeDestination(page)).toBe(page)
   })
 
@@ -16,6 +16,8 @@ describe('where to go after signing in', () => {
     '/orders/1001/receipt/https://example.org',
     '/orders/1001/receipt?next=https://example.org',
     '/orders/receipt',
+    '/orders/files/trottola',
+    '/orders/files?next=https://example.org',
     '/projects/trottola',
     '/projects/..#recensioni',
     '/projects/../reviews',

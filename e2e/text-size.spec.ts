@@ -96,6 +96,7 @@ for (const size of [24, 32]) {
       await expect(page).toHaveURL(/\/receipt/)
       await stays('receipt')
       await open('/orders')
+      await open('/orders/files')
 
       // The longest single words among the names of the projects.
       for (const id of ['ingranaggio-a-sedici-denti', 'portapenne-esagonale']) await open(`/projects/${id}`)
@@ -148,7 +149,7 @@ for (const path of ['', '/en']) {
     }
     for (const width of [320, 360, 390]) {
       await page.setViewportSize({ width, height: 640 })
-      for (const where of ['', '/cart', '/favourites', '/orders', `/orders/${number}`, `/orders/${number}/receipt`, '/projects/trottola', '/nope']) await check(where)
+      for (const where of ['', '/cart', '/favourites', '/orders', '/orders/files', `/orders/${number}`, `/orders/${number}/receipt`, '/projects/trottola', '/nope']) await check(where)
     }
     await page.goto(path || '/')
     await page.getByRole('button', { name: /^(Aggiungi|Add) / }).first().click()
