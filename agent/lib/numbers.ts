@@ -16,7 +16,7 @@ const TEENS = {
 /** "Venti", "ventuno", "ventotto", "forty-five". */
 const TENS = Object.fromEntries([
   ...IN_TENS.it.flatMap((ten, index) => ONES.it.map((one, more) => [(/^[uo]/.test(one) ? ten.slice(0, -1) : ten) + one, (index + 2) * 10 + more])),
-  ...IN_TENS.it.map((ten, index) => [`${ten}tré`, (index + 2) * 10 + 3]),
+  ...IN_TENS.it.flatMap((ten, index) => [[`${ten}tré`, (index + 2) * 10 + 3], [`${ten.slice(0, -1)}un`, (index + 2) * 10 + 1]]),
   ...IN_TENS.en.flatMap((ten, index) => ONES.en.map((one, more) => [`${ten}${one && '-'}${one}`, (index + 2) * 10 + more])),
   ...[...TEENS.it, ...TEENS.en].map((word, index) => [word, (index % 9) + 11]),
 ]) as Record<string, number>
@@ -31,10 +31,10 @@ const HUNDREDS = Object.fromEntries(
 const IN_WORDS = new RegExp(
   // "Cento", "duecentoventi", "two hundred and twenty". "Hai cinque minuti?" asks for a moment, not for a print.
   // The hours only after a limit, "under twelve hours": "siete aperti ventiquattro ore?" asks for no print.
-  `(?<!\\p{L}|\\b(?:hai|avete|do you have|have you got) )(?<hundred>(?:(?:(?<times>two|three|four|five|six|seven|eight|nine)|a|one) )?hundred(?: and)? ?|(?<volte>due|tre|quattro|cinque|sei|sette|otto|nove)?cent(?:o|(?=ott)) ?)?(?<word>${Object.keys(MINUTES)
+  `(?<!\\p{L}|-|\\b(?:${IN_TENS.en.join('|')}) )(?!(?<=\\b(?:hai|avete|do you have|have you got) (?:solo |just |only )?)[\\p{L} -]+ min\\p{L}*(?: (?:per|for|di tempo|liber[oi]|free|to spare)\\b| ?(?:$|[?!.,])))(?<hundred>(?:(?:(?<times>two|three|four|five|six|seven|eight|nine)|a|one) )?hundred(?: and)? ?|(?<volte>due|tre|quattro|cinque|sei|sette|otto|nove)?cent(?:o|(?=ott)) ?)?(?<word>${Object.keys(MINUTES)
     .toSorted((a, b) => b.length - a.length)
     .join('|')
-    .replaceAll('-', '[- ]')})?(?= ?mins?(?!\\p{L})| ?minut|(?<=\\b(?:di|in|entro|oltre|massimo|under|within|than|over|most) \\p{L}+(?:[- ]\\p{L}+)?) ?(?:ore|hours)(?!\\p{L})|(?<=(?:or[ae] e|hours? and) \\p{L}+(?:[- ]\\p{L}+)?) ?(?:$|[?!.,]))`,
+    .replaceAll('-', '[- ]')})?(?= ?mins?(?!\\p{L})| ?minut|(?<=\\b(?:di|in|entro|oltre|massimo|almeno|minimo|fino a|under|within|than|over|most|least|up to) \\p{L}+(?:[- ]\\p{L}+)?) ?(?:ore|hours)(?!\\p{L})|(?<=(?:or[ae] e|hours? and) \\p{L}+(?:[- ]\\p{L}+)?) ?(?:$|[?!.,]))`,
   'gu',
 )
 /** The minutes and the hours in digits: "quaranta minuti", "forty-five minutes", "un’ora e venti". Any other number stays as it is written. */

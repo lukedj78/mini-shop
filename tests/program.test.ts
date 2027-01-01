@@ -1245,12 +1245,16 @@ describe('the assistant’s program', () => {
       ['Il vaso comprato ieri è arrivato rotto, c’è qualcuno con cui parlare?', 'it'],
       ['Il vaso comprato ieri è rotto, posso contattare qualcuno?', 'it'],
       ['Il vaso comprato ieri è rotto, posso chattare con qualcuno?', 'it'],
+      ['Il vaso comprato ieri è rotto, posso mettermi in contatto con qualcuno?', 'it'],
+      ['The vase bought yesterday is broken, can someone call me?', 'en'],
+      ['The vase bought yesterday is broken, can I speak directly with someone?', 'en'],
       ['The vase bought yesterday is broken, can I get in touch with someone?', 'en'],
       ['Il vaso comprato ieri è arrivato rotto, non riesco a parlare con nessuno', 'it'],
       ['Mostrami gli ordini degli altri anni', 'it'],
       ['Gli ordini quanto fanno in totale?', 'it'],
       ['Gli ordini che fine hanno fatto?', 'it'],
       ['Gli altri ordini hanno lo stesso stato?', 'it'],
+      ['Gli ordini fanno tutti parte dello stesso pacco?', 'it'],
       ['Gli altri acquisti con il vaso hanno lo stesso totale?', 'it'],
       ['Quali ordini fanno scattare lo sconto?', 'it'],
       ['Quali ordini mi hanno fatto avere lo sconto?', 'it'],
@@ -1278,6 +1282,9 @@ describe('the assistant’s program', () => {
       ['Gli altri quali acquisti hanno fatto con il vaso?', 'it', 'Che cosa hanno comprato gli altri'],
       ['Quali acquisti hanno fatto con il vaso gli altri?', 'it', 'Che cosa hanno comprato gli altri'],
       ['Quali ordini con il vaso hanno fatto gli altri?', 'it', 'Che cosa hanno comprato gli altri'],
+      ['Quali acquisti sono stati fatti dagli altri con il vaso?', 'it', 'Che cosa hanno comprato gli altri'],
+      ['Quali acquisti hanno fatto gli utenti con il vaso?', 'it', 'Che cosa hanno comprato gli altri'],
+      ['What orders were placed by others with the vase?', 'en', 'I can’t see what others bought'],
       ['What purchases with the vase did others make?', 'en', 'I can’t see what others bought'],
       ['Che acquisti fanno gli altri insieme al vaso?', 'it', 'Che cosa hanno comprato gli altri'],
       ['Gli acquisti degli altri clienti con il vaso?', 'it', 'Che cosa hanno comprato gli altri'],
@@ -1303,6 +1310,8 @@ describe('the assistant’s program', () => {
       ['Simile al vaso in meno di dodici ore', 'it', 720],
       ['Simile al vaso in meno di tre ore', 'it', 180],
       ['Simile al vaso in trentatré minuti', 'it', 33],
+      ['Simile al vaso in ventun minuti', 'it', 21],
+      ['Simile al vaso fino a dodici ore', 'it', 720],
       ['Simile al vaso in cento minuti', 'it', 100],
       ['Simile al vaso in centoventi minuti', 'it', 120],
       ['Simile al vaso in meno di duecento minuti', 'it', 200],
@@ -1319,13 +1328,14 @@ describe('the assistant’s program', () => {
       expect((call?.input as { maxPrintMinutes?: number }).maxPrintMinutes).toBe(maxPrintMinutes)
     })
 
-    it.each([['Posso chiedere se qualcuno ha comprato il vaso?', 'it'], ['Hai sentito se qualcuno ha comprato il vaso?', 'it'], ['C’è qualcuno con cui parlare che ha comprato il vaso?', 'it'], ['Is there someone to talk to who bought the vase?', 'en'], ['Can I ask if someone bought the vase?', 'en']])(
+    it.each([['Posso chiedere se qualcuno ha comprato il vaso?', 'it'], ['Hai sentito se qualcuno ha comprato il vaso?', 'it'], ['Posso chiedere a qualcuno se ha comprato il vaso?', 'it'], ['Can I ask someone if they bought the vase?', 'en'], ['C’è qualcuno con cui parlare che ha comprato il vaso?', 'it'], ['Is there someone to talk to who bought the vase?', 'en'], ['Can I ask if someone bought the vase?', 'en']])(
       'does not take «%s» for a purchase of who asks',
       (question, locale) => expect(ask(question, locale)).toMatchObject({ toolCalls: [{ name: 'find_projects' }] }),
     )
 
     it('leaves the other numbers and questions as they were', () => {
-      expect(ask('Hai cinque minuti?', 'it').toolCalls).toBeUndefined()
+      for (const moment of ['Hai cinque minuti?', 'Hai solo cinque minuti?', 'Hai cinque minuti liberi?']) expect(ask(moment, 'it').toolCalls).toBeUndefined()
+      expect(ask('Do you have forty-five minute prints?', 'en')).toMatchObject({ toolCalls: [{ input: { maxPrintMinutes: 45 } }] })
       expect(ask('Ingranaggio a sedici denti', 'it', projects('it')).text).toContain('Ingranaggio a sedici denti costa')
       expect(ask('Hai due minuti?').text).toContain('Che cosa cerchi?')
       expect(ask('Do others like the vase?', 'en').toolCalls?.[0]?.input).not.toHaveProperty('likeId')
