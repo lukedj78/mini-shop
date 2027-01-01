@@ -125,8 +125,9 @@ Before saying a feature works, prove it on the running app with this project's v
   (Ingranaggio a sedici denti), on a phone and on a computer.
 - A browser test looks inside the list or the region it is about, by its accessible name, never through the whole page: another box added
   later must not break it.
-- A change to how the assistant reads questions (`agent/lib/program.ts`): before asking for a review, compare its answers with those of
-  `develop` on a few hundred questions, in both languages, and look at every one that changed. A word added for one loses another.
+- A change to how the assistant reads questions (`agent/lib/`): before asking for a review run `git fetch origin develop`, then
+  `pnpm compare:assistant`. It prints the questions of `evals/questions/`, in both languages, whose answer is not the one of `develop`: look at
+  every one. A word added for one loses another. Add to those lists the questions the change is about, and others said in a similar way.
 
 ## Merging
 
