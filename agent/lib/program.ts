@@ -1,7 +1,7 @@
 import type { MockModelRequest, MockModelResponse } from 'eve/evals'
 import type { Locale } from '@/i18n/routing'
 import type { PlainOrder, PlainProject } from '@/lib/shop/plain'
-import { COUNT, COUNTS } from './numbers'
+import { COUNT, COUNTS, minutesInDigits } from './numbers'
 import { affordable, AMOUNT, bareLimit, priceAsked, spending, withItsUnit, type Bare, type Spending } from './spending'
 
 // The assistant's fixed answers. It works as a language model would: it reads the question, asks a tool, and writes
@@ -336,12 +336,22 @@ const AN_ORDER = /\bordin[ei]\b|\b(the|an|this|that|your|last|latest|which|what)
 /** Other people, wherever the question names them: "gli altri cosa comprano?", "cosa hanno comprato?", "what do people usually buy?". */
 const OTHERS =
   /\b(altri(?! (progett|ordin|acquist))|altre persone|le altre(?! )|gente|persone|client[ei]|utenti|tutti(?! (i|gli|quelli)\b)|qualcuno|nessuno|(qualcun|nessun) altro|chi (altro |altri )?(lo |la |l['’])?(ha (\p{L}+ )?(comprat|acquistat|ordinat|pres|scelt)[oaie]|compra|acquista|ordina|prende|sceglie)|da chi|by ((so|quite|very|too|not) )?(many|lots|most(?= people| customers| buyers|[?.!]|$)|several|a lot|a few|few|plenty)(?! (days?|hours?|minutes?|weeks?|months?|years?|times?))|da (molt|tant|poch|parecch)[ieh]+(?! (giorn|settiman|mes|temp|or[ae]|ann|minut|second|istant|attim))|(many|few|lots|several) (have |has )?(already |ever |really |also )?(bought|buy|purchased?|ordered)(?= (it|the|this|that|a|an|these|those|one|them)|[?.!]|$)|others|people|(any|some|every|no)(one|body)|customers?|buyers|users|shoppers|who(['’]s|['’]ve)?( \p{L}+){0,2} (buys?|bought|orders?|ordered|purchased?))\b|\bhanno (\p{L}+ )?(comprat|acquistat|ordinat)|\b(compr|acquist|ordin)ano\b/u
-/** Whom one asks about a purchase of one's own, not who bought: "qualcuno mi sa dire dov'è…". */
+/** The purchases or the orders of others, said with the noun: "quali acquisti hanno fatto gli altri?", "what orders do people place?". */
+const THEIR_PURCHASES = new RegExp(
+  [
+    `(?<!\\p{L})(acquist[oi]|ordin[ei])(?= (che )?((?!(mi|ci|vi) )\\p{L}+ )?(hanno( \\p{L}+)? (fatto|effettuato)(?! \\p{L}+re\\b)|fanno(?! parte))\\b| (che )?fa (la gente|chi)\\b| (fatti )?(della gente|delle (altre )?persone|dei clienti|dalla gente|dalle (altre )?persone|dai clienti)(?!\\p{L})| (fatti )?(degli |di |d['’]|dagli |da )altri( client\\p{L}+| utent\\p{L}+)?(?= (con|insieme|per|che|su|sul|sulla)\\b|[?!.,;]|$))`,
+    "\\b(purchases|orders)(?= (that )?((did|do|does|have|has) )?(the )?(others|(other )?(people|customers|buyers)|everyone|everybody|(any|some)(one|body) else)\\b| (made |placed )?(by|of) (the )?(others|(other )?(people|customers|buyers))\\b)",
+  ].join('|'),
+  'u',
+)
+/** Whom one asks about a purchase of one's own, not who bought: "qualcuno mi sa dire dov'è…", "posso parlare con qualcuno?". */
 const SERVICE = new RegExp(
   [
     /\b(servizio|assistenza) clienti\b|\bcustomer (service|support|care)\b/u,
     /\b(sono|come)( un[ao]?)?( vostr[oa])? cliente\b|\b(i['’]?m|i am|as) an? (\p{L}+ )?customer\b/u,
     /\b(qualcuno|nessuno)( di voi| qui| che)* ((mi|ci)|(lo )?(sa|saprebbe|può|potrebbe|riesce|controll\p{L}+|verific\p{L}+|conferm\p{L}+|spieg\p{L}+))(?!\p{L})|\bmi sa dire qualcuno\b|(?<!\p{L})c['’]è (qualcuno|nessuno)( qui)?(?=[?!.]|, (?![^?!.]*\b(che|ad?) (ha|hanno|abbia|abbiano|aver)\b))/u,
+    /\b((parl|scriv|rivolg|chied)\p{L}* (\p{L}+ )?(con|a|ad)|(contatt|chiam|sentir)\p{L}*) (qualcuno|nessuno)\b(?! ha )(?![^?!.]*\bche (\p{L}+ )?(l['’])?(ha|hanno|abbia|abbiano|compra|possiede)\b)|\bqualcuno ((con|a) cui (\p{L}+ )?(parl|scriv|rivolg|chied)|da (contatt|chiam|sentir))\p{L}*(?![^?!.]*\bche (\p{L}+ )?(l['’])?(ha|hanno|abbia|abbiano|compra|possiede)\b)/u,
+    /\b(talk|speak|write|complain|turn|reach|contact|call|ask)( out)?( to| with)? (any|some)(one|body)\b(?![^?!.]*\b(who|that)(['’](s|ve))? (\p{L}+ )?(has|have|had|bought|buys?|owns?|ordered|purchased|got|made|printed)\b)|\b(any|some)(one|body) (that |who )?(i|we) (can|could|may) (talk|speak|write|complain|turn|reach|contact|call|ask)\b|\b(any|some)(one|body) to (talk|speak|write|complain|turn|reach|contact|call|ask)\b(?![^?!.]*\b(who|that)(['’](s|ve))? (\p{L}+ )?(has|have|had|bought|buys?|owns?|ordered|purchased|got|made|printed)\b)/u,
     /\b(any|some|no)(one|body)( please| here| there)? (tell|help|say|show|explain|confirm|check|see|look|know|sent|told|answered|replied)\b|\b(any|some)(one|body) there\b/u,
   ]
     .map(({ source }) => source)
@@ -385,10 +395,11 @@ const DO_BUY = /^((puoi|mi|please|can you|could you) )*(compra|acquista|ordina|b
  * here, and what was bought is theirs unless the question names others or asks what is bought in general.
  */
 function withoutOthersBuying(question: string) {
-  const others = OTHERS.test(question.replace(SERVICE, ''))
-  if (ONESELF.test(question) || AN_ORDER.test(question) || (!others && !PAID_BY_OTHERS.test(question) && (!IN_GENERAL.test(question) || UNSAID.test(question)))) return question
+  const theirs = question.replace(THEIR_PURCHASES, '')
+  const others = theirs !== question || OTHERS.test(question.replace(SERVICE, ''))
+  if (ONESELF.test(question) || AN_ORDER.test(theirs) || (!others && !PAID_BY_OTHERS.test(question) && (!IN_GENERAL.test(question) || UNSAID.test(question)))) return question
   const usually = (WHAT.test(question) || DO_OTHERS.test(question)) && !MAY.test(question) && !DO_BUY.test(question)
-  const left = question.replace(BOUGHT, '').replace(usually ? BUYS : '', '').replace(PAID_BY_OTHERS.test(question) ? PAID : '', '')
+  const left = theirs.replace(BOUGHT, '').replace(usually ? BUYS : '', '').replace(PAID_BY_OTHERS.test(question) ? PAID : '', '')
   // "What does who bought it think?" stays a question about what people think.
   return left === question ? question : left.replace(/\b(chi|qualcuno|nessuno)\b/g, 'la gente').replace(/\b(those who|those|who)\b/g, 'people')
 }
@@ -458,7 +469,7 @@ export function answer({ messages, lastUserMessage, toolResults }: MockModelRequ
   const t = TEXT[locale]
   const asked = messages.findLastIndex(({ role }) => role === 'user')
   // One space at most, and no more than the box takes: the patterns read a question, not a book.
-  const plain = (text = '') => text.toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 500)
+  const plain = (text = '') => minutesInDigits(text.toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 500))
   // Every message comes with one that only says the language of the page.
   const said = messages.flatMap(({ role, text }, at) => (role === 'user' && !/"locale":/.test(text) ? [at] : []))
   /** The last message, and the question it goes on with when it is the reply to one of the assistant's: with the time or the price that one named. */
@@ -487,7 +498,7 @@ export function answer({ messages, lastUserMessage, toolResults }: MockModelRequ
   }
   const { last, asWritten, each } = read()
   const question = withoutOthersBuying(asWritten)
-  const whatTheyBought = question !== asWritten && [WHAT, HOW_MANY, PAID_BY_OTHERS].some((asks) => asks.test(asWritten)) && !REVIEWS.test(question)
+  const whatTheyBought = question !== asWritten && [WHAT, HOW_MANY, PAID_BY_OTHERS, THEIR_PURCHASES].some((asks) => asks.test(asWritten)) && !REVIEWS.test(question)
   // Tool results of earlier questions are still in the conversation: only those after the last question count.
   const result = messages.slice(asked + 1).some(({ role }) => role === 'tool') ? toolResults.at(-1) : undefined
 
