@@ -71,9 +71,17 @@ jobs:
       - name: Build
         if: steps.scope.outputs.full == 'true'
         run: pnpm build
+      # The download sometimes stands still: four minutes, then once more from the start. The system's installer runs as root,
+      # so the first try's limit cannot stop it, and it would keep the second one waiting.
       - name: Browser
         if: steps.scope.outputs.full == 'true'
-        run: pnpm exec playwright install --with-deps chromium
+        run: |
+          install() { timeout --kill-after=10s 4m pnpm exec playwright install --with-deps chromium; }
+          install && exit 0
+          echo "::warning::The browser was not installed at the first try: trying once more"
+          sudo pkill -KILL 'apt-get|dpkg' || true
+          sudo dpkg --configure -a || true
+          install
       - name: End-to-end tests
         if: steps.scope.outputs.full == 'true'
         run: pnpm test:e2e
