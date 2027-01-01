@@ -2,7 +2,7 @@
   "project_slug": "mini-shop",
   "project_name": "Mini Shop",
   "created_at": "2026-12-28T10:27:11Z",
-  "updated_at": "2026-12-31T22:57:31Z",
+  "updated_at": "2027-01-01T11:13:50Z",
   "phase": "scaffolded",
   "contract_version": 1,
   "stack": {
@@ -282,7 +282,7 @@
     }
   ],
   "meta_digest": {
-    "sha256": "4a01b9daacaad509",
+    "sha256": "44fbb2c17e1e4f9f",
     "checked_phase": "scaffolded"
   },
   "inventory": {
@@ -642,6 +642,42 @@
         },
         "user_said": "Sì, vanno bene tutte",
         "decided_at": "2026-12-31T22:36:03Z"
+      },
+      "plan-scope": {
+        "answer": "full",
+        "asked": {
+          "question": "Il piano degli sprint deve coprire tutto il progetto o solo la prima versione?",
+          "options": [
+            {
+              "key": "full",
+              "label": "Tutto il progetto: Il piano comprende anche le funzioni già decise per dopo. Le idee nuove continuano ad aspettare te."
+            },
+            {
+              "key": "first_version",
+              "label": "Solo la prima versione: Resta com'è registrato oggi. Le funzioni successive si aggiungono sprint per sprint."
+            }
+          ]
+        },
+        "user_said": "Tutto il progetto",
+        "decided_at": "2027-01-01T11:12:26Z"
+      },
+      "forms": {
+        "answer": "tanstack-form",
+        "asked": {
+          "question": "Quale libreria usiamo per i moduli da compilare?",
+          "options": [
+            {
+              "key": "tanstack-form",
+              "label": "TanStack Form, quella di oggi: Non cambia niente nel codice: registro solo la scelta."
+            },
+            {
+              "key": "react-hook-form",
+              "label": "React Hook Form: Vanno riscritti e riprovati tutti i moduli del negozio, senza differenze previste per chi compra."
+            }
+          ]
+        },
+        "user_said": "TanStack Form, quella di oggi",
+        "decided_at": "2027-01-01T11:12:32Z"
       }
     },
     "eve_integrations": {
@@ -737,7 +773,8 @@
       "sign-in": "signing in and out, registration, passkeys, the test inbox",
       "assistant": "the chat assistant",
       "mcp": "the address other agents connect to"
-    }
+    },
+    "plan_scope": "full"
   },
   "wireframes": {
     "canvas_url": "https://claude.ai/artifact/Chtua1DCEFz8CQdwetQLqU",
