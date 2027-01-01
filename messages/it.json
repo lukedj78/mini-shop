@@ -31,6 +31,7 @@
   "Error": {
     "title": "Qualcosa non ha funzionato",
     "text": "Non è colpa tua. Riprova tra un momento.",
+    "action": "Qualcosa non ha funzionato. Controlla la connessione e riprova.",
     "digest": "Codice dell’errore: {digest}",
     "retry": "Riprova"
   },

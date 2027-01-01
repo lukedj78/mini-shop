@@ -1,8 +1,9 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useState, useTransition, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { z } from 'zod'
+import { useAction } from '@/components/shop/action'
 import { ButtonLink } from '@/components/shop/button-link'
 import { FormColumns, PlatePanel } from '@/components/shop/form-page'
 import { PageTitle } from '@/components/shop/page-body'
@@ -87,7 +88,7 @@ function PasskeyButton({ next }: { next: string }) {
   const t = useTranslations('Access')
   const router = useRouter()
   const [failed, setFailed] = useState(false)
-  const [entering, start] = useTransition()
+  const [entering, enter] = useAction()
   return (
     <div className="flex flex-col gap-item">
       {failed && (
@@ -100,7 +101,8 @@ function PasskeyButton({ next }: { next: string }) {
         className="w-full"
         pending={entering}
         onClick={() =>
-          start(async () => {
+          enter(async () => {
+            setFailed(false)
             // The browser says only that it didn't work, not whether there was no passkey or the person said no.
             const { error } = await authClient.signIn.passkey()
             if (error) return setFailed(true)

@@ -31,6 +31,7 @@
   "Error": {
     "title": "Something went wrong",
     "text": "It’s not your fault. Try again in a moment.",
+    "action": "Something went wrong. Check your connection and try again.",
     "digest": "Error code: {digest}",
     "retry": "Try again"
   },

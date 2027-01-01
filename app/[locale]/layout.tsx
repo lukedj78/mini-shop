@@ -7,6 +7,7 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import { AgentRoot } from '@/components/agent/agent-root'
+import { BrokenAction } from '@/components/shop/action'
 import { SiteFooter } from '@/components/shop/site-footer'
 import { SiteHeader } from '@/components/shop/site-header'
 import { routing } from '@/i18n/routing'
@@ -36,6 +37,7 @@ export default async function LocaleLayout({ children, params }: Params & { chil
             <SiteHeader />
             <main id="contenuto" className="flex flex-1 flex-col">
               {children}
+              <BrokenAction />
             </main>
             <SiteFooter />
           </div>

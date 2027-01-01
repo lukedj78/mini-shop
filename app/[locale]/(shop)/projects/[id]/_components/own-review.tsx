@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { z } from 'zod'
+import { useAttempt } from '@/components/shop/action'
 import { Stars } from '@/components/shop/stars'
 import { forgetUnsent, keepLeaving, keepUnsent, leaveForm, press, takePress, useUnsent } from '@/components/shop/unsent-review'
 import {
@@ -54,6 +55,7 @@ export function OwnReview({ own, ...about }: Props) {
   const t = useTranslations('Reviews')
   const [editing, setEditing] = useState(false)
   const [touched, setTouched] = useState(false)
+  const attempt = useAttempt()
   const { productId, project, account } = about
   const unsent = useUnsent(productId)
   const draft = unsent?.account === account ? unsent.draft : null
@@ -98,15 +100,17 @@ export function OwnReview({ own, ...about }: Props) {
               <AlertDialogAction
                 variant="outline"
                 data-agent-confirm={t('agentDelete', { project })}
-                onClick={async () => {
-                  setTouched(true)
-                  const result = await removeReview(productId)
-                  if (result.ok) announce(t('deleted'))
-                  else {
-                    press()
-                    keepUnsent({ productId, account, draft: null })
-                  }
-                }}
+                onClick={() =>
+                  attempt(async () => {
+                    setTouched(true)
+                    const result = await removeReview(productId)
+                    if (result.ok) announce(t('deleted'))
+                    else {
+                      press()
+                      keepUnsent({ productId, account, draft: null })
+                    }
+                  })
+                }
               >
                 {t('delete')}
               </AlertDialogAction>

@@ -71,6 +71,14 @@ export function buy(email: string, ...productIds: string[]) {
   return number
 }
 
+/** The account behind this email, as the pages know it. */
+export function accountOf(email: string) {
+  const db = new Sqlite(process.env.E2E_DATABASE_FILE, { readonly: true, timeout: 5000 })
+  const { id } = db.prepare('select id from user where email = ?').get(email) as { id: string }
+  db.close()
+  return id
+}
+
 /** What this person has published: the project and the stars. */
 export function reviewsOf(email: string) {
   const db = new Sqlite(process.env.E2E_DATABASE_FILE, { readonly: true, timeout: 5000 })
