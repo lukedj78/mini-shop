@@ -30,13 +30,14 @@ const HUNDREDS = Object.fromEntries(
 )
 const IN_WORDS = new RegExp(
   // "Cento", "duecentoventi", "two hundred and twenty". "Hai cinque minuti?" asks for a moment, not for a print.
+  // The hours only after a limit, "under twelve hours": "siete aperti ventiquattro ore?" asks for no print.
   `(?<!\\p{L}|\\b(?:hai|avete|do you have|have you got) )(?<hundred>(?:(?:(?<times>two|three|four|five|six|seven|eight|nine)|a|one) )?hundred(?: and)? ?|(?<volte>due|tre|quattro|cinque|sei|sette|otto|nove)?cent(?:o|(?=ott)) ?)?(?<word>${Object.keys(MINUTES)
     .toSorted((a, b) => b.length - a.length)
     .join('|')
-    .replaceAll('-', '[- ]')})?(?= ?min(?!\\p{L})| ?minut|(?<=(?:or[ae] e|hours? and) \\p{L}+(?:[- ]\\p{L}+)?) ?(?:$|[?!.,]))`,
+    .replaceAll('-', '[- ]')})?(?= ?mins?(?!\\p{L})| ?minut|(?<=\\b(?:di|in|entro|oltre|massimo|under|within|than|over|most) \\p{L}+(?:[- ]\\p{L}+)?) ?(?:ore|hours)(?!\\p{L})|(?<=(?:or[ae] e|hours? and) \\p{L}+(?:[- ]\\p{L}+)?) ?(?:$|[?!.,]))`,
   'gu',
 )
-/** The minutes in digits: "quaranta minuti", "forty-five minutes", "un’ora e venti". Any other number stays as it is written. */
+/** The minutes and the hours in digits: "quaranta minuti", "forty-five minutes", "un’ora e venti". Any other number stays as it is written. */
 export const minutesInDigits = (question: string) =>
   question.replace(IN_WORDS, (words, hundred?: string, times?: string, volte?: string, word?: string) => {
     if (!hundred && !word) return words
