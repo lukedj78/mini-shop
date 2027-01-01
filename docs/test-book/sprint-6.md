@@ -7,7 +7,7 @@ Scope: sprint
 
 - #307 — tutti i file comprati in una pagina
 - #308 — le domande di prova dell'assistente nel repository
-- #309 — il limite di tempo del browser nei controlli: si verifica nella CI, non sull'app
+- #309 — il limite di tempo del browser nei controlli — not tested: si verifica nella CI, non sull'app
 
 ## Cases
 
