@@ -117,8 +117,11 @@ text later changes.
 ## Proving a feature (app-verification)
 
 Before saying a feature works, prove it on the running app with this project's verification manual: `.claude/skills/verify-web/`, `.claude/skills/verify-agent/`. Follow its Launch, Doctor, Drive, Evidence and Cleanup, then report what you did and where the evidence is. A journey that cannot be driven is reported as such, with the reason, never proven through a neighbouring one. Never drive or stop an instance you did not start.
-<!-- app-verification:end -->
 
+A manual that still holds `<fill: …>` is a draft: prove the feature with the project's own browser tests or by hand, say so, and then fill the manual from what you did (`app-verification` §A manual still to fill).
+
+A bug you find, by any road, goes through the `bug-triage` skill (`triage.py file`), never opened by hand on the tracker: that is where its origin, its screenshot and its severity come from.
+<!-- app-verification:end -->
 ## Checking a page, writing its tests
 
 - Before asking for a review of a page that shows projects, look at it with the tallest drawing (Razzo da scrivania) and the longest name
