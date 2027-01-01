@@ -295,7 +295,7 @@
     }
   ],
   "meta_digest": {
-    "sha256": "b3b894f5b19126f0",
+    "sha256": "f2bbc271911ab6d4",
     "checked_phase": "scaffolded"
   },
   "inventory": {
@@ -345,9 +345,12 @@
       "073c71a3eb08": "#237",
       "9cfe99ebac93": "#265",
       "b562d5de4827": "#266",
-      "3b8aabeaf8df": "#267"
+      "3b8aabeaf8df": "#267",
+      "080d396a9dd5": "#307",
+      "c665bec574d3": "#308",
+      "647648853edb": "#309"
     },
-    "last_synced_at": "2026-12-30T23:24:36Z",
+    "last_synced_at": "2027-01-01T19:13:03Z",
     "project": {
       "repo": "lukedj78/mini-shop"
     },
@@ -367,7 +370,10 @@
       "073c71a3eb08": "76efcdf6ab9e",
       "9cfe99ebac93": "bbbee254e7cf",
       "b562d5de4827": "404922c26ab5",
-      "3b8aabeaf8df": "09c0db7b2676"
+      "3b8aabeaf8df": "09c0db7b2676",
+      "080d396a9dd5": "a9531c9c0b44",
+      "c665bec574d3": "658e92a10fd5",
+      "647648853edb": "386bb094a859"
     }
   },
   "stack_config": {
