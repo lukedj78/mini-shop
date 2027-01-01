@@ -1,5 +1,6 @@
 'use client'
 
+import { useStore } from '@tanstack/react-form'
 import { useTranslations } from 'next-intl'
 import { useState, useTransition, type ReactNode } from 'react'
 import { z } from 'zod'
@@ -39,6 +40,8 @@ function EmailStep({ next, onSent }: { next: string; onSent: (request: AccessReq
       onSent({ email: email.trim() })
     },
   })
+  // While an email leaves, the box keeps it: an answer about another one would land under the wrong address.
+  const sending = useStore(form.store, (state) => state.isSubmitting)
   return (
     <FormColumns
       form={
@@ -47,7 +50,7 @@ function EmailStep({ next, onSent }: { next: string; onSent: (request: AccessReq
           <form.AppForm>
             <form.Form className="flex flex-col gap-row">
               <form.AppField name="email">
-                {(field) => <field.TextField label={t('email')} type="email" autoComplete="email" placeholder={t('emailExample')} />}
+                {(field) => <field.TextField label={t('email')} type="email" autoComplete="email" placeholder={t('emailExample')} readOnly={sending} />}
               </form.AppField>
               <form.SubmitButton className="w-full">{t('sendCode')}</form.SubmitButton>
             </form.Form>
@@ -69,7 +72,10 @@ function EmailStep({ next, onSent }: { next: string; onSent: (request: AccessReq
           <div>
             <Button
               variant="outline"
+              pending={sending}
               onClick={() => {
+                // `pending` only shows: the button can still be pressed.
+                if (form.state.isSubmitting) return
                 form.setFieldValue('email', DEMO_EMAIL)
                 sendForm(form)
               }}
