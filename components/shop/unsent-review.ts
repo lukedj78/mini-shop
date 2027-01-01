@@ -37,7 +37,13 @@ function write(kept: Kept) {
 }
 
 export const keepUnsent = (unsent: Unsent) => write({ ...parse(read()), [unsent.productId]: unsent })
-export const forgetAllUnsent = () => write({})
+
+/** Gives back how to undo it. */
+export function forgetAllUnsent() {
+  const kept = parse(read())
+  write({})
+  return () => write(kept)
+}
 
 /** This project's is settled, sent or given up: the words about the others stay. */
 export function forgetUnsent(productId: string) {

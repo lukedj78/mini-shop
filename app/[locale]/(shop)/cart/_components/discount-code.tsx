@@ -1,15 +1,15 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useTransition } from 'react'
 import { z } from 'zod'
+import { useAction } from '@/components/shop/action'
 import { Button } from '@/components/ui/button'
 import { useShopForm } from '@/lib/forms'
 import { applyDiscount, removeDiscount } from '@/lib/server/cart'
 
 export function DiscountCode({ applied, expired }: { applied: string | null; expired: string | null }) {
   const t = useTranslations('Cart')
-  const [removing, start] = useTransition()
+  const [removing, run] = useAction()
   if (!applied) {
     return (
       <div className="flex flex-col gap-item">
@@ -26,7 +26,7 @@ export function DiscountCode({ applied, expired }: { applied: string | null; exp
         className="min-h-11"
         pending={removing}
         aria-label={t('removeCode', { code: applied })}
-        onClick={() => start(async () => void (await removeDiscount()))}
+        onClick={() => run(() => removeDiscount())}
       >
         {t('remove')}
       </Button>
