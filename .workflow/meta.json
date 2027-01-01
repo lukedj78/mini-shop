@@ -2,7 +2,7 @@
   "project_slug": "mini-shop",
   "project_name": "Mini Shop",
   "created_at": "2026-12-28T10:27:11Z",
-  "updated_at": "2026-12-31T21:46:29Z",
+  "updated_at": "2027-01-01T11:16:59Z",
   "phase": "scaffolded",
   "contract_version": 1,
   "stack": {
@@ -24,7 +24,7 @@
       "(shop)",
       "(auth)"
     ],
-    "data_residency": "none",
+    "data_residency": "eu",
     "ui_registry": {
       "namespace": "@ui-agent",
       "url": "https://ui-agent-lab.vercel.app/r/{name}.json",
@@ -282,7 +282,7 @@
     }
   ],
   "meta_digest": {
-    "sha256": "08b9bb4f482f1afa",
+    "sha256": "4a0699c483b25326",
     "checked_phase": "scaffolded"
   },
   "inventory": {
@@ -371,12 +371,35 @@
       }
     },
     "data_residency_answers": {
-      "eu_subjects": false,
+      "eu_subjects": true,
       "special_categories": [],
       "residency_obligations": false,
       "avoid_cloud_act": false,
-      "suggested": "none",
-      "decided_at": "2026-12-28T10:29:12+00:00"
+      "suggested": "eu",
+      "decided_at": "2027-01-01T11:15:13Z",
+      "asked": {
+        "eu-subjects": "Il prodotto userà dati di persone che si trovano nell'Unione europea?",
+        "categories": "È giusto l'elenco dei dati che terrà il prodotto, scritto qui sopra? (Sì, secondo me: contatti; uso del negozio. No, secondo me: tutte le altre, una per una)",
+        "residency-obligations": "Un cliente, un contratto o il settore vi obbliga a tenere i dati in un certo posto?",
+        "avoid-cloud-act": "Va evitato che le autorità americane possano chiedere i dati al fornitore?"
+      },
+      "user_said": {
+        "eu-subjects": "Sì",
+        "categories": "Sì, è giusto così",
+        "residency-obligations": "No",
+        "avoid-cloud-act": "No, basta che stiano in Europa"
+      },
+      "not_present": [
+        "location",
+        "financial",
+        "tax",
+        "identity-documents",
+        "health",
+        "biometric",
+        "minors",
+        "criminal",
+        "special-category-other"
+      ]
     },
     "ui_decision": {
       "ui": "ui-sdk",
@@ -455,11 +478,299 @@
           "agent": "eve"
         },
         "decided_at": "2026-12-30T21:22:25Z"
+      },
+      "minimum-age": {
+        "answer": "none",
+        "asked": {
+          "question": "Scegli da che età ci si può registrare nel negozio",
+          "options": [
+            {
+              "key": "none",
+              "label": "Nessun limite, com'è oggi: non cambia niente, il negozio è dimostrativo e accetta solo indirizzi inventati. Da rivedere prima di andare online"
+            },
+            {
+              "key": "number",
+              "label": "Metti un'età minima: mi scrivi quale età, diventa una modifica alla pagina di registrazione"
+            },
+            {
+              "key": "open",
+              "label": "Lo decido più avanti: resta segnato come aperto, da chiarire con chi conosce la legge prima di andare online"
+            }
+          ]
+        },
+        "user_said": "Nessun limite, com'è oggi",
+        "decided_at": "2026-12-31T22:35:38Z"
+      },
+      "services": {
+        "answer": "tutto in locale, dati inventati, pagamenti finti, nessuna pubblicazione online",
+        "asked": {
+          "question": "Vanno bene le scelte di base elencate nel messaggio qui sopra? Servizi: tutto in locale, con dati inventati, pagamenti finti e nessuna pubblicazione online.",
+          "options": [
+            {
+              "key": "yes",
+              "label": "Sì, vanno bene tutte: le registro come decise da te e non te le chiedo più"
+            },
+            {
+              "key": "change",
+              "label": "No, qualcosa cambia: mi scrivi quale voce cambia, registro le altre e ti propongo come cambiare quella"
+            }
+          ]
+        },
+        "user_said": "Sì, vanno bene tutte",
+        "given": {
+          "agent": "eve"
+        },
+        "decided_at": "2026-12-31T22:36:03Z"
+      },
+      "scope-rule": {
+        "answer": "le idee nuove le decide chi mantiene il progetto",
+        "asked": {
+          "question": "Vanno bene le scelte di base elencate nel messaggio qui sopra? Il tuo sì serve per: idee nuove, pubblicazioni, modifiche ai controlli e, finché la porta è in prova, le unioni.",
+          "options": [
+            {
+              "key": "yes",
+              "label": "Sì, vanno bene tutte: le registro come decise da te e non te le chiedo più"
+            },
+            {
+              "key": "change",
+              "label": "No, qualcosa cambia: mi scrivi quale voce cambia, registro le altre e ti propongo come cambiare quella"
+            }
+          ]
+        },
+        "user_said": "Sì, vanno bene tutte",
+        "decided_at": "2026-12-31T22:36:03Z"
+      },
+      "stages": {
+        "answer": "idee nuove, pubblicazioni, modifiche ai controlli e, finché la porta è in prova, le unioni",
+        "asked": {
+          "question": "Vanno bene le scelte di base elencate nel messaggio qui sopra? Il tuo sì serve per: idee nuove, pubblicazioni, modifiche ai controlli e, finché la porta è in prova, le unioni.",
+          "options": [
+            {
+              "key": "yes",
+              "label": "Sì, vanno bene tutte: le registro come decise da te e non te le chiedo più"
+            },
+            {
+              "key": "change",
+              "label": "No, qualcosa cambia: mi scrivi quale voce cambia, registro le altre e ti propongo come cambiare quella"
+            }
+          ]
+        },
+        "user_said": "Sì, vanno bene tutte",
+        "decided_at": "2026-12-31T22:36:03Z"
+      },
+      "velocity": {
+        "answer": "nessun tetto di punti per sprint",
+        "asked": {
+          "question": "Vanno bene le scelte di base elencate nel messaggio qui sopra? Lavoro: issue su GitHub, senza un tetto di punti per sprint.",
+          "options": [
+            {
+              "key": "yes",
+              "label": "Sì, vanno bene tutte: le registro come decise da te e non te le chiedo più"
+            },
+            {
+              "key": "change",
+              "label": "No, qualcosa cambia: mi scrivi quale voce cambia, registro le altre e ti propongo come cambiare quella"
+            }
+          ]
+        },
+        "user_said": "Sì, vanno bene tutte",
+        "decided_at": "2026-12-31T22:36:03Z"
+      },
+      "other: scelte di base": {
+        "answer": "confermate com'erano: sito web con l'assistente nella stessa app; codice via email o passkey, senza password; issue su GitHub; piano di tutto il progetto; niente gestione dei contenuti né statistiche d'uso",
+        "asked": {
+          "question": "Vanno bene le scelte di base elencate nel messaggio qui sopra? Prodotto: un sito web, con l'assistente dentro la stessa app. Accesso: codice via email o passkey, senza password. Lavoro: issue su GitHub, senza un tetto di punti per sprint. Il piano copre tutto il progetto. Fuori dal progetto: gestione dei contenuti e statistiche d'uso.",
+          "options": [
+            {
+              "key": "yes",
+              "label": "Sì, vanno bene tutte: le registro come decise da te e non te le chiedo più"
+            },
+            {
+              "key": "change",
+              "label": "No, qualcosa cambia: mi scrivi quale voce cambia, registro le altre e ti propongo come cambiare quella"
+            }
+          ]
+        },
+        "user_said": "Sì, vanno bene tutte",
+        "decided_at": "2026-12-31T22:36:03Z"
+      },
+      "app": {
+        "answer": "web",
+        "kept": {
+          "line": "Prodotto: un sito web, con l'assistente dentro la stessa app.",
+          "from": "other: scelte di base"
+        },
+        "user_said": "Sì, vanno bene tutte",
+        "decided_at": "2026-12-31T22:36:03Z"
+      },
+      "agent": {
+        "answer": "eve",
+        "kept": {
+          "line": "Prodotto: un sito web, con l'assistente dentro la stessa app.",
+          "from": "other: scelte di base"
+        },
+        "user_said": "Sì, vanno bene tutte",
+        "decided_at": "2026-12-31T22:36:03Z"
+      },
+      "shape": {
+        "answer": "single-app",
+        "kept": {
+          "line": "Prodotto: un sito web, con l'assistente dentro la stessa app.",
+          "from": "other: scelte di base"
+        },
+        "user_said": "Sì, vanno bene tutte",
+        "given": {
+          "app": "web"
+        },
+        "decided_at": "2026-12-31T22:36:03Z"
+      },
+      "tracker": {
+        "answer": "github",
+        "kept": {
+          "line": "Lavoro: issue su GitHub, senza un tetto di punti per sprint.",
+          "from": "other: scelte di base"
+        },
+        "user_said": "Sì, vanno bene tutte",
+        "decided_at": "2026-12-31T22:36:03Z"
+      },
+      "access": {
+        "answer": "email-code, passkey",
+        "kept": {
+          "line": "Accesso: codice via email o passkey, senza password.",
+          "from": "other: scelte di base"
+        },
+        "user_said": "Sì, vanno bene tutte",
+        "given": {
+          "app": "web"
+        },
+        "decided_at": "2026-12-31T22:36:03Z"
+      },
+      "cms": {
+        "answer": "none",
+        "kept": {
+          "line": "Fuori dal progetto: gestione dei contenuti e statistiche d'uso.",
+          "from": "other: scelte di base"
+        },
+        "user_said": "Sì, vanno bene tutte",
+        "given": {
+          "app": "web"
+        },
+        "decided_at": "2026-12-31T22:36:03Z"
+      },
+      "measurement": {
+        "answer": "no",
+        "kept": {
+          "line": "Fuori dal progetto: gestione dei contenuti e statistiche d'uso.",
+          "from": "other: scelte di base"
+        },
+        "user_said": "Sì, vanno bene tutte",
+        "decided_at": "2026-12-31T22:36:03Z"
+      },
+      "plan-scope": {
+        "answer": "full",
+        "asked": {
+          "question": "Il piano degli sprint deve coprire tutto il progetto o solo la prima versione?",
+          "options": [
+            {
+              "key": "full",
+              "label": "Tutto il progetto: Il piano comprende anche le funzioni già decise per dopo. Le idee nuove continuano ad aspettare te."
+            },
+            {
+              "key": "first_version",
+              "label": "Solo la prima versione: Resta com'è registrato oggi. Le funzioni successive si aggiungono sprint per sprint."
+            }
+          ]
+        },
+        "user_said": "Tutto il progetto",
+        "decided_at": "2027-01-01T11:12:26Z"
+      },
+      "forms": {
+        "answer": "tanstack-form",
+        "asked": {
+          "question": "Quale libreria usiamo per i moduli da compilare?",
+          "options": [
+            {
+              "key": "tanstack-form",
+              "label": "TanStack Form, quella di oggi: Non cambia niente nel codice: registro solo la scelta."
+            },
+            {
+              "key": "react-hook-form",
+              "label": "React Hook Form: Vanno riscritti e riprovati tutti i moduli del negozio, senza differenze previste per chi compra."
+            }
+          ]
+        },
+        "user_said": "TanStack Form, quella di oggi",
+        "decided_at": "2027-01-01T11:12:32Z"
+      },
+      "residency": {
+        "answer": "eu",
+        "decided_at": "2027-01-01T11:15:13Z",
+        "asked": {
+          "question": "Il prodotto userà dati di persone che si trovano nell'Unione europea? / È giusto l'elenco dei dati che terrà il prodotto, scritto qui sopra? (Sì, secondo me: contatti; uso del negozio. No, secondo me: tutte le altre, una per una) / Un cliente, un contratto o il settore vi obbliga a tenere i dati in un certo posto? / Va evitato che le autorità americane possano chiedere i dati al fornitore?",
+          "options": []
+        },
+        "user_said": "Sì / Sì, è giusto così / No / No, basta che stiano in Europa"
       }
+    },
+    "eve_integrations": {
+      "asked": {
+        "question": "Scegli se aggiungere un'integrazione pronta all'assistente del negozio",
+        "options": [
+          {
+            "key": "none",
+            "label": "Nessuna, per ora: non cambia niente, riapriamo la lista quando userà un modello vero o il negozio andrà online"
+          },
+          {
+            "key": "jaeger",
+            "label": "Vedere i passi delle risposte: aggiungo Jaeger, in locale. Langfuse e Sentry fanno lo stesso online, ma le domande escono dal negozio"
+          },
+          {
+            "key": "file",
+            "label": "Ricordare chi torna (File memory): è una funzione nuova che conserva dati di una persona, la metto prima tra le idee da valutare"
+          },
+          {
+            "key": "self-improvement",
+            "label": "Correggersi da solo (Self-Improvement): richiede un progetto pubblicato su Vercel e un uso vero, che oggi non ci sono"
+          }
+        ]
+      },
+      "list": "docs/eve-integrations.md",
+      "chosen": [],
+      "user_said": "Nessuna, per ora",
+      "decided_at": "2026-12-31T22:35:27Z"
+    },
+    "choices_confirmed": {
+      "user_said": "Sì, confermo tutto",
+      "digest": "feab0f3ddd271131",
+      "seen": {
+        "agent-authority": "fd8e3506fdfe35b3",
+        "minimum-age": "b226a7ce558a4132",
+        "services": "2256477af5219e33",
+        "scope-rule": "9fc0ad2f38274a85",
+        "stages": "0041113e39f0fa6e",
+        "velocity": "25d2366bbd4894e8",
+        "other: scelte di base": "8262457ba87c2699",
+        "app": "e30572711b7a9e55",
+        "agent": "fd5e540e90e6d1d5",
+        "shape": "79953e684b4f9003",
+        "tracker": "7a5f1af3191fd11f",
+        "access": "c30d060cafb0393f",
+        "cms": "5962b7e220406496",
+        "measurement": "c71ac588a16b871e",
+        "plan-scope": "8f950229e192cf50",
+        "forms": "6e20edd15bd22c25",
+        "residency": "496312e6aeade4dd",
+        "git": "2cf8ccfdf0e2e8e3",
+        "ui": "07946854e1fe4696"
+      },
+      "at": "2027-01-01T11:16:59Z"
     }
   },
   "compliance": {
-    "data_categories": [],
+    "data_categories": [
+      "contact",
+      "usage"
+    ],
     "scan": {
       "ran_at": "2026-12-28T12:26:00Z",
       "outcome": "Not applicable now: invented data, localhost only, never deployed, no language model. Before any publication run the full compliance-audit."
@@ -523,7 +834,8 @@
       "sign-in": "signing in and out, registration, passkeys, the test inbox",
       "assistant": "the chat assistant",
       "mcp": "the address other agents connect to"
-    }
+    },
+    "plan_scope": "full"
   },
   "wireframes": {
     "canvas_url": "https://claude.ai/artifact/Chtua1DCEFz8CQdwetQLqU",
