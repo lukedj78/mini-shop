@@ -37,7 +37,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/registry_intake.py\"; [ -f \"$f\" ] || { [ -f \"$CLAUDE_PROJECT_DIR/registry-lock.json\" ] && { echo \"registry intake: .claude/hooks/registry_intake.py is MISSING from a project that has registry-lock.json. Something removed the gate. Restore it with git, or run setup.\" >&2; exit 2; }; echo \"registry intake: .claude/hooks/registry_intake.py not found under $CLAUDE_PROJECT_DIR, which is not an intake project \u2014 the gate is NOT running. Open the session on the project folder.\" >&2; exit 1; }; python3 \"$f\" hook"
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/registry_intake.py\"; [ -f \"$f\" ] || { { [ -f \"$CLAUDE_PROJECT_DIR/registry-lock.json\" ] || grep -qs registry_intake \"$CLAUDE_PROJECT_DIR/.claude/settings.json\"; } && { echo \"registry intake: .claude/hooks/registry_intake.py is MISSING from a project that has registry-lock.json or wires this hook. Something removed the gate. Restore it with git, or run setup.\" >&2; exit 2; }; echo \"registry intake: .claude/hooks/registry_intake.py not found under $CLAUDE_PROJECT_DIR, which is not an intake project \u2014 the gate is NOT running. Open the session on the project folder.\" >&2; exit 1; }; python3 \"$f\" hook"
           }
         ]
       }
@@ -58,7 +58,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/registry_intake.py\"; [ -f \"$f\" ] || { [ -f \"$CLAUDE_PROJECT_DIR/registry-lock.json\" ] && { echo \"registry intake: .claude/hooks/registry_intake.py is MISSING from a project that has registry-lock.json. Something removed the gate. Restore it with git, or run setup.\" >&2; exit 2; }; echo \"registry intake: .claude/hooks/registry_intake.py not found under $CLAUDE_PROJECT_DIR, which is not an intake project \u2014 the gate is NOT running. Open the session on the project folder.\" >&2; exit 1; }; python3 \"$f\" hook-post"
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/registry_intake.py\"; [ -f \"$f\" ] || { { [ -f \"$CLAUDE_PROJECT_DIR/registry-lock.json\" ] || grep -qs registry_intake \"$CLAUDE_PROJECT_DIR/.claude/settings.json\"; } && { echo \"registry intake: .claude/hooks/registry_intake.py is MISSING from a project that has registry-lock.json or wires this hook. Something removed the gate. Restore it with git, or run setup.\" >&2; exit 2; }; echo \"registry intake: .claude/hooks/registry_intake.py not found under $CLAUDE_PROJECT_DIR, which is not an intake project \u2014 the gate is NOT running. Open the session on the project folder.\" >&2; exit 1; }; python3 \"$f\" hook-post"
           }
         ]
       }
