@@ -1,7 +1,8 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
+import { useAction } from '@/components/shop/action'
 import { ButtonLink } from '@/components/shop/button-link'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -12,7 +13,7 @@ export function CreatePasskey({ next }: { next: string }) {
   const t = useTranslations('Passkey')
   const router = useRouter()
   const [failed, setFailed] = useState(false)
-  const [creating, start] = useTransition()
+  const [creating, create] = useAction()
   return (
     <div className="flex max-w-120 flex-col gap-row">
       {failed && (
@@ -27,7 +28,8 @@ export function CreatePasskey({ next }: { next: string }) {
         className="w-full"
         pending={creating}
         onClick={() =>
-          start(async () => {
+          create(async () => {
+            setFailed(false)
             const { error } = await authClient.passkey.addPasskey()
             if (error) return setFailed(true)
             router.replace(next)

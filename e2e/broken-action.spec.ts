@@ -124,3 +124,19 @@ test('a review that could not be deleted stays, and signing out without a networ
   await expect(page.getByRole('link', { name: 'Entra' })).toBeVisible()
   expect(await unsent()).toBeNull()
 })
+
+test('a passkey, to sign in or a new one, says so too and the page stays', async ({ page }) => {
+  for (const [address, name] of [
+    ['/login', 'Entra con una passkey'],
+    ['/passkey', 'Crea una passkey'],
+  ] as const) {
+    if (address === '/passkey') await register(page)
+    await page.goto(address)
+    const button = page.getByRole('button', { name })
+    await page.context().setOffline(true)
+    await button.click()
+    await expect(notice(page)).toBeVisible()
+    await expect(button).toBeVisible()
+    await page.context().setOffline(false)
+  }
+})
