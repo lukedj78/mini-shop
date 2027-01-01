@@ -193,6 +193,16 @@ Gli agenti sono tre, con permessi diversi:
   - Acceptance: il pulsante c'è da due preferiti in su. Quando sono già tutti nel carrello, al suo posto una frase lo dice, con il collegamento al carrello. (Scelto dagli agenti.)
   - Acceptance: funziona senza account. I preferiti restano segnati e il codice sconto nel carrello resta. (Scelto dagli agenti.)
 
+- **US-25.** Come cliente, voglio vedere in una pagina tutti i file che ho comprato, così li scarico senza ricordarmi in quale ordine stavano. Prevista per la 1.7.0. (Le tre idee dello sprint 6 le ha approvate chi mantiene il progetto il 1 gennaio 2027; dove è scritto «scelto dagli agenti», no.)
+  - Acceptance: «I miei file» mostra ogni progetto comprato una volta sola, anche se sta in più ordini, dal comprato più di recente. (L'ordine: scelto dagli agenti.)
+  - Acceptance: di ogni progetto si leggono il nome e il totale delle copie comprate in tutti gli ordini, e «Scarica» dà il file.
+  - Acceptance: se il progetto sta in più ordini, «Scarica» dà il file dell'ordine più recente, e accanto ci sono i collegamenti agli altri ordini. Il file resta quello di oggi, con il suo ordine e le copie di quell'ordine. (Scelto dagli agenti.)
+  - Acceptance: ci sono anche i progetti non più in vendita.
+  - Acceptance: si vede solo quello che ha comprato chi è entrato. Chi non è entrato passa dall'accesso e torna qui.
+  - Acceptance: senza acquisti un messaggio lo dice, con il collegamento al catalogo. (Scelto dagli agenti.)
+  - Acceptance: si apre da «I miei ordini»; il dettaglio dell'ordine non cambia. (Scelto dagli agenti.)
+  - Acceptance: il disegno della pagina, su computer e telefono, lo approva chi mantiene il progetto prima del codice.
+
 ## Non-goals
 
 - Pagamenti veri, dati di carte vere, email, resi.
@@ -249,3 +259,6 @@ Gli agenti sono tre, con permessi diversi:
 | 2026-12-30 | Dire che un progetto è già stato comprato (#249) | add | Approvata tra le idee dopo lo Sprint 4: si torna spesso sulle pagine dei progetti e niente avvisa. Si può ricomprare lo stesso. Non contraddice i Non-goals e non sposta altro lavoro | chi mantiene il progetto |
 | 2026-12-30 | Un'alternativa che costa meno, chiesta all'assistente (#249) | add | Approvata tra le idee dopo lo Sprint 4: oggi l'assistente ignora la richiesta e propone per primo un progetto che costa di più. Può solo leggere, come prima | chi mantiene il progetto |
 | 2026-12-30 | Tutti i preferiti nel carrello (#249) | add | Approvata tra le idee dopo lo Sprint 4: il carrello sa già aggiungere più progetti insieme. Quelli già nel carrello non si aggiungono di nuovo | chi mantiene il progetto |
+| 2027-01-01 | Tutti i file comprati in una pagina (#298) | add | Approvata tra le idee dopo lo Sprint 5: oggi i file si scaricano aprendo un ordine alla volta. Non contraddice i Non-goals e non sposta altro lavoro | chi mantiene il progetto |
+| 2027-01-01 | Domande di prova dell'assistente nel repository (#298) | add | Approvata tra le idee dopo lo Sprint 5: viene dalla retrospettiva, l'elenco sta solo sulla macchina di un agente. Nel negozio non cambia niente | chi mantiene il progetto |
+| 2027-01-01 | Limite di tempo allo scaricamento del browser nella CI (#298) | add | Approvata tra le idee dopo lo Sprint 5: viene dalla retrospettiva dello Sprint 4, nella #240 il controllo è rimasto fermo 15 minuti | chi mantiene il progetto |
