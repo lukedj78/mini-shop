@@ -1,7 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useTransition } from 'react'
+import { useAction } from '@/components/shop/action'
 import { Button } from '@/components/ui/button'
 import { announce } from '@/lib/a11y/announcer'
 import { addFavourites } from '@/lib/server/cart'
@@ -12,7 +12,7 @@ export function AddAll({ projects }: { projects: { id: string; name: string }[] 
   const t = useTranslations('Favourites')
   const tCatalogue = useTranslations('Catalogue')
   const goneNotice = useGoneNotice()
-  const [adding, start] = useTransition()
+  const [adding, run] = useAction()
   const addAll = async () => {
     goneNotice.clear()
     const answer = await addFavourites(projects)
@@ -22,7 +22,7 @@ export function AddAll({ projects }: { projects: { id: string; name: string }[] 
     if (gone.length > 0) announce(gone.map((name) => tCatalogue('gone', { name })).join(' '))
   }
   return (
-    <Button variant="outline" pending={adding} onClick={() => start(addAll)}>
+    <Button variant="outline" pending={adding} onClick={() => run(addAll)}>
       {t('addAll')}
     </Button>
   )

@@ -1,7 +1,8 @@
 'use client'
 
 import { useFormatter, useTranslations } from 'next-intl'
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
+import { useAction } from '@/components/shop/action'
 import { Thumbnail } from '@/components/shop/thumbnail'
 import { Button } from '@/components/ui/button'
 import { Field, FieldLabel } from '@/components/ui/field'
@@ -12,8 +13,8 @@ import type { CartLine } from '@/lib/shop/cart'
 export function CartLineRow({ line }: { line: CartLine }) {
   const t = useTranslations('Cart')
   const format = useFormatter()
-  const [removing, startRemoving] = useTransition()
-  const [saving, startSaving] = useTransition()
+  const [removing, runRemoving] = useAction()
+  const [saving, runSaving] = useAction()
   // What is being typed. An empty field is allowed while typing and goes back to the saved number on leaving it.
   const [typed, setTyped] = useState<number | null>(line.copies)
   // The last number sent. While it is on its way the page may still say an older one, which must not come back.
@@ -30,7 +31,14 @@ export function CartLineRow({ line }: { line: CartLine }) {
     if (copies === null) return setTyped(sent)
     if (copies === sent) return
     setSent(copies)
-    startSaving(async () => void (await changeCopies(productId, copies)))
+    runSaving(
+      () => changeCopies(productId, copies),
+      // The cart still holds the number the page says.
+      () => {
+        setSent(line.copies)
+        setTyped(line.copies)
+      },
+    )
   }
 
   return (
@@ -68,7 +76,7 @@ export function CartLineRow({ line }: { line: CartLine }) {
           className="min-h-11"
           pending={removing}
           aria-label={t('removeNamed', { name })}
-          onClick={() => startRemoving(async () => void (await removeProduct(productId)))}
+          onClick={() => runRemoving(() => removeProduct(productId))}
         >
           {t('remove')}
         </Button>

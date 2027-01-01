@@ -1,7 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useTransition } from 'react'
+import { useAction } from '@/components/shop/action'
 import { Button } from '@/components/ui/button'
 import { announce } from '@/lib/a11y/announcer'
 import { buyOrderAgain } from '@/lib/server/cart'
@@ -9,7 +9,7 @@ import { buyOrderAgain } from '@/lib/server/cart'
 /** Puts the order in the cart again. The cart opens and says what was added. */
 export function BuyAgain({ number }: { number: number }) {
   const t = useTranslations('Orders')
-  const [adding, start] = useTransition()
+  const [adding, run] = useAction()
   return (
     <div className="flex flex-col gap-tight">
       <Button
@@ -17,7 +17,7 @@ export function BuyAgain({ number }: { number: number }) {
         className="w-full"
         pending={adding}
         onClick={() =>
-          start(async () => {
+          run(async () => {
             const refusal = await buyOrderAgain(number)
             // The refreshed page has no button any more, but the sentence that explains it.
             if (refusal?.reason === 'gone') announce(t('againNone'))

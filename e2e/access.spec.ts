@@ -14,6 +14,37 @@ async function addAuthenticator(context: BrowserContext, page: Page) {
   })
 }
 
+test('while an email is leaving, nothing else changes the address its answer is about', async ({ page }) => {
+  await page.goto('/login')
+  const sent: string[] = []
+  let answer = () => {}
+  const held = new Promise<void>((resolve) => (answer = resolve))
+  await page.route('**/login*', async (route) => {
+    if (route.request().method() === 'POST') {
+      sent.push(route.request().postData() ?? '')
+      await held
+    }
+    await route.continue()
+  })
+  const email = page.getByLabel('Email')
+  const demo = page.getByRole('button', { name: 'Usa questo' })
+  await email.fill('nessuno@example.com')
+  await page.getByRole('button', { name: 'Ricevi un codice' }).click()
+  await expect.poll(() => sent.length).toBe(1)
+  // Pressed as a person would: a button that waits keeps its place and does nothing.
+  await demo.click({ force: true })
+  await email.press('End')
+  await email.pressSequentially('x')
+  await expect(email).toHaveValue('nessuno@example.com')
+  answer()
+  await expect(page.locator('[data-slot="field-error"]', { hasText: 'Non c’è un account con questa email.' })).toBeVisible()
+  await expect(email).toHaveValue('nessuno@example.com')
+  expect(sent).toHaveLength(1)
+  // The answer arrived: now it goes.
+  await demo.click()
+  await expect(page.getByRole('heading', { name: 'Scrivi il codice' })).toBeVisible()
+})
+
 test('signs in with the demo account and a code, keeps the cart, and leaves it empty when signing out', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Aggiungi Trottola' }).click()

@@ -1,7 +1,8 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useState, useTransition, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
+import { useAction } from '@/components/shop/action'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { announce } from '@/lib/a11y/announcer'
@@ -14,7 +15,7 @@ import { useGoneNotice } from './gone-notice'
  */
 export function AddButton({ productId, name, price }: { productId: string; name: string; price: ReactNode }) {
   const t = useTranslations('Catalogue')
-  const [adding, start] = useTransition()
+  const [adding, run] = useAction()
   const [full, setFull] = useState(false)
   const goneNotice = useGoneNotice()
   return (
@@ -28,7 +29,7 @@ export function AddButton({ productId, name, price }: { productId: string; name:
           aria-label={t('addNamed', { name })}
           onClick={() => {
             goneNotice.clear()
-            start(async () => {
+            run(async () => {
               const result = await addProduct(productId)
               setFull(!result.ok && result.reason === 'full')
               if (!result.ok && result.reason === 'unknown') goneNotice.add(name)
