@@ -22,9 +22,15 @@ const TENS = Object.fromEntries([
 ]) as Record<string, number>
 /** Not one or two: "hai due minuti?" and "wait one minute" are no print time. */
 const MINUTES: Record<string, number> = { ...Object.fromEntries(Object.entries(COUNTS).filter(([, count]) => count > 2)), ...TENS }
+const HUNDREDS = Object.fromEntries(
+  [['due', 'two'], ['tre', 'three'], ['quattro', 'four'], ['cinque', 'five'], ['sei', 'six'], ['sette', 'seven'], ['otto', 'eight'], ['nove', 'nine']].flatMap(([it, en], index) => [
+    [it, (index + 2) * 100],
+    [en, (index + 2) * 100],
+  ]),
+)
 const IN_WORDS = new RegExp(
-  // "Cento", "centoventi", "a hundred and twenty". What comes after another hundred, "two hundred and twenty", is left alone.
-  `(?<!\\p{L}|\\bhundred |\\bhundred and |\\bcento )(?<hundred>(?<!\\b(?:two|three|four|five|six|seven|eight|nine) )(?:(?:a |one )?hundred(?: and)?|cent(?:o|(?=ott))) ?)?(?<word>${Object.keys(MINUTES)
+  // "Cento", "duecentoventi", "two hundred and twenty". "Hai cinque minuti?" asks for a moment, not for a print.
+  `(?<!\\p{L}|\\b(?:hai|avete|do you have|have you got) )(?<hundred>(?:(?:(?<times>two|three|four|five|six|seven|eight|nine)|a|one) )?hundred(?: and)? ?|(?<volte>due|tre|quattro|cinque|sei|sette|otto|nove)?cent(?:o|(?=ott)) ?)?(?<word>${Object.keys(MINUTES)
     .toSorted((a, b) => b.length - a.length)
     .join('|')
     .replaceAll('-', '[- ]')})?(?= ?min(?!\\p{L})| ?minut|(?<=(?:or[ae] e|hours? and) \\p{L}+(?:[- ]\\p{L}+)?) ?(?:$|[?!.,]))`,
@@ -32,9 +38,10 @@ const IN_WORDS = new RegExp(
 )
 /** The minutes in digits: "quaranta minuti", "forty-five minutes", "un’ora e venti". Any other number stays as it is written. */
 export const minutesInDigits = (question: string) =>
-  question.replace(IN_WORDS, (words, hundred?: string, word?: string) => {
+  question.replace(IN_WORDS, (words, hundred?: string, times?: string, volte?: string, word?: string) => {
     if (!hundred && !word) return words
-    return `${(hundred ? 100 : 0) + (word ? (MINUTES[word.replace(' ', '-')] ?? 0) : 0)}${!word && hundred?.endsWith(' ') ? ' ' : ''}`
+    const hundreds = hundred ? (HUNDREDS[times ?? volte ?? ''] ?? 100) : 0
+    return `${hundreds + (word ? (MINUTES[word.replace(' ', '-')] ?? 0) : 0)}${!word && hundred?.endsWith(' ') ? ' ' : ''}`
   })
 
 /** The same without "un" and "one", which are articles as well. */

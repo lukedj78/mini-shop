@@ -1246,6 +1246,9 @@ describe('the assistant’s program', () => {
       ['Il vaso comprato ieri è rotto, posso contattare qualcuno?', 'it'],
       ['Il vaso comprato ieri è arrivato rotto, non riesco a parlare con nessuno', 'it'],
       ['Mostrami gli ordini degli altri anni', 'it'],
+      ['Gli ordini quanto fanno in totale?', 'it'],
+      ['Gli ordini che fine hanno fatto?', 'it'],
+      ['Quali ordini fanno scattare lo sconto?', 'it'],
       ['Quali ordini mi hanno fatto avere lo sconto?', 'it'],
       ['Il vaso comprato ieri è arrivato rotto, posso parlare con qualcuno di voi?', 'it'],
       ['Il vaso comprato ieri è arrivato rotto, posso parlare con qualcuno che possa aiutarmi?', 'it'],
@@ -1267,6 +1270,8 @@ describe('the assistant’s program', () => {
     it.each([
       // #301
       ['Quali acquisti hanno fatto gli altri con il vaso?', 'it', 'Che cosa hanno comprato gli altri'],
+      ['Che acquisti fanno di solito gli altri insieme al vaso?', 'it', 'Che cosa hanno comprato gli altri'],
+      ['Gli altri quali acquisti hanno fatto con il vaso?', 'it', 'Che cosa hanno comprato gli altri'],
       ['Che acquisti fanno gli altri insieme al vaso?', 'it', 'Che cosa hanno comprato gli altri'],
       ['Gli acquisti degli altri clienti con il vaso?', 'it', 'Che cosa hanno comprato gli altri'],
       ['Quali ordini hanno fatto gli altri con il vaso?', 'it', 'Che cosa hanno comprato gli altri'],
@@ -1289,10 +1294,12 @@ describe('the assistant’s program', () => {
       ['Simile al vaso in trentatré minuti', 'it', 33],
       ['Simile al vaso in cento minuti', 'it', 100],
       ['Simile al vaso in centoventi minuti', 'it', 120],
+      ['Simile al vaso in meno di duecento minuti', 'it', 200],
+      ['Simile al vaso in duecentoventi minuti', 'it', 220],
       ['Simile al vaso in centottanta minuti', 'it', 180],
       ['Similar to the vase in under one hundred and twenty minutes', 'en', 120],
       ['Similar to the vase in under a hundred minutes', 'en', 100],
-      ['Similar to the vase in under two hundred and twenty minutes', 'en', undefined],
+      ['Similar to the vase in under two hundred and twenty minutes', 'en', 220],
       ['Simile al vaso in un’ora e venti minuti', 'it', 80],
       ['Simile al vaso in due ore e quaranta', 'it', 160],
     ])('looks for what is similar for «%s»', (question, locale, maxPrintMinutes) => {
@@ -1307,6 +1314,7 @@ describe('the assistant’s program', () => {
     )
 
     it('leaves the other numbers and questions as they were', () => {
+      expect(ask('Hai cinque minuti?', 'it').toolCalls).toBeUndefined()
       expect(ask('Ingranaggio a sedici denti', 'it', projects('it')).text).toContain('Ingranaggio a sedici denti costa')
       expect(ask('Hai due minuti?').text).toContain('Che cosa cerchi?')
       expect(ask('Do others like the vase?', 'en').toolCalls?.[0]?.input).not.toHaveProperty('likeId')

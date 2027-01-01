@@ -339,7 +339,8 @@ const OTHERS =
 /** The purchases or the orders of others, said with the noun: "quali acquisti hanno fatto gli altri?", "what orders do people place?". */
 const THEIR_PURCHASES = new RegExp(
   [
-    `(?<!\\p{L})(acquist[oi]|ordin[ei])(?= (che )?((?!(mi|ci|vi) )\\p{L}+ )?(hanno( \\p{L}+)? (fatto|effettuato)(?! \\p{L}+re\\b)|fanno(?! parte))\\b| (che )?fa (la gente|chi)\\b| (fatti )?(della gente|delle (altre )?persone|dei clienti|dalla gente|dalle (altre )?persone|dai clienti)(?!\\p{L})| (fatti )?(degli |di |d['’]|dagli |da )altri( client\\p{L}+| utent\\p{L}+)?(?= (con|insieme|per|che|su|sul|sulla)\\b|[?!.,;]|$))`,
+    `(?<!\\p{L})(acquist[oi]|ordin[ei])(?= (che )?(hanno (\\p{L}+ )?(fatto|effettuato)|fanno|ha fatto|fa)( (di solito|di norma|in genere|normalmente|spesso|anche|poi|già))? ((gli )?altri( client\\p{L}+| utent\\p{L}+)?|(le )?altre persone|la gente|le persone|(i )?clienti|tutti)(?!\\p{L})| (che )?fa chi\\b| (che )?((gli )?altri( client\\p{L}+| utent\\p{L}+)?|(le )?altre persone|la gente|le persone|(i )?clienti|tutti) (hanno|fanno|ha|fa)\\b| (fatti )?(della gente|delle (altre )?persone|dei clienti|dalla gente|dalle (altre )?persone|dai clienti)(?!\\p{L})| (fatti )?(degli |di |d['’]|dagli |da )altri( client\\p{L}+| utent\\p{L}+)?(?= (con|insieme|per|che|su|sul|sulla)\\b|[?!.,;]|$))`,
+    '(?<=\\b(gli altri|la gente|le altre persone|gli altri clienti|i clienti) (quali |che |quanti )?)(acquist[oi]|ordin[ei])(?= (ha|hanno|fa|fanno)\\b)',
     "\\b(purchases|orders)(?= (that )?((did|do|does|have|has) )?(the )?(others|(other )?(people|customers|buyers)|everyone|everybody|(any|some)(one|body) else)\\b| (made |placed )?(by|of) (the )?(others|(other )?(people|customers|buyers))\\b)",
   ].join('|'),
   'u',
