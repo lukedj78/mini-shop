@@ -14,6 +14,9 @@ function setBroken(value: boolean) {
   for (const listener of listeners) listener()
 }
 
+/** For who asks in another way, as a form does: what broke before is no longer the last word. */
+export const forgetBroken = () => setBroken(false)
+
 const subscribe = (listener: () => void) => {
   listeners.add(listener)
   return () => void listeners.delete(listener)

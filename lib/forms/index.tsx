@@ -5,6 +5,7 @@ import { unstable_rethrow } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, type ComponentProps, type ReactNode } from 'react'
 import type { z } from 'zod'
+import { forgetBroken } from '@/components/shop/action'
 import { Alert, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
@@ -93,6 +94,7 @@ const SAME_PRESS = 1000
 export function sendForm(form: unknown) {
   const { store, state, setFieldMeta, handleSubmit } = form as Sendable
   if (state.isSubmitting || (state.isPristine && performance.now() - (emptiedAt.get(store) ?? -Infinity) < SAME_PRESS)) return
+  forgetBroken()
   for (const name of Object.keys(state.fieldMeta)) {
     setFieldMeta(name as never, (meta) => ({ ...meta, errorMap: { ...meta.errorMap, onSubmit: undefined } }) as never)
   }

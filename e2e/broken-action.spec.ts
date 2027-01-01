@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { buy, price, register, review } from './helpers'
+import { accountOf, buy, price, register, review } from './helpers'
 
 const BROKEN = 'Qualcosa non ha funzionato. Controlla la connessione e riprova.'
 const notice = (page: Page) => page.getByRole('main').getByText(BROKEN)
@@ -42,6 +42,18 @@ test('in the cart, copies go back to the saved number and nothing leaves', async
   await expect(copies).toBeVisible()
 
   await page.context().setOffline(false)
+  await page.getByRole('button', { name: 'Togli il codice MINI15' }).click()
+  await expect(notice(page)).toHaveCount(0)
+  await page.context().setOffline(true)
+  await copies.fill('2')
+  await copies.press('Enter')
+  await expect(notice(page)).toBeVisible()
+  await page.context().setOffline(false)
+  // A form that goes through takes the notice away as well.
+  await page.getByLabel('Codice sconto').fill('MINI15')
+  await page.getByLabel('Codice sconto').press('Enter')
+  await expect(removeCode).toBeVisible()
+  await expect(notice(page)).toHaveCount(0)
   await copies.fill('3')
   await copies.press('Enter')
   await expect(page.getByRole('region', { name: 'Riepilogo' })).toContainText(`Totale${price('9,94')}`)
@@ -100,7 +112,8 @@ test('a review that could not be deleted stays, and signing out without a networ
 
   await page.goto('/orders')
   const unsent = () => page.evaluate(() => sessionStorage.getItem('unsent-reviews'))
-  const words = '{"trottola":{"productId":"trottola","account":"prova","draft":{"stars":4,"comment":"Gira bene"}}}'
+  // Theirs: the page takes away the words of anyone else.
+  const words = JSON.stringify({ trottola: { productId: 'trottola', account: accountOf(email), draft: { stars: 4, comment: 'Gira bene' } } })
   await page.evaluate((text) => sessionStorage.setItem('unsent-reviews', text), words)
   await page.context().setOffline(true)
   await page.getByRole('button', { name: 'Esci' }).click()
