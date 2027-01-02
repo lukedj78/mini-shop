@@ -1340,6 +1340,8 @@ describe('the assistant’s program', () => {
       ['What others are like the vase?', 'en', undefined],
       ['Others like the vase?', 'en', undefined],
       ['I love the vase, any designs like it?', 'en', undefined],
+      ['I love the vase, any designs like it with no supports?', 'en', undefined],
+      ['I love the vase, any designs like it within 2 hours?', 'en', 120],
       ['I love the vase, do you have ones like the vase?', 'en', undefined],
       ['I love the vase, anything else like it?', 'en', undefined],
       ['The vase is nice, do you have other projects like that?', 'en', undefined],
@@ -1389,7 +1391,7 @@ describe('the assistant’s program', () => {
       ['What purchases do those who buy the vase make?', 'en', 'find_projects'],
     ])('tells who helps from who buys in «%s»', (question, locale, tool) => expect(ask(question, locale).toolCalls?.[0]?.name).toBe(tool))
 
-    it.each(['Does anyone else like the vase?', 'Would some others like the vase?', 'Does no one like the vase?', 'What is the vase like?', 'What is the vase print like?', 'What does the vase design look like?', 'What does the vase design look like in blue?', 'Does the vase print look like the photo?', 'Does the vase print like the photo?'])('looks for nothing similar for «%s»', (question) =>
+    it.each(['Does anyone else like the vase?', 'Would some others like the vase?', 'Does no one like the vase?', 'What is the vase like?', 'What is the vase print like?', 'What does the vase design look like?', 'What does the vase design look like in blue?', 'Does the vase print look like the photo?', 'Does the vase print like the photo?', 'Does the vase print like this picture?'])('looks for nothing similar for «%s»', (question) =>
       expect(ask(question, 'en').toolCalls?.[0]?.input).not.toHaveProperty('likeId'),
     )
 

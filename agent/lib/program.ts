@@ -311,7 +311,7 @@ const likeAfter = (question: string) => {
   const like = LIKE_AFTER.exec(question)
   const after = like ? question.slice(like.index + like[0].length) : ''
   // "I love the vase, any designs like it?" points back at it.
-  return /^ (it|this|that|these|those|them|(this|that) one)( too| please)?(?= ?([?.!,]|$| (but|for|under|in|that)\b))/.test(after) || NAMED.some(([words]) => words.test(after)) ? like : null
+  return /^ (it|them|this|that|these|those)\b(?! (photo|picture|image|drawing|one in the))/.test(after) || NAMED.some(([words]) => words.test(after)) ? like : null
 }
 
 /** The project others must be like, and those not wanted: "I like the vase, anything similar but not the rocket?". */
