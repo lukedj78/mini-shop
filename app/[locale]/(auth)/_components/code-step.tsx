@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { useState, useTransition, type ReactNode } from 'react'
 import { z } from 'zod'
-import { noticeUpdate } from '@/components/shop/action'
+import { noticeUpdate, whichPage } from '@/components/shop/action'
 import { FormColumns } from '@/components/shop/form-page'
 import { PageTitle } from '@/components/shop/page-body'
 import { Alert, AlertTitle } from '@/components/ui/alert'
@@ -58,7 +58,8 @@ export function CodeStep({ request, next, inbox, onBack }: CodeStepProps) {
                   pending={resending}
                   onClick={() =>
                     startResending(async () => {
-                      const result = await requestCode(request).catch((error) => ({ ok: false, reason: noticeUpdate(error) ? null : 'notSent' }) as const)
+                      const from = whichPage()
+                      const result = await requestCode(request).catch((error) => ({ ok: false, reason: noticeUpdate(error, from) ? null : 'notSent' }) as const)
                       if (!result.ok) return setRefusal(result.reason === 'invalid' ? 'emailUnknown' : result.reason)
                       setRefusal(null)
                       form.reset()

@@ -5,7 +5,7 @@ import { unstable_rethrow } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, type ComponentProps, type ReactNode } from 'react'
 import type { z } from 'zod'
-import { forgetBroken, noticeUpdate } from '@/components/shop/action'
+import { forgetBroken, noticeUpdate, whichPage } from '@/components/shop/action'
 import { Alert, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
@@ -185,6 +185,7 @@ export function useShopForm<Values>({ schema, defaultValues, submit, resetAfterS
     validators: {
       onDynamic: schema,
       onSubmitAsync: async ({ value }) => {
+        const from = whichPage()
         try {
           const refusals = await submit(value)
           return refusals ? { fields: refusals } : undefined
@@ -192,7 +193,7 @@ export function useShopForm<Values>({ schema, defaultValues, submit, resetAfterS
           // A redirect from the action arrives as an error too, and Next needs it back.
           unstable_rethrow(error)
           console.error(error)
-          return { form: noticeUpdate(error) ? OUTDATED : NOT_SENT, fields: {} }
+          return { form: noticeUpdate(error, from) ? OUTDATED : NOT_SENT, fields: {} }
         }
       },
     },

@@ -5,7 +5,7 @@ import { useEveAgent } from 'eve/react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 import { z } from 'zod'
-import { noticeUpdate, reload } from '@/components/shop/action'
+import { noticeUpdate, reload, whichPage } from '@/components/shop/action'
 import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Bubble, BubbleContent } from '@/components/ui/bubble'
 import { Button } from '@/components/ui/button'
@@ -26,8 +26,9 @@ export function Assistant() {
   const [outdated, setOutdated] = useState(false)
   const agent = useEveAgent({
     prepareSend: async (turn) => {
+      const from = whichPage()
       await ensureVisitor().catch((error) => {
-        setOutdated(noticeUpdate(error))
+        setOutdated(noticeUpdate(error, from))
         throw error
       })
       return { ...turn, clientContext: { locale } }

@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import { unstable_isUnrecognizedActionError, unstable_rethrow, usePathname } from 'next/navigation'
-import { useEffect, useSyncExternalStore, useTransition } from 'react'
+import { useEffect, useRef, useSyncExternalStore, useTransition } from 'react'
 import { Alert, AlertAction, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { announce } from '@/lib/a11y/announcer'
@@ -26,12 +26,16 @@ export const forgetBroken = () => setNotice(null)
 /**
  * After an update of the shop, a page that was already open asks for actions the new server doesn't have: trying again can
  * never work, and only loading the page again does. Says so at the foot of the page, and returns whether this was the fault.
+ * `from` is the page the request was made on: a press that waited while another page opened asks that one for an action it
+ * doesn't have either, and the shop is the same as before.
  */
-export function noticeUpdate(error: unknown) {
-  if (!unstable_isUnrecognizedActionError(error)) return false
+export function noticeUpdate(error: unknown, from: string) {
+  if (!unstable_isUnrecognizedActionError(error) || from !== whichPage()) return false
   setNotice('updated')
   return true
 }
+
+export const whichPage = () => window.location.pathname
 
 export const reload = () => window.location.reload()
 
@@ -49,6 +53,7 @@ export function useAttempt() {
   const t = useTranslations('Error')
   return async (action: () => Promise<unknown>, undo?: () => void) => {
     setNotice(null)
+    const from = whichPage()
     try {
       await action()
     } catch (error) {
@@ -56,18 +61,31 @@ export function useAttempt() {
       unstable_rethrow(error)
       console.error(error)
       undo?.()
-      if (noticeUpdate(error)) return
+      if (noticeUpdate(error, from)) return
       setNotice('action')
       announce(t('action'))
     }
   }
 }
 
-/** The same, with whether the button is waiting. */
-export function useAction() {
+/**
+ * The same, with whether the button is waiting. `once` is for a button whose action opens another page: the second press of a double click
+ * comes before the button is drawn as waiting, and would be asked of the page that is opening.
+ */
+export function useAction({ once = false } = {}) {
   const attempt = useAttempt()
   const [pending, start] = useTransition()
-  return [pending, (...request: Parameters<typeof attempt>) => start(() => attempt(...request))] as const
+  const leaving = useRef(false)
+  const act = async (...request: Parameters<typeof attempt>) => {
+    if (once && leaving.current) return
+    leaving.current = true
+    try {
+      await attempt(...request)
+    } finally {
+      leaving.current = false
+    }
+  }
+  return [pending, (...request: Parameters<typeof attempt>) => start(() => act(...request))] as const
 }
 
 /** Says that the last press did not go through, or that the page is older than the shop, at the foot of the screen wherever the page is scrolled. */
