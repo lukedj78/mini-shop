@@ -32,6 +32,8 @@
     "title": "Something went wrong",
     "text": "It’s not your fault. Try again in a moment.",
     "action": "Something went wrong. Check your connection and try again.",
+    "updated": "The shop was updated while this page was open. Reload it to continue.",
+    "reload": "Reload the page",
     "digest": "Error code: {digest}",
     "retry": "Try again"
   },

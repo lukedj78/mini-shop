@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { noticeUpdate } from '@/components/shop/action'
 import { forgetOthers } from '@/components/shop/unsent-review'
 import { useRouter } from '@/i18n/navigation'
 import { currentAccount } from '@/lib/server/assistant'
@@ -16,7 +17,12 @@ export function AccountWatch({ account }: { account: string | null }) {
   }, [account])
   useEffect(() => {
     const check = async () => {
-      if (document.visibilityState === 'visible' && (await currentAccount().catch(() => account)) !== account) router.refresh()
+      if (document.visibilityState !== 'visible') return
+      const now = await currentAccount().catch((error) => {
+        noticeUpdate(error)
+        return account
+      })
+      if (now !== account) router.refresh()
     }
     document.addEventListener('visibilitychange', check)
     // Two windows side by side are both visible: only the focus moves.

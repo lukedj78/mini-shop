@@ -5,7 +5,7 @@ import { unstable_rethrow } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, type ComponentProps, type ReactNode } from 'react'
 import type { z } from 'zod'
-import { forgetBroken } from '@/components/shop/action'
+import { forgetBroken, noticeUpdate } from '@/components/shop/action'
 import { Alert, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
@@ -103,6 +103,8 @@ export function sendForm(form: unknown) {
 
 /** Stands for a request that broke on the way: no network, or a fault of the server. */
 const NOT_SENT = 'not-sent'
+/** Stands for a page older than the shop: the notice at the foot of the page says it. */
+const OUTDATED = 'outdated'
 
 function Form({ children, className }: { children: ReactNode; className?: string }) {
   const t = useTranslations('Form')
@@ -190,7 +192,7 @@ export function useShopForm<Values>({ schema, defaultValues, submit, resetAfterS
           // A redirect from the action arrives as an error too, and Next needs it back.
           unstable_rethrow(error)
           console.error(error)
-          return { form: NOT_SENT, fields: {} }
+          return { form: noticeUpdate(error) ? OUTDATED : NOT_SENT, fields: {} }
         }
       },
     },

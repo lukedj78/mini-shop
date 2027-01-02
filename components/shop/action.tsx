@@ -1,21 +1,39 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { unstable_rethrow, usePathname } from 'next/navigation'
+import { unstable_isUnrecognizedActionError, unstable_rethrow, usePathname } from 'next/navigation'
 import { useEffect, useSyncExternalStore, useTransition } from 'react'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Alert, AlertAction, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
 import { announce } from '@/lib/a11y/announcer'
 
-let broken = false
+/** What the foot of the page says: the last press broke, or the shop changed under this page. */
+type Notice = 'action' | 'updated' | null
+
+let notice: Notice = null
 const listeners = new Set<() => void>()
 
-function setBroken(value: boolean) {
-  broken = value
+function setNotice(value: Notice) {
+  // An old page stays old until it is loaded again, whatever is pressed next.
+  if (notice === 'updated') return
+  notice = value
   for (const listener of listeners) listener()
 }
 
 /** For who asks in another way, as a form does: what broke before is no longer the last word. */
-export const forgetBroken = () => setBroken(false)
+export const forgetBroken = () => setNotice(null)
+
+/**
+ * After an update of the shop, a page that was already open asks for actions the new server doesn't have: trying again can
+ * never work, and only loading the page again does. Says so at the foot of the page, and returns whether this was the fault.
+ */
+export function noticeUpdate(error: unknown) {
+  if (!unstable_isUnrecognizedActionError(error)) return false
+  setNotice('updated')
+  return true
+}
+
+export const reload = () => window.location.reload()
 
 const subscribe = (listener: () => void) => {
   listeners.add(listener)
@@ -30,7 +48,7 @@ const subscribe = (listener: () => void) => {
 export function useAttempt() {
   const t = useTranslations('Error')
   return async (action: () => Promise<unknown>, undo?: () => void) => {
-    setBroken(false)
+    setNotice(null)
     try {
       await action()
     } catch (error) {
@@ -38,7 +56,8 @@ export function useAttempt() {
       unstable_rethrow(error)
       console.error(error)
       undo?.()
-      setBroken(true)
+      if (noticeUpdate(error)) return
+      setNotice('action')
       announce(t('action'))
     }
   }
@@ -51,22 +70,32 @@ export function useAction() {
   return [pending, (...request: Parameters<typeof attempt>) => start(() => attempt(...request))] as const
 }
 
-/** Says that the last press did not go through, at the foot of the screen wherever the page is scrolled. */
+/** Says that the last press did not go through, or that the page is older than the shop, at the foot of the screen wherever the page is scrolled. */
 export function BrokenAction() {
   const t = useTranslations('Error')
   const shown = useSyncExternalStore(
     subscribe,
-    () => broken,
-    () => false,
+    () => notice,
+    () => null,
   )
   const page = usePathname()
-  useEffect(() => () => setBroken(false), [page])
+  useEffect(() => () => setNotice(null), [page])
+  useEffect(() => {
+    if (shown === 'updated') announce(t('updated'))
+  }, [shown, t])
   if (!shown) return null
   return (
     <div className="sticky bottom-item z-10 mx-auto w-full max-w-300 px-item pb-item xl:px-0">
       {/* No live role: the announcer has already said it. */}
       <Alert variant="destructive" size="sm">
-        <AlertDescription>{t('action')}</AlertDescription>
+        <AlertDescription>{t(shown)}</AlertDescription>
+        {shown === 'updated' && (
+          <AlertAction placement="below">
+            <Button variant="link-ink" className="min-h-11" onClick={reload}>
+              {t('reload')}
+            </Button>
+          </AlertAction>
+        )}
       </Alert>
     </div>
   )
