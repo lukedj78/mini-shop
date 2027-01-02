@@ -107,7 +107,7 @@ Guardare la pagina con il disegno più alto, regola nata nello sprint 3, qui non
 
 - La #244 è tornata indietro sei volte. Ogni parola aggiunta per una domanda ne faceva sbagliare un'altra vicina, e si è fermata solo confrontando le risposte di prima e di dopo su un elenco fisso → scrivere in `AGENTS.md` che chi cambia come l'assistente legge le domande fa quel confronto prima di chiedere la lettura. approvata, in `AGENTS.md`
 - La #243 è stata unita da un agente anche se `gitflow.py ready` diceva di no: il comando era seguito da un altro, che ha nascosto il rifiuto → scrivere in `AGENTS.md` che quel comando si lancia da solo e si unisce solo se finisce bene. approvata, in `AGENTS.md`
-- Il controllo della #240 si è fermato dopo 15 minuti mentre scaricava il browser, e gli agenti non possono rilanciarlo → dare a quel passaggio un limite suo, di pochi minuti, e un secondo tentativo. proposta
+- Il controllo della #240 si è fermato dopo 15 minuti mentre scaricava il browser, e gli agenti non possono rilanciarlo → dare a quel passaggio un limite suo, di pochi minuti, e un secondo tentativo. approvata, #309
 
 ## Sprint 5 — Comprare sapendo che cosa si ha già
 
@@ -132,7 +132,15 @@ Tutto è su `develop`, non ancora pubblicato: la versione che si usa è la 1.5.0
 
 Confrontare le risposte dell'assistente di prima e di dopo, regola nata nello sprint 4, ha funzionato: nella #273 nessuna delle 1295 domande di prima ha cambiato risposta.
 
-- Quell'elenco di 1295 domande sta solo sulla macchina di un agente: chi arriva dopo deve rifarlo → tenerlo nel repository, con il comando che confronta le risposte. proposta
+- Quell'elenco di 1295 domande sta solo sulla macchina di un agente: chi arriva dopo deve rifarlo → tenerlo nel repository, con il comando che confronta le risposte. approvata, #308
+
+## Sprint 6 — Ritrovare subito i file comprati
+
+Dal 1 al 13 gennaio 2027. Obiettivo: chi ha comprato ritrova tutti i suoi file in una pagina. 3 issue, 6 punti, 9 ore stimate. Le tre idee le ha approvate chi mantiene il progetto il 1 gennaio 2027 (#298); la pagina è prevista per la 1.7.0.
+
+- P3: #307, #308, #309
+- #307: il disegno della pagina lo approva chi mantiene il progetto prima del codice
+- Libro di prova: `docs/test-book/sprint-6.md`
 
 ## Fuori dallo sprint
 
