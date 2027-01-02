@@ -5,9 +5,9 @@
     "@ui-agent": {
       "url": "https://ui-agent-lab.vercel.app/r/{name}.json",
       "trust": "live",
-      "reason": "stack.ui = ui-sdk: the project's component system",
-      "allowed_by": "setup",
-      "allowed_at": "2026-12-28T11:11:10+00:00"
+      "reason": "il PRD prevede i componenti di ui-agent",
+      "allowed_by": "Luca",
+      "allowed_at": "2027-01-02T11:24:50+00:00"
     }
   },
   "items": {},
