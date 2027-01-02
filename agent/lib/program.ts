@@ -345,9 +345,9 @@ const OFTEN = '( (di solito|di norma|in genere|normalmente|spesso|anche|poi|già
 const BESIDES = `${OFTEN}( (con|insieme|assieme|oltre|dopo|per|with|alongside|besides|after|for)( [\\p{L}'’]+){1,5}?)?${OFTEN}`
 const THEIR_PURCHASES = new RegExp(
   [
-    `(?<!\\p{L})(acquist[oi]|ordin[ei])(?=${BESIDES} (che )?(hanno (\\p{L}+ )?(fatto|effettuato)|fanno|ha fatto|fa)${BESIDES} ${OTHER_BUYERS}|${BESIDES} (che )?${OTHER_BUYERS}${BESIDES} (hanno|fanno|ha|fa)\\b| (che )?(fa|fanno|ha fatto|hanno fatto) (tutti gli altri|chi)(?!\\p{L})| ((sono|vengono) )?(stati )?(fatti )?(della gente|delle (altre )?persone|dei clienti|dalla gente|dalle (altre )?persone|dai clienti)(?!\\p{L})| ((sono|vengono) )?(stati )?(fatti )?(degli |di |d['’]|dagli |da )altri( client\\p{L}+| utent\\p{L}+)?(?= (con|insieme|per|che|su|sul|sulla)\\b|[?!.,;]|$))`,
+    `(?<!\\p{L})(acquist[oi]|ordin[ei])(?=${BESIDES} (che )?(hanno (\\p{L}+ )?(fatto|effettuato)|fanno|ha fatto|fa)${BESIDES} ${OTHER_BUYERS}|${BESIDES} (che )?${OTHER_BUYERS}${BESIDES} (hanno|fanno|ha|fa)\\b| (che )?(fa|fanno|ha fatto|hanno fatto)${BESIDES} (tutti gli altri|chi)(?!\\p{L})| ((sono|vengono) )?(stati )?(fatti )?(della gente|delle (altre )?persone|dei clienti|dalla gente|dalle (altre )?persone|dai clienti)(?!\\p{L})| ((sono|vengono) )?(stati )?(fatti )?(degli |di |d['’]|dagli |da )altri( client\\p{L}+| utent\\p{L}+)?(?= (con|insieme|per|che|su|sul|sulla)\\b|[?!.,;]|$))`,
     `(?<=${OTHER_BUYERS}${BESIDES} (quali|che|quanti) )(acquist[oi]|ordin[ei])(?=${BESIDES} (ha|hanno|fa|fanno)\\b)`,
-    `\\b(purchases|orders)(?=${BESIDES} (that )?((did|do|does|have|has) )?(the )?(others|(other )?(people|customers|buyers)|everyone|everybody|(any|some)(one|body) else)\\b| ((were|are|have been) )?(made |placed )?(by|of) (the )?(others|(other )?(people|customers|buyers))\\b)`,
+    `\\b(purchases|orders)(?=${BESIDES} (that )?((did|do|does|have|has) )?(the )?(others|those who|(other )?(people|customers|buyers)|everyone|everybody|(any|some)(one|body) else)\\b| ((were|are|have been) )?(made |placed )?(by|of) (the )?(others|(other )?(people|customers|buyers))\\b)`,
   ].join('|'),
   'u',
 )
@@ -397,13 +397,29 @@ const MAY = /\bpuò(?!\p{L})|\b(possono|should|may|(can|could)(?! you\b)|would y
 /** "Compra quello che comprano gli altri", "can you buy…": asked of the assistant. */
 const DO_BUY = /^((puoi|mi|please|can you|could you) )*(compra|acquista|ordina|buy|order)/
 
+const SOMEONE = '(?:(?<!\\p{L})(?:qualcuno|nessuno)(?!\\p{L}| altro)|\\b(?:some|any|no) ?(?:one|body)\\b)'
+const A_PURCHASE = /comprat|acquistat|ordinat|(?<!\p{L})(pres[oaie]|acquist[oi]|ordin[ei])(?!\p{L})|\b(bought|purchased?|purchases|ordered|orders?)\b/u
+const SOMEONE_BUYS = (() => {
+  const italian = "(?:(?:ha|hanno|abbia|abbiano|aveva|avevano|avrà|avesse) (?:\\p{L}+ ){0,2}(?:comprat|acquistat|ordinat|pres[oaie](?!\\p{L}))|(?<!\\p{L})(?:compr|acquist|ordin)(?:a|i|ava|erà|erebbe)(?!\\p{L}))"
+  const english = '(?:has|have|had|ever|already|really|actually|recently|else|here|there|who|that|if|whether|they|did|do|does|would|will|\\p{L}+ly) )*(?:bought|buys?|ordered|orders?|purchased?|purchases)\\b'
+  return new RegExp(
+    `${SOMEONE}[^.;:?!]{0,60}?(?<![\\p{L}'’])(?:l['’])?${italian}|${italian}\\p{L}*(?: [\\p{L}'’]+){0,5}? ${SOMEONE}|${SOMEONE}(?:,[^,.;:?!]{0,40},)? (?:${english}|(?:comprat|acquistat|ordinat)[oaie](?: \\p{L}+)?,? da ${SOMEONE}|\\b(?:bought|ordered|purchased)(?: \\p{L}+)?,? by ${SOMEONE}`,
+    'u',
+  )
+})()
+/**
+ * "Il vaso comprato ieri è rotto, mi può aiutare qualcuno?": someone is in the question, and so is a purchase, but it is not theirs. Listing what
+ * one asks of them would never end, so they count as others only when they are the ones who buy.
+ */
+const withoutHelpers = (question: string) => (A_PURCHASE.test(question) && !SOMEONE_BUYS.test(question) ? question.replace(new RegExp(SOMEONE, 'gu'), '') : question)
+
 /**
  * The question without what others bought: what is left is about the project they bought. Only the person asking has orders
  * here, and what was bought is theirs unless the question names others or asks what is bought in general.
  */
 function withoutOthersBuying(question: string) {
   const theirs = question.replace(THEIR_PURCHASES, '')
-  const others = theirs !== question || OTHERS.test(question.replace(SERVICE, ''))
+  const others = theirs !== question || OTHERS.test(withoutHelpers(question.replace(SERVICE, '')))
   if (ONESELF.test(question) || AN_ORDER.test(theirs) || (!others && !PAID_BY_OTHERS.test(question) && (!IN_GENERAL.test(question) || UNSAID.test(question)))) return question
   const usually = (WHAT.test(question) || DO_OTHERS.test(question)) && !MAY.test(question) && !DO_BUY.test(question)
   const left = theirs.replace(BOUGHT, '').replace(usually ? BUYS : '', '').replace(PAID_BY_OTHERS.test(question) ? PAID : '', '')

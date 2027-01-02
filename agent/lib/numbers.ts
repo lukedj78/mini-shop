@@ -37,8 +37,8 @@ const IN_WORDS = new RegExp(
     .replaceAll('-', '[- ]')})?(?= ?mins?(?!\\p{L})| ?minut|(?<=\\b(?:di|in|entro|oltre|massimo|almeno|minimo|fino a|under|within|than|over|most|least|up to) \\p{L}+(?:[- ]\\p{L}+)?) ?(?:ore|hours)(?!\\p{L})|(?<=(?:or[ae] e|hours? and) \\p{L}+(?:[- ]\\p{L}+)?) ?(?:$|[?!.,]))`,
   'gu',
 )
-/** One or two, only after a limit: "meno di due minuti", "under one minute". */
-const ONE_OR_TWO = /(?<=\b(?:meno di|pi[uù] di|massimo|minimo|almeno|entro|oltre|sotto i|fino a|under|within|(?:less|more) than|over|at (?:most|least)|up to) )(?:un|una|due|one|two)(?= ?min(?:s?(?!\p{L})|ut))/gu
+/** One or two, only after a limit or for a print: "meno di due minuti", "under one minute", "da stampare in un minuto". */
+const ONE_OR_TWO = /(?<=\b(?:meno di|pi[uù] di|massimo|minimo|almeno|entro|oltre|sotto i|fino a|under|within|(?:less|more) than|over|at (?:most|least)|up to) |\b(?:stamp|simil|print)[^,.;:?!]* in )(?:un|una|due|one|two)(?= ?min(?:s?(?!\p{L})|ut))/gu
 /** The minutes and the hours in digits: "quaranta minuti", "forty-five minutes", "un’ora e venti". Any other number stays as it is written. */
 export const minutesInDigits = (question: string) =>
   question.replace(ONE_OR_TWO, (word) => String(COUNTS[word])).replace(IN_WORDS, (words, hundred?: string, times?: string, volte?: string, word?: string) => {

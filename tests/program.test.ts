@@ -1305,6 +1305,7 @@ describe('the assistant’s program', () => {
       ['Simile al vaso in meno di quaranta minuti', 'it', 40],
       ['Simile al vaso in meno di due minuti', 'it', 2],
       ['Similar to the vase in under one minute', 'en', 1],
+      ['Simile al vaso in due minuti', 'it', 2],
       ['Similar to the vase in under forty minutes', 'en', 40],
       ['Simile al vaso in quarantacinque minuti', 'it', 45],
       ['Similar to the vase in forty-five minutes', 'en', 45],
@@ -1344,6 +1345,22 @@ describe('the assistant’s program', () => {
       expect(call?.name).toBe('find_projects')
       expect((call?.input as { maxPrintMinutes?: number }).maxPrintMinutes).toBeUndefined()
     })
+
+    it.each([
+      // #300
+      ['Il vaso comprato ieri è arrivato rotto, mi può aiutare qualcuno?', 'it', 'read_orders'],
+      ['Il vaso comprato ieri è rotto e non mi aiuta nessuno', 'it', 'read_orders'],
+      ['Mi può aiutare qualcuno con il vaso comprato ieri?', 'it', 'read_orders'],
+      ['The vase bought yesterday is broken and nobody answers', 'en', 'read_orders'],
+      ['C’è qualcuno che ha comprato il vaso e può aiutarmi?', 'it', 'find_projects'],
+      ['C’è qualcuno, magari in Italia, che ha comprato il vaso?', 'it', 'find_projects'],
+      ['Il vaso non l’ha comprato nessuno?', 'it', 'find_projects'],
+      ['Sai se il vaso è stato comprato da qualcuno?', 'it', 'find_projects'],
+      ['Can someone who bought the vase help me?', 'en', 'find_projects'],
+      // #301
+      ['Quali acquisti fa di solito chi compra il vaso?', 'it', 'find_projects'],
+      ['What purchases do those who buy the vase make?', 'en', 'find_projects'],
+    ])('tells who helps from who buys in «%s»', (question, locale, tool) => expect(ask(question, locale).toolCalls?.[0]?.name).toBe(tool))
 
     it('leaves the other numbers and questions as they were', () => {
       for (const moment of ['Hai cinque minuti?', 'Hai solo cinque minuti?', 'Hai cinque minuti liberi?']) expect(ask(moment, 'it').toolCalls).toBeUndefined()
