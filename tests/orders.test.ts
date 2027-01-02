@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { openDatabase, type Database } from '@/lib/db/open'
 import { discountCodes, orders, products } from '@/lib/db/schema'
 import { addToCart, applyCode, getCart, removeFromCart, setCopies } from '@/lib/shop/cart'
-import { getOrder, getOrderFile, getOrderSheet, getReceipt, justPaid, listOrders, listOrdersPage, placeOrder, sealPage } from '@/lib/shop/orders'
+import { getOrder, getOrderFile, getOrderSheet, getReceipt, justPaid, listBoughtProjects, listOrders, listOrdersPage, placeOrder, sealPage } from '@/lib/shop/orders'
 
 // The real one is a file beside the database, and the one of the tests is in memory.
 vi.mock('@/lib/auth/secret', () => ({ authSecret: () => 'the secret of the tests' }))
@@ -307,5 +307,51 @@ describe('the orders', () => {
     expect(getOrderFile(db, ADA, '1004', GEAR, 'it')).toEqual({ orderNumber: 1004, name: 'Ingranaggio a sedici denti', copies: 1 })
     expect(getOrderFile(db, ADA, '1004', KNOB, 'it')).toEqual({ orderNumber: 1004, name: 'Manopola zigrinata', copies: 7 })
     expect(getOrderFile(db, ADA, '1004', HOLDER, 'en')).toEqual({ orderNumber: 1004, name: 'Hexagonal pen holder', copies: 1 })
+  })
+})
+
+describe('the projects a person has bought', () => {
+  const ROCKET = 'razzo-da-scrivania'
+  const SPINNER = 'trottola'
+  let db: Database
+  let paid = 0
+  const buy = (userId: string, ...lines: [string, number][]) => {
+    for (const [id, copies] of lines) {
+      addToCart(db, CART, id)
+      setCopies(db, CART, id, copies)
+    }
+    const { totalCents } = getCart(db, CART, 'it')
+    const order = placeOrder(db, { userId, cartId: CART, cardNumber: GOOD, expectedTotalCents: totalCents, shownCode: null, paymentKey: `bought-${++paid}` })
+    if (!order.ok) throw new Error('not paid')
+    return order.orderNumber
+  }
+
+  beforeEach(() => {
+    db = openDatabase(':memory:')
+    db.delete(orders).run()
+  })
+
+  it('are there once each, the last bought first, with the copies of all their orders', () => {
+    const first = buy(ADA, [ROCKET, 1], [SPINNER, 2])
+    const second = buy(ADA, [GEAR, 3], [ROCKET, 4])
+    expect(listBoughtProjects(db, ADA, 'en')).toEqual([
+      { productId: GEAR, name: 'Sixteen-tooth gear', copies: 3, newestCopies: 3, orderNumbers: [second] },
+      { productId: ROCKET, name: 'Desk rocket', copies: 5, newestCopies: 4, orderNumbers: [second, first] },
+      { productId: SPINNER, name: 'Spinning top', copies: 2, newestCopies: 2, orderNumbers: [first] },
+    ])
+  })
+
+  it('are only those of this person', () => {
+    buy(ADA, [ROCKET, 1])
+    const hers = buy(GRACE, [ROCKET, 2])
+    expect(listBoughtProjects(db, GRACE, 'it')).toMatchObject([{ productId: ROCKET, copies: 2, orderNumbers: [hers] }])
+    expect(listBoughtProjects(db, 'nobody', 'it')).toEqual([])
+  })
+
+  it('stay when the shop no longer sells them', () => {
+    const number = buy(ADA, [ROCKET, 1])
+    db.run('pragma foreign_keys = off')
+    db.delete(products).where(eq(products.id, ROCKET)).run()
+    expect(listBoughtProjects(db, ADA, 'it')).toMatchObject([{ productId: ROCKET, name: 'Razzo da scrivania', orderNumbers: [number] }])
   })
 })

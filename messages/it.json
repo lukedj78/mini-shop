@@ -273,6 +273,13 @@
     "againText": "Rimette questi progetti nel carrello, ai prezzi di oggi.",
     "againNone": "Nessuno di questi progetti è ancora in vendita: non si possono ricomprare."
   },
+  "Files": {
+    "title": "I miei file",
+    "copies": "{copies, plural, one {# copia} other {# copie}}{orders, plural, one {} other { in # ordini}}",
+    "fileOf": "File dell’ordine {number}, {copies, plural, one {# copia} other {# copie}}",
+    "emptyTitle": "Non hai ancora file",
+    "emptyText": "Quando compri un progetto, qui trovi il suo file."
+  },
   "Assistant": {
     "open": "Assistente",
     "title": "Assistente",
