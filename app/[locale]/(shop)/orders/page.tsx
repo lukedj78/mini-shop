@@ -35,7 +35,7 @@ export default async function OrdersPage({ searchParams }: PageProps<'/[locale]/
     <PageBody>
       <div className="flex flex-wrap items-center justify-between gap-x-item">
         <PageTitle>{t('title')}</PageTitle>
-        <AccountActions back={address} />
+        <AccountActions back={address} files />
       </div>
       <ul className="border-b border-border">
         {orders.map((order) => (
@@ -94,10 +94,15 @@ async function PageLinks({ page, pages }: { page: number; pages: number }) {
   )
 }
 
-async function AccountActions({ back }: { back: string }) {
-  const t = await getTranslations('Orders')
+async function AccountActions({ back, files }: { back: string; files?: boolean }) {
+  const [t, tFiles] = await Promise.all([getTranslations('Orders'), getTranslations('Files')])
   return (
     <div className="flex flex-wrap justify-end gap-x-row">
+      {files && (
+        <ButtonLink variant="link-ink" className="min-h-11" href="/orders/files">
+          {tFiles('title')}
+        </ButtonLink>
+      )}
       <ButtonLink variant="link-ink" className="min-h-11" href={{ pathname: '/passkey', query: { next: back } }}>
         {t('addPasskey')}
       </ButtonLink>

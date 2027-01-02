@@ -32,6 +32,8 @@
     "title": "Qualcosa non ha funzionato",
     "text": "Non è colpa tua. Riprova tra un momento.",
     "action": "Qualcosa non ha funzionato. Controlla la connessione e riprova.",
+    "updated": "Il negozio è stato aggiornato mentre questa pagina era aperta. Ricaricala per continuare.",
+    "reload": "Ricarica la pagina",
     "digest": "Codice dell’errore: {digest}",
     "retry": "Riprova"
   },
@@ -270,6 +272,13 @@
     "again": "Ricompra",
     "againText": "Rimette questi progetti nel carrello, ai prezzi di oggi.",
     "againNone": "Nessuno di questi progetti è ancora in vendita: non si possono ricomprare."
+  },
+  "Files": {
+    "title": "I miei file",
+    "copies": "{copies, plural, one {# copia} other {# copie}}{orders, plural, one {} other { in # ordini}}",
+    "fileOf": "File dell’ordine {number}, {copies, plural, one {# copia} other {# copie}}",
+    "emptyTitle": "Non hai ancora file",
+    "emptyText": "Quando compri un progetto, qui trovi il suo file."
   },
   "Assistant": {
     "open": "Assistente",

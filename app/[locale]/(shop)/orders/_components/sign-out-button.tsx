@@ -8,7 +8,7 @@ import { forgetAllUnsent } from '@/components/shop/unsent-review'
 
 export function SignOutButton() {
   const t = useTranslations('Orders')
-  const [leaving, run] = useAction()
+  const [leaving, run] = useAction({ once: true })
   return (
     <Button
       variant="link-ink"
