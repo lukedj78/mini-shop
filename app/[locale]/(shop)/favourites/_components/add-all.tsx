@@ -12,7 +12,7 @@ export function AddAll({ projects }: { projects: { id: string; name: string }[] 
   const t = useTranslations('Favourites')
   const tCatalogue = useTranslations('Catalogue')
   const goneNotice = useGoneNotice()
-  const [adding, run] = useAction()
+  const [adding, run] = useAction({ once: true })
   const addAll = async () => {
     goneNotice.clear()
     const answer = await addFavourites(projects)

@@ -5,6 +5,7 @@ import { useEveAgent } from 'eve/react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 import { z } from 'zod'
+import { noticeUpdate, reload, whichPage } from '@/components/shop/action'
 import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Bubble, BubbleContent } from '@/components/ui/bubble'
 import { Button } from '@/components/ui/button'
@@ -21,9 +22,15 @@ export function Assistant() {
   const t = useTranslations('Assistant')
   const locale = useLocale()
   const [open, setOpen] = useState(false)
+  const tError = useTranslations('Error')
+  const [outdated, setOutdated] = useState(false)
   const agent = useEveAgent({
     prepareSend: async (turn) => {
-      await ensureVisitor()
+      const from = whichPage()
+      await ensureVisitor().catch((error) => {
+        setOutdated(noticeUpdate(error, from))
+        throw error
+      })
       return { ...turn, clientContext: { locale } }
     },
     // Nobody else writes in this conversation, so between answers there is nothing to listen to.
@@ -101,13 +108,15 @@ export function Assistant() {
           {waiting && messages.at(-1)?.role === 'user' && <p className="text-muted-foreground">{t('thinking')}</p>}
           {error && (
             <Alert variant="destructive" appearance="outline-tone" inset role="alert">
-              <AlertTitle>{t('failed')}</AlertTitle>
-              <AlertDescription>
-                <span className="text-foreground">{t('failedText')}</span>
-              </AlertDescription>
+              <AlertTitle>{outdated ? tError('updated') : t('failed')}</AlertTitle>
+              {!outdated && (
+                <AlertDescription>
+                  <span className="text-foreground">{t('failedText')}</span>
+                </AlertDescription>
+              )}
               <AlertAction placement="below">
-                <Button variant="link-ink" className="min-h-11" onClick={retry}>
-                  {t('retry')}
+                <Button variant="link-ink" className="min-h-11" onClick={outdated ? reload : retry}>
+                  {outdated ? tError('reload') : t('retry')}
                 </Button>
               </AlertAction>
             </Alert>

@@ -32,6 +32,8 @@
     "title": "Qualcosa non ha funzionato",
     "text": "Non è colpa tua. Riprova tra un momento.",
     "action": "Qualcosa non ha funzionato. Controlla la connessione e riprova.",
+    "updated": "Il negozio è stato aggiornato mentre questa pagina era aperta. Ricaricala per continuare.",
+    "reload": "Ricarica la pagina",
     "digest": "Codice dell’errore: {digest}",
     "retry": "Riprova"
   },

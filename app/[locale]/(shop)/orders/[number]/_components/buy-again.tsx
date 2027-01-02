@@ -9,7 +9,7 @@ import { buyOrderAgain } from '@/lib/server/cart'
 /** Puts the order in the cart again. The cart opens and says what was added. */
 export function BuyAgain({ number }: { number: number }) {
   const t = useTranslations('Orders')
-  const [adding, run] = useAction()
+  const [adding, run] = useAction({ once: true })
   return (
     <div className="flex flex-col gap-tight">
       <Button
