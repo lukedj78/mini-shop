@@ -11,6 +11,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:agent": "eve eval --strict",
+    "compare:assistant": "node scripts/compare-answers.mjs",
     "test:e2e": "playwright test",
     "art": "node scripts/art.mjs",
     "db:generate": "drizzle-kit generate",
