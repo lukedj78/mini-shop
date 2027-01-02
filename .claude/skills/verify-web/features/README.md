@@ -45,3 +45,6 @@ Screens, routes, roles and states come from `docs/wireframes/screen-inventory.md
 - [US-19 — Come visitatore, voglio vedere progetti simili a quello che guardo, così trovo un'alternativa senza tornare al catalogo.](./US-19-progetti-simili.md)
 - [US-20 — Come visitatore, voglio tornare al catalogo come l'avevo lasciato, così non rifaccio filtro e ricerca per ogni progetto che guardo](./US-20-tornare-al-catalogo.md)
 - [US-21 — Come visitatore, voglio chiedere all'assistente progetti simili a uno, così trovo un'alternativa parlando](./US-21-simili-dall-assistente.md)
+- [US-22 — Come cliente, voglio sapere se ho già comprato il progetto che guardo, così non lo ricompro per sbaglio.](./US-22-sapere-se-ho-gi-comprato-il.md)
+- [US-23 — Come visitatore, voglio chiedere all'assistente un'alternativa che costa meno, così trovo un progetto simile per la spesa che ho in mente.](./US-23-chiedere-all-assistente-un-alternativa-che.md)
+- [US-24 — Come visitatore, voglio mettere nel carrello tutti i miei preferiti insieme, così non li aggiungo uno alla volta.](./US-24-mettere-nel-carrello-tutti-i-miei.md)
