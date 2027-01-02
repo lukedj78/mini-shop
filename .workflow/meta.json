@@ -450,7 +450,7 @@
       "user_said": "Scelta dell'utente, 28 dicembre 2026 (sintesi)",
       "decided_at": "2026-12-28T11:02:40Z"
     },
-    "eve_version": "1.29.0",
+    "eve_version": "1.34.0",
     "agent_model": "fixed answers, no key",
     "work_levels": {
       "agents": {
