@@ -31,15 +31,17 @@ const HUNDREDS = Object.fromEntries(
 const IN_WORDS = new RegExp(
   // "Cento", "duecentoventi", "two hundred and twenty". "Hai cinque minuti?" asks for a moment, not for a print.
   // The hours only after a limit, "under twelve hours": "siete aperti ventiquattro ore?" asks for no print.
-  `(?<!\\p{L}|-|\\b(?:${IN_TENS.en.join('|')}) )(?!(?<=\\b(?:hai|avete|do you have|have you got) (?:solo |just |only )?)[\\p{L} -]+ min\\p{L}*(?: (?:per|for|di tempo|liber[oi]|free|to spare)\\b| ?(?:$|[?!.,])))(?<hundred>(?:(?:(?<times>two|three|four|five|six|seven|eight|nine)|a|one) )?hundred(?: and)? ?|(?<volte>due|tre|quattro|cinque|sei|sette|otto|nove)?cent(?:o|(?=ott)) ?)?(?<word>${Object.keys(MINUTES)
+  `(?<!\\p{L}|-|\\b(?:${IN_TENS.en.join('|')}) )(?!(?<=\\b(?:hai|avete|do you have|have you got) (?:solo |just |only )?)[\\p{L} -]+ min\\p{L}*(?: (?:per|for|to(?! print)|di(?! stampa)|da(?! stamp)|liber[oi]|free|spare)\\b| ?(?:$|[?!.,])))(?<hundred>(?:(?:(?<times>two|three|four|five|six|seven|eight|nine)|a|one) )?hundred(?: and)? ?|(?<volte>due|tre|quattro|cinque|sei|sette|otto|nove)?cent(?:o|(?=ott)) ?)?(?<word>${Object.keys(MINUTES)
     .toSorted((a, b) => b.length - a.length)
     .join('|')
     .replaceAll('-', '[- ]')})?(?= ?mins?(?!\\p{L})| ?minut|(?<=\\b(?:di|in|entro|oltre|massimo|almeno|minimo|fino a|under|within|than|over|most|least|up to) \\p{L}+(?:[- ]\\p{L}+)?) ?(?:ore|hours)(?!\\p{L})|(?<=(?:or[ae] e|hours? and) \\p{L}+(?:[- ]\\p{L}+)?) ?(?:$|[?!.,]))`,
   'gu',
 )
+/** One or two, only after a limit: "meno di due minuti", "under one minute". */
+const ONE_OR_TWO = /(?<=\b(?:meno di|pi[uù] di|massimo|minimo|almeno|entro|oltre|sotto i|fino a|under|within|(?:less|more) than|over|at (?:most|least)|up to) )(?:un|una|due|one|two)(?= ?min(?:s?(?!\p{L})|ut))/gu
 /** The minutes and the hours in digits: "quaranta minuti", "forty-five minutes", "un’ora e venti". Any other number stays as it is written. */
 export const minutesInDigits = (question: string) =>
-  question.replace(IN_WORDS, (words, hundred?: string, times?: string, volte?: string, word?: string) => {
+  question.replace(ONE_OR_TWO, (word) => String(COUNTS[word])).replace(IN_WORDS, (words, hundred?: string, times?: string, volte?: string, word?: string) => {
     if (!hundred && !word) return words
     const hundreds = hundred ? (HUNDREDS[times ?? volte ?? ''] ?? 100) : 0
     return `${hundreds + (word ? (MINUTES[word.replace(' ', '-')] ?? 0) : 0)}${!word && hundred?.endsWith(' ') ? ' ' : ''}`
