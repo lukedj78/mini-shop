@@ -1306,6 +1306,15 @@ describe('the assistant’s program', () => {
       ['Che cosa scrive chi ha comprato il vaso?', 'it', 'Che cosa ne dicono le persone'],
       ['Che cosa è stato scritto sul vaso?', 'it', 'Che cosa ne dicono le persone'],
       ['Che cosa scrivono le persone sul vaso?', 'it', 'Che cosa ne dicono le persone'],
+      ['Che cosa scrivono gli utenti sul vaso?', 'it', 'Che cosa ne dicono le persone'],
+      ['Che cosa scrivono le persone che hanno comprato il vaso?', 'it', 'Che cosa ne dicono le persone'],
+      ['Del vaso che cosa scrivono le persone?', 'it', 'Che cosa ne dicono le persone'],
+      ['Sul vaso che cosa scrivono le persone?', 'it', 'Che cosa ne dicono le persone'],
+      ['Che cosa scrivono gli altri clienti sul vaso?', 'it', 'Che cosa ne dicono le persone'],
+      ['Del vaso che cosa è stato scritto?', 'it', 'Che cosa ne dicono le persone'],
+      ['Del vaso cosa si scrive?', 'it', 'Che cosa ne dicono le persone'],
+      ['Cosa scrive del vaso la gente?', 'it', 'Che cosa ne dicono le persone'],
+      ['Che cosa scrive del vaso chi lo ha comprato?', 'it', 'Che cosa ne dicono le persone'],
       ['Who wrote about the vase?', 'en', 'what people say'],
       ['About the vase, what have people written?', 'en', 'what people say'],
     ])('sends to the page for «%s»', (question, locale, words) => {
@@ -1408,7 +1417,7 @@ describe('the assistant’s program', () => {
       expect(ask(question, 'en').toolCalls?.[0]?.input).not.toHaveProperty('likeId'),
     )
 
-    it.each([['What is written on the vase?', 'en'], ['Can someone write my name on the vase?', 'en'], ['È stato scritto il nome sul vaso?', 'it'], ['Someone wrote to me about the vase', 'en']])(
+    it.each([['What is written on the vase?', 'en'], ['Can someone write my name on the vase?', 'en'], ['È stato scritto il nome sul vaso?', 'it'], ['Le persone scrivono il nome sul vaso?', 'it'], ['Un vaso per persone che scrivono', 'it'], ['A vase for people who write', 'en'], ['Someone wrote to me about the vase', 'en']])(
       'does not take «%s» for a question about reviews',
       (question, locale) => expect(ask(question, locale, rated(locale as 'it' | 'en')).text).not.toMatch(/people say|ne dicono/),
     )
