@@ -160,6 +160,28 @@ export function getOrder(db: Database, userId: string, number: string, locale: L
   return withLines(db, found, locale)[0]
 }
 
+export type BoughtProject = { productId: string; name: string; copies: number; newestCopies: number; orderNumbers: [number, ...number[]] }
+
+/** Every project the person has bought, once each: the last bought first, its name as in its newest order, the copies of them all and of that one. */
+export function listBoughtProjects(db: Database, userId: string, locale: Locale): BoughtProject[] {
+  const lines = db
+    .select({ orderNumber: orders.number, productId: orderLines.productId, nameIt: orderLines.nameIt, nameEn: orderLines.nameEn, copies: orderLines.copies })
+    .from(orderLines)
+    .innerJoin(orders, eq(orderLines.orderNumber, orders.number))
+    .where(eq(orders.userId, userId))
+    .orderBy(desc(orders.createdAt), desc(orders.number), asc(orderLines.position))
+    .all()
+  const projects = new Map<string, BoughtProject>()
+  for (const line of lines) {
+    const project = projects.get(line.productId)
+    if (project) {
+      project.copies += line.copies
+      project.orderNumbers.push(line.orderNumber)
+    } else projects.set(line.productId, { productId: line.productId, name: nameIn(locale, line), copies: line.copies, newestCopies: line.copies, orderNumbers: [line.orderNumber] })
+  }
+  return [...projects.values()]
+}
+
 /** What the sample file of one bought project says, read without the rest of the order. Undefined when there is none for this person. */
 export function getOrderFile(db: Database, userId: string, number: string, productId: string, locale: Locale) {
   if (!/^\d{1,9}$/.test(number)) return undefined

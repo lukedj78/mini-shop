@@ -271,6 +271,13 @@
     "againText": "Puts these designs back in the cart, at today’s prices.",
     "againNone": "None of these designs is still for sale, so they can’t be bought again."
   },
+  "Files": {
+    "title": "My files",
+    "copies": "{copies, plural, one {# copy} other {# copies}}{orders, plural, one {} other { in # orders}}",
+    "fileOf": "File from order {number}, {copies, plural, one {# copy} other {# copies}}",
+    "emptyTitle": "You have no files yet",
+    "emptyText": "When you buy a design, its file is here."
+  },
   "Assistant": {
     "open": "Assistant",
     "title": "Assistant",
