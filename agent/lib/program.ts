@@ -340,11 +340,23 @@ const OPINIONS =
 /** What was said of it, with nobody named or anybody at all: "che cosa è stato detto?", "has anything been said?". Not what somebody told the person asking. */
 const SAID = /(?<!\b(mi|ti|ci|gli|le|vi) (è )?)\b((stat[oaie]|viene|vengono|si è|(qualcuno|nessuno|qualcun altro|chi|la gente) ha) dett[oaie]|ha detto (la gente|chi)|(qualcuno|nessuno|qualcun altro) dice|cosa si dice)\b(?! (che|di|il|lo|la|i|gli|le|un|uno|una) )|\bcosa (dice|ha detto)\b.*\b(la gente|chi(?! vende))\b|\b(la gente|chi(?! vende))\b.*\bcosa (dice|ha detto)\b|\bchi dice qualcosa\b|\b(been|being|is|was|what['’]s) said\b(?! that\b)/
 const WRITTEN = /\b(scriv(e|ono)|scritt[oaie]|writ(e|es|ten)|wrote|writing (about|of)|(people|customers|buyers|users|others|they|(any|some|every)(one|body)) writing)\b/
+/** What is written on a thing or on its page, when it is not what the writing is about: "about the price" is about it. */
+const WORDS_ON_IT = /(?<!\b(su[il]|sull[ae]) )\b(nom[ei]|inizial[ei]|test[oi]|parol[ae]|fras[ei]|dat[ae]|dedic(a|he)|letter[ae]|numer[oi]|logo|scritt[ae]|prezz[oi]|misur[ae]|descrizion[ei]|istruzion[ei]|names?|initials?|texts?|words?|dates?|dedications?|letters?|numbers?|prices?|sizes?|descriptions?|instructions?)\b/u
 /** Writing that is not about the project: on it, its page, to somebody, or what its owner does. "Can you write my name on it?", "a vase for who writes". */
 const WRITING =
-  /(?<!\babout\b.*|\bscri\p{L}+ (.* )?(di|de[il]|dell[ae]|dell['’])\b.*|\b(su[il]|sull[ae]) )\b(nom[ei]|inizial[ei]|test[oi]|parol[ae]|fras[ei]|dat[ae]|dedic(a|he)|letter[ae]|numer[oi]|logo|scritt[ae]|prezz[oi]|misur[ae]|descrizion[ei]|istruzion[ei]|names?|initials?|texts?|words?|dates?|dedications?|letters?|numbers?|prices?|sizes?|descriptions?|instructions?)\b|(?<!\p{L}|\bsi )è scritto su|\b(mi|ti|ci|vi) (ha|hanno) scritt|\b(my|our|mi[ao]|nostr[ao]) \p{L}+ (writes?|wrote|has written|scrive|ha scritto)\b|\bscriv(e|ono) (il|lo|la(?! gente)|un[oa]?(?! (client|utent|acquirent|compratr|person))|con|a(?! proposito)|al|in(?! (gener|giro|merito)))\b|\b(per|di|da) chi scriv|(?<=\p{L},? )che scriv(e|ono)\b(?! (la gente|le persone|gli|i) )|\bscritt[oaie] da (me|te|noi|voi)\b|\bcon scritt|\bdov(e |['’])(è|sta) scritt|\bwhere(['’]s| is| are| was)( (it|that|this))? written|\b(ho|hai|abbiamo|avete|può essere|possono essere) scritt|\b(can|could|may|might|to|i|i['’]ve|you|we) (\p{L}+ )?(writ(e|ten)|wrote)\b|\b(writ(e|es|ing|ten)|wrote)( (any|some)thing)? (on(?! .*\bpage\b)|to|with|in(?! general))\b|\bwho writes?\b(?!.* about\b)/u
+  /(?<!\p{L}|\bsi )è scritto su|\b(mi|ti|ci|vi) (ha|hanno) scritt|\b(my|our|mi[ao]|nostr[ao]) \p{L}+ (writes?|wrote|has written|scrive|ha scritto)\b|\bscriv(e|ono) (il|lo|la(?! gente)|un[oa]?(?! (client|utent|acquirent|compratr|person))|con|a(?! proposito)|al|in(?! (gener|giro|merito)))\b|\b(per|di|da) chi scriv|(?<=\p{L},? )che scriv(e|ono)\b(?! (la gente|le persone|gli|i) )|\bscritt[oaie] da (me|te|noi|voi)\b|\bcon scritt|\bdov(e |['’])(è|sta) scritt|\bwhere(['’]s| is| are| was)( (it|that|this))? written|\b(ho|hai|abbiamo|avete|può essere|possono essere) scritt|\b(can|could|may|might|to|i|i['’]ve|you|we) (\p{L}+ )?(writ(e|ten)|wrote)\b|\b(writ(e|es|ing|ten)|wrote)( (any|some)thing)? (on(?! .*\bpage\b)|to|with|in(?! general))\b|\bwho writes?\b(?!.* about\b)/u
 /** Whether what others think of a project is asked. The project's name is looked for apart, so the order of the words does not count. */
-const REVIEWS = { test: (question: string) => OPINIONS.test(question) || SAID.test(question) || (WRITTEN.test(question) && !WRITING.test(question)) }
+const REVIEWS = {
+  test(question: string) {
+    if (OPINIONS.test(question) || SAID.test(question)) return true
+    if (!WRITTEN.test(question) || WRITING.test(question)) return false
+    // Cut where its subject begins, and not looked back for from each word: a long question would take too long.
+    const [unnamed = ''] = question.split(/\babout\b/)
+    const verb = unnamed.search(/\bscri/)
+    const subject = verb < 0 ? -1 : unnamed.slice(verb).search(/ (di|de[il]|dell[ae]|dell['’])(?!\p{L})/u)
+    return !WORDS_ON_IT.test(subject < 0 ? unnamed : unnamed.slice(0, verb + subject))
+  },
+}
 
 /** What was bought, by anyone: "ha già comprato", "comprano", "è stato acquistato", "bought". */
 const BOUGHT =
