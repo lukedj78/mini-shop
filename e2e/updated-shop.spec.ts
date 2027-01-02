@@ -71,6 +71,9 @@ test('coming back to a page that was left open says it before anything is presse
   await register(page)
   await page.goto('/')
   await update(page)
-  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
-  await expect(notice(page)).toBeVisible()
+  // The page listens only once it has woken up, and nothing on it says when.
+  await expect(async () => {
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+    await expect(notice(page)).toBeVisible({ timeout: 1000 })
+  }).toPass()
 })
