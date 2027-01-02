@@ -1304,6 +1304,10 @@ describe('the assistant’s program', () => {
       ['Qualcuno ha scritto qualcosa del vaso?', 'it', 'Che cosa ne dicono le persone'],
       ['Che cosa ha scritto chi ha comprato il vaso?', 'it', 'Che cosa ne dicono le persone'],
       ['Che cosa scrive chi ha comprato il vaso?', 'it', 'Che cosa ne dicono le persone'],
+      ['Che cosa è stato scritto sul vaso?', 'it', 'Che cosa ne dicono le persone'],
+      ['Che cosa scrivono le persone sul vaso?', 'it', 'Che cosa ne dicono le persone'],
+      ['Who wrote about the vase?', 'en', 'what people say'],
+      ['About the vase, what have people written?', 'en', 'what people say'],
     ])('sends to the page for «%s»', (question, locale, words) => {
       expect(ask(question, locale)).toMatchObject({ toolCalls: [{ name: 'find_projects' }] })
       expect(ask(question, locale, rated(locale as 'it' | 'en')).text).toContain(words)
