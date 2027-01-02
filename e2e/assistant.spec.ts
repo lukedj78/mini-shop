@@ -210,15 +210,16 @@ test('pressed again just after it left, a question brings no mistake with it', a
   await open(page)
   const panel = page.getByRole('dialog', { name: 'Assistente' })
   const box = page.getByLabel('La tua domanda')
-  for (const wait of [60, 300]) {
+  for (const [index, wait] of [60, 300].entries()) {
     await box.fill('Cerco un regalo')
     await box.press('Enter')
     await expect(box).toHaveValue('')
     await page.waitForTimeout(wait)
     await box.press('Enter')
     await expect(panel.getByText('Scrivi una domanda.')).toHaveCount(0)
+    // One at a time: eve gives one answer to two questions when the second arrives before it has begun the first.
+    await expect(panel.getByText('Ti consiglio')).toHaveCount(index + 1)
   }
-  await expect(panel.getByText('Ti consiglio')).toHaveCount(2)
   // Later, an empty box still says what is missing.
   await page.waitForTimeout(1000)
   await box.press('Enter')
