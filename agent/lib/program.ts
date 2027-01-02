@@ -339,7 +339,7 @@ const OTHERS =
 /** The purchases or the orders of others, said with the noun: "quali acquisti hanno fatto gli altri?", "what orders do people place?". */
 /** Who buys, when it is not who asks. Never after a preposition, which makes them no subject: "gli ordini fatti con gli altri". Never before a noun: "gli altri ordini", "altri sconti". */
 const OTHER_BUYERS =
-  "(?<!\\b(con|per|a|da|di|tra|fra|gli) )((gli )?altri( client\\p{L}+| utent\\p{L}+)?(?= ?[?!.,;]| ?$| (con|insieme|assieme|oltre|dopo|per|che|quali|quanti|hanno|fanno|ha|fa|di solito|di norma|in genere|normalmente|spesso|anche|poi|già|quando)\\b)|(le )?altre persone|la gente|le persone|(i )?clienti|(gli )?utenti)(?!\\p{L})"
+  "(?<!\\b(con|per|a|da|di|tra|fra|gli) )((gli )?altri( client\\p{L}+| utent\\p{L}+)?(?= ?[?!.,;]| ?$| (con|insieme|assieme|oltre|dopo|per|che|quali|quanti|hanno|fanno|ha|fa|di solito|di norma|in genere|normalmente|spesso|anche|poi|già|quando)\\b)|(le )?altre persone|la gente|le persone|quelli che|(i )?clienti|(gli )?utenti)(?!\\p{L})"
 /** What may stand between the purchase, the verb and who buys: "con il vaso", "di solito", "with the vase". */
 const OFTEN = '( (di solito|di norma|in genere|normalmente|spesso|anche|poi|già|usually|often|also|normally))?'
 const BESIDES = `${OFTEN}( (con|insieme|assieme|oltre|dopo|per|with|alongside|besides|after|for)( [\\p{L}'’]+){1,5}?)?${OFTEN}`
@@ -347,7 +347,7 @@ const THEIR_PURCHASES = new RegExp(
   [
     `(?<!\\p{L})(acquist[oi]|ordin[ei])(?=${BESIDES} (che )?(hanno (\\p{L}+ )?(fatto|effettuato)|fanno|ha fatto|fa)${BESIDES} ${OTHER_BUYERS}|${BESIDES} (che )?${OTHER_BUYERS}${BESIDES} (hanno|fanno|ha|fa)\\b| (che )?(fa|fanno|ha fatto|hanno fatto)${BESIDES} (tutti gli altri|chi)(?!\\p{L})| ((sono|vengono) )?(stati )?(fatti )?(della gente|delle (altre )?persone|dei clienti|dalla gente|dalle (altre )?persone|dai clienti)(?!\\p{L})| ((sono|vengono) )?(stati )?(fatti )?(degli |di |d['’]|dagli |da )altri( client\\p{L}+| utent\\p{L}+)?(?= (con|insieme|per|che|su|sul|sulla)\\b|[?!.,;]|$))`,
     `(?<=${OTHER_BUYERS}${BESIDES} (quali|che|quanti) )(acquist[oi]|ordin[ei])(?=${BESIDES} (ha|hanno|fa|fanno)\\b)`,
-    `\\b(purchases|orders)(?=${BESIDES} (that )?((did|do|does|have|has) )?(the )?(others|those who|(other )?(people|customers|buyers)|everyone|everybody|(any|some)(one|body) else)\\b| ((were|are|have been) )?(made |placed )?(by|of) (the )?(others|(other )?(people|customers|buyers))\\b)`,
+    `\\b(purchases|orders)(?=${BESIDES} (that )?((did|do|does|have|has) )?(the )?(others|(those|ones) who|(other )?(people|customers|buyers)|everyone|everybody|(any|some)(one|body) else)\\b| ((were|are|have been) )?(made |placed )?(by|of) (the )?(others|(other )?(people|customers|buyers))\\b)`,
   ].join('|'),
   'u',
 )
@@ -397,7 +397,16 @@ const MAY = /\bpuò(?!\p{L})|\b(possono|should|may|(can|could)(?! you\b)|would y
 /** "Compra quello che comprano gli altri", "can you buy…": asked of the assistant. */
 const DO_BUY = /^((puoi|mi|please|can you|could you) )*(compra|acquista|ordina|buy|order)/
 
-const SOMEONE = '(?:(?<!\\p{L})(?:qualcuno|nessuno)(?!\\p{L}| altro)|\\b(?:some|any|no) ?(?:one|body)\\b)'
+/** Who buys has many names, and the patterns here know one for each. */
+const oneNameForBuyers = (question: string) =>
+  question
+    .replace(/(?<!\p{L})(de|da|a|)gli (?=acquirenti(?!\p{L}))/gu, '$1i ')
+    .replace(/(?<!\p{L})(?:acquirent|comprator)(?=[ei](?!\p{L}))/gu, 'client')
+    .replace(/(?<!\p{L})(?:tutti )?(?:coloro|quelle persone|le persone|persone|i clienti|clienti|gli utenti) (?:che|i quali|le quali)(?= (?:(?:lo|la|li|le) |l['’])?(?:hanno|compra|acquista|ordina|prendono))/gu, 'quelli che')
+    .replace(/\b(?:shoppers|purchasers)\b/g, 'customers')
+    .replace(/\b(?:those|the ones|people|customers|buyers) (?:who|that)(?= (?:have |also |already )*(?:buy|bought|order|purchase))/g, 'those who')
+
+const SOMEONE = '(?:(?<!\\p{L})(?:qualcuno|nessuno|(?:qualcun|nessun) altro)(?!\\p{L})|\\b(?:some|any|no) ?(?:one|body)\\b)'
 const A_PURCHASE = /comprat|acquistat|ordinat|(?<!\p{L})(pres[oaie]|acquist[oi]|ordin[ei])(?!\p{L})|\b(bought|purchased?|purchases|ordered|orders?)\b/u
 const SOMEONE_BUYS = (() => {
   const italian = "(?:(?:ha|hanno|abbia|abbiano|aveva|avevano|avrà|avesse) (?:\\p{L}+ ){0,2}(?:comprat|acquistat|ordinat|pres[oaie](?!\\p{L}))|(?<!\\p{L})(?:compr|acquist|ordin)(?:a|i|ava|erà|erebbe)(?!\\p{L}))"
@@ -492,7 +501,7 @@ export function answer({ messages, lastUserMessage, toolResults }: MockModelRequ
   const t = TEXT[locale]
   const asked = messages.findLastIndex(({ role }) => role === 'user')
   // One space at most, and no more than the box takes: the patterns read a question, not a book.
-  const plain = (text = '') => minutesInDigits(text.toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 500))
+  const plain = (text = '') => minutesInDigits(oneNameForBuyers(text.toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 500)))
   // Every message comes with one that only says the language of the page.
   const said = messages.flatMap(({ role, text }, at) => (role === 'user' && !/"locale":/.test(text) ? [at] : []))
   /** The last message, and the question it goes on with when it is the reply to one of the assistant's: with the time or the price that one named. */

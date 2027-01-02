@@ -1329,6 +1329,8 @@ describe('the assistant’s program', () => {
       ['Similar to the vase in under two hundred and twenty minutes', 'en', 220],
       ['Simile al vaso in un’ora e venti minuti', 'it', 80],
       ['Simile al vaso in due ore e quaranta', 'it', 160],
+      ['Simile al vaso sotto le dodici ore', 'it', 720],
+      ['Similar to the vase below twelve hours', 'en', 720],
     ])('looks for what is similar for «%s»', (question, locale, maxPrintMinutes) => {
       const [call] = ask(question, locale).toolCalls ?? []
       expect(call).toMatchObject({ name: 'find_projects', input: { likeId: 'vaso-a-spirale' } })
@@ -1357,7 +1359,13 @@ describe('the assistant’s program', () => {
       ['Il vaso non l’ha comprato nessuno?', 'it', 'find_projects'],
       ['Sai se il vaso è stato comprato da qualcuno?', 'it', 'find_projects'],
       ['Can someone who bought the vase help me?', 'en', 'find_projects'],
+      ['Il vaso comprato ieri è arrivato rotto, posso parlare con qualcun altro?', 'it', 'read_orders'],
+      ['Qualcun altro ha comprato il vaso?', 'it', 'find_projects'],
       // #301
+      ['Quali acquisti hanno fatto gli altri acquirenti con il vaso?', 'it', 'find_projects'],
+      ['Quali acquisti hanno fatto gli acquirenti del vaso?', 'it', 'find_projects'],
+      ['Quali acquisti hanno fatto quelli che hanno comprato il vaso?', 'it', 'find_projects'],
+      ['What purchases did the ones who bought the vase make?', 'en', 'find_projects'],
       ['Quali acquisti fa di solito chi compra il vaso?', 'it', 'find_projects'],
       ['What purchases do those who buy the vase make?', 'en', 'find_projects'],
     ])('tells who helps from who buys in «%s»', (question, locale, tool) => expect(ask(question, locale).toolCalls?.[0]?.name).toBe(tool))

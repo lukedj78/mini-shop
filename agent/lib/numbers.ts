@@ -34,11 +34,11 @@ const IN_WORDS = new RegExp(
   `(?<!\\p{L}|-|\\b(?:${IN_TENS.en.join('|')}) )(?!(?<=\\b(?:hai|avete|do you have|have you got) (?:solo |just |only )?)[\\p{L} -]+ min\\p{L}*(?: (?:per|for|to(?! print)|di(?! stampa)|da(?! stamp)|liber[oi]|free|spare)\\b| ?(?:$|[?!.,])))(?<hundred>(?:(?:(?<times>two|three|four|five|six|seven|eight|nine)|a|one) )?hundred(?: and)? ?|(?<volte>due|tre|quattro|cinque|sei|sette|otto|nove)?cent(?:o|(?=ott)) ?)?(?<word>${Object.keys(MINUTES)
     .toSorted((a, b) => b.length - a.length)
     .join('|')
-    .replaceAll('-', '[- ]')})?(?= ?mins?(?!\\p{L})| ?minut|(?<=\\b(?:di|in|entro|oltre|massimo|almeno|minimo|fino a|under|within|than|over|most|least|up to) \\p{L}+(?:[- ]\\p{L}+)?) ?(?:ore|hours)(?!\\p{L})|(?<=(?:or[ae] e|hours? and) \\p{L}+(?:[- ]\\p{L}+)?) ?(?:$|[?!.,]))`,
+    .replaceAll('-', '[- ]')})?(?= ?mins?(?!\\p{L})| ?minut|(?<=\\b(?:di|in|(?:entro|sotto|sopra|oltre)(?: le)?|massimo|almeno|minimo|fino a|under|below|above|within|than|over|most|least|up to) \\p{L}+(?:[- ]\\p{L}+)?) ?(?:ore|hours)(?!\\p{L})|(?<=(?:or[ae] e|hours? and) \\p{L}+(?:[- ]\\p{L}+)?) ?(?:$|[?!.,]))`,
   'gu',
 )
 /** One or two, only after a limit or for a print: "meno di due minuti", "under one minute", "da stampare in un minuto". */
-const ONE_OR_TWO = /(?<=\b(?:meno di|pi[uù] di|massimo|minimo|almeno|entro|oltre|sotto i|fino a|under|within|(?:less|more) than|over|at (?:most|least)|up to) |\b(?:stamp|simil|print)[^,.;:?!]* in )(?:un|una|due|one|two)(?= ?min(?:s?(?!\p{L})|ut))/gu
+const ONE_OR_TWO = /(?<=\b(?:meno di|pi[uù] di|massimo|minimo|almeno|(?:entro|sotto|sopra|oltre)(?: i)?|fino a|under|below|above|within|(?:less|more) than|over|at (?:most|least)|up to) |\b(?:stamp|simil|print)[^,.;:?!]* in )(?:un|una|due|one|two)(?= ?min(?:s?(?!\p{L})|ut))/gu
 /** The minutes and the hours in digits: "quaranta minuti", "forty-five minutes", "un’ora e venti". Any other number stays as it is written. */
 export const minutesInDigits = (question: string) =>
   question.replace(ONE_OR_TWO, (word) => String(COUNTS[word])).replace(IN_WORDS, (words, hundred?: string, times?: string, volte?: string, word?: string) => {
