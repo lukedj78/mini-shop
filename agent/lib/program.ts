@@ -247,7 +247,13 @@ const AHEAD = /metti|aggiung|togli|carrello|\bcart\b|\badd\b|\bremove\b|applic(?
 /** "Anything similar?" */
 const SIMILAR = /\bsimil[ei]\b|somigli|\bsimilar\b/
 /** The same, but only beside a project's name and when nothing is paid or bought: "something like a toy" asks for advice, "an alternative to the card for the vase" how to pay. */
-const LIKE = /\balternativ[ae]\b|\balternatives?\b|\b(something|anything|more|ones?|projects?|designs?) like\b/
+const LIKE = /\balternativ[ae]\b|\balternatives?\b|\b(something|anything|more) like\b/
+/**
+ * The same with words between, "anything else that looks like the vase", and only when what it is like comes after, by name or as "it": "what does the vase
+ * design look like in blue?" asks about the vase. People only like a thing: "does anyone else like the vase?".
+ */
+const LIKE_AFTER =
+  /\b(something|anything|things?|more|another|(?<!\bno )ones?|projects?|designs?|models?|prints?)( else)?( (do )?you (have|sell)| have you got| there)?( that| which)?( are| is|['’]s| looks?)?( a bit| a little| quite| just| much)? like\b|(^|\b(any|(?<!\b(do|did|does|would|will) )some|have|got|there|see|show me|find|want|need) )others?( that| which)?( are| is| looks?)? like\b|\b(what|which) others (are|look) like\b|\bwhat else (do you (have|sell) |have you got |is there )?((that |which )?(is|are|looks?) )?like\b/
 /**
  * The same in Italian, where "come" is also "how" and "as". Only a request that begins so, "hai qualcosa come il vaso?", and only for the
  * project itself: "un vaso" is any vase, and "come vaso" is what it is wanted as.
@@ -301,6 +307,13 @@ function wantedOf(question: string, named: { id: string; at: number }[]) {
 /** Something that costs less than the one project named. Two of them are compared: "il razzo è più economico del vaso?". */
 const cheaperAsked = (question: string) => CHEAPER_THAN.exec(question) ?? (spending(question).cheaper ? SOMETHING_ELSE.exec(question) : null)
 
+const likeAfter = (question: string) => {
+  const like = LIKE_AFTER.exec(question)
+  const after = like ? question.slice(like.index + like[0].length) : ''
+  // "I love the vase, any designs like it?" points back at it.
+  return /^ (it|them|this|that|these|those)\b(?! (photo|picture|image|drawing|one in the))/.test(after) || NAMED.some(([words]) => words.test(after)) ? like : null
+}
+
 /** The project others must be like, and those not wanted: "I like the vase, anything similar but not the rocket?". */
 function similarAsked(question: string) {
   const named = namedIn(question)
@@ -310,7 +323,7 @@ function similarAsked(question: string) {
   // "Can I buy a vase or similar?" is not: there the words before "or" name a project.
   const [, before] = /((?:\S+ )?\S+) (?:o|or) $/.exec(question.slice(0, similar?.index ?? 0)) ?? []
   const besides = before && PAYING.test(question) && !NAMED.some(([words]) => words.test(before))
-  const asked = besides ? null : (similar ?? (buying || aboutOrders(question) ? null : LIKE.exec(question) ?? (HOW_MUCH.test(question) ? null : (LIKE_THAT.exec(question) ?? (wantedOf(question, named).length === 1 ? cheaperAsked(question) : null)))))
+  const asked = besides ? null : (similar ?? (buying || aboutOrders(question) ? null : LIKE.exec(question) ?? likeAfter(question) ?? (HOW_MUCH.test(question) ? null : (LIKE_THAT.exec(question) ?? (wantedOf(question, named).length === 1 ? cheaperAsked(question) : null)))))
   if (!asked) return undefined
   // "Besides the vase, anything similar?" names only the model.
   const models = wantedOf(question, named)

@@ -1331,6 +1331,21 @@ describe('the assistant’s program', () => {
       ['Simile al vaso in due ore e quaranta', 'it', 160],
       ['Simile al vaso sotto le dodici ore', 'it', 720],
       ['Similar to the vase below twelve hours', 'en', 720],
+      // #303
+      ['Anything else like the vase?', 'en', undefined],
+      ['Something else like the vase', 'en', undefined],
+      ['Do you have others like the vase?', 'en', undefined],
+      ['What else is like the vase?', 'en', undefined],
+      ['What other designs are like the vase?', 'en', undefined],
+      ['What others are like the vase?', 'en', undefined],
+      ['Others like the vase?', 'en', undefined],
+      ['I love the vase, any designs like it?', 'en', undefined],
+      ['I love the vase, any designs like it with no supports?', 'en', undefined],
+      ['I love the vase, any designs like it within 2 hours?', 'en', 120],
+      ['I love the vase, do you have ones like the vase?', 'en', undefined],
+      ['I love the vase, anything else like it?', 'en', undefined],
+      ['The vase is nice, do you have other projects like that?', 'en', undefined],
+      ['Do you have anything that looks like the vase?', 'en', undefined],
     ])('looks for what is similar for «%s»', (question, locale, maxPrintMinutes) => {
       const [call] = ask(question, locale).toolCalls ?? []
       expect(call).toMatchObject({ name: 'find_projects', input: { likeId: 'vaso-a-spirale' } })
@@ -1375,6 +1390,10 @@ describe('the assistant’s program', () => {
       ['Quali acquisti fa di solito chi compra il vaso?', 'it', 'find_projects'],
       ['What purchases do those who buy the vase make?', 'en', 'find_projects'],
     ])('tells who helps from who buys in «%s»', (question, locale, tool) => expect(ask(question, locale).toolCalls?.[0]?.name).toBe(tool))
+
+    it.each(['Does anyone else like the vase?', 'Would some others like the vase?', 'Does no one like the vase?', 'What is the vase like?', 'What is the vase print like?', 'What does the vase design look like?', 'What does the vase design look like in blue?', 'Does the vase print look like the photo?', 'Does the vase print like the photo?', 'Does the vase print like this picture?'])('looks for nothing similar for «%s»', (question) =>
+      expect(ask(question, 'en').toolCalls?.[0]?.input).not.toHaveProperty('likeId'),
+    )
 
     it('leaves the other numbers and questions as they were', () => {
       for (const moment of ['Hai cinque minuti?', 'Hai solo cinque minuti?', 'Hai cinque minuti liberi?']) expect(ask(moment, 'it').toolCalls).toBeUndefined()
