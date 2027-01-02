@@ -21,8 +21,10 @@
 - When it says that the pull request changes the check itself, the user presses Merge on GitHub. Their yes in chat does not
   let an agent do it: give them the link.
 - Merge ordinary work into `develop` yourself once it is green, without asking, and say so in one line.
-  Ask first, in chat, when it changes money, personal data or access, the database or a rule of the product, and for
-  every release. `merge` stops on what it recognises by name; a product rule only you can recognise. In doubt, ask.
+  What `feature-build` built with nobody there waits for the user's yes, one for each pull request, unless `.github/git-flow/agent-merges.json` holds their
+  permission: then `merge --by-permission`, and what that refuses is the user's. That file is theirs: never write their words for them.
+  Ask first, in chat, when it changes money, personal data or access, the database, a rule of the product or what agents
+  obey (this file, `CLAUDE.md`, skills), and for every release. `merge` stops on what it recognises by name; a product rule only you can recognise. In doubt, ask.
 - Right after the merge, delete the branch: `merge` also prints that command, or why the branch stays. `main`, `develop` and
   `support/*` are never deleted; `release/*` and `hotfix/*` only once tagged and back-merged; a branch another open
   pull request is based on only after that one points elsewhere.
