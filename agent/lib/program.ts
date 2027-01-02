@@ -339,7 +339,7 @@ const OTHERS =
 /** The purchases or the orders of others, said with the noun: "quali acquisti hanno fatto gli altri?", "what orders do people place?". */
 /** Who buys, when it is not who asks. Never after a preposition, which makes them no subject: "gli ordini fatti con gli altri". Never before a noun: "gli altri ordini", "altri sconti". */
 const OTHER_BUYERS =
-  "(?<!\\b(con|per|a|da|di|tra|fra|gli) )((gli )?altri( client\\p{L}+| utent\\p{L}+)?(?= ?[?!.,;]| ?$| (con|insieme|assieme|oltre|dopo|per|che|quali|quanti|hanno|fanno|ha|fa|di solito|di norma|in genere|normalmente|spesso|anche|poi|già|quando)\\b)|(le )?altre persone|la gente|le persone|quelli che|(i )?clienti|(gli )?utenti)(?!\\p{L})"
+  "(?<!\\b(con|per|a|da|di|tra|fra|gli) )((gli )?altri( client\\p{L}+| utent\\p{L}+)?(?= ?[?!.,;]| ?$| (con|insieme|assieme|oltre|dopo|per|che|quali|quanti|hanno|fanno|ha|fa|di solito|di norma|in genere|normalmente|spesso|anche|poi|già|quando)\\b)|(le )?altre persone|la gente|le persone|qualcun altro|quelli che|(i )?clienti|(gli )?utenti)(?!\\p{L})"
 /** What may stand between the purchase, the verb and who buys: "con il vaso", "di solito", "with the vase". */
 const OFTEN = '( (di solito|di norma|in genere|normalmente|spesso|anche|poi|già|usually|often|also|normally))?'
 const BESIDES = `${OFTEN}( (con|insieme|assieme|oltre|dopo|per|with|alongside|besides|after|for)( [\\p{L}'’]+){1,5}?)?${OFTEN}`
@@ -400,6 +400,10 @@ const DO_BUY = /^((puoi|mi|please|can you|could you) )*(compra|acquista|ordina|b
 /** Who buys has many names, and the patterns here know one for each. */
 const oneNameForBuyers = (question: string) =>
   question
+    .replace(/(?<!\p{L})(?:la (?:maggior|gran) parte|la maggioranza) (?:delle persone|della gente|dei clienti|degli (?:utenti|altri|acquirenti))(?!\p{L})/gu, 'la gente')
+    .replace(/(?<!\p{L})(?:molte|tante) persone(?!\p{L})/gu, 'la gente')
+    .replace(/(?<!\p{L})(acquisti|ordini|purchases|orders) (?:(?:più |most )?(?:frequent|comun|abitual|usual|tipic|typical|solit|divers|common|popular)\p{L}*)(?= (?:fa|ha|d|of|by|made|placed))/gu, '$1')
+    .replace(/(?<!\p{L})(?:(?:più |most )?(?:frequent|common|usual|typical|popular)) (purchases|orders)(?!\p{L})/gu, '$1')
     .replace(/(?<!\p{L})(de|da|a|)gli (?=acquirenti(?!\p{L}))/gu, '$1i ')
     .replace(/(?<!\p{L})(?:acquirent|comprator)(?=[ei](?!\p{L}))/gu, 'client')
     .replace(/(?<!\p{L})(?:tutti )?(?:coloro|quelle persone|le persone|persone|i clienti|clienti|gli utenti) (?:che|i quali|le quali)(?= (?:(?:lo|la|li|le) |l['’])?(?:hanno|compra|acquista|ordina|prendono))/gu, 'quelli che')
@@ -410,7 +414,7 @@ const SOMEONE = '(?:(?<!\\p{L})(?:qualcuno|nessuno|(?:qualcun|nessun) altro)(?!\
 const A_PURCHASE = /comprat|acquistat|ordinat|(?<!\p{L})(pres[oaie]|acquist[oi]|ordin[ei])(?!\p{L})|\b(bought|purchased?|purchases|ordered|orders?)\b/u
 const SOMEONE_BUYS = (() => {
   const italian = "(?:(?:ha|hanno|abbia|abbiano|aveva|avevano|avrà|avesse) (?:\\p{L}+ ){0,2}(?:comprat|acquistat|ordinat|pres[oaie](?!\\p{L}))|(?<!\\p{L})(?:compr|acquist|ordin)(?:a|i|ava|erà|erebbe)(?!\\p{L}))"
-  const english = '(?:has|have|had|ever|already|really|actually|recently|else|here|there|who|that|if|whether|they|did|do|does|would|will|\\p{L}+ly) )*(?:bought|buys?|ordered|orders?|purchased?|purchases)\\b'
+  const english = '(?:has|have|had|ever|already|really|actually|recently|else|here|there|who|that|if|whether|they|did|do|does|would|will|(?:in|from|at|on|of) (?:the|this|my|our)|(?!(?:the|an?|my|our|me|us|i|we|this|these|those|about|and|but|help\\p{L}*)\\b)[\\p{L}-]+) ){0,6}(?:bought|buys?|ordered|orders?|purchased?|purchases)\\b'
   return new RegExp(
     `${SOMEONE}[^.;:?!]{0,60}?(?<![\\p{L}'’])(?:l['’])?${italian}|${italian}\\p{L}*(?: [\\p{L}'’]+){0,5}? ${SOMEONE}|${SOMEONE}(?:,[^,.;:?!]{0,40},)? (?:${english}|(?:comprat|acquistat|ordinat)[oaie](?: \\p{L}+)?,? da ${SOMEONE}|\\b(?:bought|ordered|purchased)(?: \\p{L}+)?,? by ${SOMEONE}`,
     'u',
