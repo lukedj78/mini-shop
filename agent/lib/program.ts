@@ -249,7 +249,7 @@ const SIMILAR = /\bsimil[ei]\b|somigli|\bsimilar\b/
 /** The same, but only beside a project's name and when nothing is paid or bought: "something like a toy" asks for advice, "an alternative to the card for the vase" how to pay. */
 const LIKE = /\balternativ[ae]\b|\balternatives?\b|\b(something|anything|more) like\b/
 /**
- * The same with words between, "anything else that looks like the vase", and only when what it is like comes after: "what does the vase
+ * The same with words between, "anything else that looks like the vase", and only when what it is like comes after, by name or as "it": "what does the vase
  * design look like in blue?" asks about the vase. People only like a thing: "does anyone else like the vase?".
  */
 const LIKE_AFTER =
@@ -307,9 +307,11 @@ function wantedOf(question: string, named: { id: string; at: number }[]) {
 /** Something that costs less than the one project named. Two of them are compared: "il razzo è più economico del vaso?". */
 const cheaperAsked = (question: string) => CHEAPER_THAN.exec(question) ?? (spending(question).cheaper ? SOMETHING_ELSE.exec(question) : null)
 
-const likeAfter = (question: string, named: { at: number }[]) => {
+const likeAfter = (question: string) => {
   const like = LIKE_AFTER.exec(question)
-  return like && named.some(({ at }) => at > like.index) ? like : null
+  const after = like ? question.slice(like.index + like[0].length) : ''
+  // "I love the vase, any designs like it?" points back at it.
+  return /^ (it|this|that|these|those|them|(this|that) one)( too| please)?(?= ?([?.!,]|$| (but|for|under|in|that)\b))/.test(after) || NAMED.some(([words]) => words.test(after)) ? like : null
 }
 
 /** The project others must be like, and those not wanted: "I like the vase, anything similar but not the rocket?". */
@@ -321,7 +323,7 @@ function similarAsked(question: string) {
   // "Can I buy a vase or similar?" is not: there the words before "or" name a project.
   const [, before] = /((?:\S+ )?\S+) (?:o|or) $/.exec(question.slice(0, similar?.index ?? 0)) ?? []
   const besides = before && PAYING.test(question) && !NAMED.some(([words]) => words.test(before))
-  const asked = besides ? null : (similar ?? (buying || aboutOrders(question) ? null : LIKE.exec(question) ?? likeAfter(question, named) ?? (HOW_MUCH.test(question) ? null : (LIKE_THAT.exec(question) ?? (wantedOf(question, named).length === 1 ? cheaperAsked(question) : null)))))
+  const asked = besides ? null : (similar ?? (buying || aboutOrders(question) ? null : LIKE.exec(question) ?? likeAfter(question) ?? (HOW_MUCH.test(question) ? null : (LIKE_THAT.exec(question) ?? (wantedOf(question, named).length === 1 ? cheaperAsked(question) : null)))))
   if (!asked) return undefined
   // "Besides the vase, anything similar?" names only the model.
   const models = wantedOf(question, named)

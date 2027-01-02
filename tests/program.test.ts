@@ -1339,6 +1339,10 @@ describe('the assistant’s program', () => {
       ['What other designs are like the vase?', 'en', undefined],
       ['What others are like the vase?', 'en', undefined],
       ['Others like the vase?', 'en', undefined],
+      ['I love the vase, any designs like it?', 'en', undefined],
+      ['I love the vase, do you have ones like the vase?', 'en', undefined],
+      ['I love the vase, anything else like it?', 'en', undefined],
+      ['The vase is nice, do you have other projects like that?', 'en', undefined],
       ['Do you have anything that looks like the vase?', 'en', undefined],
     ])('looks for what is similar for «%s»', (question, locale, maxPrintMinutes) => {
       const [call] = ask(question, locale).toolCalls ?? []
