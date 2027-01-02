@@ -1337,6 +1337,8 @@ describe('the assistant’s program', () => {
       ['Do you have others like the vase?', 'en', undefined],
       ['What else is like the vase?', 'en', undefined],
       ['What other designs are like the vase?', 'en', undefined],
+      ['What others are like the vase?', 'en', undefined],
+      ['Others like the vase?', 'en', undefined],
       ['Do you have anything that looks like the vase?', 'en', undefined],
     ])('looks for what is similar for «%s»', (question, locale, maxPrintMinutes) => {
       const [call] = ask(question, locale).toolCalls ?? []
@@ -1383,7 +1385,7 @@ describe('the assistant’s program', () => {
       ['What purchases do those who buy the vase make?', 'en', 'find_projects'],
     ])('tells who helps from who buys in «%s»', (question, locale, tool) => expect(ask(question, locale).toolCalls?.[0]?.name).toBe(tool))
 
-    it.each(['Does anyone else like the vase?', 'Would some others like the vase?', 'Does no one like the vase?', 'What is the vase like?'])('looks for nothing similar for «%s»', (question) =>
+    it.each(['Does anyone else like the vase?', 'Would some others like the vase?', 'Does no one like the vase?', 'What is the vase like?', 'What is the vase print like?', 'What does the vase design look like?'])('looks for nothing similar for «%s»', (question) =>
       expect(ask(question, 'en').toolCalls?.[0]?.input).not.toHaveProperty('likeId'),
     )
 

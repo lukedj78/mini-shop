@@ -248,10 +248,11 @@ const AHEAD = /metti|aggiung|togli|carrello|\bcart\b|\badd\b|\bremove\b|applic(?
 const SIMILAR = /\bsimil[ei]\b|somigli|\bsimilar\b/
 /**
  * The same, but only beside a project's name and when nothing is paid or bought: "something like a toy" asks for advice, "an alternative to the card for the vase" how to pay.
- * A thing may be like another, people only like it: "anything else that looks like the vase", and not "does anyone else like the vase?".
+ * A thing may be like another, people only like it: "anything else that looks like the vase", and not "does anyone else like the vase?" or "what does the
+ * vase design look like?".
  */
 const LIKE =
-  /\balternativ[ae]\b|\balternatives?\b|\b(something|anything|things?|more|another|(?<!\bno )ones?|projects?|designs?|models?|prints?)( else)?( (do )?you (have|sell)| have you got| there)?( that| which)?( are| is|['’]s| looks?)?( a bit| a little| quite| just| much)? like\b|\b(any|(?<!\b(do|did|does|would|will) )some|have|got|there|see|show me|find|want|need) others?( that| which)?( are| is| looks?)? like\b|\bwhat else (do you (have|sell) |have you got |is there )?((that |which )?(is|are|looks?) )?like\b/
+  /\balternativ[ae]\b|\balternatives?\b|\b(something|anything|things?|more|another|(?<!\bno )ones?|projects?|designs?|models?|prints?)( else)?( (do )?you (have|sell)| have you got| there)?( that| which)?( are| is|['’]s| looks?)?( a bit| a little| quite| just| much)? like\b(?! ?([?.!]|$))|(^|\b(any|(?<!\b(do|did|does|would|will) )some|have|got|there|see|show me|find|want|need) )others?( that| which)?( are| is| looks?)? like\b|\b(what|which) others (are|look) like\b|\bwhat else (do you (have|sell) |have you got |is there )?((that |which )?(is|are|looks?) )?like\b/
 /**
  * The same in Italian, where "come" is also "how" and "as". Only a request that begins so, "hai qualcosa come il vaso?", and only for the
  * project itself: "un vaso" is any vase, and "come vaso" is what it is wanted as.
