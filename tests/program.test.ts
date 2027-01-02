@@ -1385,7 +1385,7 @@ describe('the assistant’s program', () => {
       ['What purchases do those who buy the vase make?', 'en', 'find_projects'],
     ])('tells who helps from who buys in «%s»', (question, locale, tool) => expect(ask(question, locale).toolCalls?.[0]?.name).toBe(tool))
 
-    it.each(['Does anyone else like the vase?', 'Would some others like the vase?', 'Does no one like the vase?', 'What is the vase like?', 'What is the vase print like?', 'What does the vase design look like?'])('looks for nothing similar for «%s»', (question) =>
+    it.each(['Does anyone else like the vase?', 'Would some others like the vase?', 'Does no one like the vase?', 'What is the vase like?', 'What is the vase print like?', 'What does the vase design look like?', 'What does the vase design look like in blue?', 'Does the vase print look like the photo?', 'Does the vase print like the photo?'])('looks for nothing similar for «%s»', (question) =>
       expect(ask(question, 'en').toolCalls?.[0]?.input).not.toHaveProperty('likeId'),
     )
 
