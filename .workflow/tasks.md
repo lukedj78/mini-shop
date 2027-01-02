@@ -258,6 +258,32 @@
   - Area: cart
   - Risk: low
 
+### US-25: Come cliente, voglio vedere in una pagina tutti i file che ho comprato, così li scarico senza ricordarmi in quale ordine stavano
+
+- [ ] **Raccogliere i file comprati in una pagina** — «I miei file» elenca ogni progetto comprato con il suo file, per la 1.7.0
+  - Acceptance: il disegno è approvato prima del codice; ogni progetto una volta sola, dal più recente; totale delle copie; con più ordini si scarica il file del più recente e ci sono i collegamenti agli altri; anche i progetti non più in vendita; solo i propri; senza acquisti c'è un messaggio; si apre da «I miei ordini»
+  - Files likely touched: `app/[locale]/(shop)/orders/`, `lib/shop/orders.ts`, `lib/queries/orders.ts`, `lib/auth/destination.ts`, `messages/it.json`, `messages/en.json`, `e2e/`
+  - Estimated: 5h
+  - Priority: P3
+  - Area: orders
+  - Risk: medium
+
+### Lavoro tecnico dello sprint 6, senza una storia nel PRD
+
+- [ ] **Tenere nel repository le domande di prova dell'assistente** — L'elenco delle domande e il comando che confronta le risposte di prima e di dopo
+  - Acceptance: un comando confronta le risposte di due versioni ed elenca solo le domande con risposta diversa; due versioni uguali danno zero differenze; si lancia a mano e non a ogni pull request; `AGENTS.md` dice quando; nessuna chiave e nessun dato vero
+  - Files likely touched: `evals/`, `scripts/`, `package.json`, `AGENTS.md`
+  - Estimated: 3h
+  - Priority: P3
+  - Area: assistant
+  - Risk: low
+- [ ] **Dare un limite di tempo allo scaricamento del browser nella CI** — Il passaggio «Browser» si ferma dopo pochi minuti e riprova una volta
+  - Acceptance: ogni tentativo ha un limite di 4 minuti; dopo il primo fallito ne parte un secondo; se fallisce anche quello il controllo è rosso; quando va bene non cambia niente
+  - Files likely touched: `.github/workflows/ci.yml`
+  - Estimated: 1h
+  - Priority: P3
+  - Risk: low
+
 ## Non-goals (do NOT do)
 
 - Pagamenti veri, email, resi
